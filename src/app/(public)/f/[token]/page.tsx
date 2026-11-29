@@ -8,7 +8,7 @@ export default async function PublicFormPage({ params }: { params: Promise<{ tok
   // Decided on the server for the form's owner: a paid brand's form has no badge in its HTML.
   const badge = await getPublicBadge("form", token);
   return (
-    <PublicPageShell showBadge={badge?.show ?? false} pageType="form" locale={badge?.locale ?? "en"} pageId={badge?.pageId} workspaceId={badge?.workspaceId}>
+    <PublicPageShell showBadge={badge?.show ?? false} pageType="form" padsItself locale={badge?.locale ?? "en"} pageId={badge?.pageId} workspaceId={badge?.workspaceId}>
       <PublicFormView token={token} />
     </PublicPageShell>
   );

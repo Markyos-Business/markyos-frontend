@@ -40,11 +40,13 @@ type BadgeFrameProps = {
   theme: "light" | "dark" | "auto";
   signupBase: string;
   websiteBase: string;
+  /** The page keeps the badge's space itself, as `padding-bottom: var(--mk-badge-reserve)`. */
+  padsItself?: boolean;
   children: ReactNode;
 };
 
 /** The client half of PublicPageShell: reserved space, fixed-bar offset, language and events. */
-const BadgeFrame = ({ showBadge, pageType, locale: pageLocale, pageId, workspaceId, theme, signupBase, websiteBase, children }: BadgeFrameProps) => {
+const BadgeFrame = ({ showBadge, pageType, locale: pageLocale, pageId, workspaceId, theme, signupBase, websiteBase, padsItself = false, children }: BadgeFrameProps) => {
   const [chosen, setChosen] = useState<Locale | null>(null);
   const [offset, setOffset] = useState(0);
   const locale = chosen ?? pageLocale;
@@ -70,11 +72,18 @@ const BadgeFrame = ({ showBadge, pageType, locale: pageLocale, pageId, workspace
   }, [showBadge]);
 
   const query = `ref=badge&type=${pageType}`;
+  // Padding here would show the body's colour below a page with its own
+  // background; such a page takes the same space as a variable instead.
+  const reserve = !showBadge
+    ? undefined
+    : padsItself
+      ? "[--mk-badge-reserve:calc(var(--mk-badge-reserve-offset)+56px)] max-sm:[--mk-badge-reserve:calc(var(--mk-badge-reserve-offset)+48px)]"
+      : "pb-[calc(var(--mk-badge-reserve-offset)+56px)] max-sm:pb-[calc(var(--mk-badge-reserve-offset)+48px)]";
   return (
     <PageLocaleContext.Provider value={setChosen}>
       <div
         // Space for the badge (its height plus spacing, plus any fixed bar), so the last content scrolls clear of it.
-        className={showBadge ? "pb-[calc(var(--mk-badge-reserve-offset)+56px)] max-sm:pb-[calc(var(--mk-badge-reserve-offset)+48px)]" : undefined}
+        className={reserve}
         style={showBadge ? { ["--mk-badge-reserve-offset" as string]: `${offset}px` } : undefined}
       >
         {children}

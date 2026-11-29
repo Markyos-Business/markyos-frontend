@@ -84,6 +84,21 @@ test.describe("discovery forms", () => {
     }
   });
 
+  test("the form's background reaches the bottom of the page, badge space included", async ({ page }) => {
+    const studio = await newStudio();
+    const brand = await newBrand(studio);
+    const form = await sentForm(studio, brand);
+    await page.goto(`/f/${form.publicToken}?lang=en`);
+    await page.getByRole("button", { name: "Start" }).click();
+    await expect(page.getByRole("progressbar")).toBeVisible();
+    // The form's root is the [lang] element holding the progress bar.
+    const gap = await page.getByRole("progressbar").evaluate((bar) => {
+      const root = bar.closest("[lang]") as HTMLElement;
+      return document.documentElement.scrollHeight - (root.getBoundingClientRect().bottom + window.scrollY);
+    });
+    expect(gap).toBeLessThan(1);
+  });
+
   test("dead links say why", async ({ browser, baseURL }) => {
     const studio = await newStudio();
     const brand = await newBrand(studio);
