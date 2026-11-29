@@ -156,6 +156,11 @@ export const darkTokens = {
   "--attention-soft": "rgba(255, 179, 122, 0.12)",
   /* A neutral soft fill: the outline button, a progress track. */
   "--ink-soft": "rgba(255, 255, 255, 0.1)",
+  /* The chosen side of a "choose one" control (choice/pill-segments). It has
+     to read lighter than its --ink-soft track: --surface-0 (#111) is darker
+     than the track in dark, so the chosen side looked pressed in. A wash of
+     white is lighter than the track over any ground. */
+  "--segment-on": "rgba(255, 255, 255, 0.12)",
   /*
    * The ink to put ON a filled accent/status surface.
    *
@@ -442,6 +447,7 @@ export const lightTokens = {
   "--attention-soft": "rgba(122, 52, 0, 0.07)",
   "--info-soft": "rgba(0, 74, 95, 0.08)",
   "--ink-soft": "rgba(10, 10, 10, 0.06)",
+  "--segment-on": "var(--surface-0)",
   /* Here the accent is deep, so the legible ink on it is white. */
   "--accent-ink": "#ffffff",
   "--status-ink": "#ffffff",
