@@ -62,6 +62,28 @@ test.describe("discovery forms", () => {
     expect(responses.events.map((e: { type: string }) => e.type)).toEqual(expect.arrayContaining(["sent", "opened", "first_answer", "submitted"]));
   });
 
+  test("the progress bar fills from the side its language starts on", async ({ page }) => {
+    const studio = await newStudio();
+    const brand = await newBrand(studio);
+    const form = await sentForm(studio, brand);
+    for (const [lang, start] of [["en", "Start"], ["ar", "ابدأ"]] as const) {
+      await page.goto(`/f/${form.publicToken}?lang=${lang}`);
+      await page.getByRole("button", { name: start }).click();
+      const bar = page.getByRole("progressbar");
+      await expect(bar).toBeVisible();
+      await expect
+        .poll(() =>
+          bar.evaluate((el) => {
+            const track = el.getBoundingClientRect();
+            const fill = el.firstElementChild!.getBoundingClientRect();
+            if (fill.width <= 0 || fill.width >= track.width) return "full";
+            return Math.abs(fill.left - track.left) < 1 ? "left" : Math.abs(fill.right - track.right) < 1 ? "right" : "neither";
+          })
+        )
+        .toBe(lang === "en" ? "left" : "right");
+    }
+  });
+
   test("dead links say why", async ({ browser, baseURL }) => {
     const studio = await newStudio();
     const brand = await newBrand(studio);

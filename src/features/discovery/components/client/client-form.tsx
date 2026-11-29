@@ -190,10 +190,19 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
             <span className="text-caption text-[var(--f-muted)]">
               {c("step")} {step} {c("of")} {sections.length}
             </span>
-            <span className="h-1.5 overflow-hidden rounded-full bg-[var(--f-raised)]">
+            {/* Width, not a scaled fill: it grows from this form's own start edge.
+                `rtl:` would also match the page around an English form. */}
+            <span
+              role="progressbar"
+              aria-label={isAr ? "التقدّم" : "Progress"}
+              aria-valuemin={0}
+              aria-valuemax={sections.length}
+              aria-valuenow={Math.min(step, sections.length)}
+              className="h-1.5 overflow-hidden rounded-full bg-[var(--f-line)]"
+            >
               <span
-                className="block h-full origin-left rounded-full bg-[var(--f-accent)] transition-transform duration-base rtl:origin-right"
-                style={{ transform: `scaleX(${progress})` }}
+                className="block h-full rounded-full bg-[var(--f-accent)] transition-[width] duration-base motion-reduce:transition-none"
+                style={{ width: `${progress * 100}%` }}
               />
             </span>
           </div>
