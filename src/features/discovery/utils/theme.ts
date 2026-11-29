@@ -21,6 +21,8 @@ export type FormPalette = {
   line: string;
   /** The chosen side of a "choose one" control: lighter than `raised`. */
   segmentOn: string;
+  /** Its label: the accent in light (or text where the accent can't be read), white in dark. */
+  segmentOnText: string;
   /** The accent as a fill (buttons, progress, selected tiles). */
   accent: string;
   /** Text on an accent fill. */
@@ -58,6 +60,7 @@ export const formPalette = (theme: Pick<FormTheme, "accent" | "background">): { 
       muted: base.muted,
       line: base.line,
       segmentOn: theme.background === "dark" ? "rgba(255, 255, 255, 0.12)" : base.surface,
+      segmentOnText: theme.background === "dark" ? base.text : asText >= MIN_CONTRAST ? accent : base.text,
       accent,
       accentInk: ink?.ink ?? "#ffffff",
       accentText: asText >= MIN_CONTRAST ? accent : base.text,
@@ -75,6 +78,7 @@ export const paletteVars = (p: FormPalette): Record<string, string> => ({
   "--f-muted": p.muted,
   "--f-line": p.line,
   "--f-segment-on": p.segmentOn,
+  "--f-segment-on-text": p.segmentOnText,
   "--f-accent": p.accent,
   "--f-accent-ink": p.accentInk,
   "--f-accent-text": p.accentText,
