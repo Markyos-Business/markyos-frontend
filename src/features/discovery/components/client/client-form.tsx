@@ -147,7 +147,7 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
       dir={isAr ? "rtl" : "ltr"}
       lang={lang}
       style={paletteVars(palette)}
-      className={`flex flex-col bg-[var(--f-background)] text-[var(--f-text)] ${preview ? "min-h-full" : "min-h-screen"} ${isAr ? "font-arabic" : ""}`}
+      className={`flex flex-col bg-[var(--f-background)] pb-[var(--mk-badge-reserve,0px)] text-[var(--f-text)] ${preview ? "min-h-full" : "min-h-screen"} ${isAr ? "font-arabic" : ""}`}
     >
       <header className="flex min-h-16 items-center justify-between gap-space-5 px-space-6">
         {form.logoUrl ? (
