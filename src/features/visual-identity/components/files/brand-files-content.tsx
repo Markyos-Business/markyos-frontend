@@ -512,7 +512,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
                 {r.asset && r.asset.status !== "approved" && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-[7px] end-[7px] text-[9px] font-semibold px-1.5 py-[3px] rounded-sm"
+                    className="absolute top-[7px] end-[7px] text-caption font-semibold px-1.5 py-[3px] rounded-sm"
                     style={{
                       background: r.asset.status === "exploration" ? "var(--warning)" : "var(--surface-3)",
                       color: r.asset.status === "exploration" ? "var(--status-ink)" : "var(--text-muted)",
@@ -540,10 +540,10 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
                   )}
                 </div>
                 <div className="flex items-center gap-ctl-row flex-wrap">
-                  <span className="text-[9px] font-semibold px-1.5 py-[3px] rounded-sm" style={{ background: "var(--surface-2)", color: "var(--text-faint)" }}>
+                  <span className="text-caption font-semibold px-1.5 py-[3px] rounded-sm" style={{ background: "var(--surface-2)", color: "var(--text-faint)" }}>
                     {isAr ? TYPE_META[r.type].arLabel : TYPE_META[r.type].label}
                   </span>
-                  <span className="text-[10px]" style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}>
+                  <span className="text-caption" style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}>
                     {formatBytes(r.sizeKB)}
                   </span>
                 </div>
@@ -700,7 +700,7 @@ function AssetDetailModal({
           point, and worth saying plainly rather than leaving to be
           discovered. */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+        <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
           {isAr ? "الحالة" : "Status"}
         </span>
         <SegmentedControl
@@ -723,7 +723,7 @@ function AssetDetailModal({
                 );
           }}
         />
-        <span dir="auto" className="bidi-auto text-[11px]" style={{ color: "var(--text-faint)" }}>
+        <span dir="auto" className="bidi-auto text-caption" style={{ color: "var(--text-faint)" }}>
           {asset.status === "approved"
             ? isAr
               ? "يُدرَج عند نشر هذا الدليل."
@@ -739,7 +739,7 @@ function AssetDetailModal({
           has to be correctable — otherwise a pattern filed as "export" is
           invisible everywhere it matters. */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+        <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
           {isAr ? "النوع" : "Type"}
         </span>
         <div className="flex flex-wrap gap-ctl-row">
@@ -767,10 +767,10 @@ function AssetDetailModal({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "الوسوم" : "Tags"}</span>
+        <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "الوسوم" : "Tags"}</span>
         <div className="flex flex-wrap gap-ctl-row">
           {asset.tags.map((t) => (
-            <span key={t} className="text-[11px] px-2 py-1 rounded-md flex items-center gap-ctl-row" style={{ background: "var(--surface-2)", color: "var(--text-secondary)" }}>
+            <span key={t} className="text-caption px-2 py-1 rounded-md flex items-center gap-ctl-row" style={{ background: "var(--surface-2)", color: "var(--text-secondary)" }}>
               {/* `dir="auto"` keeps the hash on the tag. It is a neutral
                   character, so inside an Arabic page it takes the paragraph's
                   direction and lands on the wrong end — "#export" painting as
@@ -796,7 +796,7 @@ function AssetDetailModal({
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "سجل الإصدارات" : "Version history"}</span>
+          <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "سجل الإصدارات" : "Version history"}</span>
           <input
             ref={versionInputRef}
             type="file"

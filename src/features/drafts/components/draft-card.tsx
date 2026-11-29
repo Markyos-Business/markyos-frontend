@@ -21,7 +21,7 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
     <article className="mk-surface flex flex-col gap-3 rounded-card bg-surface-1 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1.5 rounded-sm bg-surface-3 px-2 py-[3px] text-[10px] font-semibold text-text-secondary">
+          <span className="flex items-center gap-1.5 rounded-sm bg-surface-3 px-2 py-[3px] text-caption font-semibold text-text-secondary">
             <Icon name={SOURCE_META[d.source].icon} size={10} />
             {isAr ? SOURCE_META[d.source].arLabel : SOURCE_META[d.source].label}
           </span>
@@ -29,7 +29,7 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
           {d.status !== "pending" && <Badge tone={STATUS_TONE[d.status]}>{status}</Badge>}
         </div>
         <div className="flex shrink-0 items-center gap-ctl-row">
-          <span className="text-[11px] text-text-faint">{formatRelative(d.createdAt)}</span>
+          <span className="text-caption text-text-faint">{formatRelative(d.createdAt)}</span>
           {/* Accept and Reject in the ⋯ menu at the card's end, like every list's rows. */}
           {d.status === "pending" && (
             <ActionsDropdown

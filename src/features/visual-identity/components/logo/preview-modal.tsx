@@ -48,7 +48,7 @@ export function PreviewModal({
         >
           <BrandMark src={pending.url} alt="" onDark={resolved === "dark"} style={{ width: 260 }} />
           <span
-            className="absolute start-4 top-3.5 text-[10px] font-medium uppercase"
+            className="absolute start-4 top-3.5 text-caption font-medium uppercase"
             style={{ letterSpacing: ".12em", color: "var(--text-muted)" }}
           >
             {isAr ? "على الخلفية الداكنة" : "On canvas"} <span dir="ltr">#090909</span>
@@ -61,7 +61,7 @@ export function PreviewModal({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pending.url} alt="" style={{ width: 260 }} />
           <span
-            className="absolute start-4 top-3.5 text-[10px] font-medium uppercase"
+            className="absolute start-4 top-3.5 text-caption font-medium uppercase"
             style={{ letterSpacing: ".12em", color: "#6c6c76" }}
           >
             {isAr ? "على الخلفية الفاتحة" : "On light"} <span dir="ltr">#F5F5F5</span>
@@ -97,7 +97,7 @@ export function PreviewModal({
                       style={{ height: h, width: "auto", display: "block" }}
                     />
                     <span
-                      className="text-[10px]"
+                      className="text-caption"
                       style={{
                         fontFamily: "ui-monospace, Menlo, monospace",
                         color: i === 0 ? "var(--success)" : "var(--text-faint)",
@@ -122,7 +122,7 @@ export function PreviewModal({
               style={{ background: "color-mix(in srgb, var(--warning) 12%, transparent)" }}
             >
               <Icon name="info-circle" size={16} style={{ color: "var(--warning)", flexShrink: 0, marginTop: 1 }} />
-              <span className="text-[11px] leading-[1.5]" style={{ color: "var(--text-secondary)" }}>
+              <span className="text-caption leading-[1.5]" style={{ color: "var(--text-secondary)" }}>
                 {isAr
                   ? "صيغة PNG تعمل، لكن الهامش الآمن يُقاس بالبكسل. ارفع SVG لأدلة دقيقة."
                   : "PNG works, but clearspace is measured from pixels. Upload SVG for exact guides."}

@@ -160,14 +160,14 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
                   </div>
                   {matched ? (
                     <span
-                      className="text-[11px] font-semibold px-2.5 py-1 rounded-md shrink-0"
+                      className="text-caption font-semibold px-2.5 py-1 rounded-md shrink-0"
                       style={{ background: "var(--success-soft)", color: "var(--success)" }}
                     >
                       {isAr ? `يطابق ${swatch!.name}` : `Matches ${swatch!.name}`}
                     </span>
                   ) : (
                     <span
-                      className="text-[11px] font-semibold px-2.5 py-1 rounded-md shrink-0"
+                      className="text-caption font-semibold px-2.5 py-1 rounded-md shrink-0"
                       style={{ background: "var(--danger-soft)", color: "var(--danger)" }}
                     >
                       {t("Off-palette", "خارج الألوان المعتمدة")}
@@ -181,7 +181,7 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
       )}
 
       <div className="flex flex-col gap-2.5">
-        <h2 className="text-[11px] font-medium uppercase" style={{ letterSpacing: isAr ? "normal" : ".08em", color: "var(--text-faint)" }}>
+        <h2 className="text-caption font-medium uppercase" style={{ letterSpacing: isAr ? "normal" : ".08em", color: "var(--text-faint)" }}>
           {t("Past checks", "الفحوص السابقة")}
         </h2>
         {ws.complianceChecks.length === 0 ? (

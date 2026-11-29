@@ -34,7 +34,7 @@ export function AppFooter({ lang, className = "" }: { lang: "en" | "ar"; classNa
             {LINKS.map(([key, path]) => (
               <li key={key}>
                 {/* About 44px tall on touch screens (WCAG 2.5.8 asks 24); unchanged under a mouse. */}
-                <a href={marketingHref(path, lang)} target="_blank" rel="noopener noreferrer" className="inline-block text-text-muted hover:text-text [@media(pointer:coarse)]:py-space-5">
+                <a href={marketingHref(path, lang)} target="_blank" rel="noopener noreferrer" className="inline-block py-space-1 text-text-muted hover:text-text [@media(pointer:coarse)]:py-space-5" /* at least a 24px target (WCAG 2.5.8) */>
                   {c[key]}
                 </a>
               </li>

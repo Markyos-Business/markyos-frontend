@@ -37,7 +37,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
   async function copyValue(label: string, value: string) {
     try {
       await navigator.clipboard.writeText(value);
-      showToast(isAr ? `تم نسخ ${label}: ${value}` : `${label} copied: ${value}`, "success");
+      showToast(isAr ? `تم نسخ \u2068${label}\u2069: ${value}` : `${label} copied: ${value}`, "success");
     } catch {
       showToast(isAr ? "تعذّر النسخ. انسخه يدويًا." : "Couldn't copy. Copy it manually.", "danger");
     }
@@ -109,8 +109,9 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                   <div className="flex items-center gap-ctl-row shrink-0">
                     {c.isPrimary && (
                       <span
-                        className="text-[10px] font-medium px-2 py-[5px] rounded-md"
-                        style={{ letterSpacing: ".08em", background: "var(--accent-soft)", color: "var(--accent-on-soft)" }}
+                        // 12px minimum; tracked only in Latin (letter-spacing breaks Arabic joins).
+                        className="text-caption font-medium px-2 py-[5px] rounded-md"
+                        style={{ letterSpacing: isAr ? undefined : ".08em", background: "var(--accent-soft)", color: "var(--accent-on-soft)" }}
                       >
                         {isAr ? "أساسي" : "PRIMARY"}
                       </span>
@@ -120,20 +121,20 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                       iconSize={16}
                       size="xs"
                       onClick={() => setEditor({ mode: "edit", color: c })}
-                      label={isAr ? `تعديل ${c.name}` : `Edit ${c.name}`}
-                      title={isAr ? `تعديل ${c.name}، أو جعله أساسيًا، أو حذفه` : `Edit, set primary, or delete ${c.name}`}
+                      label={isAr ? `تعديل \u2068${c.name}\u2069` : `Edit ${c.name}`}
+                      title={isAr ? `تعديل \u2068${c.name}\u2069، أو جعله أساسيًا، أو حذفه` : `Edit, set primary, or delete ${c.name}`}
                     />
                   </div>
                 </div>
                 <div
                   dir="ltr"
-                  className="flex flex-col text-[11px]"
+                  className="flex flex-col items-start text-caption tabular-nums"
                   style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-muted)" }}
                 >
                   <button /* button-audit-ignore: the colour value itself, clicked to copy */
                     type="button"
                     onClick={() => copyValue("HEX", c.hex.toUpperCase())}
-                    title={isAr ? `نسخ قيمة HEX للون ${c.name}` : `Copy the HEX value for ${c.name}`}
+                    title={isAr ? `نسخ قيمة HEX للون \u2068${c.name}\u2069` : `Copy the HEX value for ${c.name}`}
                     className="mk-tap text-start cursor-pointer hover:text-text"
                   >
                     {c.hex.toUpperCase()}
@@ -142,7 +143,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                     type="button"
                     disabled={!rgb}
                     onClick={() => rgb && copyValue("RGB", `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`)}
-                    title={rgb ? (isAr ? `نسخ قيمة RGB للون ${c.name}` : `Copy the RGB value for ${c.name}`) : undefined}
+                    title={rgb ? (isAr ? `نسخ قيمة RGB للون \u2068${c.name}\u2069` : `Copy the RGB value for ${c.name}`) : undefined}
                     className="mk-tap text-start cursor-pointer hover:text-text disabled:cursor-default"
                   >
                     {rgb ? `${rgb.r} · ${rgb.g} · ${rgb.b}` : "—"}
@@ -153,7 +154,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                     onClick={() =>
                       cmyk && copyValue("CMYK", `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`)
                     }
-                    title={cmyk ? (isAr ? `نسخ قيمة CMYK للون ${c.name}` : `Copy the CMYK value for ${c.name}`) : undefined}
+                    title={cmyk ? (isAr ? `نسخ قيمة CMYK للون \u2068${c.name}\u2069` : `Copy the CMYK value for ${c.name}`) : undefined}
                     className="mk-tap text-start cursor-pointer hover:text-text disabled:cursor-default"
                   >
                     {cmyk ? `${cmyk.c} ${cmyk.m} ${cmyk.y} ${cmyk.k}` : "—"}
@@ -225,7 +226,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                   {ws.colors.map((row) => (
                     <tr key={row.id}>
                       <td
-                        className="text-[11px] pe-2 text-end whitespace-nowrap"
+                        className="text-caption pe-2 text-end whitespace-nowrap"
                         style={{ color: "var(--text-muted)" }}
                       >
                         {row.name}
@@ -235,7 +236,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                           return (
                             <td key={col.id} className="text-center">
                               <div
-                                className="w-[64px] h-[34px] rounded-md grid place-items-center text-[10px]"
+                                className="w-[64px] h-[34px] rounded-md grid place-items-center text-caption"
                                 style={{ background: "var(--surface-2)", color: "var(--text-faint)" }}
                               >
                                 —
@@ -258,8 +259,8 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                               style={tone}
                               title={r !== null ? `${r.toFixed(2)}:1` : undefined}
                             >
-                              <span className="text-[11px] font-semibold">{level}</span>
-                              <span className="text-[9px] mt-0.5" style={{ fontFamily: "ui-monospace, Menlo, monospace" }}>
+                              <span className="text-caption font-semibold">{level}</span>
+                              <span className="text-caption mt-0.5" style={{ fontFamily: "ui-monospace, Menlo, monospace" }}>
                                 {r !== null ? r.toFixed(1) : "—"}
                               </span>
                             </div>
@@ -270,7 +271,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                   ))}
                 </tbody>
               </table>
-              <div className="flex items-center gap-4 mt-3 text-[11px]" style={{ color: "var(--text-faint)" }}>
+              <div className="flex items-center gap-4 mt-3 text-caption" style={{ color: "var(--text-faint)" }}>
                 <span>{isAr ? "AAA / AA — صالح لكل النصوص" : "AAA / AA — passes for all text"}</span>
                 <span>{isAr ? "AA18 — للنص الكبير فقط (18 بكسل فأكثر)" : "AA18 — large text (≥18px) only"}</span>
                 <span>{isAr ? "راسب — أقل من 3:1" : "Fail — below 3:1"}</span>

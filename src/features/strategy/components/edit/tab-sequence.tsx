@@ -40,7 +40,7 @@ export function TabSequence({ current, slug, isAr, empty }: TabSequenceProps) {
 
       {next ? (
         <Button variant="secondary" size="sm" href={strategySectionHref(slug, next.key)}>
-          <span className="text-[11px] font-normal text-text-faint">{isAr ? "التالي" : "Next"}</span>
+          <span className="text-caption font-normal text-text-faint">{isAr ? "التالي" : "Next"}</span>
           <span dir="auto" className="bidi-auto">
             {name(next)}
           </span>

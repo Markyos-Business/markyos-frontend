@@ -80,7 +80,7 @@ export function ReviewChip({
   const section = (title: string, rows: Row[], isError: boolean, close: () => void) =>
     rows.length > 0 && (
       <div className="py-1">
-        <div className="px-3.5 pt-2 pb-1 text-[11px] font-medium" style={{ color: isError ? "var(--danger)" : "var(--text-muted)" }}>{title}</div>
+        <div className="px-3.5 pt-2 pb-1 text-caption font-medium" style={{ color: isError ? "var(--danger)" : "var(--text-muted)" }}>{title}</div>
         {rows.map((row) => {
           const f = row.kind === "one" ? row.finding : row.first;
           return (
@@ -110,7 +110,7 @@ export function ReviewChip({
                     <span className="font-normal" style={{ color: "var(--text-faint)" }}> · <bdi>{isAr ? f.arPageName : f.pageName}</bdi></span>
                   )}
                 </span>
-                <span className="block text-[11px] mt-0.5" style={{ color: "var(--text-faint)" }}>
+                <span className="block text-caption mt-0.5" style={{ color: "var(--text-faint)" }}>
                   {row.kind === "group"
                     ? row.group === "en-missing"
                       ? isAr ? "لن يظهر شيء مكانها في الموقع الإنجليزي." : "The English site shows nothing in their place."
@@ -147,7 +147,7 @@ export function ReviewChip({
         <div dir={isAr ? "rtl" : "ltr"} className="flex flex-col max-h-[min(70vh,460px)]">
           <div className="px-3.5 pt-3 pb-2.5 shrink-0" style={{ boxShadow: "inset 0 -1px 0 var(--hairline)" }}>
             <div className="text-[12.5px] font-semibold">{isAr ? "مراجعة قبل النشر" : "Before you publish"}</div>
-            <p className="text-[11px] mt-0.5" style={{ color: "var(--text-faint)" }}>
+            <p className="text-caption mt-0.5" style={{ color: "var(--text-faint)" }}>
               {isAr
                 ? `فُحصت ${plural("ar", pages, { one: "صفحة واحدة", two: "صفحتان", few: "{n} صفحات", many: "{n} صفحة", other: "{n} صفحة" })} و${plural("ar", checked, { zero: "لا أقسام", one: "قسم واحد", two: "قسمان", few: "{n} أقسام", many: "{n} قسمًا", other: "{n} قسم" })}.`
                 : `Checked ${plural("en", pages, { one: "{n} page", other: "{n} pages" })} and ${plural("en", checked, { one: "{n} section", other: "{n} sections" })}.`}

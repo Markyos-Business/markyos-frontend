@@ -18,7 +18,7 @@ export function BrandAvatarArt({ sources }: { sources: { src: string; lightSrc?:
 
 /** A brand's mark at avatar size: its logo, else one letter. */
 function BrandAvatar({ ws, size }: { ws: Workspace; size: "sm" | "md" }) {
-  const logo = brandMarkSources(ws);
+  const logo = brandMarkSources(ws, { symbolOnly: true });
   return (
     <span className={`grid shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-2 text-body font-medium text-text ${size === "md" ? "size-9" : "size-8"}`}>
       {logo ? <BrandAvatarArt sources={logo} /> : brandInitials(ws.name)}

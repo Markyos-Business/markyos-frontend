@@ -6,9 +6,7 @@ import { useApp } from "@/contexts/AppContext";
 import type { TeamRole, Workspace } from "@/types";
 import { AppSidebar, type SidebarItem } from "@/components/ui";
 import { AccountMenu } from "@/features/account";
-import { useHelpPanel } from "@/features/helpcenter";
 import { brandInitials, brandMarkSources } from "@/lib/data/brandSetup";
-import { marketingHref } from "@/lib/marketing";
 import { isLive } from "@/lib/data/publication";
 import { BrandAvatarArt, BrandSwitcher } from "./brand-switcher";
 import { SIDEBAR_RAILS } from "@/lib/sidebarRails";
@@ -70,7 +68,7 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
       id={workspace.id}
       name={workspace.name}
       reviewHref={role === "client" ? publishedGuidelineHref(workspace) : null}
-      logo={brandMarkSources(workspace)}
+      logo={brandMarkSources(workspace, { symbolOnly: true })}
       paid={workspace.billing.plan !== "free"}
       live={isLive(workspace)}
       // The same set the library lists: uploaded files plus the attached logo files.
@@ -96,7 +94,6 @@ type BrandSidebarProps = {
 };
 
 const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id, name, reviewHref, logo, paid, live, assetCount, pendingDrafts }: BrandSidebarProps) {
-  const helpPanel = useHelpPanel();
   const isClient = role === "client";
   const base = `/w/${slug}`;
   const toItem = (item: Item): SidebarItem => ({
@@ -104,7 +101,7 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
     active: pathname === `${base}/${item.path}` || pathname.startsWith(`${base}/${item.path}/`) || (item.key === "discovery" && pathname.startsWith(`${base}/forms`)),
     badge: item.key === "assets" ? assetCount || undefined : item.key === "drafts" ? pendingDrafts || undefined : undefined,
     ...(item.key === "builder" && live && !isClient
-      ? { status: { tone: "success" as const, label: isAr ? "منشور" : "Live" }, external: { href: `/v/${slug}`, label: isAr ? "فتح موقع الدليل" : "Open the guideline site" } }
+      ? { status: { tone: "success" as const, label: isAr ? "منشور" : "Published" }, external: { href: `/v/${slug}`, label: isAr ? "فتح موقع الدليل" : "Open the guideline site" } }
       : {}),
   });
   const sections = groups.map(group => ({ key: group.key, label: isAr ? group.arLabel : group.label, hideHeading: !group.heading,
@@ -120,11 +117,10 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
     subtitle={isClient ? (isAr ? "مراجعة" : "Review") : paid ? (isAr ? "خطة مدفوعة" : "Paid plan") : (isAr ? "خطة مجانية" : "Free plan")}
     switcher={<BrandSwitcher currentId={id} isAr={isAr} />}
     account={(collapsed) => <AccountMenu variant="row" compact={collapsed} isAr={isAr} />}
-    help={{ href: marketingHref("/help", isAr ? "ar" : "en"), label: isAr ? "مركز المساعدة" : "Help centre", onOpen: helpPanel ? () => helpPanel.openHelp() : undefined }}
     footerSlot={isClient && !reviewHref ? <p className="px-space-2 text-caption text-text-muted">{isAr ? "اطلب من مالك العلامة رابط الدليل للمراجعة." : "Ask the brand owner for a guideline review link."}</p> : undefined}
     // Visited now and then, so icons beside the person rather than rows beside the work.
+    // Help and notifications live in the top bar, the one place on every page.
     footerIcons={[
-      ...(API_ENABLED ? [{key:"notifications",label:isAr?"الإشعارات":"Notifications",icon:"bell",href:"/notifications",active:pathname === "/notifications"}] : []),
       toItem({key:"team",label:"Team",arLabel:"الفريق",icon:"users",path:"team"}),
       toItem({key:"settings",label:"Settings",arLabel:"الإعدادات",icon:"cog",path:"settings"}),
     ]} />;

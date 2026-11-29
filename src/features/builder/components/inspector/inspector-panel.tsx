@@ -23,7 +23,7 @@ export function InspectorPanel(b: BuilderPageState) {
       {selected ? (
         <BlockInspector block={selected} ws={ws} isAr={isAr} onChange={b.onUpdateBlock} />
       ) : (
-        <span className="text-[11px] text-text-faint">
+        <span className="text-caption text-text-faint">
           {isAr
             ? "هذا القسم مبني من بيانات الهوية — عدّله من صفحته الخاصة. ما يمكن ضبطه هنا هو شكله على الموقع: الخلفية، الحشو، العرض والحجم."
             : "This section is built from your brand data — edit that on its own page. What you set here is how it looks on the site: its background, padding, width and scale."}

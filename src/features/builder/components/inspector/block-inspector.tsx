@@ -38,7 +38,7 @@ export function BlockInspector({
 
   return (
     <div className="flex flex-col gap-field-stack">
-      <span className="text-[11px] font-medium tracking-[.08em] text-text-faint uppercase">
+      <span className="text-caption font-medium tracking-[.08em] text-text-faint uppercase">
         {isAr ? "إعدادات العنصر" : "Block settings"}
       </span>
 
@@ -48,7 +48,7 @@ export function BlockInspector({
             <InputField size="sm" label={isAr ? "عنوان القسم (إنجليزي)" : "Section title (English)"} value={block.title || ""} onChange={(e) => onChange({ title: e.target.value })} dir="ltr" lang="en" />
             <InputField size="sm" label={isAr ? "عنوان القسم (عربي)" : "Section title (Arabic)"} value={block.arTitle || ""} onChange={(e) => onChange({ arTitle: e.target.value })} dir="rtl" lang="ar" />
           </LangPair>
-          <span className="text-[11px] text-text-faint">
+          <span className="text-caption text-text-faint">
             {isAr
               ? "هذا عرض حي — لا يوجد محتوى لتعديله هنا. غيّر الشعار أو الألوان أو الخطوط أو الأيقونات من صفحاتها الخاصة وسيتحدث هذا القسم تلقائيًا."
               : "This is a live view — there's no content to edit here. Change the logo, colours, typography, or icons from their own pages and this section updates automatically."}
@@ -59,7 +59,7 @@ export function BlockInspector({
       {block.kind === "files" && (
         <>
           <InputField size="sm" label={isAr ? "عنوان القسم (اختياري)" : "Section title (optional)"} value={block.title || ""} onChange={(e) => onChange({ title: e.target.value })} dir="auto" />
-          <span className="text-[11px] text-text-faint">
+          <span className="text-caption text-text-faint">
             {isAr ? "اختر الملفات القابلة للتحميل" : "Pick downloadable files"}
           </span>
           {pickableFiles.length === 0 ? (
@@ -137,7 +137,7 @@ export function BlockInspector({
             placeholder="https://youtube.com/watch?v=..."
           />
           <InputField size="sm" label={isAr ? "العنوان (اختياري)" : "Heading (optional)"} value={block.title || ""} onChange={(e) => onChange({ title: e.target.value })} dir="auto" />
-          <span className="text-[11px] text-text-faint">
+          <span className="text-caption text-text-faint">
             {isAr ? "يدعم روابط YouTube وVimeo." : "Supports YouTube and Vimeo links."}
           </span>
         </>
@@ -232,7 +232,7 @@ export function BlockInspector({
             dir="ltr"
             placeholder="hello@studio.com"
           />
-          <span className="text-[11px] text-text-faint">
+          <span className="text-caption text-text-faint">
             {isAr
               ? "عند الإرسال، يفتح تطبيق البريد لدى الزائر والرسالة جاهزة للإرسال."
               : "On submit, this opens the visitor's email app with the message ready to send."}
@@ -242,7 +242,7 @@ export function BlockInspector({
 
       {block.kind === "spacer" && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-medium text-text-faint">{isAr ? "الحجم" : "Size"}</span>
+          <span className="text-caption font-medium text-text-faint">{isAr ? "الحجم" : "Size"}</span>
           <ChipPicker
             tone="accent"
             options={(["sm", "md", "lg"] as const).map((s) => ({ value: s, label: s.toUpperCase() }))}
@@ -254,7 +254,7 @@ export function BlockInspector({
 
       {block.kind === "embed" && (
         <>
-          <span className="text-[11px] text-warning">
+          <span className="text-caption text-warning">
             {isAr
               ? "يتم عرض هذا الكود كما هو على موقع الدليل. يمكنك لصق كود تضمين حقيقي من Calendly أو Typeform أو Mailchimp أو غيرها."
               : "Rendered as-is on the guideline site. Paste a real embed snippet from Calendly, Typeform, Mailchimp, Google Forms, etc."}
@@ -274,7 +274,7 @@ export function BlockInspector({
 
       {block.kind === "columns" && (
         <>
-          <span className="text-[11px] font-semibold tracking-[.08em] text-text-faint uppercase">
+          <span className="text-caption font-semibold tracking-[.08em] text-text-faint uppercase">
             {isAr ? "عدد الأعمدة" : "Columns"}
           </span>
           <SegmentedControl

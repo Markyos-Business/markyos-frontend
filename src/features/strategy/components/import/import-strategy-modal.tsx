@@ -230,7 +230,7 @@ export function ImportStrategyModal({ ws, onClose }: { ws: Workspace; onClose: (
                       <span
                         key={h}
                         dir="auto"
-                        className="text-[11px] px-2.5 py-1.5 rounded-md"
+                        className="text-caption px-2.5 py-1.5 rounded-md"
                         style={{ background: "var(--surface-2)", color: "var(--text-secondary)" }}
                       >
                         {h}
@@ -354,7 +354,7 @@ export function ImportStrategyModal({ ws, onClose }: { ws: Workspace; onClose: (
 
               {unmatched.length > 0 && (
                 <div className="flex flex-col gap-1.5 pt-1">
-                  <span className="text-[11px]" style={{ color: "var(--text-faint)" }}>
+                  <span className="text-caption" style={{ color: "var(--text-faint)" }}>
                     {isAr
                       ? `${unmatched.length} عنوانًا آخر في الملف لم يُطابق أي حقل:`
                       : `${unmatched.length} other heading${unmatched.length === 1 ? "" : "s"} in the file matched no field:`}

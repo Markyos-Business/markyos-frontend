@@ -62,7 +62,7 @@ export function SectionVisibility({ ws, isAr }: { ws: Workspace; isAr: boolean }
           );
         })}
       </div>
-      <span className="mt-1.5 block px-1 text-[11px] text-text-faint">
+      <span className="mt-1.5 block px-1 text-caption text-text-faint">
         {isAr ? "إخفاء قسم يزيله من الموقع المنشور دون حذف بيانات الهوية." : "Hiding a section removes it from the published site — your brand data stays."}
       </span>
     </details>

@@ -152,7 +152,7 @@ export function DesignInspector({
 
       {view.scope && (
         <div
-          className="flex items-start gap-2 rounded-lg px-2.5 py-2 text-[11px] leading-[1.45] bg-accent-soft text-accent-on-soft"
+          className="flex items-start gap-2 rounded-lg px-2.5 py-2 text-caption leading-[1.45] bg-accent-soft text-accent-on-soft"
           
         >
           <Icon name={view.scope === "rtl" ? "language" : view.scope === "phone" ? "mobile" : "tablet"} size={12} style={{ flexShrink: 0, marginTop: 1 }} />
@@ -267,11 +267,11 @@ export function DesignInspector({
       <Group label={isAr ? "الحجم" : "Size"}>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-ctl-row text-[11px] font-medium" style={{ color: "var(--text-faint)" }}>
+            <span className="flex items-center gap-ctl-row text-caption font-medium" style={{ color: "var(--text-faint)" }}>
               {isAr ? "المقياس" : "Scale"}
               <OverrideDot isAr={isAr} {...overrideProps("scale")} />
             </span>
-            <span className="text-[11px]" style={{ color: resolved.scale ? "var(--accent)" : "var(--text-faint)" }}>
+            <span className="text-caption" style={{ color: resolved.scale ? "var(--accent)" : "var(--text-faint)" }}>
               {resolved.scale ? `${Math.round(scale * 100)}%` : isAr ? "تلقائي" : "Auto"}
             </span>
           </div>
@@ -312,7 +312,7 @@ export function DesignInspector({
           onChange={(background) => setBase({ background })}
         />
         {style?.background && !style.textColor && (
-          <span className="text-[11px] -mt-1" style={{ color: "var(--text-faint)" }}>
+          <span className="text-caption -mt-1" style={{ color: "var(--text-faint)" }}>
             {isAr
               ? "يتبع لون النص الخلفية تلقائيًا. اضبطه أدناه إن أردت لونًا محددًا."
               : "Text in this section follows the background automatically. Set a colour below to override it."}
@@ -324,7 +324,7 @@ export function DesignInspector({
             style={{ background: "color-mix(in srgb, var(--warning) 14%, transparent)" }}
           >
             <Icon name="exclamation-circle" size={13} style={{ color: "var(--warning)", flexShrink: 0, marginTop: 2 }} />
-            <span className="text-[11px] leading-[1.45]" style={{ color: "var(--text-secondary)" }}>
+            <span className="text-caption leading-[1.45]" style={{ color: "var(--text-secondary)" }}>
               {isAr
                 ? `أفضل تباين ممكن على هذه الخلفية هو ${inkWarning.ratio.toFixed(2)}:1 — أقل من 4.5:1. النص هنا سيبقى صعب القراءة مهما كان لونه.`
                 : `The best contrast any ink reaches on this colour is ${inkWarning.ratio.toFixed(
@@ -364,7 +364,7 @@ export function DesignInspector({
             <OverrideDot isAr={isAr} {...overrideProps("hidden")} />
           </span>
         </label>
-        <span className="text-[11px] -mt-1" style={{ color: "var(--text-faint)" }}>
+        <span className="text-caption -mt-1" style={{ color: "var(--text-faint)" }}>
           {view.scope
             ? isAr
               ? "يبقى القسم على العروض الأخرى."
@@ -418,7 +418,7 @@ export function DesignInspector({
 function InertNotice({ isAr }: { isAr: boolean }) {
   return (
     <div
-      className="flex items-start gap-2 rounded-lg px-2.5 py-2 text-[11px] leading-[1.45]"
+      className="flex items-start gap-2 rounded-lg px-2.5 py-2 text-caption leading-[1.45]"
       style={{ background: "var(--surface-1)", color: "var(--text-muted)" }}
       data-inert-notice=""
     >
@@ -477,7 +477,7 @@ function LayoutPicker({
               <span className="flex items-center gap-1.5">
                 <span className="text-[12px] font-semibold">{isAr ? v.arLabel : v.label}</span>
                 {i === 0 && (
-                  <span className="text-[9px] font-semibold" style={{ opacity: 0.7 }}>
+                  <span className="text-caption font-semibold" style={{ opacity: 0.7 }}>
                     {isAr ? "(الافتراضي)" : "(DEFAULT)"}
                   </span>
                 )}
@@ -545,7 +545,7 @@ function OptionsPanel({
             const on = options.formats ?? COLOR_FORMATS;
             return (
               <div key={key} className="flex flex-col gap-1.5">
-                <span className="text-[11px] font-medium" style={{ color: "var(--text-faint)" }}>
+                <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>
                   {isAr ? "صيغ القيم" : "Value formats"}
                 </span>
                 <div className="flex flex-wrap gap-ctl-row">
@@ -572,7 +572,7 @@ function OptionsPanel({
                   })}
                 </div>
                 {on.length === 0 && (
-                  <span className="text-[11px]" style={{ color: "var(--text-faint)" }}>
+                  <span className="text-caption" style={{ color: "var(--text-faint)" }}>
                     {isAr
                       ? "لا قيم — ستظهر المربعات وأسماؤها فقط."
                       : "No values — the section shows swatches and names only."}
@@ -638,7 +638,7 @@ function OptionsPanel({
             const ar = key === "sampleTextAr";
             return (
               <label key={key} className="flex flex-col gap-field-stack-compact">
-                <span className="text-[11px] font-medium" style={{ color: "var(--text-faint)" }}>
+                <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>
                   {ar ? (isAr ? "نص العيّنة (عربي)" : "Sample sentence (Arabic)") : isAr ? "نص العيّنة" : "Sample sentence"}
                 </span>
                 <input
@@ -693,7 +693,7 @@ function OptionsPanel({
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-3 pt-3.5" style={{ boxShadow: "inset 0 1px 0 var(--hairline)" }}>
-      <span className="text-[10px] font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+      <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
         {label}
       </span>
       {children}
@@ -779,7 +779,7 @@ function Choice<T extends string | number>({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-ctl-row text-[11px] font-medium" style={{ color: "var(--text-faint)" }}>
+      <span className="flex items-center gap-ctl-row text-caption font-medium" style={{ color: "var(--text-faint)" }}>
         {label}
         <OverrideDot scopes={scopes} activeScope={activeScope} onReset={onReset} isAr={isAr} />
       </span>
@@ -819,7 +819,7 @@ function PaletteColor({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[11px] font-medium" style={{ color: "var(--text-faint)" }}>{label}</span>
+      <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>{label}</span>
       <div className="flex items-center gap-ctl-row flex-wrap">
         <ToggleButton
           variant="secondary"

@@ -110,7 +110,7 @@ export function Zone({
       <header className="flex items-center gap-ctl-row">
         <Icon name={ZONE_ICON[zone.kind] ?? "th-large"} size={13} style={{ color: "var(--text-faint)" }} />
         <h2 dir="auto" className="bidi-auto text-[13px] font-semibold">{title}</h2>
-        <span className="text-[11px]" style={{ color: "var(--text-faint)" }}>
+        <span className="text-caption" style={{ color: "var(--text-faint)" }}>
           {items.length > 0 ? items.length : ""}
         </span>
 
@@ -132,7 +132,7 @@ export function Zone({
             icon="pen"
             iconSize={16}
             onClick={onRename}
-            label={isAr ? `أعد تسمية ${title}` : `Rename ${title}`}
+            label={isAr ? `أعد تسمية \u2068${title}\u2069` : `Rename ${title}`}
           />
           {/* The tray is not a zone anyone should be able to delete: it is
               where a card goes when its zone is removed, so removing it would
@@ -143,7 +143,7 @@ export function Zone({
               icon="trash"
               iconSize={16}
               onClick={onRemoveZone}
-              label={isAr ? `احذف قسم ${title}` : `Delete the ${title} zone`}
+              label={isAr ? `احذف قسم \u2068${title}\u2069` : `Delete the ${title} zone`}
             />
           )}
         </span>
