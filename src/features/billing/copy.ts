@@ -168,7 +168,7 @@ const enTaken = (name: string | null) =>
     ? `Your free site is ${name}. Unpublish it, or subscribe to publish this one.`
     : "Your free site is live on another brand. Unpublish it, or subscribe to publish this one.";
 const arTaken = (name: string | null) =>
-  name ? `موقعك المجاني هو «${name}». أوقف نشره، أو اشترك لنشر هذه العلامة.` : "موقعك المجاني منشور لعلامة أخرى. أوقف نشره، أو اشترك لنشر هذه العلامة.";
+  name ? `موقعك المجاني هو «\u2068${name}\u2069». أوقف نشره، أو اشترك لنشر هذه العلامة.` : "موقعك المجاني منشور لعلامة أخرى. أوقف نشره، أو اشترك لنشر هذه العلامة.";
 
 const en: Copy = {
   reason: {

@@ -199,12 +199,12 @@ const NewCampaignWizard = ({ t, isAr, storageKey }: { t: Tr; isAr: boolean; stor
                   <FormGrid columns={2}>
                     <FormField
                       name={`reviewers.${index}.name`}
-                      label={`${label}: ${t("name", "الاسم")}`}
+                      label={`\u2068${label}\u2069: ${t("name", "الاسم")}`}
                       render={({ field, id, error }) => <InputField label={t("Name", "الاسم")} id={id} required {...field} value={field.value ?? ""} error={error} />}
                     />
                     <FormField
                       name={`reviewers.${index}.email`}
-                      label={`${label}: ${t("email", "البريد")}`}
+                      label={`\u2068${label}\u2069: ${t("email", "البريد")}`}
                       render={({ field, id, error }) => <EmailField label={t("Email", "البريد")} id={id} required {...field} value={field.value ?? ""} error={error} />}
                     />
                   </FormGrid>

@@ -34,7 +34,7 @@ export function sparkPoints(values: number[], w = 100, h = 32): string {
 export default function Sparkline({ values: inputValues, variant = "line", label, onBrand = false, className }: SparklineProps) {
   const { t } = useDashboardLocale();
   const values = inputValues.map(safeCount);
-  const summary = values.length ? t(`${label}: from ${values[0]} to ${values[values.length - 1]}, peak ${Math.max(...values)}`, `${label}: من ${values[0]} إلى ${values[values.length - 1]}، الأعلى ${Math.max(...values)}`) : t(`${label}: no data`, `${label}: لا توجد بيانات`);
+  const summary = values.length ? t(`${label}: from ${values[0]} to ${values[values.length - 1]}, peak ${Math.max(...values)}`, `\u2068${label}\u2069: من ${values[0]} إلى ${values[values.length - 1]}، الأعلى ${Math.max(...values)}`) : t(`${label}: no data`, `\u2068${label}\u2069: لا توجد بيانات`);
   if (variant === "bars") {
     const max = Math.max(1, ...values);
     return (

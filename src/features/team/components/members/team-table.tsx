@@ -64,7 +64,7 @@ export function TeamTable({ ws, isAr, canGovern, editorsFull, editorsFullNote }:
         label: t("Make owner", "تعيين مالكًا"),
         icon: "key",
         disabled: owner,
-        reason: owner ? (isAr ? `${who} يملك ${ws.name} بالفعل` : `${who} already owns ${ws.name}`) : undefined,
+        reason: owner ? (isAr ? `\u2068${who}\u2069 يملك ${ws.name} بالفعل` : `${who} already owns ${ws.name}`) : undefined,
         onSelect: () => void transfer(m),
       },
       {

@@ -452,7 +452,7 @@ export function ColorGrid({ ws, isAr, opts = {} }: { ws: Workspace; isAr: boolea
   async function copy(label: string, value: string) {
     try {
       await navigator.clipboard.writeText(value);
-      showToast(isAr ? `تم نسخ ${label}` : `Copied ${label} — ${value}`, "success");
+      showToast(isAr ? `تم نسخ \u2068${label}\u2069` : `Copied ${label} — ${value}`, "success");
     } catch {
       // Clipboard blocked (insecure context, or permission denied). The value
       // is on screen and selectable, so this is a convenience that failed,

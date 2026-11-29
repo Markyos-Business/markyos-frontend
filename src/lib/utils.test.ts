@@ -88,11 +88,11 @@ describe("formatRelative", () => {
   it("writes Arabic out in full, with the dual and plurals", () => {
     const ar = (ms: number) => formatRelative(now - ms, now, "ar");
     expect(ar(1 * MIN)).toBe("قبل دقيقة");
-    expect(ar(5 * MIN)).toBe("قبل 5 دقائق");
+    expect(ar(5 * MIN)).toBe("قبل 5\u00A0دقائق");
     expect(ar(2 * HOUR)).toBe("قبل ساعتين");
     expect(ar(1 * DAY)).toBe("قبل يوم");
     expect(ar(2 * DAY)).toBe("قبل يومين");
-    expect(ar(3 * DAY)).toBe("قبل 3 أيام");
+    expect(ar(3 * DAY)).toBe("قبل 3\u00A0أيام");
     expect(ar(14 * DAY)).toBe("قبل أسبوعين");
     expect(ar(400 * DAY)).toBe("قبل سنة");
   });

@@ -544,6 +544,8 @@ Chart series order is primary `#0099FF`, then green `#00DE68`, yellow `#FFBB00`,
 - **Empty and error states** are one sentence with no apology: `No topics match "rights".` Empty states use type and an icon, with no illustration.
 - **Numbers:** relative time is `10m`, `1hr`, `2d`. Dates are `12 Sep` and `31 Dec 2026`, never US order. Currency looks like `SAR 84,500`. Show locales in full (`ar-SA`, `en-US`), never as flags.
 - **Bilingual:** every user-facing string exists in `en` and `ar`. Arabic is written natively, not transliterated, and may be shorter.
+- **Product name (decided 2026-11-29):** the logo, the browser tab title and the email sender are always the wordmark "Markyos". Inside a sentence the name is written in the sentence's language: "Markyos" in English, «ماركيوس» in Arabic. System labels (scopes, statuses, defaults) are translated at display, never stored as English text.
+- **Publish states (decided 2026-11-29):** a brand or page is "Draft" / «مسودة» until published, then "Published" / «منشور». A brand with a published guideline link carries "Shared" / «مشاركة». Don't use "Live", "Unpublished" or "Not published" as a state name.
 - Use realistic MENA sample data: Riyadh, Dubai, Cairo, SAR, and names like Nour Haddad and Omar Aziz. Never use lorem ipsum.
 
 ---

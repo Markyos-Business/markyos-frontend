@@ -1613,7 +1613,7 @@ function FrameBase({
           <button /* button-audit-ignore: zone header control on the canvas, scales with the board zoom */
             type="button"
             onClick={() => onRename(zone)}
-            aria-label={isAr ? `أعد تسمية ${title}` : `Rename ${title}`}
+            aria-label={isAr ? `أعد تسمية \u2068${title}\u2069` : `Rename ${title}`}
             className="mk-icon-btn cursor-pointer"
           >
             <Icon name="pen" size={10} style={{ color: "var(--text-faint)" }} />
@@ -1622,7 +1622,7 @@ function FrameBase({
             <button /* button-audit-ignore: zone header control on the canvas, scales with the board zoom */
               type="button"
               onClick={() => onRemove(zone)}
-              aria-label={isAr ? `احذف قسم ${title}` : `Delete the ${title} zone`}
+              aria-label={isAr ? `احذف قسم \u2068${title}\u2069` : `Delete the ${title} zone`}
               className="mk-icon-btn mk-danger-hover cursor-pointer"
             >
               <Icon name="trash" size={10} style={{ color: "var(--text-faint)" }} />
@@ -1699,7 +1699,7 @@ function FrameBase({
 
       <span
         role="button"
-        aria-label={isAr ? `غيّر حجم ${title}` : `Resize ${title}`}
+        aria-label={isAr ? `غيّر حجم \u2068${title}\u2069` : `Resize ${title}`}
         title={isAr ? "غيّر الحجم" : "Resize"}
         onPointerDown={(e) => onSize(zone, e, box)}
         className="absolute"
@@ -1970,7 +1970,7 @@ function CardOnCanvasBase({
       {inert && (
         <span
           role="button"
-          aria-label={isAr ? `اسحب ${label}` : `Drag ${label}`}
+          aria-label={isAr ? `اسحب \u2068${label}\u2069` : `Drag ${label}`}
           title={isAr ? "اسحب للنقل" : "Drag to move"}
           onPointerDown={(e) => onGrab(item, e, box)}
           className="absolute top-1 h-6 w-6 grid place-items-center rounded-md opacity-0 group-hover:opacity-100 focus:opacity-100"
@@ -1991,8 +1991,8 @@ function CardOnCanvasBase({
           aria-pressed={mine}
           aria-label={
             mine
-              ? isAr ? `أزل اختيارك لـ ${label}` : `Remove your pick from ${label}`
-              : isAr ? `اختر ${label}` : `Pick ${label}`
+              ? isAr ? `أزل اختيارك لـ \u2068${label}\u2069` : `Remove your pick from ${label}`
+              : isAr ? `اختر \u2068${label}\u2069` : `Pick ${label}`
           }
           title={item.votes.length > 0 ? item.votes.join(", ") : isAr ? "لم يخترها أحد بعد" : "Nobody has picked this yet"}
           className="mk-tap h-6 px-2 rounded-md text-[10.5px] font-semibold cursor-pointer flex items-center gap-ctl-icon"
@@ -2007,7 +2007,7 @@ function CardOnCanvasBase({
         <button /* ctl-audit-ignore: canvas content, scaled with the board's zoom */ /* button-audit-ignore: hover overlay on a canvas card, scales with the board zoom */
           type="button"
           onClick={() => onRemove(item.id)}
-          aria-label={isAr ? `احذف ${label} من اللوح` : `Take ${label} off the board`}
+          aria-label={isAr ? `احذف \u2068${label}\u2069 من اللوح` : `Take ${label} off the board`}
           title={isAr ? "حذف — يمكن التراجع" : "Delete — you can undo this"}
           // Named for the sweeps, which delete a specific card in both
           // languages and cannot select it by a label that changes with them.
@@ -2036,7 +2036,7 @@ function CardOnCanvasBase({
       */}
       <span
         role="button"
-        aria-label={isAr ? `اربط ${label} ببطاقة أخرى` : `Connect ${label} to another card`}
+        aria-label={isAr ? `اربط \u2068${label}\u2069 ببطاقة أخرى` : `Connect ${label} to another card`}
         title={isAr ? "اسحب إلى بطاقة أخرى للربط" : "Drag to another card to connect"}
         onPointerDown={(e) => onConnectStart(item.id, e, box)}
         className="absolute grid place-items-center opacity-0 group-hover:opacity-100 focus:opacity-100"
@@ -2058,7 +2058,7 @@ function CardOnCanvasBase({
 
       <span
         role="button"
-        aria-label={isAr ? `غيّر حجم ${label}` : `Resize ${label}`}
+        aria-label={isAr ? `غيّر حجم \u2068${label}\u2069` : `Resize ${label}`}
         title={isAr ? "غيّر الحجم" : "Resize"}
         onPointerDown={(e) => onSize(item.id, e, box)}
         className="absolute opacity-0 group-hover:opacity-100 focus:opacity-100"

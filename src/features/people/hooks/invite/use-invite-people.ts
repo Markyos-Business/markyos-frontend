@@ -42,7 +42,8 @@ export function useInvitePeople(owned: Workspace[]) {
 
   function start(workspaceIds: string[] = []) {
     reset();
-    setBrands(workspaceIds);
+    // With one brand there is nothing to choose: tick it.
+    setBrands(workspaceIds.length ? workspaceIds : owned.length === 1 ? [owned[0].id] : []);
     setOpen(true);
   }
 

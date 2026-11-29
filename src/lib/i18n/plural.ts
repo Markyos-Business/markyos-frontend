@@ -7,7 +7,9 @@ import { formatNumber } from "./format";
  * and a `count === 1 ? … : …` ternary can't express those. A missing form
  * falls back to `other`.
  *
- * `{n}` in a form is replaced by the count, formatted for the language.
+ * `{n}` in a form is replaced by the count, formatted for the language. The
+ * space between the count and its word is non-breaking, so "25 min" or
+ * «33 سؤالًا» never splits across lines.
  */
 type PluralForms = {
   zero?: string;
@@ -31,8 +33,12 @@ const rulesFor = (lang: Lang) => (rules[lang] ??= new Intl.PluralRules(lang));
 const plural = (lang: Lang, count: number, forms: PluralForms): string => {
   const form = count === 0 && forms.zero !== undefined ? "zero" : rulesFor(lang).select(count);
   const text = forms[form as keyof PluralForms] ?? forms.other;
-  return text.replaceAll("{n}", formatNumber(count, lang));
+  return text.replaceAll("{n} ", "{n}\u00A0").replaceAll("{n}", formatNumber(count, lang));
 };
 
-export { plural };
+/** A number and its unit, held together on one line: `withUnit(25, "min")` → "25 min" with a non-breaking space. */
+const withUnit = (value: number | string, unit: string, lang?: Lang): string =>
+  `${typeof value === "number" && lang ? formatNumber(value, lang) : value}\u00A0${unit}`;
+
+export { plural, withUnit };
 export type { PluralForms };

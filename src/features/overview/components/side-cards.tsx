@@ -57,7 +57,8 @@ export function LinksCard({ links, copy, isAr }: { links: SharedLink[]; copy: Ov
     <DashboardCard title={copy.side.links} as="h2">
       <ul className="flex flex-col">
         {links.map((link) => {
-          const name = link.label || copy.side.linkScope[link.scope];
+          // A department link keeps its department's name; the whole strategy is named in the reader's language (older links stored "Full strategy" in English).
+          const name = link.scope === "department" ? link.label || copy.side.linkScope.department : copy.side.linkScope[link.scope];
           return (
             <li key={link.id} className="flex min-h-ctl-lg items-center gap-space-4 shadow-rule-t first:shadow-none">
               <div className="flex min-w-0 flex-1 flex-col">

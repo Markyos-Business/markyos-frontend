@@ -49,7 +49,7 @@ async function open(page: Page, brand: Brand) {
 const primaries = (page: Page) => page.locator('main .mk-btn[data-variant="primary"]:visible');
 
 for (const lang of ["en", "ar"] as const) {
-  const t = (en: string, ar: string) => (lang === "en" ? en : ar);
+  const t = <T,>(en: T, ar: T): T => (lang === "en" ? en : ar);
 
   test(`studio project overview renders from stored data (${lang})`, async ({ page }) => {
     const studio = await newStudio();
@@ -73,7 +73,7 @@ for (const lang of ["en", "ar"] as const) {
     // Needs your attention: the two drafts, then the answered form.
     const attention = page.getByRole("heading", { name: t("Needs your attention", "بانتظارك") }).locator("xpath=ancestor::section[1]");
     await expect(attention.getByRole("link").first()).toContainText(t("2 drafts waiting for review", "مسودتان بانتظار المراجعة"));
-    await expect(attention).toContainText(t("“Wadi Rum Coffee rebrand” was answered", "تمت الإجابة على «Wadi Rum Coffee rebrand»"));
+    await expect(attention).toContainText(t(/“Wadi Rum Coffee rebrand” was answered/, /تمت الإجابة على «\u2068?Wadi Rum Coffee rebrand\u2069?»/));
     // The brand so far: real positioning in both languages, an empty slot says where it comes from.
     await expect(page.getByText("The coffee of Wadi Rum, for people who travel slowly.")).toBeVisible();
     await expect(page.getByText("قهوة وادي رم، لمن يسافر على مهل.")).toBeVisible();
@@ -99,7 +99,7 @@ for (const lang of ["en", "ar"] as const) {
     await expect(page.getByRole("link", { name: new RegExp(t("Ask the brand", "اسأل العلامة")) })).toHaveCount(0);
     await expect(page.getByRole("heading", { name: t("Brand at a glance", "العلامة بلمحة") })).toBeVisible();
     await expect(page.locator("bdi", { hasText: "#C2A878" })).toBeVisible();
-    await expect(page.getByText(t("Not published", "غير منشور"))).toBeVisible();
+    await expect(page.getByText(t("Draft", "مسودة"), { exact: true }).first()).toBeVisible();
     await expect(primaries(page)).toHaveCount(1);
     await expect(page.getByRole("navigation", { name: t("Project path", "مسار المشروع") })).toHaveCount(0);
     if (lang === "ar") await expect(page.locator("main")).not.toContainText(/عميل|استوديو|وكالة/);

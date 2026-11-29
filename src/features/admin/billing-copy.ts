@@ -477,7 +477,7 @@ const ar: Copy = {
     sync: "مزامنة من PayPal",
     comp: "إهداء خطة",
     endComp: "إنهاء الخطة المُهداة",
-    rowActions: (name) => `إجراءات ${name}`,
+    rowActions: (name) => `إجراءات \u2068${name}\u2069`,
   },
   empty: {
     noneTitle: "لا توجد عمليات دفع بعد",

@@ -29,7 +29,7 @@ export default function NotFound() {
           description={isAr ? "قد يكون الرابط قديمًا أو فيه خطأ." : "The link may be old or mistyped."}
           action={
             <Button variant="primary" href={home} icon={<Icon name="arrow-left" size={18} />}>
-              {account ? (isAr ? "العودة إلى Markyos" : "Back to Markyos") : isAr ? "تسجيل الدخول" : "Sign in"}
+              {account ? (isAr ? "العودة إلى ماركيوس" : "Back to Markyos") : isAr ? "تسجيل الدخول" : "Sign in"}
             </Button>
           }
         />

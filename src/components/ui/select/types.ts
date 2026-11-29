@@ -32,7 +32,7 @@ export const selectLabelsAr: SelectLabels = {
   placeholder: "اختر خيارًا", search: "ابحث في الخيارات", noOptions: "لا توجد خيارات متاحة.",
   noResults: "لا توجد خيارات تطابق بحثك.", loading: "جارٍ تحميل الخيارات…", loadError: "تعذّر تحميل الخيارات.",
   retry: "إعادة المحاولة", success: "حُفظ الاختيار.", maxReached: n => `يمكنك اختيار ${n} خيارات كحد أقصى.`,
-  create: q => `إنشاء «${q}»`, remove: label => `إزالة ${label}`, overflow: n => `+${n}`,
+  create: q => `إنشاء «${q}»`, remove: label => `إزالة \u2068${label}\u2069`, overflow: n => `+${n}`,
   selected: n => `${n} مختارة`,
 };
 export type SelectCommonProps = {

@@ -11,9 +11,9 @@ describe("errorText", () => {
     expect(errorText(new ApiError("stale", 409), "en")).toContain("Reload");
   });
   it("localizes rate limits with the right plural", () => {
-    expect(errorText(new ApiError("x", 429, {}, null, null, 1), "en")).toBe("Too many attempts. Try again in 1 second.");
+    expect(errorText(new ApiError("x", 429, {}, null, null, 1), "en")).toBe("Too many attempts. Try again in 1\u00A0second.");
     expect(errorText(new ApiError("x", 429, {}, null, null, 2), "ar")).toBe("محاولات كثيرة. حاول مرة أخرى بعد ثانيتين.");
-    expect(errorText(new ApiError("x", 429, {}, null, null, 300), "en")).toBe("Too many attempts. Try again in 5 minutes.");
+    expect(errorText(new ApiError("x", 429, {}, null, null, 300), "en")).toBe("Too many attempts. Try again in 5\u00A0minutes.");
     expect(errorText(new ApiError("x", 429), "en")).toBe("Too many attempts. Try again shortly.");
   });
   it("shows a validation message only in the language it was written in", () => {

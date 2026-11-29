@@ -28,6 +28,6 @@ describe("describeActivity", () => {
 
   it("speaks Arabic", () => {
     const item = describeActivity({ id: "3", kind: "deactivated", at: "2026-10-29T11:00:00Z", detail: { by: "نور" } }, USERS_COPY.ar, "ar", now);
-    expect(item).toMatchObject({ title: "تم التعطيل", meta: "بواسطة نور", time: "1س" });
+    expect(item).toMatchObject({ title: "تم التعطيل", meta: "بواسطة \u2068نور\u2069", time: "1س" });
   });
 });

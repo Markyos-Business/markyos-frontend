@@ -30,7 +30,7 @@ const AuthExample = ({ t, isAr }: { t: Tr; isAr: boolean }) => {
           step === "login"
             ? t("Welcome back to Markyos.", "مرحبًا بعودتك إلى ماركيوس.")
             : step === "code"
-              ? t(`We sent a 6-digit code to ${email}. Try 123456.`, `أرسلنا رمزًا من 6 أرقام إلى ${email}. جرّب 123456.`)
+              ? t(`We sent a 6-digit code to ${email}. Try 123456.`, `أرسلنا رمزًا من 6 أرقام إلى \u2068${email}\u2069. جرّب 123456.`)
               : t("Taking you to your brands…", "ننقلك إلى علاماتك…")
         }
         footer={step === "login" ? <span>{t("New to Markyos? Create an account", "جديد على ماركيوس؟ أنشئ حسابًا")}</span> : null}

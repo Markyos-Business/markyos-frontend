@@ -125,7 +125,7 @@ export function ColorChips({ ws, isAr, opts = {} }: { ws: Workspace; isAr: boole
             <div
               className="h-[64px]"
               style={{ background: c.hex, boxShadow: swatchEdge(c.hex, plate), borderRadius: "var(--g-radius-md)" }}
-              title={c.isPrimary ? (isAr ? `${c.name} — أساسي` : `${c.name} — primary`) : c.name}
+              title={c.isPrimary ? (isAr ? `\u2068${c.name}\u2069 — أساسي` : `${c.name} — primary`) : c.name}
             />
             <div className="flex flex-col">
               {opts.showNames !== false && (
