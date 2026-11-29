@@ -43,7 +43,8 @@ test.describe("discovery forms", () => {
 
     // A reload picks up where the client left off.
     await page.reload();
-    await page.getByRole("button", { name: "ابدأ" }).click();
+    await expect(page.getByText(/^أجبت عن \d+ من \d+$/)).toBeVisible();
+    await page.getByRole("button", { name: "تابع" }).click();
     await expect(page.locator("textarea, input[type=text]").first()).toHaveValue(words);
 
     for (let i = 0; i < 20; i++) {
