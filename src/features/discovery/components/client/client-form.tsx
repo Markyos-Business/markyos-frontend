@@ -1,7 +1,7 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
-import { Icon, usePublicPageLocale } from "@/components/ui";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Icon, LangToggle, usePublicPageLocale } from "@/components/ui";
 import type { Lang } from "@/types";
 import { AnswerError, isEmptyAnswer, textIn, validateAnswer } from "../../utils/question-types";
 import { formPalette, paletteVars } from "../../utils/theme";
@@ -10,6 +10,15 @@ import { formatDay } from "../../utils/format";
 import { evaluateVisibility } from "../../utils/visibility";
 import type { AnswerValue, PublicForm, PublicQuestion, UploadedFile } from "../../types";
 import { CLIENT_INPUTS } from "./type-inputs";
+
+// The kit's tokens LangToggle paints with, pointed at the form's own colours.
+const FORM_TOGGLE_VARS = {
+  "--ink-soft": "var(--f-raised)",
+  "--hairline-strong": "var(--f-line)",
+  "--surface-0": "var(--f-surface)",
+  "--accent-text": "var(--f-accent-text)",
+  "--text-secondary": "var(--f-muted)",
+} as CSSProperties;
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -163,23 +172,10 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
             </span>
           )}
           {form.languages.length > 1 && (
-            <div role="radiogroup" aria-label={isAr ? "اللغة" : "Language"} className="flex rounded-full bg-[var(--f-raised)] p-1 shadow-[inset_0_0_0_1px_var(--f-line)]">
-              {(["en", "ar"] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  role="radio"
-                  aria-checked={lang === l}
-                  lang={l}
-                  onClick={() => onLang(l)}
-                  className={`grid h-8 min-w-10 place-items-center rounded-full px-space-4 text-caption font-medium ${
-                    lang === l ? "bg-[var(--f-surface)] text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)]" : "text-[var(--f-muted)]"
-                  }`}
-                >
-                  {l === "en" ? "EN" : "ع"}
-                </button>
-              ))}
-            </div>
+            // The kit's switch, on the form's palette rather than the app's.
+            <span style={FORM_TOGGLE_VARS} className="contents">
+              <LangToggle value={lang} onChange={onLang} label={isAr ? "اللغة" : "Language"} scope="form" />
+            </span>
           )}
         </div>
       </header>
