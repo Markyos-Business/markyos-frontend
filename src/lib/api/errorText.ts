@@ -50,6 +50,37 @@ const tooManyAttempts = (seconds: number | null, lang: Lang): string => {
   return `Too many attempts. Try again in ${wait}.`;
 };
 
+/** The server's monthly AI allowance (apps/ai/limits.py), sent with 402 `limit_reached`. */
+type Allowance = { onPlan: boolean; limit: number | null; renewsOn: string };
+
+/**
+ * An AI tool at its monthly limit (pricing v5.1), or not on the brand's plan,
+ * said the same way on every AI screen. Null when the error isn't that.
+ */
+const limitText = (err: unknown, lang: Lang): string | null => {
+  if (!(err instanceof ApiError) || err.status !== 402) return null;
+  const data = err.data as { code?: string; quote?: { allowance?: Allowance | null } } | null;
+  if (data?.code !== "limit_reached") return null;
+  const allowance = data.quote?.allowance;
+  // A limit of 0 is the plan saying no, not a month used up.
+  if (!allowance || !allowance.onPlan || allowance.limit === 0) {
+    return lang === "ar" ? "هذه الأداة ليست ضمن خطة هذه العلامة." : "This AI tool isn't on this brand's plan.";
+  }
+  // "1 Dec 2026", as the kit's formatDayMonth writes it (lib can't import the kit).
+  const parts = new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-US", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).formatToParts(new Date(`${allowance.renewsOn}T00:00:00Z`));
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  const renews = [part("day"), part("month"), part("year")].join(" ");
+  const n = allowance.limit ?? 0;
+  return lang === "ar"
+    ? `استخدمت حدّ هذا الشهر (${plural("ar", n, { zero: "لا استخدامات", one: "استخدام واحد", two: "استخدامان", few: "{n} استخدامات", many: "{n} استخدامًا", other: "{n} استخدام" })}). يتجدد في ${renews}.`
+    : `You've used this month's ${plural("en", n, { one: "{n} use", other: "{n} uses" })}. They renew on ${renews}.`;
+};
+
 /**
  * @param fallback What to say when the server's own words can't be used:
  *   the action-specific line ("Couldn't save the brand.") beats the generic one.
@@ -62,6 +93,8 @@ const errorText = (err: unknown, lang: Lang, fallback?: Copy): string => {
     const message = err instanceof Error ? err.message : "";
     return message && isWrittenIn(message, lang) && fallback === undefined ? message : pick(otherwise);
   }
+  const limit = limitText(err, lang);
+  if (limit) return limit;
   switch (true) {
     case err.status === 0: return pick(COPY.offline);
     case err.status === 429: return tooManyAttempts(err.retryAfterSeconds, lang);
@@ -86,4 +119,4 @@ const fieldErrors = (err: unknown, lang: Lang): Record<string, string> => {
   return Object.fromEntries(Object.entries(err.fields).filter(([, message]) => isWrittenIn(message, lang)));
 };
 
-export { errorText, fieldErrors, isWrittenIn };
+export { errorText, fieldErrors, isWrittenIn, limitText };

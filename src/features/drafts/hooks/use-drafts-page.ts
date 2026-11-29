@@ -1,11 +1,14 @@
 "use client";
 
-import { useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useUrlTab } from "@/hooks/useUrlTab";
 import { useAppActions } from "@/contexts/AppContext";
 import { useBrandPage } from "@/contexts/pageGuards";
 import { useDialog, useToast } from "@/components/ui";
-import type { Draft } from "@/types";
+import { API_ENABLED } from "@/lib/api/client";
+import { errorText } from "@/lib/api/errorText";
+import type { Draft, StrategyTextField } from "@/types";
+import { decideAiDraft, listAiDrafts } from "../api/drafts.api";
 import { AR_FIELD_LABEL, FIELD_LABEL, PAGE_SECTION } from "../constants";
 
 const DRAFTS_TABS = ["pending", "decided"] as const;
@@ -23,22 +26,39 @@ export function targetLabel(d: Draft, isAr = false) {
  * into the brand, and this is where a person decides. Keeping it in one place
  * is the point: a reviewer should not have to visit eight tabs to find out what
  * is waiting, and a producer should not get to choose whether it is reviewed.
+ *
+ * Two stores feed it: the brand document's own drafts, and the Brand Brain's
+ * (AI runs on the server write there, outside the document). Both are shown
+ * together, newest first; deciding an AI draft records the decision on the
+ * server, and accepting one then writes it into the brand like any other.
  */
 export function useDraftsPage(slug: string) {
-  const { acceptDraft, rejectDraft } = useAppActions();
+  const { acceptDraft, rejectDraft, setStrategyText } = useAppActions();
   const { showToast } = useToast();
   const { confirm } = useDialog();
   const page = useBrandPage(slug);
   const ws = page?.workspace;
   const [tab, setTab] = useUrlTab(DRAFTS_TABS, "pending");
+  const [aiDrafts, setAiDrafts] = useState<Draft[]>([]);
+  const brandId = ws?.id;
 
+  const loadAi = useCallback(() => {
+    if (!API_ENABLED || !brandId) return;
+    listAiDrafts(brandId)
+      .then(setAiDrafts)
+      // The document's drafts still show; the AI ones come back on the next visit.
+      .catch(() => setAiDrafts([]));
+  }, [brandId]);
+  useEffect(loadAi, [loadAi]);
+
+  const aiIds = useMemo(() => new Set(aiDrafts.map((d) => d.id)), [aiDrafts]);
   const { pending, decided } = useMemo(() => {
-    const all = ws?.drafts ?? [];
+    const all = [...(ws?.drafts ?? []), ...aiDrafts].sort((a, b) => b.createdAt - a.createdAt);
     return {
       pending: all.filter((d) => d.status === "pending"),
       decided: all.filter((d) => d.status !== "pending"),
     };
-  }, [ws?.drafts]);
+  }, [ws?.drafts, aiDrafts]);
 
   if (!page || !ws) return null;
 
@@ -66,8 +86,35 @@ export function useDraftsPage(slug: string) {
       });
       if (!ok) return;
     }
-    acceptDraft(ws!.id, d.id);
+    if (aiIds.has(d.id)) {
+      const decided = await decideOnServer(d, "accepted");
+      if (!decided) return;
+      // The server recorded it; the brand document takes the value here.
+      if (d.targetType === "strategyField") {
+        const ar = d.targetRef.endsWith("Ar");
+        const field = (ar ? d.targetRef.slice(0, -2) : d.targetRef) as StrategyTextField;
+        setStrategyText(ws!.id, field, d.content, ar ? "ar" : "en");
+      }
+    } else {
+      acceptDraft(ws!.id, d.id);
+    }
     showToast(page!.isAr ? `قُبلت في ${targetLabel(d, true)}.` : `Accepted into ${targetLabel(d)}.`, "success");
+  }
+
+  /** Records an AI draft's decision on the server and refreshes the list. */
+  async function decideOnServer(d: Draft, decision: "accepted" | "rejected") {
+    try {
+      await decideAiDraft(ws!.id, d.id, decision);
+      loadAi();
+      return true;
+    } catch (err) {
+      loadAi();
+      showToast(
+        errorText(err, page!.isAr ? "ar" : "en", { en: "That decision wasn't saved.", ar: "لم يُحفظ هذا القرار." }),
+        "danger"
+      );
+      return false;
+    }
   }
 
   // Rejecting is destructive (the draft leaves the queue), so it asks first like every Reject.
@@ -80,7 +127,11 @@ export function useDraftsPage(slug: string) {
       isAr: page!.isAr,
     });
     if (!ok) return;
-    rejectDraft(ws!.id, d.id);
+    if (aiIds.has(d.id)) {
+      if (!(await decideOnServer(d, "rejected"))) return;
+    } else {
+      rejectDraft(ws!.id, d.id);
+    }
     showToast(page!.isAr ? "رُفضت، وحُفظت مع مبرراتها." : "Rejected — kept with its reasoning.");
   }
 
