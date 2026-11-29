@@ -12,7 +12,7 @@ export const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://app.markyos.
 
 // The tagline, which sits beside the logo everywhere (approved brand lines).
 const DESCRIPTION = "At home in both languages.";
-const IMAGE = { url: "/brand/markyos-og.png", width: 1200, height: 630, alt: "Markyos" };
+const IMAGE = { url: "/brand/markyos-share.jpg", width: 1200, height: 630, alt: "Markyos" };
 
 /**
  * Markyos's own pages: the Markyos image and name. No og:title and no og:url:
