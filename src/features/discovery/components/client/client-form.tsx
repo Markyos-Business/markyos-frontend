@@ -15,7 +15,7 @@ import { CLIENT_INPUTS } from "./type-inputs";
 const FORM_TOGGLE_VARS = {
   "--ink-soft": "var(--f-raised)",
   "--hairline-strong": "var(--f-line)",
-  "--surface-0": "var(--f-surface)",
+  "--segment-on": "var(--f-segment-on)",
   "--accent-text": "var(--f-accent-text)",
   "--text-secondary": "var(--f-muted)",
 } as CSSProperties;
