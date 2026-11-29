@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
 import { EditableField, Section, richIsEmpty } from "@/components/ui";
-import { MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
+import { FieldLangStatus, MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
 import { strategyText, textKey } from "@/features/guideline-site";
 import { Lang, Workspace } from "@/types";
 
@@ -20,6 +20,7 @@ export function VisionMissionTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
 
   return (
     <Section title={isAr ? "الرؤية والرسالة" : "Vision & mission"} icon="bullseye">
+      <FieldLangStatus en={strategyText(ws.strategy, "vision", "en", false)} ar={strategyText(ws.strategy, "vision", "ar", false)} isAr={uiLang(ws) === "ar"} />
       {flagged("vision") && <MachineDraftFlag isAr={uiLang(ws) === "ar"} />}
       <EditableField
         label={isAr ? "الرؤية" : "Vision"}
@@ -44,6 +45,7 @@ export function VisionMissionTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
       />
       {lang === "ar" && <OtherCopyHint text={strategyText(ws.strategy, "vision", "en", false)} />}
 
+      <FieldLangStatus en={strategyText(ws.strategy, "mission", "en", false)} ar={strategyText(ws.strategy, "mission", "ar", false)} isAr={uiLang(ws) === "ar"} />
       {flagged("mission") && <MachineDraftFlag isAr={uiLang(ws) === "ar"} />}
       <EditableField
         label={isAr ? "الرسالة" : "Mission"}

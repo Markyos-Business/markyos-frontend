@@ -81,7 +81,7 @@ export function ClearspacePanel({
           className="w-full accent-[var(--accent)]"
         />
         <div
-          className="flex justify-between mt-2 text-[11px]"
+          className="flex justify-between mt-2 text-caption"
           style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}
         >
           <span>0.25×</span>
@@ -122,7 +122,7 @@ export function ClearspacePanel({
             {minPrintMm} mm
           </span>
         </div>
-        <div className="flex items-center gap-2 text-[11px]" style={{ color: "var(--text-faint)" }}>
+        <div className="flex items-center gap-2 text-caption" style={{ color: "var(--text-faint)" }}>
           <Icon name="info-circle" size={15} />
           {isAr ? "تحت هذا الحجم تنغلق الفراغات داخل الرمز." : "Below this the counter in the mark closes up."}
         </div>
@@ -136,7 +136,7 @@ export function ClearspacePanel({
             <div key={k} className="flex items-center gap-2.5">
               <Icon name="file-code" size={18} style={{ color: "var(--text-muted)" }} />
               <span className="flex-1 min-w-0 text-[12px] truncate">{s.fileName}</span>
-              <span className="text-[11px]" style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}>
+              <span className="text-caption" style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}>
                 {s.fileSizeKB ? formatBytes(s.fileSizeKB) : ""}
               </span>
             </div>

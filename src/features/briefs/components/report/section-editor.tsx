@@ -56,7 +56,7 @@ function Field({ name, value, path, isAr, set }: FieldProps) {
           objects ? (
             <div key={i} className="flex flex-col gap-field-stack-compact rounded-widget bg-surface-2 p-space-6">
               <div className="flex justify-end">
-                <IconButton icon="times" iconSize={16} label={t(`Remove ${label} ${i + 1}`, `حذف ${label} ${i + 1}`)} onClick={() => set(path, value.filter((_, j) => j !== i))} />
+                <IconButton icon="times" iconSize={16} label={t(`Remove ${label} ${i + 1}`, `حذف \u2068${label}\u2069 ${i + 1}`)} onClick={() => set(path, value.filter((_, j) => j !== i))} />
               </div>
               <Group value={item} path={[...path, i]} isAr={isAr} set={set} />
             </div>
@@ -65,7 +65,7 @@ function Field({ name, value, path, isAr, set }: FieldProps) {
               <div className="flex-1">
                 <InputField label={`${label} ${i + 1}`} dir="auto" value={String(item ?? "")} onChange={(e) => set([...path, i], e.target.value)} />
               </div>
-              <IconButton icon="times" iconSize={16} label={t(`Remove ${label} ${i + 1}`, `حذف ${label} ${i + 1}`)} onClick={() => set(path, value.filter((_, j) => j !== i))} />
+              <IconButton icon="times" iconSize={16} label={t(`Remove ${label} ${i + 1}`, `حذف \u2068${label}\u2069 ${i + 1}`)} onClick={() => set(path, value.filter((_, j) => j !== i))} />
             </div>
           )
         )}
@@ -78,7 +78,7 @@ function Field({ name, value, path, isAr, set }: FieldProps) {
             icon={<Icon name="plus" size={16} />}
             onClick={() => set(path, [...value, value.length ? blankLike(value[0]) : ""])}
           >
-            {t(`Add to ${label}`, `إضافة إلى ${label}`)}
+            {t(`Add to ${label}`, `إضافة إلى \u2068${label}\u2069`)}
           </Button>
         )}
       </fieldset>

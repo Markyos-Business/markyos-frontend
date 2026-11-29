@@ -32,6 +32,15 @@ export const darkTokens = {
   "--font-brand": "var(--font-bricolage), var(--font-plex-arabic), \"Inter\", var(--font-inter), sans-serif",
   "--font-arabic": "var(--font-plex-arabic), var(--font-inter), sans-serif",
   "--font-mono": "ui-monospace, Menlo, monospace",
+  /*
+   * Body and caption sizes as variables, so Arabic can take its own: Plex
+   * Arabic at Inter's 14/12px reads a size smaller and its marks collide at
+   * Latin line heights. `html:lang(ar)` in base.js sets 15/13px at 1.7.
+   */
+  "--fs-body": "0.875rem",
+  "--lh-body": "1.3125rem",
+  "--fs-caption": "0.75rem",
+  "--lh-caption": "1.125rem",
   /* Inter's alternate glyphs the spec asks for. Arabic faces ignore them. */
   "--font-features": "\"cv01\", \"cv05\", \"cv09\", \"cv11\"",
   /*

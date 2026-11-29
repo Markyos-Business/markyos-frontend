@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { plural, withUnit } from "@/lib/i18n/plural";
 import { useRef, useState } from "react";
 import { AlertBanner, Button, Icon, PageHeader, Skeleton, showFirstError } from "@/components/ui";
 import { InputField, RadioCardGroup, RadioField, SegmentedToggle, SelectField } from "@/components/ui";
@@ -68,6 +70,12 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
   return (
     <div ref={root} className="flex flex-col gap-field-stack">
       <PageHeader
+        breadcrumb={
+          <Link href="/forms" className="inline-flex items-center gap-space-2 text-text-muted hover:text-text">
+            <Icon name="arrow-left" size={16} />
+            {isAr ? "الاستبيانات" : "Questionnaires"}
+          </Link>
+        }
         title={isAr ? "استبيان جديد" : "New questionnaire"}
         description={isAr ? "اختر من أين تبدأ؛ يمكنك تعديل كل سؤال لاحقًا." : "Choose a starting point; every question can be edited after."}
       />
@@ -82,6 +90,7 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
             value={name}
             onChange={(e) => setName(e.target.value)}
             error={errors.name}
+            required
             dir="auto"
             autoFocus
           />
@@ -140,7 +149,7 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
               ...(templates.data ?? []).map((t) => ({
                 value: t.key,
                 label: textIn(t.name, lang),
-                hint: `${textIn(t.description, lang)} ${isAr ? `${t.questionCount} سؤالًا · ${t.estimatedMinutes} دقيقة` : `${t.questionCount} questions · ${t.estimatedMinutes} min`}`,
+                hint: `${textIn(t.description, lang)} ${plural(lang, t.questionCount, isAr ? { one: "سؤال واحد", two: "سؤالان", few: "{n} أسئلة", many: "{n} سؤالًا", other: "{n} سؤال" } : { one: "{n} question", other: "{n} questions" })} · ${withUnit(t.estimatedMinutes, isAr ? "دقيقة" : "min")}`,
                 icon: "clipboard-list",
               })),
               {
@@ -161,31 +170,36 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
           <div className="flex items-center justify-between gap-space-5 px-space-10 py-space-6 shadow-rule-b">
             <h3 className="text-h5 font-medium">{textIn(chosen.name, lang)}</h3>
             <span className="text-caption text-text-muted">
-              {isAr ? `${chosen.sections.length} أقسام` : `${chosen.sections.length} sections`}
+              {plural(lang, chosen.sections.length, isAr ? { one: "قسم واحد", two: "قسمان", few: "{n} أقسام", many: "{n} قسمًا", other: "{n} قسم" } : { one: "{n} section", other: "{n} sections" })}
             </span>
           </div>
           {chosen.sectionPreviews.map((section, i) => (
             <div key={i} className="grid grid-cols-1 gap-space-5 px-space-10 py-space-6 shadow-rule-t first:shadow-none md:grid-cols-[200px_1fr_1fr]">
               <div>
                 <div className="text-body font-medium">{textIn(section.title, lang)}</div>
-                <div className="text-caption text-text-muted">{isAr ? `${section.count} أسئلة` : `${section.count} questions`}</div>
+                <div className="text-caption text-text-muted">{plural(lang, section.count, isAr ? { one: "سؤال واحد", two: "سؤالان", few: "{n} أسئلة", many: "{n} سؤالًا", other: "{n} سؤال" } : { one: "{n} question", other: "{n} questions" })}</div>
               </div>
               {section.sample && (
-                <>
-                  <p dir="ltr" lang="en" className="text-body text-text-secondary">
-                    {section.sample.title.en}
-                  </p>
-                  <p dir="rtl" lang="ar" className="text-body leading-[1.7] text-text-secondary">
-                    {section.sample.title.ar}
-                  </p>
-                </>
+                // Marked as an example: one question of the section, not all of it.
+                <div className="flex flex-col gap-space-3 md:col-span-2">
+                  <span className="text-caption text-text-muted">{isAr ? "سؤال للمثال" : "Sample question"}</span>
+                  <div className="grid grid-cols-1 gap-space-5 md:grid-cols-2">
+                    <p dir="ltr" lang="en" className="text-body text-text-secondary">
+                      {section.sample.title.en}
+                    </p>
+                    <p dir="rtl" lang="ar" className="text-body leading-[1.7] text-text-secondary">
+                      {section.sample.title.ar}
+                    </p>
+                  </div>
+                </div>
               )}
             </div>
           ))}
         </section>
       )}
 
-      <div className="flex flex-wrap justify-end gap-ctl-row">
+      {/* Stays in view while the templates are compared, so Create is never a scroll away. */}
+      <div className="sticky bottom-0 z-10 -mx-space-2 flex flex-wrap justify-end gap-ctl-row bg-canvas px-space-2 py-space-5 shadow-rule-t">
         <Button variant="secondary" onClick={onCancel}>
           {isAr ? "إلغاء" : "Cancel"}
         </Button>

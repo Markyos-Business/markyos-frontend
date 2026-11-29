@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
 import { EditableField, Section, richIsEmpty } from "@/components/ui";
-import { MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
+import { FieldLangStatus, MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
 import { strategyText, textKey } from "@/features/guideline-site";
 import { Lang, Workspace } from "@/types";
 
@@ -55,6 +55,7 @@ export function SingleTextTab({
       <p dir="auto" className="bidi-auto text-[13px] -mt-1" style={{ color: "var(--text-muted)" }}>
         {isAr ? arHint : hint}
       </p>
+      <FieldLangStatus en={strategyText(ws.strategy, field, "en", false)} ar={strategyText(ws.strategy, field, "ar", false)} isAr={uiLang(ws) === "ar"} rich={rich} />
       {machine && <MachineDraftFlag isAr={uiLang(ws) === "ar"} />}
       <EditableField
         label={isAr ? arTitle : title}

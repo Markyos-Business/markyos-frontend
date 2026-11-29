@@ -81,7 +81,7 @@ export function ElementsTab({ isAr, onAdd, onDraggingKind }: ElementsTabProps) {
                     <Icon name={meta.icon} size={16} className="mt-0.5 shrink-0 text-accent-text" />
                     <div className="min-w-0">
                       <div className="text-[12.5px] font-medium">{isAr ? meta.arLabel : meta.label}</div>
-                      <div className="mt-0.5 text-[11px] text-text-faint">{isAr ? meta.arHint : meta.hint}</div>
+                      <div className="mt-0.5 text-caption text-text-faint">{isAr ? meta.arHint : meta.hint}</div>
                     </div>
                   </button>
                 );

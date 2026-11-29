@@ -64,13 +64,13 @@ export function useMemberActions(ws: Workspace, isAr: boolean) {
     });
     if (!ok) return;
     transferOwnership(ws.id, m.id);
-    showToast(isAr ? `أصبح ${who} المالك، وأنت الآن محرّر في هذه العلامة.` : `${who} is now the owner. You're an editor on this brand.`, "success");
+    showToast(isAr ? `أصبح \u2068${who}\u2069 المالك، وأنت الآن محرّر في هذه العلامة.` : `${who} is now the owner. You're an editor on this brand.`, "success");
   }
 
   async function remove(m: TeamMember) {
     const who = m.name || m.email;
     const ok = await confirm({
-      title: isAr ? `إزالة ${who}؟` : `Remove ${who}?`,
+      title: isAr ? `إزالة \u2068${who}\u2069؟` : `Remove ${who}?`,
       body: t("They lose access to this brand immediately. Anything they already edited stays.", "يفقد الوصول إلى هذه العلامة فورًا، ويبقى ما عدّله سابقًا."),
       confirmLabel: t("Remove", "إزالة"),
       tone: "danger",
@@ -78,7 +78,7 @@ export function useMemberActions(ws: Workspace, isAr: boolean) {
     });
     if (!ok) return;
     removeTeamMember(ws.id, m.id);
-    showToast(isAr ? `أُزيل ${who} من الفريق.` : `${who} removed from the team.`);
+    showToast(isAr ? `أُزيل \u2068${who}\u2069 من الفريق.` : `${who} removed from the team.`);
   }
 
   const setRole = (m: TeamMember, role: TeamRole) => setTeamRole(ws.id, m.id, role);

@@ -171,7 +171,7 @@ export function PasswordGate({
               ? `يُفتح الرابط تلقائيًا بعد ${countdown}.`
               : `The link unlocks again on its own in ${countdown}.`
             : isAr
-              ? `كلمة المرور في رسالة التسليم، أو اطلبها من ${name}. يُقفل الرابط 15 دقيقة بعد ${MAX_TRIES} محاولات.`
+              ? `كلمة المرور في رسالة التسليم، أو اطلبها من \u2068${name}\u2069. يُقفل الرابط 15 دقيقة بعد ${MAX_TRIES} محاولات.`
               : `The password is in your hand-off email, or ask ${name}. ${MAX_TRIES} wrong tries lock the link for 15 minutes.`}
         </p>
       </form>

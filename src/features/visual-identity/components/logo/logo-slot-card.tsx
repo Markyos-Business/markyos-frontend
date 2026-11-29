@@ -168,7 +168,7 @@ export function LogoSlotCard({
       <div className="flex items-center gap-ctl-row">
         <span className="font-semibold text-[13px]">{displayLabel}</span>
         <span
-          className="text-[10px] font-medium px-[7px] py-[5px] rounded-md"
+          className="text-caption font-medium px-[7px] py-[5px] rounded-md"
           style={{ background: "var(--surface-3)", color: "var(--text-muted)" }}
         >
           {tag}
@@ -208,7 +208,7 @@ export function LogoSlotCard({
         >
           <Icon name="exclamation-circle" size={20} style={{ color: "var(--danger)" }} />
           <span className="text-[12px] font-medium leading-tight">{rejectMsg}</span>
-          <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+          <span className="text-caption" style={{ color: "var(--text-muted)" }}>
             {isAr ? "جرّب SVG أو PNG بحجم أقل من 10 ميغابايت" : "Try SVG or PNG, under 10 MB"}
           </span>
         </div>
@@ -243,7 +243,7 @@ export function LogoSlotCard({
             {dragOver ? (isAr ? "أفلت للرفع" : "Release to upload") : isAr ? "أفلت ملف SVG أو PNG" : "Drop SVG or PNG"}
           </span>
           {!dragOver && (
-            <span className="text-[11px]" style={{ color: "var(--text-muted)" }}>
+            <span className="text-caption" style={{ color: "var(--text-muted)" }}>
               {isAr ? "أو اضغط للاختيار · 10 ميغابايت كحد أقصى" : "or click to browse · 10 MB max"}
             </span>
           )}
@@ -264,7 +264,7 @@ export function LogoSlotCard({
               />
             </div>
             <div
-              className="flex justify-between text-[11px]"
+              className="flex justify-between text-caption"
               style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-muted)" }}
             >
               <span>{isAr ? "جارٍ الرفع" : "Uploading"}</span>
@@ -349,7 +349,7 @@ export function LogoSlotCard({
         </div>
       )}
 
-      <div className="flex flex-col gap-1 text-[11px]" style={{ color: "var(--text-muted)" }}>
+      <div className="flex flex-col gap-1 text-caption" style={{ color: "var(--text-muted)" }}>
         {slot.phase === "attached" ? (
           <>
             <span dir="ltr" className="font-mono text-start">
@@ -427,7 +427,7 @@ function LightVersionStrip({
             : "Upload the brand's white artwork instead of letting the app invert the colours"
         }
       >
-        {isAr ? `أضف ${label} — ${hint}` : `Add ${label.toLowerCase()} — ${hint}`}
+        {isAr ? `أضف \u2068${label}\u2069 — ${hint}` : `Add ${label.toLowerCase()} — ${hint}`}
       </Button>
     );
   }

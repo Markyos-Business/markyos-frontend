@@ -208,8 +208,9 @@ const config = {
         h3: ["1.25rem", { lineHeight: "2rem" }],
         h4: ["1.125rem", { lineHeight: "1.6875rem" }],
         h5: ["1rem", { lineHeight: "1.5rem" }],
-        body: ["0.875rem", { lineHeight: "1.3125rem" }],
-        caption: ["0.75rem", { lineHeight: "1.125rem" }],
+        // Read from variables so Arabic gets 15/13px at 1.7 (tokens.js, base.js).
+        body: ["var(--fs-body)", { lineHeight: "var(--lh-body)" }],
+        caption: ["var(--fs-caption)", { lineHeight: "var(--lh-caption)" }],
         // The compact field's value (spec §6.5): 12.5px, between caption and body.
         "control-sm": ["0.78125rem", { lineHeight: "1.25rem" }],
         // The only place caps appear (pair with `uppercase`): tab labels,

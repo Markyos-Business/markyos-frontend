@@ -19,14 +19,22 @@ export function brandInitials(name: string) {
   return initialsFor(name);
 }
 
-/** The brand's logo for an avatar-sized spot: the symbol, else a wordmark in the brand's language. */
-export function brandMarkUrl(ws: Pick<Workspace, "logo" | "primaryLocale">): string | null {
-  return brandMarkSources(ws)?.src ?? null;
+type MarkOptions = {
+  /** A small tile (avatar, switcher, rail): the symbol or nothing, never a squeezed wordmark. */
+  symbolOnly?: boolean;
+  /** The reader's interface language picks the wordmark; the brand's own language otherwise. */
+  lang?: "en" | "ar";
+};
+
+/** The brand's logo for an avatar-sized spot: the symbol, else a wordmark (see `MarkOptions`). */
+export function brandMarkUrl(ws: Pick<Workspace, "logo" | "primaryLocale">, options: MarkOptions = {}): string | null {
+  return brandMarkSources(ws, options)?.src ?? null;
 }
 
 /** The same artwork as `brandMarkUrl`, with the brand's own light version when it uploaded one. */
-export function brandMarkSources(ws: Pick<Workspace, "logo" | "primaryLocale">): { src: string; lightSrc?: string } | null {
-  const order = ["symbol", ws.primaryLocale === "ar" ? "arabic" : "latin", ws.primaryLocale === "ar" ? "latin" : "arabic"] as const;
+export function brandMarkSources(ws: Pick<Workspace, "logo" | "primaryLocale">, { symbolOnly = false, lang }: MarkOptions = {}): { src: string; lightSrc?: string } | null {
+  const ar = (lang ?? ws.primaryLocale) === "ar";
+  const order = symbolOnly ? (["symbol"] as const) : (["symbol", ar ? "arabic" : "latin", ar ? "latin" : "arabic"] as const);
   for (const kind of order) {
     const slot = ws.logo?.[kind];
     if (slot?.phase === "attached" && slot.url) return { src: slot.url, lightSrc: slot.lightUrl };

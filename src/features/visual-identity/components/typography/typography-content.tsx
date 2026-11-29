@@ -315,7 +315,7 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
         >
           <span className="font-semibold text-[13px]">{isAr ? "مقياس الخط" : "Type scale"}</span>
           {/* Western digits, as everywhere else on the page; mono only for the Latin label. */}
-          <span className="text-[11px]" style={{ fontFamily: isAr ? undefined : "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}>
+          <span className="text-caption" style={{ fontFamily: isAr ? undefined : "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}>
             {isAr ? "4 مستويات بنسبة ثابتة 1.25" : "4 steps · locked to 1.25 ratio"}
           </span>
         </div>
@@ -328,7 +328,7 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
             >
               <div className="w-[150px] shrink-0">
                 <div className="font-semibold text-[13px]">{isAr ? ({ Display: "العرض", Heading: "العنوان", Body: "النص", Caption: "التعليق" }[row.name] ?? row.name) : row.name}</div>
-                <div dir="ltr" className="text-[11px]" style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}>
+                <div dir="ltr" className="text-caption" style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}>
                   {row.meta}
                 </div>
               </div>
@@ -386,7 +386,7 @@ function FontFilePicker({
 }) {
   if (assets.length === 0) {
     return (
-      <span className="text-[11px]" style={{ color: "var(--text-faint)" }}>
+      <span className="text-caption" style={{ color: "var(--text-faint)" }}>
         {isAr ? "لا ملفات خطوط بعد — أضف واحدًا أدناه." : "No font files yet — add one below."}
       </span>
     );
@@ -505,7 +505,7 @@ function FontSources({
               ? isAr ? "أفلِت للتطبيق" : "Drop to apply"
               : isAr ? "ارفع ملف خط" : "Upload a font file"}
         </Button>
-        <span className="text-[11px]" style={{ color: "var(--text-faint)" }}>
+        <span className="text-caption" style={{ color: "var(--text-faint)" }}>
           {dragOver ? "" : isAr ? "أو" : "or"}
         </span>
         <GoogleFontImport script={script} busy={importing} onImport={onImport} isAr={isAr} />
@@ -648,7 +648,7 @@ function FamilyName({
 function Tag({ children }: { children: React.ReactNode }) {
   return (
     <span
-      className="text-[10px] font-medium px-2 py-[5px] rounded-md"
+      className="text-caption font-medium px-2 py-[5px] rounded-md"
       style={{ letterSpacing: ".08em", background: "var(--accent-soft)", color: "var(--accent-on-soft)" }}
     >
       {children}
@@ -670,7 +670,7 @@ function WeightChips({ suffix, weights }: { suffix: string; weights?: number[] }
       {shown.map((w) => (
         <span
           key={w}
-          className="text-[11px] px-2.5 py-1.5 rounded-md"
+          className="text-caption px-2.5 py-1.5 rounded-md"
           style={{ fontFamily: "ui-monospace, Menlo, monospace", background: "var(--surface-2)", color: "var(--text-muted)" }}
         >
           {w}
@@ -678,7 +678,7 @@ function WeightChips({ suffix, weights }: { suffix: string; weights?: number[] }
       ))}
       {/* A sentence, in either language: the interface face, not the mono
           the weight numbers use. Mono set Arabic letter by letter. */}
-      <span className="text-[11px] px-2.5 py-1.5 rounded-md" style={{ background: "var(--surface-2)", color: "var(--text-faint)" }}>
+      <span className="text-caption px-2.5 py-1.5 rounded-md" style={{ background: "var(--surface-2)", color: "var(--text-faint)" }}>
         {suffix}
       </span>
     </div>

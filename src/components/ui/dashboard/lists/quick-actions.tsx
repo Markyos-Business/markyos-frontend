@@ -29,7 +29,8 @@ export default function QuickActions({
         <Link
           key={action.href}
           href={action.href}
-          className={`${card} ${cardInteractive} ${focusRing} flex min-w-0 items-center gap-3 p-4`}
+          // An odd last card spans both columns, so three actions leave no hole.
+          className={`${card} ${cardInteractive} ${focusRing} flex min-w-0 items-center gap-3 p-4 sm:[&:last-child:nth-child(odd)]:col-span-2`}
         >
           {icon && (
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-widget bg-accent-soft text-accent-on-soft">

@@ -17,7 +17,7 @@ type BoardCardProps = {
 
 /** One brand on the board: its name, what's waiting, and the arrows that move it. */
 export function BoardCard({ ws, stageIndex, onDragStart, onDragEnd, onMove }: BoardCardProps) {
-  const mark = brandMarkUrl(ws);
+  const mark = brandMarkUrl(ws, { symbolOnly: true });
   const pendingDrafts = ws.drafts.filter((d) => d.status === "pending").length;
   const { isAr } = useInterfaceLang();
 

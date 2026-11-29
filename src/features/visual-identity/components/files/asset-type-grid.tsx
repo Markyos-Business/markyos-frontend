@@ -199,8 +199,8 @@ export function AssetTypeGrid({
                 </button>
               </div>
               <div className="p-2.5 flex flex-col gap-0.5">
-                <span className="text-[11px] font-medium truncate">{a.fileName}</span>
-                <span className="text-[10px] flex items-center gap-1.5" style={{ color: "var(--text-faint)" }}>
+                <span className="text-caption font-medium truncate">{a.fileName}</span>
+                <span className="text-caption flex items-center gap-1.5" style={{ color: "var(--text-faint)" }}>
                   <span style={{ fontFamily: "ui-monospace, Menlo, monospace" }}>{formatBytes(a.sizeKB)}</span>
                   {/* Only the states that change what happens on publish are
                       called out; approved is the norm and needs no label. The

@@ -126,7 +126,7 @@ export function AudienceTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
                         value={shown.role}
                         isAr={isAr}
                         placeholder={isAr ? "الدور" : "Role"}
-                        className="text-[11px] block"
+                        className="text-caption block"
                         style={{ color: "var(--text-faint)" }}
                         onCommit={(next) => updatePersona(ws.id, p.id, isAr ? { roleAr: next } : { role: next })}
                       />

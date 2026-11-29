@@ -1,13 +1,16 @@
 "use client";
 
-import { PageContainer } from "@/features/shell";
+import { PageContainer, StudioHeader } from "@/features/shell";
+import { AccountMenu } from "@/features/account";
 import { NeedsServer, NewFormView, useStudioNewFormPage } from "@/features/discovery";
 
+/** A new questionnaire, under the same header as the list it joins. */
 export default function StudioNewFormPage() {
   const page = useStudioNewFormPage();
   if (!page) return null;
   return (
-    <div dir={page.isAr ? "rtl" : "ltr"} className="flex h-screen flex-col pt-space-10">
+    <div dir={page.isAr ? "rtl" : "ltr"} className="flex h-screen flex-col">
+      <StudioHeader isAr={page.isAr} end={<AccountMenu isAr={page.isAr} />} />
       <PageContainer spaced offline={<NeedsServer isAr={page.isAr} />}>
         <NewFormView {...page.view} />
       </PageContainer>

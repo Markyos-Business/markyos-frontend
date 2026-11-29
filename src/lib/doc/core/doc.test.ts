@@ -317,9 +317,10 @@ describe("canApply", () => {
     }
   });
 
-  it("refuses structural edits from the non-primary language", () => {
+  it("allows structural edits from the other language at desktop width (one shared tree)", () => {
+    for (const op of structural) expect(canApply(op, AR_DESKTOP).ok).toBe(true);
     for (const op of structural) {
-      expect(canApply(op, AR_DESKTOP)).toEqual({ ok: false, reason: "STRUCTURAL_IN_SECONDARY" });
+      expect(canApply(op, { ...AR_DESKTOP, breakpoint: "phone" })).toEqual({ ok: false, reason: "STRUCTURAL_IN_SECONDARY" });
     }
   });
 
@@ -331,7 +332,7 @@ describe("canApply", () => {
    */
   it("makes RTL the primary view for an Arabic-first workspace", () => {
     for (const op of structural) expect(canApply(op, AR_FIRST).ok).toBe(true);
-    expect(canApply(structural[0], { ...AR_FIRST, dir: "ltr", locale: "en" }).ok).toBe(false);
+    expect(canApply(structural[0], { ...AR_FIRST, breakpoint: "tablet" }).ok).toBe(false);
   });
 
   it("refuses a shared-value write from a secondary view", () => {

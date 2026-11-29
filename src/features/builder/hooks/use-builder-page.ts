@@ -443,7 +443,7 @@ export function useBuilderPage(slug: string) {
     const id = addPage(ws!.id, name);
     setActivePageId(id);
     setSelectedId(null);
-    showToast(isAr ? `تمت إضافة صفحة "${name}".` : `Added the "${name}" page.`, "success");
+    showToast(isAr ? `تمت إضافة صفحة "\u2068${name}\u2069".` : `Added the "${name}" page.`, "success");
   }
 
   async function handleRenamePage() {

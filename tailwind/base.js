@@ -32,6 +32,21 @@ export const baseStyles = [
    * into each other and breaks the joining behavior the script depends on, so
    * it is switched off wherever text runs right-to-left.
    */
+  /*
+   * Arabic interface type (UX audit F20): Plex Arabic first, so Arabic never
+   * borrows a system face, a step larger than Latin (15px body, 13px caption)
+   * at a 1.7 line height, which the marks above and below the line need.
+   */
+  {
+    "html:lang(ar)": {
+      "--font-sans": "var(--font-plex-arabic), var(--font-inter), \"Inter\", system-ui, sans-serif",
+      "--font-display": "var(--font-plex-arabic), var(--font-inter), \"Inter\", system-ui, sans-serif",
+      "--fs-body": "0.9375rem",
+      "--lh-body": "1.6rem",
+      "--fs-caption": "0.8125rem",
+      "--lh-caption": "1.375rem",
+    },
+  },
   {
     "[dir=\"rtl\"] :is(h1, h2, h3, h4, h5, h6)": {
       "letter-spacing": "normal",

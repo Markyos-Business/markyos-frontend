@@ -22,9 +22,9 @@ export const arTableLabels: TableLabels = {
   retry: "إعادة المحاولة", error: "تعذّر تحميل هذه الصفوف.", empty: "لا يوجد ما يُعرض بعد.", noPermission: "ليست لديك صلاحية الوصول إلى هذا.", stale: "نعرض البيانات المحفوظة. أعد الاتصال للتحديث.",
   loadMore: "تحميل المزيد", loadingMore: "جارٍ تحميل صفوف إضافية…", noResults: q => `لا توجد نتائج تطابق «${q}».`, selected: n => `تم تحديد ${n}`,
   results: n => plural("ar", n, { one: "تم تحميل نتيجة واحدة", two: "تم تحميل نتيجتين", few: "تم تحميل {n} نتائج", other: "تم تحميل {n} نتيجة" }),
-  selectAll: "تحديد كل صفوف الصفحة", selectRow: name => `تحديد ${name}`, selectAllMatching: n => `تحديد الكل (${n})`, clearSelection: "إلغاء التحديد",
-  actions: name => `إجراءات ${name}`, expand: name => `عرض تفاصيل ${name}`, collapse: name => `إخفاء تفاصيل ${name}`,
+  selectAll: "تحديد كل صفوف الصفحة", selectRow: name => `تحديد \u2068${name}\u2069`, selectAllMatching: n => `تحديد الكل (${n})`, clearSelection: "إلغاء التحديد",
+  actions: name => `إجراءات \u2068${name}\u2069`, expand: name => `عرض تفاصيل \u2068${name}\u2069`, collapse: name => `إخفاء تفاصيل \u2068${name}\u2069`,
   groupCount: n => plural("ar", n, { one: "صف واحد", two: "صفّان", few: "{n} صفوف", many: "{n} صفًا", other: "{n} صف" }),
-  save: "حفظ", cancel: "إلغاء", edit: name => `تعديل ${name}`, saving: "جارٍ الحفظ…", saved: "تم الحفظ", failed: "تعذّر حفظ هذا الصف.", moveRow: "إعادة ترتيب الصف",
-  moveEarlier: name => `نقل ${name} إلى الأعلى`, moveLater: name => `نقل ${name} إلى الأسفل`, resize: name => `تغيير عرض ${name}`, pageSize: "صفوف الصفحة", rows: "صفوف", range: (a, b, n) => `${a}–${b} من ${n}`,
+  save: "حفظ", cancel: "إلغاء", edit: name => `تعديل \u2068${name}\u2069`, saving: "جارٍ الحفظ…", saved: "تم الحفظ", failed: "تعذّر حفظ هذا الصف.", moveRow: "إعادة ترتيب الصف",
+  moveEarlier: name => `نقل \u2068${name}\u2069 إلى الأعلى`, moveLater: name => `نقل \u2068${name}\u2069 إلى الأسفل`, resize: name => `تغيير عرض \u2068${name}\u2069`, pageSize: "صفوف الصفحة", rows: "صفوف", range: (a, b, n) => `${a}–${b} من ${n}`,
 };

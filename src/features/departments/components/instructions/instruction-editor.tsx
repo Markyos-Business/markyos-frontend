@@ -76,7 +76,7 @@ export function InstructionEditor({
             <div key={s.id} className="mk-surface rounded-card p-3.5 flex flex-col gap-field-stack-compact" style={{ background: "var(--surface-2)" }}>
               <div className="flex items-center gap-ctl-row">
                 <span
-                  className="text-[10px] font-semibold shrink-0"
+                  className="text-caption font-semibold shrink-0"
                   style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--accent-text)" }}
                 >
                   {String(i + 1).padStart(2, "0")}

@@ -109,7 +109,9 @@ export const AccountMenu = memo(function AccountMenu({
             </div>
             <div className="flex items-center justify-between gap-space-4">
               <span className="text-body text-text-muted">{isAr ? "اللغة" : "Language"}</span>
-              <LangToggle value={interfaceLang.lang} onChange={interfaceLang.setLang} label={isAr ? "اللغة" : "Language"} scope="chrome" />
+              {/* The page flips direction under the menu, which would leave it on
+                  the wrong side: close it once the choice is made. */}
+              <LangToggle value={interfaceLang.lang} onChange={(l) => { interfaceLang.setLang(l); close(); }} label={isAr ? "اللغة" : "Language"} scope="chrome" />
             </div>
           </div>
 

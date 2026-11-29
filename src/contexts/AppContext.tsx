@@ -3183,7 +3183,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           id,
           scope,
           departmentId,
-          label: scope === "department" ? dept?.name || "Department" : "Full strategy",
+          label: scope === "department" ? dept?.name || "" : "",
           createdAt: Date.now(),
           revokedAt: null,
         };

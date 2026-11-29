@@ -116,7 +116,7 @@ export function ExtractFromLogoModal({ ws, onClose }: { ws: Workspace; onClose: 
       ) : (
         <>
           <div className="flex flex-col gap-2">
-            <span className="text-[11px] font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+            <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
               {isAr ? "المصدر" : "Read from"}
             </span>
             <div className="flex gap-ctl-row flex-wrap">

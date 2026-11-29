@@ -58,9 +58,9 @@ test("with the free site taken, a free brand is offered an upgrade, and the serv
 
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/builder`);
-  const upgrade = page.getByRole("button", { name: "Upgrade to publish" });
+  // The button stays "Publish"; the plan question comes when it is clicked.
+  const upgrade = page.getByRole("button", { name: "Publish", exact: true });
   await expect(upgrade).toBeVisible();
-  await expect(page.getByRole("button", { name: "Publish", exact: true })).toHaveCount(0);
   // The one upgrade modal, naming the brand that holds the free site.
   await upgrade.click();
   const modal = page.getByRole("dialog", { name: "Your free site is in use" });

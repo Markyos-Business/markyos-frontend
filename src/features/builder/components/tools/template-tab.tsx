@@ -35,7 +35,7 @@ export function TemplateTab({ ws, isAr, onSelectStyle, onSelectStudioStyle, onAp
 
       {ws.guidelineTemplate === "studio" && (
         <div className={`mt-1 flex flex-col gap-1.5 ps-3 ${isAr ? "shadow-[inset_-1px_0_0_var(--hairline)]" : "shadow-[inset_1px_0_0_var(--hairline)]"}`}>
-          <p className="px-1 pb-0.5 text-[11px] text-text-faint">{isAr ? "اختر أحد أنماط Studio الثلاثة" : "Pick one of the 3 Studio looks"}</p>
+          <p className="px-1 pb-0.5 text-caption text-text-faint">{isAr ? "اختر أحد أنماط Studio الثلاثة" : "Pick one of the 3 Studio looks"}</p>
           {(Object.keys(STUDIO_STYLE_META) as StudioStyle[]).map((style) => (
             <StudioStylePreviewCard
               key={style}
@@ -55,7 +55,7 @@ export function TemplateTab({ ws, isAr, onSelectStyle, onSelectStudioStyle, onAp
           want them. */}
       <div className="mx-1 mt-2 h-px bg-hairline" />
       <span className="px-1 pt-1 text-[10.5px] font-semibold tracking-[0.08em] text-text-faint uppercase">{isAr ? "أقسام جاهزة" : "Starter sections"}</span>
-      <p className="-mt-1.5 px-1 text-[11px] text-text-faint">
+      <p className="-mt-1.5 px-1 text-caption text-text-faint">
         {isAr
           ? `مكتوبة لأسلوب ${STYLE_META[ws.guidelineTemplate].arName} — وكل عنصر يُضاف يبقى قابلًا للتعديل أو الحذف.`
           : `Written for the ${STYLE_META[ws.guidelineTemplate].name} template — everything added stays editable or deletable.`}
@@ -76,12 +76,12 @@ export function TemplateTab({ ws, isAr, onSelectStyle, onSelectStudioStyle, onAp
               {t.featured && (
                 // Solid rather than accent: at 9px, accent-ink on accent (6.6:1)
                 // is under the bar; `--solid` is the opposite of the ground.
-                <span className="shrink-0 rounded-lg bg-solid px-1.5 py-[2px] text-[9px] font-semibold text-solid-ink">{isAr ? "صفحة كاملة" : "FULL PAGE"}</span>
+                <span className="shrink-0 rounded-lg bg-solid px-1.5 py-[2px] text-caption font-semibold text-solid-ink">{isAr ? "صفحة كاملة" : "FULL PAGE"}</span>
               )}
             </div>
             {/* A step up from faint on the featured card: the accent tint lifts
                 its ground, and faint is solved against plain surfaces. */}
-            <div className={`mt-0.5 text-[11px] ${t.featured ? "text-text-muted" : "text-text-faint"}`}>{isAr ? t.arHint : t.hint}</div>
+            <div className={`mt-0.5 text-caption ${t.featured ? "text-text-muted" : "text-text-faint"}`}>{isAr ? t.arHint : t.hint}</div>
           </div>
         </button>
       ))}

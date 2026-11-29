@@ -98,7 +98,7 @@ export function CopyLinterContent({ ws }: { ws: Workspace }) {
           </span>
         </div>
       ) : (
-        <div className="flex items-center gap-2 flex-wrap text-[11px]">
+        <div className="flex items-center gap-2 flex-wrap text-caption">
           <span style={{ color: "var(--text-faint)" }}>{isAr ? "يفحص مقابل:" : "Checking against:"}</span>
           {ws.strategy.voiceTraits.map((t) => (
             <span
@@ -237,7 +237,7 @@ function DraftPanel({
             <div key={f.id} className="rounded-card p-3 flex flex-col gap-1.5" style={{ background: "var(--surface-2)" }}>
               <div className="flex items-center gap-2">
                 <span
-                  className="text-[10px] font-semibold px-2 py-[3px] rounded-md shrink-0"
+                  className="text-caption font-semibold px-2 py-[3px] rounded-md shrink-0"
                   style={{ background: tone.bg, color: tone.fg, letterSpacing: ".04em" }}
                 >
                   {isAr ? f.arRule : f.rule}

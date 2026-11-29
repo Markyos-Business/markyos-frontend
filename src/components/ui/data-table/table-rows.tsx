@@ -16,9 +16,15 @@ export function renderValue<T>(row: T, column: DataColumn<T>) {
   if (column.media) { const media = column.media(row); return <span className="flex items-center gap-space-3">
     {/* eslint-disable-next-line @next/next/no-img-element -- caller-owned media thumbnail */}
     {media.src && <img src={media.src} alt="" width={40} height={40} className="size-10 shrink-0 rounded-md object-cover" />}
-    <span className="min-w-0"><span className="block truncate font-medium">{media.name}</span>{media.meta && <span className="block truncate text-caption text-text-muted">{media.meta}</span>}</span>
+    <span className="min-w-0"><bdi className="block truncate font-medium">{media.name}</bdi>{media.meta && <bdi className="block truncate text-caption text-text-muted">{media.meta}</bdi>}</span>
   </span>; }
-  return column.cell?.(row) ?? String(column.value?.(row) ?? column.sortValue?.(row) ?? (row as Record<string, unknown>)[column.key] ?? "");
+  // Plain values are user content (names, emails, titles): isolated, so a
+  // Latin name in an Arabic table keeps its own order without moving the
+  // column's alignment. A custom `cell` handles its own.
+  const custom = column.cell?.(row);
+  if (custom != null) return custom;
+  const text = String(column.value?.(row) ?? column.sortValue?.(row) ?? (row as Record<string, unknown>)[column.key] ?? "");
+  return text ? <bdi>{text}</bdi> : text;
 }
 export function TableRow<T>({ row, props, model, measure, index }: { row: Row<T>; props: DataTableProps<T>; model: DataTableModel<T>; measure?: (node: HTMLTableRowElement | null) => void; index: number }) {
   const { labels: l } = model; const state = props.getRowState?.(row.original) ?? "idle"; const disabled = state === "locked" || state === "disabled";

@@ -218,7 +218,7 @@ function Swatch({
         </ColorPopover>
         <span
           dir="ltr"
-          className="absolute bottom-2 text-[11px] font-semibold pointer-events-none bidi-auto"
+          className="absolute bottom-2 text-caption font-semibold pointer-events-none bidi-auto"
           style={{ insetInlineStart: 10, color: ink, fontFamily: "ui-monospace, Menlo, monospace" }}
         >
           {hex.toUpperCase()}
@@ -394,8 +394,8 @@ function Footer({
         aria-pressed={mine}
         aria-label={
           mine
-            ? isAr ? `أزل اختيارك لـ ${label}` : `Remove your pick from ${label}`
-            : isAr ? `اختر ${label}` : `Pick ${label}`
+            ? isAr ? `أزل اختيارك لـ \u2068${label}\u2069` : `Remove your pick from ${label}`
+            : isAr ? `اختر \u2068${label}\u2069` : `Pick ${label}`
         }
         title={count > 0 ? item.votes.join(", ") : isAr ? "لم يخترها أحد بعد" : "Nobody has picked this yet"}
         variant={mine ? "secondary" : "ghost"}
@@ -408,7 +408,7 @@ function Footer({
 
       <span className="ms-auto flex items-center shrink-0">
         <FilterSelectField
-          label={isAr ? `حجم ${label}` : `Size of ${label}`}
+          label={isAr ? `حجم \u2068${label}\u2069` : `Size of ${label}`}
           hideLabel
           size="sm"
           value={item.size}
@@ -430,7 +430,7 @@ function Footer({
             size="xs"
             icon="external-link-alt"
             iconSize={16}
-            label={isAr ? `مصدر ${label}` : `Source of ${label}`}
+            label={isAr ? `مصدر \u2068${label}\u2069` : `Source of ${label}`}
             title={asset.credit.source || asset.credit.sourceUrl}
           />
         )}
@@ -439,7 +439,7 @@ function Footer({
           icon="times"
           iconSize={16}
           onClick={onRemove}
-          label={isAr ? `احذف ${label} من اللوح` : `Take ${label} off the board`}
+          label={isAr ? `احذف \u2068${label}\u2069 من اللوح` : `Take ${label} off the board`}
           title={isAr ? "حذف — يمكن التراجع" : "Delete — you can undo this"}
           // Named for the sweeps, which delete a specific card in both
           // languages and cannot select it by a label that changes with them.

@@ -5,6 +5,7 @@ import { useUiStrings } from "../ui-strings";
 import { InputField } from "./input-field";
 import { TextareaField } from "./textarea-field";
 import { SegmentedToggle } from "../choice/segmented-toggle";
+import { LangStatus } from "./lang-status";
 import type { FieldState } from "./field";
 
 type Bilingual = { en: string; ar: string };
@@ -46,7 +47,7 @@ const BilingualField = ({
   warning,
   ...state
 }: BilingualFieldProps) => {
-  const { t } = useUiStrings();
+  const { t, isAr } = useUiStrings();
   const groupId = useId();
   const [showAr, setShowAr] = useState(false);
   const needsArabic = value.en.trim() !== "" && value.ar.trim() === "";
@@ -86,6 +87,8 @@ const BilingualField = ({
             </span>
           )}
         </span>
+        {/* Which languages are written, at a glance: the field's own AR/EN status. */}
+        <LangStatus en={value.en.trim() !== ""} ar={value.ar.trim() !== ""} isAr={isAr} />
       </legend>
       {layout === "tabs" ? (
         <>
