@@ -1,6 +1,10 @@
 import { PublicPageShell } from "@/components/ui";
 import { ClientGuideView } from "@/features/guideline-site";
 import { getPublicBadge } from "@/lib/api/public-badge";
+import { clientPageShare } from "@/lib/share-metadata";
+
+// A studio's page: shared without the Markyos image or name.
+export const metadata = clientPageShare;
 
 /** A brand's published guideline site. The server says whether the badge shows: on the account's free site (a brand without a plan), or a paid brand that gives the credit. */
 export default async function ClientViewerPage({ params }: { params: Promise<{ slug: string }> }) {
