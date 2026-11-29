@@ -8,8 +8,10 @@ import type { Op, OverrideScope, ViewContext } from "./types";
  * brand decay: the moment Arabic and English are separate documents, they start
  * drifting, and a year later the client is reading two different brands. So
  * structure — what blocks exist, where they sit, what order they are in — is
- * edited in exactly one view, and every other view may only override properties
- * or hide things.
+ * one tree shared by every view. It is edited at desktop width in either
+ * language (UX audit F13: an Arabic-first team couldn't add a section from
+ * the Arabic view), and the change lands in both; narrower views may only
+ * override properties or hide things.
  *
  * Figma Sites reached the same rule from the responsive side, and it is the
  * same rule: a secondary breakpoint cannot restructure, only restyle. Markyos
@@ -48,7 +50,8 @@ export function canApply(op: Op, ctx: ViewContext): RuleVerdict {
     case "create":
     case "delete":
     case "move":
-      return { ok: false, reason: "STRUCTURAL_IN_SECONDARY" };
+      // The tree is shared, so either language's desktop view may change it.
+      return ctx.breakpoint === "desktop" ? { ok: true } : { ok: false, reason: "STRUCTURAL_IN_SECONDARY" };
 
     case "setProp":
       // The shared value belongs to every view. Editing it from a narrow one
@@ -87,6 +90,16 @@ export function secondaryViewNotice(
   isAr: boolean,
 ): { title: string; body: string } | null {
   if (isPrimaryView(ctx)) return null;
+  if (ctx.breakpoint === "desktop") {
+    // The other language at full width: structure is shared, styles are this language's.
+    const here = ctx.locale === "ar" ? (isAr ? "العربية" : "Arabic") : isAr ? "الإنجليزية" : "English";
+    return {
+      title: isAr ? `عرض ${here}` : `${here} view`,
+      body: isAr
+        ? `إضافة الأقسام ونقلها وحذفها تسري على اللغتين. الأنماط التي تغيّرها هنا تخص ${here} وحدها.`
+        : `Adding, moving and removing sections applies to both languages. Styles you change here apply to ${here} only.`,
+    };
+  }
   const primary = ctx.primaryLocale === "ar" ? (isAr ? "العربية" : "Arabic") : isAr ? "الإنجليزية" : "English";
   const here =
     ctx.breakpoint === "phone"

@@ -1,5 +1,6 @@
 // Public exports of this component family.
 export * from "./bilingual-field";
+export * from "./lang-status";
 export * from "./checkbox-field";
 export * from "./confirm-by-typing";
 export * from "./email-field";

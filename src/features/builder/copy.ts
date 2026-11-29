@@ -19,7 +19,6 @@ const en = {
       notLiveHint: "Published, but the link doesn't show it: this brand has no plan and isn't your free site.",
       freeSite: "Your free site. It shows the Made with Markyos badge.",
     },
-    upgrade: "Upgrade to publish",
     upgradeHint: "Subscribe this brand to put its guideline site live.",
   },
 };
@@ -42,7 +41,6 @@ const ar: BuilderCopy = {
       notLiveHint: "منشور، لكن الرابط لا يعرضه: العلامة بلا خطة وليست موقعك المجاني.",
       freeSite: "موقعك المجاني، وتظهر عليه شارة «صُنع بماركيوس».",
     },
-    upgrade: "رقِّ الخطة للنشر",
     upgradeHint: "اشترك لهذه العلامة لنشر موقع دليلها.",
   },
 };
