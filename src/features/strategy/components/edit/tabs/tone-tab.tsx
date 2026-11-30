@@ -8,6 +8,8 @@ import { traitIn } from "@/features/guideline-site";
 import { Lang, Workspace } from "@/types";
 import { InlineText, MiniInput } from "../../shared/inputs";
 import { KeyTermsSection } from "./key-terms";
+import { VoiceChannelsSection } from "./voice-channels";
+import { VoiceDraftPanel } from "./voice-draft-panel";
 
 export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
   const { addVoiceTrait, updateVoiceTrait, removeVoiceTrait, uiLang } = useAppActions();
@@ -151,7 +153,9 @@ export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
         </div>
       )}
     </Section>
+    <VoiceChannelsSection ws={ws} isAr={uiLang(ws) === "ar"} />
     <KeyTermsSection ws={ws} isAr={uiLang(ws) === "ar"} />
+    <VoiceDraftPanel ws={ws} isAr={uiLang(ws) === "ar"} />
     </>
   );
 }

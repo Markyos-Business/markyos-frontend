@@ -5,6 +5,8 @@ import type { Draft } from "@/types";
 import { formatRelative } from "@/lib/utils";
 import { SOURCE_META, STATUS_LABEL, STATUS_TONE } from "../constants";
 import { targetLabel } from "../hooks/use-drafts-page";
+import { voiceDraftOf } from "../utils/voice-draft";
+import { VoiceDraftBody } from "./voice-draft-body";
 
 type DraftCardProps = {
   draft: Draft;
@@ -17,6 +19,7 @@ type DraftCardProps = {
 export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const status = STATUS_LABEL[d.status][isAr ? "ar" : "en"];
+  const voice = voiceDraftOf(d);
   return (
     <article className="mk-surface flex flex-col gap-3 rounded-card bg-surface-1 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -47,9 +50,13 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
 
       {/* The proposal, in the reviewer's hands verbatim. A draft
           summarised or trimmed is a draft nobody can judge. */}
-      <p dir="auto" className="bidi-auto whitespace-pre-wrap text-[14px] leading-[1.6] text-text-secondary">
-        {d.content}
-      </p>
+      {voice ? (
+        <VoiceDraftBody draft={d} voice={voice} isAr={isAr} />
+      ) : (
+        <p dir="auto" className="bidi-auto whitespace-pre-wrap text-[14px] leading-[1.6] text-text-secondary">
+          {d.content}
+        </p>
+      )}
 
       <div className="flex flex-col gap-0.5 text-[11.5px] text-text-faint">
         <span dir="auto" className="bidi-auto">

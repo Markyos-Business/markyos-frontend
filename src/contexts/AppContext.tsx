@@ -63,6 +63,8 @@ import {
   ZoneKind,
   PathStepKey,
   KeyTerm,
+  VoiceChannel,
+  DigitStyle,
 } from "@/types";
 import type { SectionOptions } from "@/features/guideline-site/utils/section-options";
 import { between, nBetween } from "@/lib/doc/core/order";
@@ -303,6 +305,8 @@ interface AppContextValue {
   setBrandDetails: (workspaceId: string, patch: Partial<{ industry: string; tagline: string; taglineAr: string; foundedYear: string }>) => void;
   /** Personality & tone: the brand's key terms, replaced as a list. */
   setKeyTerms: (workspaceId: string, terms: KeyTerm[]) => void;
+  /** Personality & tone: the channel registers and the digit style. */
+  setVoiceProfile: (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle }) => void;
   /** Overview: skip a project-path step, or take the skip back. */
   setPathSkip: (workspaceId: string, step: PathStepKey, skipped: boolean) => void;
   /** Overview: the moodboard chosen as the brand's direction, or none. */
@@ -1600,6 +1604,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setKeyTerms = useCallback(
     (workspaceId: string, terms: KeyTerm[]) => {
       mutateWorkspace(workspaceId, (ws) => touchWorkspace(ws, { strategy: { ...ws.strategy, keyTerms: terms } }));
+    },
+    [mutateWorkspace, touchWorkspace]
+  );
+
+  const setVoiceProfile = useCallback(
+    (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle }) => {
+      mutateWorkspace(workspaceId, (ws) => touchWorkspace(ws, { strategy: { ...ws.strategy, ...patch } }));
     },
     [mutateWorkspace, touchWorkspace]
   );
@@ -3772,6 +3783,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setBrandDetails,
       setPathSkip,
       setKeyTerms,
+      setVoiceProfile,
       setDirection,
       setHandoff,
       addColor,
@@ -3925,6 +3937,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setBrandDetails,
       setPathSkip,
       setKeyTerms,
+      setVoiceProfile,
       setDirection,
       setHandoff,
       addColor,
