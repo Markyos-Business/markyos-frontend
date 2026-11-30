@@ -6,7 +6,6 @@ import { formatDay } from "@/features/discovery";
 import { SECTION_META } from "../../constants";
 import { regenerateSection } from "../../api/briefs.api";
 import type { Section } from "../../types";
-import { costLine, withCostConfirm } from "../../utils/cost";
 import { SectionBody, type ItemAction } from "./sections/section-body";
 import { errorText } from "@/lib/api/errorText";
 
@@ -68,17 +67,9 @@ export function SectionCard({ analysisId, section, canEdit, isAr, onChange, acti
     });
     if (instruction === null) return;
     try {
-      const updated = await withCostConfirm(
-        (confirmCost) => regenerateSection(analysisId, section.key, instruction, confirmCost),
-        (quote) =>
-          confirm({
-            title: t("Regenerate this section?", "إعادة توليد هذا القسم؟"),
-            body: costLine(quote, isAr),
-            confirmLabel: t("Regenerate", "إعادة التوليد"),
-            isAr,
-          })
-      );
-      if (updated) onChange(updated);
+      // No cost to confirm (pricing v5.1): a section can be regenerated a few
+      // times per analysis, and the server says when it can't.
+      onChange(await regenerateSection(analysisId, section.key, instruction, false));
     } catch (err) {
       showToast(errorText(err, isAr ? "ar" : "en", { en: "That didn't work.", ar: "لم ينجح ذلك." }), "danger");
     }
