@@ -7,7 +7,9 @@ import { useBrandPage } from "@/contexts/pageGuards";
 import { useDialog, useToast } from "@/components/ui";
 import { API_ENABLED } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
-import type { Draft, StrategyTextField } from "@/types";
+import { uid } from "@/lib/utils";
+import type { Draft, StrategyTextField, VoiceProfileDraft } from "@/types";
+import { newTerms, voiceDraftOf } from "../utils/voice-draft";
 import { decideAiDraft, listAiDrafts } from "../api/drafts.api";
 import { AR_FIELD_LABEL, FIELD_LABEL, PAGE_SECTION } from "../constants";
 
@@ -16,6 +18,7 @@ export type DraftsTab = (typeof DRAFTS_TABS)[number];
 
 export function targetLabel(d: Draft, isAr = false) {
   if (d.targetType === "strategyField") return (isAr ? AR_FIELD_LABEL : FIELD_LABEL)[d.targetRef] ?? d.targetRef;
+  if (d.targetType === "voiceProfile") return isAr ? "ملف الصوت" : "Voice profile";
   return d.targetRef;
 }
 
@@ -33,7 +36,7 @@ export function targetLabel(d: Draft, isAr = false) {
  * server, and accepting one then writes it into the brand like any other.
  */
 export function useDraftsPage(slug: string) {
-  const { acceptDraft, rejectDraft, setStrategyText } = useAppActions();
+  const { acceptDraft, rejectDraft, setStrategyText, addToStrategy, setKeyTerms, setVoiceProfile } = useAppActions();
   const { showToast } = useToast();
   const { confirm } = useDialog();
   const page = useBrandPage(slug);
@@ -95,10 +98,28 @@ export function useDraftsPage(slug: string) {
         const field = (ar ? d.targetRef.slice(0, -2) : d.targetRef) as StrategyTextField;
         setStrategyText(ws!.id, field, d.content, ar ? "ar" : "en");
       }
+      const voice = voiceDraftOf(d);
+      if (voice) applyVoice(voice);
     } else {
       acceptDraft(ws!.id, d.id);
     }
     showToast(page!.isAr ? `قُبلت في ${targetLabel(d, true)}.` : `Accepted into ${targetLabel(d)}.`, "success");
+  }
+
+  /**
+   * A voice draft adds to Personality & tone and never replaces: its traits
+   * and channels join the brand's, key terms the brand already has are
+   * skipped, and the digit style is set only when the brand had none.
+   */
+  function applyVoice(voice: VoiceProfileDraft) {
+    const strategy = ws!.strategy;
+    if (voice.traits.length) addToStrategy(ws!.id, { voiceTraits: voice.traits });
+    const terms = newTerms(strategy.keyTerms ?? [], voice.terms);
+    if (terms.length) setKeyTerms(ws!.id, [...(strategy.keyTerms ?? []), ...terms.map((t) => ({ ...t, id: uid() }))]);
+    setVoiceProfile(ws!.id, {
+      voiceChannels: [...(strategy.voiceChannels ?? []), ...voice.channels.map((ch) => ({ ...ch, id: uid() }))],
+      digits: strategy.digits ?? voice.digits,
+    });
   }
 
   /** Records an AI draft's decision on the server and refreshes the list. */
