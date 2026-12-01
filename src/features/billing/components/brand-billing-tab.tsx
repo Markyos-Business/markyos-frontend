@@ -18,7 +18,7 @@ import {
 } from "@/components/ui";
 import type { DataColumn, KeyValueItem } from "@/components/ui";
 import { ACCOUNT_TYPES } from "@/constants/accountTypes";
-import { useAppActions } from "@/contexts/AppContext";
+import { useApp, useAppActions } from "@/contexts/AppContext";
 import { formatMoney } from "@/lib/i18n/format";
 import { errorText } from "@/lib/api/errorText";
 import type { Billing, Workspace } from "@/types";
@@ -27,7 +27,8 @@ import { useBrandBilling } from "../hooks/use-brand-billing";
 import { useReactivate } from "../hooks/use-plan-actions";
 import type { BillingHistoryItem, BrandBillingAnswer, PendingPlanChange } from "../types";
 import { discountLine } from "../utils/promo";
-import { accessEndsAt, billingView, freeSiteOf, historyState, resumeDate, STATUS_TONE, type BillingButton } from "../utils/billing-state";
+import { accessEndsAt, billingView, freeSiteOf, hasPlan, historyState, ownedSubscription, resumeDate, STATUS_TONE, type BillingButton } from "../utils/billing-state";
+import { AddOnsSection } from "./addons-section";
 import { CancelPlanDialog } from "./cancel-plan-dialog";
 import { useUpgrade } from "./upgrade-provider";
 
@@ -63,7 +64,7 @@ export function BrandBillingTab({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
     applyServerBilling(ws.id, billing);
     const date = endsAt ? formatDayMonth(new Date(endsAt), isAr ? "ar" : "en", true) : null;
     // A subscription on a brand already on Free just stops charging.
-    showToast(billing.plan === "free" ? copy.cancelFlow.doneFree : copy.cancelFlow.done(date), "success");
+    showToast(!hasPlan(billing) ? copy.cancelFlow.doneFree : copy.cancelFlow.done(date), "success");
     // Access until and Resume come from the server's next answer.
     request.reload();
   };
@@ -90,7 +91,8 @@ export function BrandBillingTab({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
           ws={ws}
           isAr={isAr}
           endsAt={accessEndsAt(answer.billing, answer.subscription)}
-          onFree={answer.billing.plan === "free"}
+          onFree={!hasPlan(answer.billing)}
+          withAddOns={Boolean(answer.addons?.some((a) => a.quantity > 0 && a.cancelledAt === null))}
           onClose={() => setCancelling(false)}
           onCancelled={(billing) => cancelled(billing, billing.paidUntil ?? accessEndsAt(answer.billing, answer.subscription))}
         />
@@ -129,16 +131,28 @@ function BillingBody({
   const upgrade = useUpgrade();
   const reactivate = useReactivate(ws, reload);
   const [now] = useState(() => Date.now());
-  const { billing, subscription: sub, actions } = answer;
+  const { myWorkspaces } = useApp();
+  const v = copy.v52;
+  const { billing, actions } = answer;
+  // A covered brand's own old subscription isn't what it is on (review AM1).
+  const sub = ownedSubscription(answer);
   const date = (ms: number | null | undefined) => (ms ? formatDayMonth(new Date(ms), lang, true) : null);
   const money = (cents: number, currency: string) => formatMoney(cents / 100, currency.toUpperCase(), lang);
 
   const view = billingView(answer, now);
   const { status } = view;
   const type = ws.ownerAccountType ? ACCOUNT_TYPES[ws.ownerAccountType] : null;
+  const trial = billing.plan === "trial";
+  // Paid by the account's plan, carried by another of the owner's brands.
+  const covered = billing.coveredBy;
+  const home = covered?.brandId ? myWorkspaces.find((w) => w.id === covered.brandId) : undefined;
+  const price = (cents: number, currency: string) =>
+    billing.interval === "year" ? v.perYear(money(cents, currency)) : t.perMonth(money(cents, currency));
   const planName = view.comp
     ? t.compName
-    : billing.plan === "free"
+    : trial
+      ? v.trial
+      : billing.plan === "free"
       ? t.noPlan
       : billing.plan === "pass"
         ? t.pass
@@ -148,7 +162,7 @@ function BillingBody({
 
   const facts: KeyValueItem[] = [{ label: t.plan, value: planName }];
   if (status !== "none") facts.push({ label: t.status, value: <Badge tone={STATUS_TONE[status]}>{t.statuses[status]}</Badge> });
-  if (sub?.amount != null && !view.comp) facts.push({ label: t.amount, value: <span className="tabular-nums">{t.perMonth(money(sub.amount, sub.currency))}</span> });
+  if (sub?.amount != null && !view.comp) facts.push({ label: t.amount, value: <span className="tabular-nums">{price(sub.amount, sub.currency)}</span> });
   if (view.nextChargeAt) facts.push({ label: t.nextCharge, value: date(view.nextChargeAt) });
   if (view.resumesOn) facts.push({ label: t.resumesOn, value: date(view.resumesOn) });
   if (view.accessUntil) facts.push({ label: t.accessUntil, value: date(view.accessUntil) });
@@ -223,13 +237,30 @@ function BillingBody({
       {view.banner === "suspended" && (
         <AlertBanner tone="warning" title={t.suspendedTitle} message={t.suspendedBody(ws.name)} action={bannerAction} actionPlacement="below" />
       )}
-      {view.banner === "cancelled" && <AlertBanner tone="info" title={t.cancelledTitle} message={t.cancelledBody(ws.name, date(view.accessUntil))} />}
+      {view.banner === "cancelled" && <AlertBanner tone="info" title={t.cancelledTitle} message={billing.scope === "account" ? v.cancelledBody(date(view.accessUntil)) : t.cancelledBody(ws.name, date(view.accessUntil))} />}
       {view.banner === "queued" && <AlertBanner tone="info" title={t.queuedTitle} message={t.queuedBody(ws.name, date(view.resumesOn))} />}
-      {view.pendingChange && <PendingChange isAr={isAr} change={view.pendingChange} currency={sub?.currency ?? "usd"} />}
+      {view.pendingChange && <PendingChange isAr={isAr} change={view.pendingChange} price={price(view.pendingChange.amount, sub?.currency ?? "usd")} />}
+      {trial && <AlertBanner tone="info" title={v.trialTitle} message={v.trialBody(date(billing.paidUntil))} />}
+      {covered && (
+        <AlertBanner
+          tone="info"
+          title={v.covered}
+          message={v.coveredBody(ws.name, covered.brandName ?? null)}
+          actionPlacement="below"
+          action={
+            home ? (
+              <Button size="sm" variant="secondary" href={`/w/${home.slug}/settings?tab=billing`}>
+                {v.coveredManage}
+              </Button>
+            ) : undefined
+          }
+        />
+      )}
 
       <Section title={t.planTitle} icon="credit-card">
         <KeyValueList items={facts} />
-        {(view.showFreeBody || free) && (
+        {answer.overAllowance && <p className="text-body text-text-muted">{v.over(ws.name)}</p>}
+        {!answer.overAllowance && (view.showFreeBody || free) && (
           <p className="text-body text-text-muted" data-billing-free-site={free?.kind}>
             {freeBody}
           </p>
@@ -255,6 +286,8 @@ function BillingBody({
         {buttons.length > 0 && <div className="flex flex-wrap gap-ctl-row">{buttons}</div>}
       </Section>
 
+      {answer.addons && answer.addons.length > 0 && <AddOnsSection ws={ws} isAr={isAr} addons={answer.addons} onPage={() => reload()} />}
+
       <History isAr={isAr} history={answer.history} />
     </>
   );
@@ -264,13 +297,12 @@ function BillingBody({
  * D2: the owner's account type changed, so the price moves at renewal. When
  * PayPal asks the owner to approve the new price, the server sends the link. Amount, type and date are all the server's.
  */
-function PendingChange({ isAr, change, currency }: { isAr: boolean; change: PendingPlanChange; currency: string }) {
+function PendingChange({ isAr, change, price }: { isAr: boolean; change: PendingPlanChange; price: string }) {
   const t = billingCopy(isAr).tab;
   const lang = isAr ? "ar" : "en";
   const type = ACCOUNT_TYPES[change.accountType];
-  const amount = formatMoney(change.amount / 100, currency.toUpperCase(), lang);
   const when = change.effectiveAt ? formatDayMonth(new Date(change.effectiveAt), lang, true) : null;
-  const note = t.pendingBody(when, amount, type ? (isAr ? type.arLabel : type.label) : change.accountType);
+  const note = t.pendingBody(when, price, type ? (isAr ? type.arLabel : type.label) : change.accountType);
   return (
     <AlertBanner
       tone="info"

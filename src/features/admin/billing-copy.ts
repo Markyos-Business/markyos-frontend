@@ -341,7 +341,7 @@ const en: Copy = {
     paymentType: "Type",
     paymentAmount: "Amount",
     paymentStatus: "Status",
-    plans: { subscription: "Subscription", pass: "Project Pass", free: "Free" },
+    plans: { subscription: "Subscription", pass: "Project Pass", free: "Free", addon: "Add-on" },
   },
   sync: {
     title: "Sync from PayPal",
@@ -567,7 +567,7 @@ const ar: Copy = {
     paymentType: "النوع",
     paymentAmount: "المبلغ",
     paymentStatus: "الحالة",
-    plans: { subscription: "اشتراك", pass: "تصريح المشروع", free: "مجانية" },
+    plans: { subscription: "اشتراك", pass: "تصريح المشروع", free: "مجانية", addon: "إضافة" },
   },
   sync: {
     title: "مزامنة من PayPal",

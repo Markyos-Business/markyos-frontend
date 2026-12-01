@@ -267,3 +267,67 @@ describe("voteOnCard", () => {
     }
   });
 });
+
+describe("a save that lost the race", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    vi.stubGlobal("window", { localStorage: memoryStorage(), sessionStorage: memoryStorage() });
+  });
+
+  it("merges this tab's edit onto the other save and sends the merge on top", async () => {
+    vi.useFakeTimers();
+    const onServerCopy = vi.fn();
+    const onConflict = vi.fn();
+    const repo = createApiAdapter({ onServerCopy, onRefused: noop, onLost: noop, onBilling: noop, onConflict });
+    const state = signedInState();
+    const start = state.workspaces[0];
+    // The server holds version 1, as this tab loaded it.
+    vi.mocked(api).mockResolvedValueOnce([{ id: start.id, slug: start.slug, version: 1, data: start, fileBase: "" }]);
+    const [loaded] = (await repo.pullWorkspaces(state))!;
+
+    // This tab writes the purpose; another tab renamed the brand first (version 4).
+    const ours = { ...loaded, strategy: { ...loaded.strategy, purpose: "Ours" } };
+    const current = { id: start.id, slug: start.slug, version: 4, data: { ...loaded, name: "Renamed elsewhere" }, fileBase: "" };
+    const puts: { version: number; data: Workspace }[] = [];
+    vi.mocked(api)
+      .mockRejectedValueOnce(new ApiError("Changed", 409, {}, { current }))
+      .mockImplementationOnce(async (_path, options) => {
+        const body = (options as { body: { version: number; data: Workspace } }).body;
+        puts.push(body);
+        return { id: start.id, slug: start.slug, version: 5, data: body.data, fileBase: "" };
+      });
+
+    await repo.save({ ...state, workspaces: [ours] });
+    await vi.advanceTimersByTimeAsync(1100);
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(puts).toHaveLength(1);
+    expect(puts[0].version).toBe(4);
+    expect(puts[0].data.name).toBe("Renamed elsewhere");
+    expect(puts[0].data.strategy.purpose).toBe("Ours");
+    expect(onServerCopy).toHaveBeenCalledWith(expect.objectContaining({ name: "Renamed elsewhere" }), start.slug);
+    expect(onConflict).not.toHaveBeenCalled();
+    vi.useRealTimers();
+  });
+});
+
+describe("billing is the server's", () => {
+  it("doesn't send a brand again when only its billing changed (review AM5)", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("window", { localStorage: memoryStorage(), sessionStorage: memoryStorage() });
+    const repo = adapter();
+    const state = signedInState();
+    try {
+      await repo.save(state);
+      await vi.advanceTimersByTimeAsync(1000);
+      const start = calls.length;
+      const covered = { ...state.workspaces[0], billing: { plan: "subscription" as const, coveredBy: { accountType: "studio", interval: "month" as const, brandId: "b1", brandName: "Acme" } } };
+      await repo.save({ ...state, workspaces: [covered] });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(calls.length).toBe(start);
+      await repo.endSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

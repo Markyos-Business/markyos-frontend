@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { Badge } from "@/components/ui";
-import { revealInScroller } from "@/lib/scroll";
+import { useRouter } from "next/navigation";
+import { useRef } from "react";
+import { Badge, SelectInput } from "@/components/ui";
 import type { Lang } from "@/types";
 import { STRATEGY_TABS, strategySectionHref, type StrategyTab } from "../../constants";
 import { strategyCopy } from "../../copy";
@@ -12,12 +12,12 @@ import { strategyCopy } from "../../copy";
  * The Strategy sections (review item 4): ten sections are too many for a row
  * of tabs (it wrapped onto two lines), so they are a list of links beside the
  * section being edited, each with its own address. From 1024px up the list is
- * vertical; below it is one row that scrolls sideways and never wraps.
+ * vertical; below it the kit's dropdown names the current section and jumps
+ * to another (UX audit F7: a sideways strip hid most sections off screen).
  *
  * Links, not tabs: each one goes to a page. The current one carries
- * aria-current="page". Arrow keys move between them (up/down in the list,
- * start/end in the row, following the reading direction), Home and End jump
- * to the ends, Tab leaves the list.
+ * aria-current="page". Arrow keys move between them, Home and End jump to
+ * the ends, Tab leaves the list.
  */
 export function StrategySectionNav({
   slug,
@@ -38,18 +38,18 @@ export function StrategySectionNav({
 }) {
   const c = strategyCopy(isAr).sections;
   const list = useRef<HTMLOListElement>(null);
-
-  // In the scrolling row, keep the current section in sight (a deep link to the tenth).
-  useEffect(() => {
-    const el = list.current;
-    revealInScroller(el, el?.querySelector<HTMLElement>('[aria-current="page"]') ?? null);
-  }, [current]);
+  const router = useRouter();
+  const options = STRATEGY_TABS.map((t, i) => {
+    const name = `${i + 1}. ${isAr ? t.arLabel : t.label}`;
+    const note = toWrite[t.key] > 0 ? c.toWrite(toWrite[t.key], c.language[lang]) : empty[t.key] ? c.empty : "";
+    return { value: t.key, label: note ? `${name} · ${note}` : name };
+  });
 
   function onKeyDown(event: React.KeyboardEvent<HTMLOListElement>) {
     const links = [...(list.current?.querySelectorAll<HTMLAnchorElement>("a") ?? [])];
     const at = links.indexOf(document.activeElement as HTMLAnchorElement);
     if (at < 0) return;
-    // In the row, "forward" is the reading direction: right in English, left in Arabic.
+    // Sideways arrows follow the reading direction: right in English, left in Arabic.
     const forward = ["ArrowDown", isAr ? "ArrowLeft" : "ArrowRight"];
     const back = ["ArrowUp", isAr ? "ArrowRight" : "ArrowLeft"];
     let next = -1;
@@ -64,10 +64,17 @@ export function StrategySectionNav({
 
   return (
     <nav aria-label={c.nav} className="min-w-0 lg:sticky lg:top-0 lg:self-start">
+      <SelectInput
+        className="lg:hidden"
+        aria-label={c.nav}
+        value={current}
+        options={options}
+        onChange={(key) => router.push(strategySectionHref(slug, key as StrategyTab))}
+      />
       <ol
         ref={list}
         onKeyDown={onKeyDown}
-        className="mk-no-hover flex gap-ctl-row overflow-x-auto pb-space-1 lg:flex-col lg:gap-space-1 lg:overflow-visible lg:pb-0"
+        className="mk-no-hover hidden flex-col gap-space-1 lg:flex"
       >
         {STRATEGY_TABS.map((t, i) => {
           const on = t.key === current;
@@ -77,13 +84,13 @@ export function StrategySectionNav({
                 href={strategySectionHref(slug, t.key)}
                 aria-current={on ? "page" : undefined}
                 // button-audit-ignore: a link in the sections list, drawn as a nav item
-                className={`flex min-h-ctl-md items-center gap-space-3 whitespace-nowrap rounded-lg px-space-4 text-body lg:whitespace-normal lg:py-space-2 ${
+                className={`flex min-h-ctl-md items-center gap-space-3 rounded-lg px-space-4 py-space-2 text-body ${
                   on ? "bg-surface-2 font-medium text-text shadow-edge" : "text-text-muted"
                 }`}
               >
                 <span aria-hidden className="w-5 shrink-0 text-caption tabular-nums text-text-faint">{i + 1}</span>
-                {/* One line in the phone's sideways strip; wrapped, never cut, in the desktop list ("Target audience & perso…"). */}
-                <span dir="auto" className="bidi-auto min-w-0 flex-1 truncate lg:overflow-visible lg:whitespace-normal">{isAr ? t.arLabel : t.label}</span>
+                {/* Wrapped, never cut ("Target audience & perso…"). */}
+                <span dir="auto" className="bidi-auto min-w-0 flex-1">{isAr ? t.arLabel : t.label}</span>
                 {toWrite[t.key] > 0 && (
                   // A count, not a dot: the dot says "nothing here", this says
                   // "written in the other language, not yet in this one" — so

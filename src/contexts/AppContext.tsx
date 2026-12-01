@@ -800,7 +800,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           onRefused: (ws, err) => {
             // A transfer refused because the brand has an active plan (D4):
             // say why and lead to cancelling it, not a generic failure.
-            if ((err.data as { code?: unknown } | null)?.code === "transfer_blocked_billing") {
+            const code = (err.data as { code?: unknown } | null)?.code;
+            // The brand carries the account's plan and has no other brand to
+            // move it to (pricing v5.2): cancelling wouldn't help, so no cancel link.
+            if (code === "carries_account_plan") {
+              const en = billingCopy(false).carries;
+              const ar = billingCopy(true).carries;
+              notify({ en: en.body(ws.name), ar: ar.body(ws.name) }, "danger", {
+                label: { en: en.action, ar: ar.action },
+                href: "/brands/new",
+              });
+              return;
+            }
+            if (code === "transfer_blocked_billing") {
               const en = billingCopy(false).transfer;
               const ar = billingCopy(true).transfer;
               notify({ en: en.body(ws.name), ar: ar.body(ws.name) }, "danger", {
@@ -814,6 +826,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               ar: `لم تُحفظ التغييرات على «${ws.name}». ${errorText(err, "ar")}`,
             });
           },
+          // Two saves changed the same things: this tab's other edits were kept.
+          onConflict: (ws) =>
+            notify(
+              {
+                en: `"${ws.name}" was also changed in another tab or device. Your edits were kept, except where you both changed the same thing: there, the other change was kept. Check what you just edited.`,
+                ar: `عُدّلت «${ws.name}» في تبويب أو جهاز آخر أيضًا. احتُفظ بتعديلاتك، إلا حيث غيّرتما الشيء نفسه فقد احتُفظ بالتعديل الآخر. راجع ما عدّلته للتو.`,
+              },
+              "default"
+            ),
           // Taken off the team: the brand leaves this browser too.
           onLost: (ws) => {
             setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== ws.id) }));

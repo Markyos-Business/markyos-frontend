@@ -3,11 +3,11 @@
 import { plural } from "@/lib/i18n/plural";
 import { BrandPlanOptions } from "./brand-plan-options";
 import Link from "next/link";
-import { Icon, StatTile, Section, Row, Badge, EmptyHint, Stagger } from "@/components/ui";
+import { AlertBanner, Badge, Button, EmptyHint, formatDate, Icon, Row, Section, Stagger, StatTile } from "@/components/ui";
 import { useCurrentAccount } from "@/contexts/AppContext";
 import { ACCOUNT_TYPES, accountTypeOf } from "@/constants/accountTypes";
-import { useLimits, usePlans } from "@/features/billing";
-import { formatMoney } from "@/lib/i18n/format";
+import { useState } from "react";
+import { billingCopy, hasPlan, STATUS_TONE, statusOf, STILL_BILLING, useLimits, usePlans, useUpgrade } from "@/features/billing";
 import { Workspace } from "@/types";
 import { formatRelative } from "@/lib/utils";
 import { lookup, planTable } from "../../utils/billing";
@@ -23,20 +23,115 @@ import { useAccountLang } from "../../hooks/shared/use-account-lang";
  */
 export function BillingPanel({ workspaces }: { workspaces: Workspace[] }) {
   const account = useCurrentAccount();
+  const plans = usePlans();
+  // Freelancer and Studio plans cover the account (pricing v5.2). Until the
+  // plans arrive, and on an older server, a plan belongs to each brand.
+  return plans?.types[accountTypeOf(account)].scope === "account" ? (
+    <AccountPlanPanel workspaces={workspaces} />
+  ) : (
+    <BrandPlansPanel workspaces={workspaces} />
+  );
+}
+
+/**
+ * The one plan of a builder account: what it covers and where it is managed.
+ * No totals are added up here: what PayPal charges (an offer, a code, a
+ * yearly price) is on the Billing tab of the brand that carries the plan.
+ */
+function AccountPlanPanel({ workspaces }: { workspaces: Workspace[] }) {
+  const account = useCurrentAccount();
+  const type = ACCOUNT_TYPES[accountTypeOf(account)];
+  const { isAr } = useAccountLang();
+  const upgrade = useUpgrade();
+  const copy = billingCopy(isAr);
+  const v = copy.v52;
+  const [now] = useState(() => Date.now());
+  const owned = workspaces.filter((w) => w.ownerAccountId === account?.id);
+  // The brand that carries the account plan. A comp, a Pass or a brand's own
+  // plan isn't the account plan, and a covered brand only rides on it (review AM3).
+  const carrier = owned.find((w) => w.billing.scope === "account" && hasPlan(w.billing) && !w.billing.coveredBy);
+  const covered = owned.filter((w) => w.billing.coveredBy);
+  const onPlan = carrier ? [carrier, ...covered] : covered;
+  const hasAccountPlan = onPlan.length > 0;
+  // Plans bought before account plans (scope "brand"), each still on its own brand (review M1).
+  const own = owned.filter((w) => !onPlan.includes(w) && hasPlan(w.billing));
+  // Where it's managed: the carrier, else a brand whose own subscription can still be acted on.
+  const home = carrier ?? owned.find((w) => w.billing.subscriptionStatus && !w.billing.coveredBy);
+  // While a subscription can still charge, the server refuses a second checkout.
+  const billingStill = owned.some((w) => STILL_BILLING.includes(w.billing.subscriptionStatus ?? ""));
+  const status = carrier ? statusOf(carrier.billing, null, now) : hasAccountPlan ? "active" : own.length ? statusOf(own[0].billing, null, now) : "none";
+  const trial = owned.find((w) => w.billing.plan === "trial")?.billing.paidUntil;
+  const date = (ms: number) => formatDate(new Date(ms), "short", isAr ? "ar" : "en-GB");
+  const name = copy.tab.planName(isAr ? type.arLabel : type.label);
+  const first = owned[0];
+  /** What one brand is on: the account plan, or a plan of its own. */
+  const labelOf = (w: Workspace) =>
+    w.billing.coveredBy || w === carrier
+      ? w.billing.coveredBy ? v.covered : name
+      : w.billing.provider === "comp"
+        ? copy.tab.compName
+        : w.billing.plan === "pass"
+          ? copy.tab.pass
+          : hasPlan(w.billing)
+            ? v.ownPlan
+            : w.billing.plan === "trial"
+              ? v.trial
+              : copy.tab.noPlan;
+  return (
+    <>
+      {trial && !hasAccountPlan && <AlertBanner tone="info" title={v.trialTitle} message={v.trialBody(date(trial))} />}
+      <Section title={v.accountPlan} icon="credit-card">
+        <Row
+          label={hasAccountPlan ? name : own.length ? v.ownPlans : trial ? v.trial : copy.tab.noPlan}
+          hint={hasAccountPlan ? v.accountCovers(onPlan.length, owned.length) : own.length ? v.ownPlansHint(own.length) : v.accountNone}
+          right={<Badge tone={STATUS_TONE[status]}>{copy.tab.statuses[status]}</Badge>}
+        />
+        <div className="flex flex-wrap gap-ctl-row">
+          {!hasAccountPlan && !own.length && !billingStill && first && (
+            <Button variant="primary" onClick={() => upgrade.open({ ws: first, reason: "billing" })}>
+              {v.subscribeTitle}
+            </Button>
+          )}
+          {home && (
+            <Button variant="secondary" href={`/w/${home.slug}/settings?tab=billing`}>
+              {v.manage}
+            </Button>
+          )}
+        </div>
+      </Section>
+      <Section title={isAr ? "العلامات" : "Brands"} icon="layer-group">
+        {owned.length === 0 ? (
+          <EmptyHint>{isAr ? "لا توجد علامات بعد." : "No brands yet."}</EmptyHint>
+        ) : (
+          owned.map((w) => (
+            <Row
+              key={w.id}
+              label={w.name}
+              right={
+                <Badge tone={hasPlan(w.billing) ? "accent" : "neutral"}>{labelOf(w)}</Badge>
+              }
+            />
+          ))
+        )}
+      </Section>
+    </>
+  );
+}
+
+/** A plan per brand: a company's brands, and any account on an older server. */
+function BrandPlansPanel({ workspaces }: { workspaces: Workspace[] }) {
+  const account = useCurrentAccount();
   const type = ACCOUNT_TYPES[accountTypeOf(account)];
   const limits = useLimits(account).type;
-  const plans = usePlans();
   const { t, isAr } = useAccountLang();
-  // Prices are the server's (/billing/plans/); a retired Pass shows no price.
-  const each = plans ? plans.types[accountTypeOf(account)].monthly / 100 : null;
-  const money = (amount: number) => formatMoney(amount, plans?.currency.toUpperCase() ?? "USD", isAr ? "ar" : "en");
+  const v = billingCopy(isAr).v52;
   const table = planTable(type);
-  const priceOf = (plan: string) => (plan === "subscription" ? each : null);
+  // No amounts here: a yearly plan, the launch offer or a code changes what
+  // PayPal charges, and only each brand's Billing tab has it (review AM6).
+  const intervalOf = (w: Workspace) => (w.billing.plan !== "subscription" ? null : w.billing.interval === "year" ? v.year : v.month);
   const labelOf = (plan: string) => (isAr ? lookup(table, plan).arLabel : lookup(table, plan).label);
-  const paid = workspaces.filter((w) => w.billing.plan !== "free");
+  const paid = workspaces.filter((w) => hasPlan(w.billing));
   const subscriptions = workspaces.filter((w) => w.billing.plan === "subscription");
-
-  const monthly = each === null ? null : subscriptions.length * each;
 
   return (
     <>
@@ -45,8 +140,8 @@ export function BillingPanel({ workspaces }: { workspaces: Workspace[] }) {
       <Section title={t("Subscription", "الاشتراك")} icon="credit-card">
         {subscriptions.length ? (
           <Row
-            label={isAr ? `${subscriptions.length} خطة شهرية مفعّلة` : `${subscriptions.length} active monthly brand plan${subscriptions.length === 1 ? "" : "s"}`}
-            hint={monthly === null ? undefined : isAr ? `${money(monthly)} شهريًا لهذه العلامات.` : `${money(monthly)} per month across these brands.`}
+            label={isAr ? `${subscriptions.length} خطة مفعّلة` : `${subscriptions.length} active brand plan${subscriptions.length === 1 ? "" : "s"}`}
+            hint={v.chargedOnTab}
             right={<Badge tone="success">{t("Active", "مفعّلة")}</Badge>}
           />
         ) : (
@@ -57,8 +152,7 @@ export function BillingPanel({ workspaces }: { workspaces: Workspace[] }) {
           />
         )}
 
-        <Stagger className="grid grid-cols-1 gap-space-4 sm:grid-cols-2">
-          <StatTile value={monthly === null ? "—" : money(monthly)} label={t("Recurring, per month", "متكرر شهريًا")} />
+        <Stagger className="grid grid-cols-1 gap-space-4">
           <StatTile value={String(paid.length)} label={isAr
             ? plural("ar", workspaces.length, { one: "مدفوعة من علامة واحدة", two: "مدفوعة من علامتين", few: "مدفوعة من {n} علامات", other: "مدفوعة من {n} علامة" })
             : plural("en", workspaces.length, { one: "Paid of {n} brand", other: "Paid of {n} brands" })} />
@@ -71,7 +165,7 @@ export function BillingPanel({ workspaces }: { workspaces: Workspace[] }) {
         ) : (
           <div className="flex flex-col">
             {workspaces.map((w, i) => {
-              const price = priceOf(w.billing.plan);
+              const interval = intervalOf(w);
               return (
                 <div
                   key={w.id}
@@ -87,11 +181,11 @@ export function BillingPanel({ workspaces }: { workspaces: Workspace[] }) {
                   <span className="text-caption w-30 shrink-0 text-text-muted">
                     {w.billing.purchasedAt ? formatRelative(w.billing.purchasedAt) : "—"}
                   </span>
-                  <span className={`text-caption font-medium tabular-nums w-17.5 shrink-0 text-end ${price ? "text-text" : "text-text-faint"}`}>
-                    {price ? money(price) : "—"}
+                  <span className={`text-caption font-medium w-17.5 shrink-0 text-end ${interval ? "text-text" : "text-text-faint"}`}>
+                    {interval ?? "—"}
                   </span>
                   <span className="w-27.5 shrink-0 flex justify-end">
-                    <Badge tone={w.billing.plan === "free" ? "neutral" : "accent"}>{labelOf(w.billing.plan)}</Badge>
+                    <Badge tone={hasPlan(w.billing) ? "accent" : "neutral"}>{labelOf(w.billing.plan)}</Badge>
                   </span>
                 </div>
               );

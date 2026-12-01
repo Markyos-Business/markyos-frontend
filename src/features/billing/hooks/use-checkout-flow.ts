@@ -1,9 +1,10 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
-import { useAppActions } from "@/contexts/AppContext";
+import { useApp, useAppActions } from "@/contexts/AppContext";
 import { api } from "@/lib/api/client";
 import type { Billing, Workspace } from "@/types";
+import { fetchBrandBilling } from "../api/billing.api";
 
 export type Answer = { status: string; billing: Billing };
 
@@ -37,6 +38,7 @@ export const POLL_FOR_MS = 60_000;
  */
 export function useCheckoutFlow(ws: Workspace, onActive?: () => void) {
   const { applyServerBilling } = useAppActions();
+  const { myWorkspaces } = useApp();
   const [state, setState] = useState<FlowState>("idle");
   // Each wait gets a number; stopping (or a newer wait) ends the older loop.
   const run = useRef(0);
@@ -55,10 +57,23 @@ export function useCheckoutFlow(ws: Workspace, onActive?: () => void) {
       if (!outcome) return false;
       stop();
       setState(outcome);
-      if (outcome === "active") onActive?.();
+      if (outcome === "active") {
+        // An account plan covers the account's other brands too: ask the
+        // server about each, so none of them still reads as without a plan.
+        if (answer.billing.scope === "account") {
+          for (const other of myWorkspaces) {
+            if (other.id === ws.id || other.ownerAccountId !== ws.ownerAccountId) continue;
+            fetchBrandBilling(other.id).then(
+              (theirs) => applyServerBilling(other.id, theirs.billing),
+              () => undefined, // the next page load reads it
+            );
+          }
+        }
+        onActive?.();
+      }
       return true;
     },
-    [applyServerBilling, onActive, stop, ws.id],
+    [applyServerBilling, myWorkspaces, onActive, stop, ws.id, ws.ownerAccountId],
   );
 
   const poll = useCallback(async () => {

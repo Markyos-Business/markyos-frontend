@@ -41,7 +41,8 @@ export function PeopleTable({ page, onInvite, onRemoveEverywhere }: PeopleTableP
     {
       key: "brands",
       header: t.brands,
-      sortable: false,
+      // The chips already show how many brands; sorting puts the busiest first.
+      sortValue: (p) => p.brands.length,
       // A row of brand chips: wrapped on a phone, not cut to "Nadeen Studio · C".
       mobileWide: true,
       cell: (p) => (
@@ -53,13 +54,6 @@ export function PeopleTable({ page, onInvite, onRemoveEverywhere }: PeopleTableP
           ))}
         </div>
       ),
-    },
-    {
-      key: "count",
-      header: t.count,
-      sortValue: (p) => p.brands.length,
-      cell: (p) => <span className="text-text-muted">{t.countValue(p.brands.length)}</span>,
-      className: "hidden md:table-cell",
     },
   ];
 

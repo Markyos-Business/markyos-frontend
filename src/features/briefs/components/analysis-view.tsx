@@ -11,6 +11,7 @@ import { allowanceLine } from "../utils/cost";
 import type { Workspace } from "@/types";
 import { StudioReport } from "./report/studio-report";
 import { ShareWithClient } from "./share/share-with-client";
+import { CompareVersions } from "./report/compare-versions";
 import { RunningView } from "./run/running-view";
 import { RunPanel } from "./run/run-panel";
 import { errorText } from "@/lib/api/errorText";
@@ -83,6 +84,7 @@ export function AnalysisView({ brandId, brandSlug, isAr, workspace }: AnalysisVi
         )}
       </div>
       <div className="flex flex-wrap items-center gap-ctl-row">
+        {analysis.status === "ready" && <CompareVersions current={analysis} versions={versions} isAr={isAr} />}
         {analysis.status === "ready" && (
           <Button
             variant="secondary"

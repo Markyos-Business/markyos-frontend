@@ -1,4 +1,5 @@
 import { plural } from "@/lib/i18n/plural";
+import type { BillingInterval } from "@/types";
 import type { CancelReason, PromoRefusal, UpgradeReason } from "./types";
 import type { StatusKey, HistoryStateKey } from "./utils/billing-state";
 import type { BillingHistoryItem } from "./types";
@@ -17,6 +18,53 @@ type Copy = {
   price: (amount: string) => string;
   terms: string;
   includes: { title: string; publish: string; badge: string; editors: string; brands: string };
+  /** Pricing v5.2: yearly billing, plans that cover the account, the launch offer and the trial. */
+  v52: {
+    interval: string;
+    month: string;
+    year: string;
+    /** The price line: for one brand, or the whole account. */
+    price: (amount: string, interval: BillingInterval, account: boolean) => string;
+    termsYear: string;
+    offer: (percent: number) => string;
+    offerLine: (amount: string, months: number, regular: string) => string;
+    codeMonthly: string;
+    /** For an account plan, in place of `reason.billing` and `reason.brand_limit`. */
+    subscribeTitle: string;
+    subscribeBody: (brands: number | null) => string;
+    limitBody: (brand: string, brands: number | null, count?: number) => string;
+    includesBrands: (brands: number | null) => string;
+    includesSeats: (people: number) => string;
+    perYear: (amount: string) => string;
+    trial: string;
+    trialTitle: string;
+    trialBody: (date: string | null) => string;
+    covered: string;
+    /** The same, to a team member who doesn't own the plan. */
+    coveredTeam: string;
+    coveredBody: (brand: string, home: string | null) => string;
+    coveredManage: string;
+    over: (brand: string) => string;
+    /** The server would refuse a checkout: a plan or a payment is already running on the account. */
+    blocked: string;
+    launchDiscount: (amount: string, until: string, regular: string) => string;
+    /** The account's Billing page. */
+    accountPlan: string;
+    accountCovers: (covered: number, total: number) => string;
+    accountNone: string;
+    /** A brand's own plan, not the account's (a per-brand plan from before). */
+    ownPlan: string;
+    /** Plans bought before account plans, each on its own brand. */
+    ownPlans: string;
+    ownPlansHint: (n: number) => string;
+    /** Where a plan's charge is, since offers, codes and yearly change it. */
+    chargedOnTab: string;
+    manage: string;
+    seatsFull: string;
+    /** Cancelling an account plan: every brand it covers moves to Free. */
+    cancelOffer: (date: string | null) => string;
+    cancelledBody: (date: string | null) => string;
+  };
   state: {
     confirming: string;
     active: string;
@@ -116,7 +164,8 @@ type Copy = {
     compUntil: (date: string) => string;
     /** D2: the account type changed; the price moves at renewal. */
     pendingTitle: string;
-    pendingBody: (date: string | null, amount: string, type: string) => string;
+    /** `price` already says "a month" or "a year". */
+    pendingBody: (date: string | null, price: string, type: string) => string;
     approveBody: string;
     approve: string;
     loadFailed: string;
@@ -158,6 +207,8 @@ type Copy = {
   };
   /** Ownership can't move while a plan is active (D4, billing epic 3.6). */
   transfer: { title: string; body: (brand: string) => string; action: string; close: string };
+  /** Pricing v5.2: the brand carries the account plan and is the account's only brand, so the plan has nowhere to move. */
+  carries: { title: string; body: (brand: string) => string; action: string; close: string };
   /** In every brand page after a failed payment (D6, billing epic 3.2). */
   banner: { failed: (brand: string, date: string) => string; action: string };
 };
@@ -188,8 +239,8 @@ const en: Copy = {
       done: "Done",
     },
     editor: {
-      title: "Editors need a plan on this brand",
-      body: (b) => `A brand without a plan has no editors. Subscribe ${b} to add editors, or add them as viewers.`,
+      title: "More editors need a plan",
+      body: (b) => `${b} has no plan, and its editor room is used. Subscribe ${b} to add editors, or add them as viewers.`,
       done: "Continue",
     },
     brand_limit: {
@@ -207,7 +258,7 @@ const en: Copy = {
       body: (b, date) =>
         date
           ? `Resume the plan for ${b} with PayPal. The first charge is on ${date}; nothing is charged before then.`
-          : `Resume the plan for ${b} with PayPal. Nothing is charged before the paid month ends.`,
+          : `Resume the plan for ${b} with PayPal. Nothing is charged before the paid period ends.`,
       done: "Done",
     },
   },
@@ -219,6 +270,51 @@ const en: Copy = {
     badge: "No Made with Markyos badge",
     editors: "Editors on this brand",
     brands: "Room for another brand without a plan",
+  },
+  v52: {
+    interval: "Billing",
+    month: "Monthly",
+    year: "Yearly",
+    price: (amount, interval, account) => `${amount} a ${interval}, for ${account ? "your account" : "this brand"}`,
+    termsYear: "Billed yearly through PayPal. Cancel any time; access lasts to the end of the year you paid for.",
+    offer: (percent) => `Launch offer: ${percent}% off`,
+    offerLine: (amount, months, regular) => `${amount} a month for ${plural("en", months, { one: "{n} month", other: "{n} months" })}, then ${regular} a month`,
+    codeMonthly: "Promo codes apply to monthly billing.",
+    subscribeTitle: "Choose a plan",
+    subscribeBody: (n) => (n === null ? "One plan covers all your brands." : `One plan covers your brands, up to ${n}.`),
+    limitBody: (b, n, count = 1) => {
+      const have = count > 1 ? `Your account has ${count} brands without a plan, including ${b}.` : `Your account has one brand without a plan: ${b}.`;
+      return `${have} ${n === null ? "A plan covers all your brands." : `A plan covers up to ${n} brands.`}`;
+    },
+    includesBrands: (n) => (n === null ? "All your brands" : `Up to ${n} brands`),
+    includesSeats: (n) => `${n} people: you and ${plural("en", n - 1, { one: "{n} editor", other: "{n} editors" })} across your brands`,
+    perYear: (a) => `${a} a year`,
+    trial: "Trial",
+    trialTitle: "Your trial is running",
+    trialBody: (d) =>
+      d
+        ? `Until ${d} this account has its plan's AI limits. Choose a plan to keep them and to add brands and editors.`
+        : "This account has its plan's AI limits for now. Choose a plan to keep them and to add brands and editors.",
+    covered: "Covered by your plan",
+    coveredTeam: "Covered by the owner's plan",
+    coveredBody: (b, home) => (home ? `Your account's plan covers ${b}. It is managed from ${home}.` : `The account's plan covers ${b}.`),
+    coveredManage: "Manage the plan",
+    over: (b) => `Your plan covers fewer brands than you own, and ${b} is beyond them.`,
+    blocked: "Your account already has a plan or a payment in progress. Manage it from its brand's Billing tab.",
+    launchDiscount: (a, until, regular) => `Launch offer: ${a} a month until ${until}, then ${regular} a month`,
+    accountPlan: "Plan",
+    accountCovers: (n, of) => `Covers ${n} of ${plural("en", of, { one: "{n} brand", other: "{n} brands" })}`,
+    accountNone: "No plan yet. Choose one to add brands and editors.",
+    ownPlan: "Own plan",
+    ownPlans: "Brand plans from before",
+    ownPlansHint: (n) => `${plural("en", n, { one: "{n} brand has", other: "{n} brands have" })} a plan of its own, managed from its Billing tab.`,
+    chargedOnTab: "What each plan charges is on its brand's Billing tab.",
+    manage: "Manage billing",
+    seatsFull: "All your account's seats are taken. Add people as a viewer or client, or use someone who already edits another of your brands.",
+    cancelOffer: (d) =>
+      `Your plan stays until ${d ?? "the end of the paid period"} either way. Cancelling stops the next charge, and every brand it covers moves to Free after that. You can resume before then.`,
+    cancelledBody: (d) =>
+      d ? `Your brands keep the plan until ${d}, then move to Free. Resume before then to keep it.` : "Your brands keep the plan to the end of the paid period, then move to Free.",
   },
   state: {
     confirming: "Confirming with PayPal…",
@@ -295,7 +391,7 @@ const en: Copy = {
       ended: "Ended",
       none: "No plan",
     },
-    amount: "Monthly amount",
+    amount: "Amount",
     perMonth: (a) => `${a} a month`,
     nextCharge: "Next charge",
     accessUntil: "Access until",
@@ -314,19 +410,19 @@ const en: Copy = {
     resumesOn: "Resumes on",
     queuedTitle: "The plan is resumed",
     queuedBody: (b, d) =>
-      d ? `The first charge is on ${d}. Until then ${b} keeps the month already paid for.` : `${b} keeps the month already paid for, then the plan carries on.`,
+      d ? `The first charge is on ${d}. Until then ${b} keeps the time already paid for.` : `${b} keeps the time already paid for, then the plan carries on.`,
     failedTitle: "The last payment failed",
     failedBody: (d) => (d ? `Update the payment method by ${d} to keep the plan.` : "Update the payment method to keep the plan."),
     suspendedTitle: "The plan was suspended",
     suspendedBody: (b) => `PayPal couldn't collect the payment, so ${b} is on Free now. Reactivate to have PayPal try again; the plan returns once the payment goes through.`,
     cancelledTitle: "The plan is cancelled",
     cancelledBody: (b, d) =>
-      d ? `${b} keeps the plan until ${d}, then moves to Free. Resume before then to keep it.` : `${b} keeps the plan to the end of the paid month, then moves to Free.`,
+      d ? `${b} keeps the plan until ${d}, then moves to Free. Resume before then to keep it.` : `${b} keeps the plan to the end of the paid period, then moves to Free.`,
     legacy: "This plan was bought before payments moved to PayPal. It stays active until 31 Dec 2026; contact us to cancel it sooner.",
     compName: "Complimentary plan",
     compUntil: (d) => `Complimentary plan until ${d}`,
     pendingTitle: "The price changes at renewal",
-    pendingBody: (d, a, type) => (d ? `From ${d} this plan is ${a} a month (${type}).` : `From the next renewal this plan is ${a} a month (${type}).`),
+    pendingBody: (d, a, type) => (d ? `From ${d} this plan is ${a} (${type}).` : `From the next renewal this plan is ${a} (${type}).`),
     approveBody: "PayPal asks you to approve the new price before it charges it.",
     approve: "Approve the new price at PayPal",
     loadFailed: "Couldn't load billing for this brand.",
@@ -346,7 +442,7 @@ const en: Copy = {
   },
   cancelFlow: {
     title: (b) => `Cancel the plan for ${b}`,
-    description: "The plan stays until the end of the month you paid for.",
+    description: "The plan stays until the end of the period you paid for.",
     descriptionFree: "Cancelling stops PayPal from charging this subscription.",
     reasonLabel: "Why are you cancelling?",
     reasonRequired: "Choose a reason.",
@@ -363,11 +459,11 @@ const en: Copy = {
     back: "Back",
     offerTitle: "Before you cancel",
     offer: (d) =>
-      `Your plan stays until ${d ?? "the end of the paid month"} either way. Cancelling stops the next charge, and the brand moves to Free after that. You can resume before then.`,
+      `Your plan stays until ${d ?? "the end of the paid period"} either way. Cancelling stops the next charge, and the brand moves to Free after that. You can resume before then.`,
     offerFree: (b) => `Cancelling stops PayPal from charging this subscription. ${b} stays on Free.`,
     confirm: "Cancel at period end",
     cancelling: "Cancelling…",
-    done: (d) => (d ? `The plan is cancelled. Access lasts until ${d}.` : "The plan is cancelled. Access lasts to the end of the paid month."),
+    done: (d) => (d ? `The plan is cancelled. Access lasts until ${d}.` : "The plan is cancelled. Access lasts to the end of the paid period."),
     doneFree: "The subscription is cancelled. Nothing more will be charged.",
     failed: "Couldn't cancel the plan. Try again.",
   },
@@ -375,6 +471,12 @@ const en: Copy = {
     title: "Cancel the subscription first",
     body: (b) => `${b} has a subscription that can still charge, so ownership can't move yet. Cancel it at the end of its period, then make the new owner.`,
     action: "Cancel at period end",
+    close: "Close",
+  },
+  carries: {
+    title: "Add another brand first",
+    body: (b) => `${b} carries your account's plan and is your only brand, so the plan has nowhere to move. Add another brand, then transfer this one.`,
+    action: "Add a brand",
     close: "Close",
   },
   banner: {
@@ -401,8 +503,8 @@ const ar: Copy = {
       done: "تم",
     },
     editor: {
-      title: "المحررون يحتاجون إلى خطة لهذه العلامة",
-      body: (b) => `العلامة بلا خطة ليس لها محررون. اشترك لـ«${b}» لإضافة محررين، أو أضفهم كمشاهدين.`,
+      title: "المزيد من المحررين يحتاج إلى خطة",
+      body: (b) => `«\u2068${b}\u2069» بلا خطة، وقد امتلأت مقاعد محرريها. اشترك لـ«\u2068${b}\u2069» لإضافة محررين، أو أضفهم كمشاهدين.`,
       done: "متابعة",
     },
     brand_limit: {
@@ -420,7 +522,7 @@ const ar: Copy = {
       body: (b, date) =>
         date
           ? `استأنف خطة «${b}» عبر PayPal. أول دفعة في ${date}، ولا يُحصَّل شيء قبل ذلك.`
-          : `استأنف خطة «${b}» عبر PayPal. لا يُحصَّل شيء قبل نهاية الشهر المدفوع.`,
+          : `استأنف خطة «${b}» عبر PayPal. لا يُحصَّل شيء قبل نهاية الفترة المدفوعة.`,
       done: "تم",
     },
   },
@@ -432,6 +534,58 @@ const ar: Copy = {
     badge: "بلا شارة «صُنع بماركيوس»",
     editors: "محررون لهذه العلامة",
     brands: "مكان لعلامة أخرى بلا خطة",
+  },
+  v52: {
+    interval: "الفوترة",
+    month: "شهرية",
+    year: "سنوية",
+    price: (amount, interval, account) => `${amount} ${interval === "year" ? "سنويًا" : "شهريًا"}، ${account ? "لحسابك" : "لهذه العلامة"}`,
+    termsYear: "تُدفع سنويًا عبر PayPal. ألغِ متى شئت، ويبقى الوصول حتى نهاية السنة المدفوعة.",
+    offer: (percent) => `عرض الإطلاق: خصم ${percent}%`,
+    offerLine: (amount, months, regular) =>
+      `${amount} شهريًا لمدة ${plural("ar", months, { one: "شهر واحد", two: "شهرين", few: "{n} أشهر", other: "{n} شهرًا" })}، ثم ${regular} شهريًا`,
+    codeMonthly: "تنطبق رموز الخصم على الفوترة الشهرية.",
+    subscribeTitle: "اختر خطة",
+    subscribeBody: (n) =>
+      n === null ? "خطة واحدة تشمل كل علاماتك." : `خطة واحدة تشمل علاماتك، حتى ${plural("ar", n, { one: "علامة واحدة", two: "علامتين", few: "{n} علامات", other: "{n} علامة" })}.`,
+    limitBody: (b, n, count = 1) => {
+      const have =
+        count > 1
+          ? `في حسابك ${plural("ar", count, { one: "علامة واحدة", two: "علامتان", few: "{n} علامات", other: "{n} علامة" })} بلا خطة، منها «\u2068${b}\u2069».`
+          : `في حسابك علامة واحدة بلا خطة: «\u2068${b}\u2069».`;
+      return `${have} ${n === null ? "تشمل الخطة كل علاماتك." : `تشمل الخطة حتى ${plural("ar", n, { one: "علامة واحدة", two: "علامتين", few: "{n} علامات", other: "{n} علامة" })}.`}`;
+    },
+    includesBrands: (n) =>
+      n === null ? "كل علاماتك" : `حتى ${plural("ar", n, { one: "علامة واحدة", two: "علامتين", few: "{n} علامات", other: "{n} علامة" })}`,
+    includesSeats: (n) =>
+      `${plural("ar", n, { two: "شخصان", few: "{n} أشخاص", other: "{n} شخصًا" })}: أنت و${plural("ar", n - 1, { one: "محرر واحد", two: "محرران", few: "{n} محررين", other: "{n} محررًا" })} في كل علاماتك`,
+    perYear: (a) => `${a} سنويًا`,
+    trial: "تجربة",
+    trialTitle: "تجربتك جارية",
+    trialBody: (d) =>
+      d
+        ? `حتى ${d} لهذا الحساب حدود الذكاء الاصطناعي في خطته. اختر خطة لتحتفظ بها ولتضيف علامات ومحررين.`
+        : "لهذا الحساب الآن حدود الذكاء الاصطناعي في خطته. اختر خطة لتحتفظ بها ولتضيف علامات ومحررين.",
+    covered: "مشمولة بخطتك",
+    coveredTeam: "مشمولة بخطة المالك",
+    coveredBody: (b, home) => (home ? `تشمل خطة حسابك «\u2068${b}\u2069»، وتُدار من «\u2068${home}\u2069».` : `تشمل خطة الحساب «\u2068${b}\u2069».`),
+    coveredManage: "إدارة الخطة",
+    over: (b) => `تشمل خطتك عددًا من العلامات أقل مما تملك، و«\u2068${b}\u2069» خارج هذا العدد.`,
+    blocked: "لدى حسابك خطة أو دفعة قيد التنفيذ. أدِرها من تبويب الفوترة لعلامتها.",
+    launchDiscount: (a, until, regular) => `عرض الإطلاق: ${a} شهريًا حتى ${until}، ثم ${regular} شهريًا`,
+    accountPlan: "الخطة",
+    accountCovers: (n, of) => `تشمل ${n} من ${plural("ar", of, { one: "علامة واحدة", two: "علامتين", few: "{n} علامات", other: "{n} علامة" })}`,
+    accountNone: "لا توجد خطة بعد. اختر خطة لتضيف علامات ومحررين.",
+    ownPlan: "خطة خاصة بها",
+    ownPlans: "خطط علامات سابقة",
+    ownPlansHint: (n) => `${plural("ar", n, { one: "لدى علامة واحدة", two: "لدى علامتين", few: "لدى {n} علامات", other: "لدى {n} علامة" })} خطة خاصة بها، تُدار من تبويب الفوترة لكل علامة.`,
+    chargedOnTab: "قيمة كل خطة في تبويب الفوترة لعلامتها.",
+    manage: "إدارة الفوترة",
+    seatsFull: "امتلأت كل مقاعد حسابك. أضف الأشخاص كمشاهدين أو عملاء، أو اختر من يحرّر علامة أخرى لك.",
+    cancelOffer: (d) =>
+      `تبقى خطتك حتى ${d ?? "نهاية الفترة المدفوعة"} في الحالتين. يوقف الإلغاء الدفعة التالية، وتنتقل كل العلامات التي تشملها بعدها إلى الخطة المجانية، ويمكنك استئنافها قبل ذلك.`,
+    cancelledBody: (d) =>
+      d ? `تبقى الخطة لعلاماتك حتى ${d}، ثم تنتقل إلى الخطة المجانية. استأنفها قبل ذلك للاحتفاظ بها.` : "تبقى الخطة لعلاماتك حتى نهاية الفترة المدفوعة، ثم تنتقل إلى الخطة المجانية.",
   },
   state: {
     confirming: "جارٍ التأكيد مع PayPal…",
@@ -509,7 +663,7 @@ const ar: Copy = {
       ended: "منتهية",
       none: "بلا خطة",
     },
-    amount: "المبلغ الشهري",
+    amount: "المبلغ",
     perMonth: (a) => `${a} شهريًا`,
     nextCharge: "الدفعة التالية",
     accessUntil: "الوصول متاح حتى",
@@ -535,12 +689,12 @@ const ar: Copy = {
     suspendedBody: (b) => `تعذّر على PayPal تحصيل الدفعة، فعادت «${b}» إلى الخطة المجانية. أعد التفعيل ليحاول PayPal مجددًا، وتعود الخطة حين تتم الدفعة.`,
     cancelledTitle: "الخطة ملغاة",
     cancelledBody: (b, d) =>
-      d ? `تبقى الخطة لـ«${b}» حتى ${d}، ثم تنتقل إلى الخطة المجانية. استأنفها قبل ذلك للاحتفاظ بها.` : `تبقى الخطة لـ«${b}» حتى نهاية الشهر المدفوع، ثم تنتقل إلى الخطة المجانية.`,
+      d ? `تبقى الخطة لـ«${b}» حتى ${d}، ثم تنتقل إلى الخطة المجانية. استأنفها قبل ذلك للاحتفاظ بها.` : `تبقى الخطة لـ«${b}» حتى نهاية الفترة المدفوعة، ثم تنتقل إلى الخطة المجانية.`,
     legacy: "اشتُريت هذه الخطة قبل انتقال الدفع إلى PayPal، وتبقى مفعّلة حتى 31 ديسمبر 2026. تواصل معنا لإلغائها قبل ذلك.",
     compName: "خطة مُهداة",
     compUntil: (d) => `خطة مُهداة حتى ${d}`,
     pendingTitle: "يتغيّر السعر عند التجديد",
-    pendingBody: (d, a, type) => (d ? `ابتداءً من ${d} يصبح سعر هذه الخطة ${a} شهريًا (${type}).` : `ابتداءً من التجديد القادم يصبح سعر هذه الخطة ${a} شهريًا (${type}).`),
+    pendingBody: (d, a, type) => (d ? `ابتداءً من ${d} يصبح سعر هذه الخطة ${a} (${type}).` : `ابتداءً من التجديد القادم يصبح سعر هذه الخطة ${a} (${type}).`),
     approveBody: "يطلب منك PayPal الموافقة على السعر الجديد قبل أن يحصّله.",
     approve: "الموافقة على السعر الجديد في PayPal",
     loadFailed: "تعذّر تحميل الفوترة لهذه العلامة.",
@@ -560,7 +714,7 @@ const ar: Copy = {
   },
   cancelFlow: {
     title: (b) => `إلغاء خطة «${b}»`,
-    description: "تبقى الخطة حتى نهاية الشهر المدفوع.",
+    description: "تبقى الخطة حتى نهاية الفترة المدفوعة.",
     descriptionFree: "يوقف الإلغاء تحصيل PayPal لهذا الاشتراك.",
     reasonLabel: "لماذا تلغي الخطة؟",
     reasonRequired: "اختر سببًا.",
@@ -577,18 +731,24 @@ const ar: Copy = {
     back: "رجوع",
     offerTitle: "قبل الإلغاء",
     offer: (d) =>
-      `تبقى خطتك حتى ${d ?? "نهاية الشهر المدفوع"} في الحالتين. يوقف الإلغاء الدفعة التالية، وتنتقل العلامة بعدها إلى الخطة المجانية، ويمكنك استئنافها قبل ذلك.`,
+      `تبقى خطتك حتى ${d ?? "نهاية الفترة المدفوعة"} في الحالتين. يوقف الإلغاء الدفعة التالية، وتنتقل العلامة بعدها إلى الخطة المجانية، ويمكنك استئنافها قبل ذلك.`,
     offerFree: (b) => `يوقف الإلغاء تحصيل PayPal لهذا الاشتراك، وتبقى «${b}» على الخطة المجانية.`,
     confirm: "إلغاء عند نهاية الفترة",
     cancelling: "جارٍ الإلغاء…",
-    done: (d) => (d ? `أُلغيت الخطة، ويبقى الوصول متاحًا حتى ${d}.` : "أُلغيت الخطة، ويبقى الوصول متاحًا حتى نهاية الشهر المدفوع."),
+    done: (d) => (d ? `أُلغيت الخطة، ويبقى الوصول متاحًا حتى ${d}.` : "أُلغيت الخطة، ويبقى الوصول متاحًا حتى نهاية الفترة المدفوعة."),
     doneFree: "أُلغي الاشتراك، ولن يُحصَّل أي مبلغ آخر.",
     failed: "تعذّر إلغاء الخطة. حاول مرة أخرى.",
   },
   transfer: {
     title: "ألغِ الاشتراك أولًا",
-    body: (b) => `لدى «${b}» اشتراك قد يُحصِّل مبالغ، فلا يمكن نقل ملكيتها الآن. ألغِه عند نهاية فترته، ثم عيّن المالك الجديد.`,
+    body: (b) => `لدى «\u2068${b}\u2069» اشتراك قد يُحصِّل مبالغ، فلا يمكن نقل ملكيتها الآن. ألغِه عند نهاية فترته، ثم عيّن المالك الجديد.`,
     action: "إلغاء عند نهاية الفترة",
+    close: "إغلاق",
+  },
+  carries: {
+    title: "أضف علامة أخرى أولًا",
+    body: (b) => `تحمل «\u2068${b}\u2069» خطة حسابك وهي علامتك الوحيدة، فلا مكان تنتقل إليه الخطة. أضف علامة أخرى، ثم انقل ملكية هذه العلامة.`,
+    action: "إضافة علامة",
     close: "إغلاق",
   },
   banner: {

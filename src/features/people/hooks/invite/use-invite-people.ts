@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useCurrentAccount, useAppActions } from "@/contexts/AppContext";
 import { useToast } from "@/components/ui";
-import { useLimits } from "@/features/billing";
+import { billingCopy, editorSeats, useLimits } from "@/features/billing";
 import { EMAIL_RE } from "@/lib/emailList";
 import type { Workspace } from "@/types";
 import type { MemberRole } from "../../types";
@@ -20,7 +20,7 @@ export function useInvitePeople(owned: Workspace[]) {
   const { addTeamMember } = useAppActions();
   const account = useCurrentAccount();
   const { showToast } = useToast();
-  const { c } = usePeopleLang();
+  const { c, isAr } = usePeopleLang();
   const d = c.inviteDialog;
   const [open, setOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -66,8 +66,15 @@ export function useInvitePeople(owned: Workspace[]) {
           const cap = limits.editorsOn(w);
           return cap !== null && editorsOn(w) + list.length > cap;
         });
+        // Across the account, a person already editing another brand takes
+        // no new seat (pricing v5.2).
+        const seats = editorSeats(owned, account?.email);
+        const cap = limits.type.editors;
+        const noSeat = limits.seatsAcrossAccount && cap !== null && list.some((one) => !seats.has(one)) && seats.size + list.filter((one) => !seats.has(one)).length > cap;
         if (unpaid) next.role = d.editorsNeedPlan(unpaid.name);
-        else if (full) next.role = d.editorsFull(full.name);
+        else if (limits.seatsAcrossAccount) {
+          if (noSeat) next.role = billingCopy(isAr).v52.seatsFull;
+        } else if (full) next.role = d.editorsFull(full.name);
       }
     }
     setErrors(next);

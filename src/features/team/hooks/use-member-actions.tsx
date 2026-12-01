@@ -2,8 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useAccountCopy } from "@/contexts/useAccountCopy";
-import { billingCopy, transferBlocked } from "@/features/billing";
-import { useAppActions } from "@/contexts/AppContext";
+import { billingCopy, carriesAccountPlan, transferBlocked } from "@/features/billing";
+import { useApp, useAppActions } from "@/contexts/AppContext";
 import { useDialog, useToast } from "@/components/ui";
 import type { TeamMember, TeamRole, Workspace } from "@/types";
 import { ROLE_LABELS } from "../constants";
@@ -15,6 +15,7 @@ import { ROLE_LABELS } from "../constants";
  */
 export function useMemberActions(ws: Workspace, isAr: boolean) {
   const { removeTeamMember, setTeamRole, transferOwnership } = useAppActions();
+  const { myWorkspaces } = useApp();
   const { showToast } = useToast();
   const { confirm } = useDialog();
   const router = useRouter();
@@ -38,6 +39,16 @@ export function useMemberActions(ws: Workspace, isAr: boolean) {
       const words = billingCopy(isAr).transfer;
       const go = await confirm({ title: words.title, body: words.body(ws.name), confirmLabel: words.action, cancelLabel: words.close, isAr });
       if (go) router.push(`/w/${ws.slug}/settings?tab=billing&cancel=1`);
+      return;
+    }
+    // The account's plan moves to another of its brands on a hand-over; with
+    // none, it has nowhere to go and the server refuses (carries_account_plan).
+    // Cancelling wouldn't help: the paid time still sits on this brand.
+    const another = myWorkspaces.some((w) => w.id !== ws.id && w.ownerAccountId === ws.ownerAccountId);
+    if (carriesAccountPlan(ws.billing) && !another) {
+      const words = billingCopy(isAr).carries;
+      const go = await confirm({ title: words.title, body: words.body(ws.name), confirmLabel: words.action, cancelLabel: words.close, isAr });
+      if (go) router.push("/brands/new");
       return;
     }
     const who = m.name || m.email;

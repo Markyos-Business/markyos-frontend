@@ -84,7 +84,9 @@ export interface ClientAccess {
   subdomain: string;
 }
 
-export type PlanKind = "free" | "pass" | "subscription";
+/** "trial": 14 days of the account type's paid features, without a card (pricing v5.2). It never lifts brand or editor limits. */
+export type PlanKind = "free" | "pass" | "subscription" | "trial";
+export type BillingInterval = "month" | "year";
 
 export interface Billing {
   plan: PlanKind;
@@ -101,6 +103,13 @@ export interface Billing {
   paidUntil?: number;
   /** In the grace after a failed payment, access ends here (ms) unless it's paid (D6). */
   graceEndsAt?: number;
+  /** What the brand's subscription covers: the whole account (Freelancer, Studio) or this brand (Company). Absent on an older server. */
+  scope?: "account" | "brand";
+  interval?: BillingInterval;
+  /** Paid by the account's plan, which another brand carries. The id and name come to the owner's billing page only. */
+  coveredBy?: { accountType: string; interval: BillingInterval; brandId?: string; brandName?: string };
+  /** Room the owner's add-ons add now (pricing v5.2): Studio's brands and seats, a Company brand's editors. Absent when none count. */
+  addons?: { brands?: number; editors?: number };
 }
 
 // ---- v2.0 ----

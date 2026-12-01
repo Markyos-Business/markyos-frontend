@@ -16,6 +16,12 @@ describe("startSubscription", () => {
     expect(create).toHaveBeenCalledWith({ plan_id: "P-STUDIO", custom_id: "co-1" });
   });
 
+  it("asks for yearly billing only when it was chosen", async () => {
+    api.mockResolvedValue({ planId: "P-STUDIO-Y", customId: "co-3" });
+    await startSubscription("b-1", null, vi.fn().mockResolvedValue("I-Y"), "year");
+    expect(api).toHaveBeenCalledWith("/billing/paypal/start/", { method: "POST", body: { brandId: "b-1", interval: "year" } });
+  });
+
   it("with a code, approves the subscription the server made and creates none", async () => {
     api.mockResolvedValue({ subscriptionId: "I-CODE", customId: "co-2" });
     const create = vi.fn();

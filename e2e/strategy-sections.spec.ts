@@ -53,7 +53,7 @@ test("each Strategy section is its own page, with history and deep links", async
 });
 
 for (const lang of ["en", "ar"] as const) {
-  test(`below 1024px the sections are one row that never wraps (${lang})`, async ({ page }) => {
+  test(`below 1024px the sections are one dropdown that jumps between them (${lang})`, async ({ page }) => {
     const studio = await newStudio();
     const brand = await newBrand(studio);
     djangoShell(`from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(studio.email)}).update(admin_lang=${JSON.stringify(lang)})`);
@@ -61,15 +61,14 @@ for (const lang of ["en", "ar"] as const) {
     await page.setViewportSize({ width: 900, height: 900 });
     await page.goto(`/w/${brand.slug}/strategy/tone`);
     const nav = page.getByRole("navigation", { name: lang === "en" ? "Strategy sections" : "أقسام الاستراتيجية" });
-    await expect(nav.getByRole("link")).toHaveCount(10);
-    const boxes = await nav.getByRole("link").evaluateAll((links) => links.map((l) => l.getBoundingClientRect()).map((r) => ({ top: Math.round(r.top), left: Math.round(r.left) })));
-    expect(new Set(boxes.map((b) => b.top)).size).toBe(1);
-    // Reading order: Purpose first, at the start edge (left in English, right in Arabic).
-    if (lang === "en") expect(boxes[0].left).toBeLessThan(boxes[1].left);
-    else expect(boxes[0].left).toBeGreaterThan(boxes[1].left);
-    // The current (last) section was scrolled into view.
-    const current = nav.locator('[aria-current="page"]');
-    await expect(current).toBeInViewport();
+    // UX audit F7: the sideways strip hid most sections; the list is gone and a dropdown names the current one.
+    await expect(nav.getByRole("link")).toHaveCount(0);
+    const picker = nav.getByRole("combobox", { name: lang === "en" ? "Strategy sections" : "أقسام الاستراتيجية" });
+    await expect(picker).toContainText(lang === "en" ? "10." : "10.");
+    await picker.click();
+    await expect(page.getByRole("option")).toHaveCount(10);
+    await page.getByRole("option").first().click();
+    await expect(page).toHaveURL(new RegExp(`/w/${brand.slug}/strategy/purpose`));
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
   });
 }

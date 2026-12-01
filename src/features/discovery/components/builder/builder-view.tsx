@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type DragEvent } from "react";
-import { ActionsDropdown, AlertBanner, Badge, Button, EmptyState, Icon, IconButton, SegmentedControl, Skeleton, TabPanel, useTabIds, tabButtonId, useDialog, PageHeader } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Badge, Button, EmptyState, Icon, SegmentedControl, Skeleton, TabPanel, useTabIds, tabButtonId, useDialog, PageHeader } from "@/components/ui";
 import { useTabNavigation } from "@/components/ui";
 import { STATUS_META, TYPE_META, TYPE_ORDER } from "../../constants";
 import { useFormEditor } from "../../hooks/builder/use-form-editor";
@@ -14,6 +14,7 @@ import {
   deleteSection,
   duplicateQuestion,
   reorderQuestions,
+  reorderSections,
   renameSection,
   updateQuestion,
 } from "../../api/discovery.api";
@@ -130,6 +131,32 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
     // Moving down is moving the next one above this.
     if (step === -1) reorder(question.id, section.id, target.id);
     else reorder(target.id, section.id, question.id);
+  };
+
+  const sectionIndex = form.sections.findIndex((s) => s.id === section.id);
+  const lockedReason = t("Sent: the order of sections is locked", "أُرسل: ترتيب الأقسام مقفل");
+
+  /** One step earlier or later; the server refuses an order that would break a condition. */
+  const moveSection = (step: -1 | 1) => {
+    const ids = form.sections.map((s) => s.id);
+    const to = sectionIndex + step;
+    if (to < 0 || to >= ids.length) return;
+    [ids[sectionIndex], ids[to]] = [ids[to], ids[sectionIndex]];
+    return run(() => reorderSections(form.id, ids));
+  };
+
+  const removeSection = async () => {
+    const ok = await confirm({
+      title: t("Delete this section?", "حذف هذا القسم؟"),
+      consequences: [t(`Its ${section.questions.length} questions go with it`, `ستُحذف أسئلته الـ${section.questions.length} معه`)],
+      confirmLabel: t("Delete section", "حذف القسم"),
+      tone: "danger",
+      isAr,
+    });
+    if (ok) {
+      setSectionId(null);
+      await run(() => deleteSection(form.id, section.id));
+    }
   };
 
   const dragProps = (question: FormQuestion) => ({
@@ -267,24 +294,34 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
                   isAr={isAr}
                 />
               </div>
-              <IconButton
-                icon="trash"
-                label={t("Delete section", "حذف القسم")}
-                disabled={locked || form.sections.length <= 1}
-                onClick={async () => {
-                  const ok = await confirm({
-                    title: t("Delete this section?", "حذف هذا القسم؟"),
-                    consequences: [t(`Its ${section.questions.length} questions go with it`, `ستُحذف أسئلته الـ${section.questions.length} معه`)],
-                    confirmLabel: t("Delete section", "حذف القسم"),
+              <ActionsDropdown
+                iconOnly
+                align="end"
+                label={t("Section actions", "إجراءات القسم")}
+                items={[
+                  {
+                    label: t("Move earlier", "نقل إلى الأمام"),
+                    icon: "angle-up",
+                    onSelect: () => moveSection(-1),
+                    disabled: locked || sectionIndex === 0,
+                    reason: locked ? lockedReason : undefined,
+                  },
+                  {
+                    label: t("Move later", "نقل إلى الخلف"),
+                    icon: "angle-down",
+                    onSelect: () => moveSection(1),
+                    disabled: locked || sectionIndex === form.sections.length - 1,
+                    reason: locked ? lockedReason : undefined,
+                  },
+                  {
+                    label: t("Delete section", "حذف القسم"),
+                    icon: "trash",
                     tone: "danger",
-                    isAr,
-                  });
-                  if (ok) {
-                    setSectionId(null);
-                    await run(() => deleteSection(form.id, section.id));
-                  }
-                }}
-                className="text-text-muted hover:text-danger disabled:text-text-disabled"
+                    disabled: locked || form.sections.length <= 1,
+                    reason: locked ? lockedReason : form.sections.length <= 1 ? t("A questionnaire needs one section", "يحتاج الاستبيان إلى قسم واحد على الأقل") : undefined,
+                    onSelect: () => void removeSection(),
+                  },
+                ]}
               />
             </div>
 

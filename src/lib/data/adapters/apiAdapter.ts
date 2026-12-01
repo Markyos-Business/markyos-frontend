@@ -5,6 +5,7 @@ import { canEdit, roleOn } from "../access";
 import { createLocalAdapter } from "./localAdapter";
 import { withFileUrls } from "./serverFiles";
 import { syncStatus } from "../syncStatus";
+import { mergeDocuments } from "../merge";
 
 /**
  * Brands on the server, with this browser as the cache.
@@ -20,9 +21,11 @@ import { syncStatus } from "../syncStatus";
  * - **Only what changed.** Each brand's last-synced form is remembered, and a
  *   brand is sent only when its document differs. A new id is a create.
  * - **Optimistically locked.** A save names the version it was based on. If
- *   another tab or device saved first, the server answers 409 with its copy,
- *   and that copy replaces this one here (`onServerCopy`) rather than being
- *   overwritten.
+ *   another tab or device saved first, the server answers 409 with its copy.
+ *   The two are merged against the version both started from (`merge.ts`):
+ *   each side's changes are kept, and only a value both changed differently
+ *   goes to the server's copy (`onConflict` says so). The merge is then saved
+ *   on top of the server's version.
  *
  * Files go up separately (`serverFiles.ts`): the server holds links, not
  * megabytes, and a brand coming back has its links turned back into `data:`
@@ -103,6 +106,30 @@ function refusedFreeSite(data: unknown): { id: string; name: string } | null {
 const withoutVotes = (boards: Workspace["moodboards"]) =>
   boards.map((b) => ({ ...b, zones: b.zones.map((z) => ({ ...z, items: z.items.map((i) => ({ ...i, votes: [] })) })) }));
 
+/**
+ * What `portableJson` leaves out because it has its own API (votes, sign-off
+ * pins, approvals, the reader's role, billing), put back from the server's copy.
+ */
+function withServerOnly(doc: Workspace, server: Workspace): Workspace {
+  const votes = new Map<string, string[]>();
+  for (const b of server.moodboards) for (const z of b.zones) for (const i of z.items) votes.set(`${b.id}/${z.id}/${i.id}`, i.votes);
+  return {
+    ...doc,
+    viewerRole: server.viewerRole,
+    billing: server.billing,
+    signOffPins: server.signOffPins,
+    approvals: server.approvals,
+    moodboards: doc.moodboards.map((b) => ({
+      ...b,
+      zones: b.zones.map((z) => ({ ...z, items: z.items.map((i) => ({ ...i, votes: votes.get(`${b.id}/${z.id}/${i.id}`) ?? [] })) })),
+    })),
+    published:
+      doc.published && server.published
+        ? { ...doc.published, signOffPins: server.published.signOffPins, approvals: server.published.approvals, billing: server.published.billing }
+        : doc.published && { ...doc.published, billing: server.billing },
+  };
+}
+
 export function isApiAdapter(repo: BrandRepository): repo is ApiAdapter {
   return "pullWorkspaces" in repo;
 }
@@ -124,6 +151,11 @@ export function createApiAdapter(options: {
   onRefused: (workspace: Workspace, err: ApiError) => void;
   /** A brand this account can no longer open: taken off its team. */
   onLost: (workspace: Workspace) => void;
+  /**
+   * Another tab or device saved the same brand first and both changed some of
+   * the same things; for those, the other save was kept. `fields` names them.
+   */
+  onConflict?: (workspace: Workspace, fields: string[]) => void;
   /** The plan can change (a PayPal payment, an admin's comp) without the brand's content changing. */
   onBilling: (workspaceId: string, billing: Workspace["billing"]) => void;
 }): ApiAdapter {
@@ -140,9 +172,11 @@ export function createApiAdapter(options: {
   // Feedback has its own API. A refreshed client note must not trigger a
   // whole-brand save or conflict with someone editing the guideline.
   // Moodboard votes too: they are records per account (`voteOnCard`).
+  // Billing is the server's alone (it ignores it on save), so a plan change,
+  // such as an account plan now covering this brand, is never an edit to send.
   const portableJson = (ws: Workspace) => JSON.stringify(local.toPortable({
-    ...ws, viewerRole: undefined, signOffPins: [], approvals: [], moodboards: withoutVotes(ws.moodboards),
-    published: ws.published ? { ...ws.published, signOffPins: [], approvals: [] } : ws.published,
+    ...ws, viewerRole: undefined, signOffPins: [], approvals: [], moodboards: withoutVotes(ws.moodboards), billing: undefined,
+    published: ws.published ? { ...ws.published, signOffPins: [], approvals: [], billing: undefined } : ws.published,
   }));
 
   /** `ws` with every inline file uploaded and swapped for its URL. */
@@ -182,6 +216,33 @@ export function createApiAdapter(options: {
     );
     synced.set(brand.id, { json: portableJson(restored), version: brand.version });
     options.onServerCopy(restored, previousSlug);
+  }
+
+  /**
+   * A save that lost the race: the server's copy with this tab's changes
+   * merged in. What the server holds is remembered as synced (at its version),
+   * so the merged brand differs from it and goes up on the next pass.
+   */
+  async function mergeOnto(current: ServerBrand, baseJson: string, oursJson: string, ws: Workspace) {
+    const [theirs] = await fromServer([current], latest ?? ({ workspaces: [] } as unknown as AppState));
+    const theirsJson = portableJson(theirs);
+    const { value, conflicts } = mergeDocuments(JSON.parse(baseJson), JSON.parse(oursJson), JSON.parse(theirsJson));
+    synced.set(current.id, { json: theirsJson, version: current.version });
+    if (JSON.stringify(value) === theirsJson) {
+      if (latest) latest = { ...latest, workspaces: latest.workspaces.map((w) => (w.id === theirs.id ? theirs : w)) };
+      options.onServerCopy(theirs, ws.slug);
+      return;
+    }
+    // Back from the portable form: files, then the same repairs a load gets.
+    const [merged] = local.repairWorkspaces(
+      await local.fromPortable([withServerOnly(value as Workspace, theirs)]),
+      latest ?? ({ workspaces: [] } as unknown as AppState)
+    );
+    // The next pass reads `latest`; it must send the merge, not this tab's
+    // copy from before it (which would overwrite the other save).
+    if (latest) latest = { ...latest, workspaces: latest.workspaces.map((w) => (w.id === merged.id ? merged : w)) };
+    options.onServerCopy(merged, ws.slug);
+    if (conflicts.length) options.onConflict?.(merged, conflicts);
   }
 
   function schedule(delay = SYNC_DELAY_MS) {
@@ -263,9 +324,11 @@ export function createApiAdapter(options: {
         if (!(err instanceof ApiError)) throw err;
         const body = err.data as Partial<ServerBrand> & { current?: ServerBrand } | null;
         if (err.status === 409 && body?.current) {
-          // Saved elsewhere first: theirs wins, ours is dropped.
-          console.warn(`Markyos: "${ws.name}" was changed elsewhere; loaded the newer copy.`);
-          await adopt(body.current, ws.slug);
+          // Saved elsewhere first: merge this tab's edits onto that copy.
+          if (known) await mergeOnto(body.current, known.json, json, ws);
+          else await adopt(body.current, ws.slug);
+          // Go round once more: the merge, if it differs, goes up on top.
+          again = true;
         } else if (err.status === 409 && body?.data) {
           // A create that had already gone through (a retry).
           await adopt(body as ServerBrand, ws.slug);

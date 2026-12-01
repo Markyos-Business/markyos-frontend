@@ -11,10 +11,18 @@ export type StatusKey = "active" | "pending" | "paymentFailed" | "awaitingPaymen
 
 const ENDED = ["cancelled", "canceled"];
 
+/** Paid by a plan. A trial isn't one: it has an end, and Free's limits (pricing v5.2). */
+export function hasPlan(billing: Pick<Billing, "plan"> | undefined): boolean {
+  return Boolean(billing) && billing!.plan !== "free" && billing!.plan !== "trial";
+}
+
 /** The badge on the Billing tab: the subscription's status, or "No plan". */
 export function statusOf(billing: Billing, subscription: BrandSubscription | null, now: number): StatusKey {
+  // Covered by the account's plan; a subscription of its own that can still
+  // charge is shown as itself (the server drops only ended ones).
+  if (billing.coveredBy && !STILL_BILLING.includes((subscription?.status ?? billing.subscriptionStatus ?? "").toLowerCase())) return "active";
   const status = (subscription?.status ?? billing.subscriptionStatus ?? "").toLowerCase();
-  const paid = billing.plan !== "free";
+  const paid = hasPlan(billing);
   if (!status) return paid ? "active" : "none";
   if (subscription?.awaitingPayment) return "awaitingPayment";
   if (inGrace(billing, subscription, now) && (status === "active" || status === "suspended")) return "paymentFailed";
@@ -51,11 +59,11 @@ export function failureBannerDue(billing: Billing | undefined, now: number): bil
 
 /** Grace ran out: the server suspended the plan and the brand is on Free. */
 export function suspendedToFree(billing: Billing): boolean {
-  return billing.plan === "free" && billing.subscriptionStatus === "suspended";
+  return !hasPlan(billing) && billing.subscriptionStatus === "suspended";
 }
 
 /** PayPal statuses that can still charge someone: the server refuses a transfer on these (D4). */
-const STILL_BILLING = ["approved", "active", "suspended", "refused"];
+export const STILL_BILLING = ["approved", "active", "suspended", "refused"];
 
 /**
  * Ownership can't move while a PayPal subscription can still charge, whatever
@@ -63,7 +71,15 @@ const STILL_BILLING = ["approved", "active", "suspended", "refused"];
  * same rule as the server's; retired Stripe plans never block.
  */
 export function transferBlocked(billing: Billing | undefined): boolean {
+  // An account plan stays with its account and moves to another of its
+  // brands; where it can't, the server says so (pricing v5.2).
+  if (billing?.scope === "account") return false;
   return billing?.provider === "paypal" && STILL_BILLING.includes(billing.subscriptionStatus ?? "");
+}
+
+/** This brand carries the account's plan (pricing v5.2): it isn't only covered by it. */
+export function carriesAccountPlan(billing: Billing | undefined): boolean {
+  return billing?.scope === "account" && !billing.coveredBy && (hasPlan(billing) || STILL_BILLING.includes(billing.subscriptionStatus ?? ""));
 }
 
 /** A plan bought before PayPal (a Stripe subscription or a Project Pass): shown, never managed here. */
@@ -130,14 +146,28 @@ export type BillingView = {
 
 const QUEUED = ["active", "approved", "approval_pending"];
 
+/**
+ * The brand's own subscription as the Billing tab shows it. A brand the
+ * account's plan covers ignores an old one of its own (review AM1), but one
+ * that can still charge stays in view, with its banners and cancel.
+ */
+export function ownedSubscription(answer: Pick<BrandBillingAnswer, "billing" | "subscription">): BrandSubscription | null {
+  const sub = answer.subscription;
+  if (!answer.billing.coveredBy || !sub) return sub;
+  return STILL_BILLING.includes(sub.status.toLowerCase()) ? sub : null;
+}
+
 export function billingView(answer: BrandBillingAnswer, now: number): BillingView {
-  const { billing, subscription: sub, actions } = answer;
+  const { billing, actions } = answer;
+  // Paid by the account's plan, carried by another brand: any subscription of
+  // this brand's own is from before and isn't what it is on (review AM1).
+  const sub = ownedSubscription(answer);
   const status = statusOf(billing, sub, now);
   const legacy = isLegacy(billing, sub);
   const comp = isComp(billing, sub);
   const awaiting = Boolean(sub?.awaitingPayment);
   const grace = inGrace(billing, sub, now);
-  const suspended = !awaiting && billing.plan === "free" && (billing.subscriptionStatus === "suspended" || sub?.status === "suspended");
+  const suspended = !awaiting && !hasPlan(billing) && (billing.subscriptionStatus === "suspended" || sub?.status === "suspended");
   const cancelled = status === "cancelled";
   const queued = Boolean(sub?.resumeStartsAt && !sub.cancelledAt && QUEUED.includes(sub.status.toLowerCase()));
   const banner: BillingBanner | null = grace ? "grace" : awaiting ? "awaitingPayment" : suspended ? "suspended" : cancelled ? "cancelled" : queued ? "queued" : null;
@@ -172,7 +202,7 @@ export function billingView(answer: BrandBillingAnswer, now: number): BillingVie
 
 /** Reactivating answered: the plan is back only when the server says active and paid. */
 export function reactivateOutcome(answer: { status: string; billing: Billing }): "active" | "waiting" {
-  return answer.status === "active" && answer.billing.plan !== "free" ? "active" : "waiting";
+  return answer.status === "active" && hasPlan(answer.billing) ? "active" : "waiting";
 }
 
 /**
