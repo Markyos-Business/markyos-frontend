@@ -75,6 +75,9 @@ export function usePublicForm(token: string) {
   const [lang, setLang] = useState<Lang>("en");
   const [submitted, setSubmitted] = useState(false);
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  /** On a form many leaders answer: who is answering, sent with the answers. */
+  const [name, setNameState] = useState("");
+  const pendingName = useRef<string | null>(null);
 
   const resume = useRef<string | null>(null);
   const pending = useRef<Record<string, AnswerValue>>({});
@@ -106,6 +109,7 @@ export function usePublicForm(token: string) {
         setFiles(response?.files ?? {});
         setLang(language);
         setSubmitted(!!response?.submittedAt || form.status === "submitted");
+        setNameState(response?.respondentName ?? "");
         if (form.closed) setProblem("closed");
       },
       (err: unknown) => {
@@ -153,11 +157,18 @@ export function usePublicForm(token: string) {
           // Not an answer yet; it goes once it is.
         }
       }
-      if (!Object.keys(batch).length) return;
+      const named = pendingName.current;
+      if (!Object.keys(batch).length && !named) return;
       setSaveState("saving");
       try {
-        const saved = await savePublicAnswers(token, { answers: batch, resumeToken: resume.current, language: lang });
+        const saved = await savePublicAnswers(token, {
+          answers: batch,
+          resumeToken: resume.current,
+          language: lang,
+          ...(named ? { respondentName: named } : {}),
+        });
         remember(saved.resumeToken);
+        if (pendingName.current === named) pendingName.current = null;
         for (const [id, value] of Object.entries(batch)) if (pending.current[id] === value) delete pending.current[id];
         setSaveState("saved");
       } catch (err) {
@@ -178,6 +189,17 @@ export function usePublicForm(token: string) {
         return nextAnswers;
       });
       pending.current[questionId] = value;
+      if (timer.current) clearTimeout(timer.current);
+      timer.current = setTimeout(() => void flush(), SAVE_DELAY_MS);
+    },
+    [flush]
+  );
+
+  const setName = useCallback(
+    (value: string) => {
+      setNameState(value);
+      if (!value.trim()) return;
+      pendingName.current = value.trim();
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => void flush(), SAVE_DELAY_MS);
     },
@@ -217,6 +239,9 @@ export function usePublicForm(token: string) {
         setSubmitted(true);
         return null;
       }
+      if (err instanceof ApiError && err.status === 400 && (err.data as { code?: string } | null)?.code === "name_required") {
+        return ar ? "أضف اسمك، ليعرف التقرير من قال ماذا." : "Add your name, so the report can say who said what.";
+      }
       if (err instanceof ApiError && err.status === 400 && Array.isArray((err.data as { missing?: unknown } | null)?.missing)) {
         return ar ? "بعض الأسئلة المطلوبة لم يُجَب عنها بعد." : "Some required questions aren't answered yet.";
       }
@@ -228,11 +253,11 @@ export function usePublicForm(token: string) {
   // Leaving with a save still waiting: send it now rather than lose it.
   useEffect(() => {
     const leave = () => {
-      if (Object.keys(pending.current).length) void flush();
+      if (Object.keys(pending.current).length || pendingName.current) void flush();
     };
     window.addEventListener("pagehide", leave);
     return () => window.removeEventListener("pagehide", leave);
   }, [flush]);
 
-  return { form, problem, answers, files, lang, setLang: changeLang, submitted, saveState, answer, upload, submit };
+  return { form, problem, answers, files, lang, setLang: changeLang, submitted, saveState, answer, upload, submit, name, setName };
 }

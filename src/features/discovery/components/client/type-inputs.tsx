@@ -24,7 +24,7 @@ const t = (lang: "en" | "ar", en: string, ar: string) => (lang === "ar" ? ar : e
  * Client-form classes, in the form's own palette (--f-*, model/theme.ts):
  * the studio's colours, not Markyos's. Every target is at least 44px.
  */
-const field =
+export const field =
   "w-full min-h-11 rounded-lg bg-[var(--f-raised)] px-space-5 py-space-3 text-body text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)] outline-none transition-shadow focus:shadow-[inset_0_0_0_2px_var(--f-accent)] placeholder:text-[var(--f-muted)]";
 
 const tile = (on: boolean) =>
