@@ -171,42 +171,49 @@ function Market({ content, isAr, itemAction }: BodyProps<"market">) {
   return (
     <div className="flex flex-col gap-space-8">
       <Text>{content.context}</Text>
-      <Table
-        label={t(isAr, "Competitors", "المنافسون")}
-        columns={[
-          { key: "name", label: t(isAr, "Competitor", "المنافس") },
-          { key: "positioning", label: t(isAr, "Positioning", "التموضع") },
-          { key: "strengths", label: t(isAr, "Strengths", "نقاط القوة"), className: "hidden md:table-cell" },
-          { key: "gaps", label: t(isAr, "Gaps", "الثغرات"), className: "hidden md:table-cell" },
-          { key: "sources", label: t(isAr, "Sources", "المصادر") },
-        ]}
-      >
-        {content.competitors.map((c, i) => (
-          <tr key={c.id ?? i} className={rowClasses}>
-            <td className={cellClasses}>
-              <div className="flex flex-col gap-space-1">
-                <span className="bidi-plain font-medium text-text">{c.name}</span>
-                <span className="text-caption text-text-muted">{c.mentionedBy === "client" ? t(isAr, "Named by the client", "ذكره العميل") : t(isAr, "Added on request", "أُضيف بطلب")}</span>
-              </div>
-            </td>
-            <td className={cellClasses}>
-              <span dir="auto">{c.positioning}</span>
-            </td>
-            <td className={`${cellClasses} hidden md:table-cell`}>
-              <span dir="auto">{c.strengths}</span>
-            </td>
-            <td className={`${cellClasses} hidden md:table-cell`}>
-              <span dir="auto">{c.gaps}</span>
-            </td>
-            <td className={cellClasses}>
-              <div className="flex items-center gap-space-3">
-                <EvidenceLine evidence={c} />
-                {itemAction?.("competitors", c)}
-              </div>
-            </td>
-          </tr>
-        ))}
-      </Table>
+      {content.competitors.length === 0 ? (
+        // The client named none; the analysis doesn't invent them.
+        <p className="text-body text-text-muted" data-no-competitors>
+          {t(isAr, "The client named no competitors. Ask about them on the next call.", "لم يذكر العميل منافسين. اسأل عنهم في المكالمة القادمة.")}
+        </p>
+      ) : (
+        <Table
+          label={t(isAr, "Competitors", "المنافسون")}
+          columns={[
+            { key: "name", label: t(isAr, "Competitor", "المنافس") },
+            { key: "positioning", label: t(isAr, "Positioning", "التموضع") },
+            { key: "strengths", label: t(isAr, "Strengths", "نقاط القوة"), className: "hidden md:table-cell" },
+            { key: "gaps", label: t(isAr, "Gaps", "الثغرات"), className: "hidden md:table-cell" },
+            { key: "sources", label: t(isAr, "Sources", "المصادر") },
+          ]}
+        >
+          {content.competitors.map((c, i) => (
+            <tr key={c.id ?? i} className={rowClasses}>
+              <td className={cellClasses}>
+                <div className="flex flex-col gap-space-1">
+                  <span className="bidi-plain font-medium text-text">{c.name}</span>
+                  <span className="text-caption text-text-muted">{c.mentionedBy === "client" ? t(isAr, "Named by the client", "ذكره العميل") : t(isAr, "Added on request", "أُضيف بطلب")}</span>
+                </div>
+              </td>
+              <td className={cellClasses}>
+                <span dir="auto">{c.positioning}</span>
+              </td>
+              <td className={`${cellClasses} hidden md:table-cell`}>
+                <span dir="auto">{c.strengths}</span>
+              </td>
+              <td className={`${cellClasses} hidden md:table-cell`}>
+                <span dir="auto">{c.gaps}</span>
+              </td>
+              <td className={cellClasses}>
+                <div className="flex items-center gap-space-3">
+                  <EvidenceLine evidence={c} />
+                  {itemAction?.("competitors", c)}
+                </div>
+              </td>
+            </tr>
+          ))}
+        </Table>
+      )}
       {content.whiteSpace.length > 0 && (
         <div className="flex flex-col gap-space-3">
           <Label>{t(isAr, "White space", "المساحة الفارغة")}</Label>
