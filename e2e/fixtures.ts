@@ -58,12 +58,14 @@ const stamp = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
 export type Studio = { email: string; token: string; name: string };
 
-export async function newStudio(name = "Layla Haddad"): Promise<Studio> {
+/** `trial`: keep the 14-day trial a new account starts with; by default it is over, so the Free rules apply. */
+export async function newStudio(name = "Layla Haddad", { trial = false } = {}): Promise<Studio> {
   const email = `e2e-${stamp()}@example.com`;
   await call("/auth/signup/", { method: "POST", body: { name, email, accountType: "studio" } });
   // Usable once the password is set from the emailed link, which signs in.
   const token = new URLSearchParams(setupLink(email).split("?")[1]).get("token");
   const { access } = await call("/auth/password-reset/", { method: "POST", body: { token, password: PASSWORD } });
+  if (!trial) djangoShell(`from django.utils import timezone; from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(email)}).update(trial_ends_at=timezone.now(), trial_notices=2)`);
   return { email, token: access, name };
 }
 
@@ -103,6 +105,14 @@ export async function newBrand(studio: Studio, name = "Wadi Rum Coffee", { publi
 export function payBrand(brandId: string) {
   djangoShell(
     `from datetime import timedelta; from django.utils import timezone; from apps.brands.models import Checkout, Workspace; w=Workspace.objects.get(pk=${JSON.stringify(brandId)}); now=timezone.now(); Checkout.objects.create(workspace=w, buyer=w.owner, provider="paypal", plan="subscription", account_type=w.owner.account_type or "studio", plan_key="paypal_plan", amount=2900, status="active", paid_at=now, current_period_end=now+timedelta(days=30), session_id=${JSON.stringify(`pp_${brandId}`)}, subscription_id=${JSON.stringify(`I-${brandId}`)})`,
+  );
+}
+
+/** A Studio or Freelancer plan as pricing v5.2 sells it: it covers the account's brands and is carried by this one. */
+export function payAccount(brandId: string, interval: "month" | "year" = "month") {
+  payBrand(brandId);
+  djangoShell(
+    `from apps.brands.models import Checkout; c=Checkout.objects.select_related("workspace").get(subscription_id=${JSON.stringify(`I-${brandId}`)}); c.scope="account"; c.account_id=c.workspace.owner_id; c.interval=${JSON.stringify(interval)}; c.amount=${interval === "year" ? 29000 : 2900}; c.save()`,
   );
 }
 

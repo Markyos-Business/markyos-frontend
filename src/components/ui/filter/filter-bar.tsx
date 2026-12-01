@@ -13,6 +13,10 @@ export type FilterBarProps = {
 export function FilterBar({ search, children, active = false, onClear, filterCount = 0, label, className = "" }: FilterBarProps) {
   const { t, isAr } = useUiStrings(); const [open, setOpen] = useState(false); const panelId = useId();
   const filters = Children.toArray(children);
+  // One or two filters sit beside the search; a full-width row of their own
+  // left a lone select stretched under it (People, Brands…). Three or more
+  // keep the aligned grid below.
+  const inline = filters.length > 0 && filters.length <= 2;
   const columns = ["", "xl:grid-cols-1", "xl:grid-cols-2", "xl:grid-cols-3", "xl:grid-cols-4", "xl:grid-cols-5"][Math.min(filters.length, 5)];
   const title = label ?? t.form.filters;
   const clear = active && onClear ? <Button variant="ghost" size="sm" icon={<Icon name="times" size={16} />} onClick={onClear}>{t.clearFilters}</Button> : null;
@@ -22,9 +26,12 @@ export function FilterBar({ search, children, active = false, onClear, filterCou
       {!!filters.length && <Button variant="secondary" size="lg" icon={<Icon name="filter" size={18} />} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen(true)} className="shrink-0 sm:hidden">
         {title}{filterCount > 0 && <span className="rounded-md bg-accent-soft px-space-2 text-caption tabular-nums">{filterCount}</span>}
       </Button>}
+      {inline && <div data-filter-controls className="hidden min-w-0 shrink-0 items-center gap-space-3 sm:flex">
+        {filters.map((control,index) => <div key={index} className="min-w-0 sm:w-56 [&>*]:w-full [&_[role=combobox]]:w-full [&_[role=combobox]]:max-w-none">{control}</div>)}
+      </div>}
       <div className="hidden shrink-0 sm:block">{clear}</div>
     </div>
-    {!!filters.length && <div data-filter-controls className={`hidden min-w-0 grid-cols-2 gap-space-3 sm:grid ${columns} [&>:last-child:nth-child(odd)]:col-span-2 xl:[&>:last-child:nth-child(odd)]:col-span-1`}>
+    {!!filters.length && !inline && <div data-filter-controls className={`hidden min-w-0 grid-cols-2 gap-space-3 sm:grid ${columns} [&>:last-child:nth-child(odd)]:col-span-2 xl:[&>:last-child:nth-child(odd)]:col-span-1`}>
       {filters.map((control,index) => <div key={index} className="min-w-0 [&>*]:w-full [&_[role=combobox]]:w-full [&_[role=combobox]]:max-w-none">{control}</div>)}
     </div>}
     {clear && <div className="sm:hidden">{clear}</div>}

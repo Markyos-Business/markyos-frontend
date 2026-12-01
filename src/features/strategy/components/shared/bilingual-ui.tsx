@@ -61,3 +61,17 @@ export function FieldLangStatus({ en, ar, isAr, rich = true }: { en: string; ar:
   const written = (text: string) => (rich ? !richIsEmpty(text) : text.trim() !== "");
   return <LangStatus en={written(en)} ar={written(ar)} isAr={isAr} className="self-start" />;
 }
+
+/**
+ * The same status for a list item (a core value, persona, voice trait) made of
+ * several plain-text fields, each an [English, Arabic] pair. A language counts
+ * as written when it has text and no field written in the other language is
+ * still blank in it, so a value with both titles but an English-only
+ * description still reads as missing its Arabic.
+ */
+export function ItemLangStatus({ pairs, isAr }: { pairs: [string | undefined, string | undefined][]; isAr: boolean }) {
+  const has = (text: string | undefined) => !!text && text.trim() !== "";
+  const complete = (side: 0 | 1) =>
+    pairs.some((pair) => has(pair[side])) && !pairs.some((pair) => has(pair[1 - side]) && !has(pair[side]));
+  return <LangStatus en={complete(0)} ar={complete(1)} isAr={isAr} className="self-start" />;
+}

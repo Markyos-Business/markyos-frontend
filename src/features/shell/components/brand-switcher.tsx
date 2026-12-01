@@ -33,7 +33,7 @@ function BrandAvatar({ ws, size }: { ws: Workspace; size: "sm" | "md" }) {
  */
 export function BrandSwitcher({ currentId, isAr }: { currentId: string; isAr: boolean }) {
   const { myWorkspaces } = useApp();
-  const plan = (ws: Workspace) => (ws.billing.plan === "free" ? (isAr ? "خطة مجانية" : "Free plan") : isAr ? "خطة مدفوعة" : "Paid plan");
+  const plan = (ws: Workspace) => (ws.billing.plan === "trial" ? (isAr ? "تجربة" : "Trial") : ws.billing.plan === "free" ? (isAr ? "خطة مجانية" : "Free plan") : isAr ? "خطة مدفوعة" : "Paid plan");
   const label = isAr ? "التبديل بين العلامات" : "Switch brand";
   return (
     <Popover label={label} width={280} align="start" look={{ variant: "ghost", size: "xs", iconOnly: true }} button={<Icon name="sort" size={16} />}>

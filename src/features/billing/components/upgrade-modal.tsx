@@ -1,15 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { Button, formatDayMonth, Icon, Modal, useUiStrings } from "@/components/ui";
+import { AlertBanner, Badge, Button, formatDayMonth, Icon, Modal, SegmentedControl, Skeleton, useUiStrings } from "@/components/ui";
 import { formatMoney } from "@/lib/i18n/format";
-import { useSession } from "@/contexts/AppContext";
+import { useApp, useSession } from "@/contexts/AppContext";
 import { roleOn } from "@/lib/data/access";
-import type { Workspace } from "@/types";
+import type { BillingInterval, Workspace } from "@/types";
 import { billingCopy } from "../copy";
+import { useCheckoutAnswer } from "../hooks/use-launch-price";
 import { usePlans } from "../hooks/use-plans";
 import { usePromoCode } from "../hooks/use-promo-code";
 import type { UpgradeReason } from "../types";
+import { carriesAccountPlan } from "../utils/billing-state";
 import { promoPriceLine } from "../utils/promo";
 import { CheckoutFlow } from "./checkout-flow";
 import { PromoCodeField } from "./promo-code-field";
@@ -53,19 +55,55 @@ export function UpgradeModal({
   const subscribed = resume ? resumed : ws.billing?.plan === "subscription";
   // A resumed plan starts at the full price (plan §1), so it takes no code.
   const promo = usePromoCode(ws.id, resume ? null : initialCode);
+  // Pricing v5.2: Freelancer and Studio plans cover the account; yearly is
+  // offered where the server sells it. A resume keeps what it had.
+  const account = type?.scope === "account";
+  const yearly = Boolean(type?.yearlyOnSale && type.yearly) && !resume;
+  const [chosen, setChosen] = useState<BillingInterval>("month");
+  const interval: BillingInterval = resume ? (ws.billing?.interval ?? "month") : yearly ? chosen : "month";
+  const answer = useCheckoutAnswer(ws);
+  const offer = answer.offer;
+  // The server would refuse this checkout: the account's plan doesn't cover
+  // this brand, or a plan or payment is already running (review AM4).
+  const blocked = !resume && !subscribed && (answer.overAllowance || !answer.subscribe);
+  const { myWorkspaces } = useApp();
+  const home = blocked ? myWorkspaces.find((w) => carriesAccountPlan(w.billing) && w.ownerAccountId === ws.ownerAccountId) : undefined;
+  const lang = isAr ? "ar" : "en";
+  const money = (cents: number) => formatMoney(cents / 100, plans?.currency.toUpperCase() ?? "USD", lang);
+  const v = copy.v52;
+  // The offer is monthly, for a first purchase, and gives way to a code.
+  const offered = !resume && interval === "month" && !promo.terms ? offer : null;
+  const listPrice = type && interval === "year" && type.yearly ? type.yearly : type?.monthly;
+  const limits = type?.limits;
+  const title = account && (reason === "billing" || reason === "brand_limit") ? v.subscribeTitle : words.title;
+  const body =
+    account && reason === "billing"
+      ? v.subscribeBody(limits?.brands ?? null)
+      : account && reason === "brand_limit"
+        ? v.limitBody(ws.name, limits?.brands ?? null, count)
+        : reason === "brand_limit" && count > 1
+          ? copy.manyFree(count, ws.name)
+          : undefined;
   const date = startsAt ? formatDayMonth(new Date(startsAt), isAr ? "ar" : "en", true) : undefined;
 
   const done = () => {
     onClose();
     onDone?.();
   };
-  const includes = [copy.includes.publish, copy.includes.badge, copy.includes.editors, copy.includes.brands];
+  const includes = account
+    ? [
+        v.includesBrands(limits?.brands ?? null),
+        ...(limits?.editors ? [v.includesSeats(limits.editors + 1)] : []),
+        copy.includes.publish,
+        copy.includes.badge,
+      ]
+    : [copy.includes.publish, copy.includes.badge, copy.includes.editors, copy.includes.brands];
 
   return (
     <Modal
       onClose={onClose}
-      title={words.title}
-      description={reason === "brand_limit" && count > 1 ? copy.manyFree(count, ws.name) : words.body(ws.name, date, freeSite)}
+      title={title}
+      description={body ?? words.body(ws.name, date, freeSite)}
       size="sm"
       footer={
         subscribed ? (
@@ -77,14 +115,39 @@ export function UpgradeModal({
     >
       <div className="flex flex-col gap-space-6">
         {type && plans && (
-          <div className="flex flex-col gap-space-2">
+          <div className="flex flex-col gap-space-3">
+            {yearly && !subscribed && !blocked && (
+              <SegmentedControl
+                label={v.interval}
+                options={[
+                  { value: "month", label: v.month },
+                  { value: "year", label: v.year },
+                ]}
+                value={interval}
+                onChange={(next) => {
+                  setChosen(next);
+                  // Codes are monthly: leaving one applied would show a price checkout refuses.
+                  if (next === "year") promo.remove();
+                }}
+              />
+            )}
+            {offered && plans.launchOffer && (
+              <span>
+                <Badge tone="accent">{v.offer(plans.launchOffer.percentOff)}</Badge>
+              </span>
+            )}
             <p className="text-title text-text" data-upgrade-price>
               {promo.terms
-                ? promoPriceLine(promo.terms, isAr ? "ar" : "en")
-                : copy.price(formatMoney(type.monthly / 100, plans.currency.toUpperCase(), isAr ? "ar" : "en"))}
+                ? promoPriceLine(promo.terms, lang)
+                : offered
+                  ? v.offerLine(money(offered.amount), offered.months, money(offered.regularAmount))
+                  : account || interval === "year"
+                    ? v.price(money(listPrice ?? type.monthly), interval, account)
+                    : copy.price(money(type.monthly))}
             </p>
-            <p className="text-caption text-text-muted">{copy.terms}</p>
-            {owner && !resume && !subscribed && <PromoCodeField promo={promo} copy={copy} isAr={isAr} />}
+            <p className="text-caption text-text-muted">{interval === "year" ? v.termsYear : copy.terms}</p>
+            {owner && !resume && !subscribed && !blocked && interval === "month" && <PromoCodeField promo={promo} copy={copy} isAr={isAr} />}
+            {owner && !resume && !subscribed && interval === "year" && <p className="text-caption text-text-muted">{v.codeMonthly}</p>}
           </div>
         )}
         <div className="flex flex-col gap-space-3">
@@ -100,13 +163,25 @@ export function UpgradeModal({
         </div>
         {!owner ? (
           <p className="text-body text-text-muted">{copy.notOwner}</p>
+        ) : answer.loading && !resume && !subscribed ? (
+          <Skeleton className="h-ctl-lg w-full rounded-control" />
+        ) : blocked ? (
+          <div className="flex flex-col gap-space-4" data-upgrade-blocked>
+            <AlertBanner tone="info" message={answer.overAllowance ? v.over(ws.name) : v.blocked} />
+            {home && (
+              <Button variant="secondary" href={`/w/${home.slug}/settings?tab=billing`}>
+                {v.coveredManage}
+              </Button>
+            )}
+          </div>
         ) : (
           <CheckoutFlow
             ws={ws}
             isAr={isAr}
             copy={copy}
             mode={resume ? "resume" : "subscribe"}
-            code={promo.terms?.code ?? null}
+            code={interval === "month" ? (promo.terms?.code ?? null) : null}
+            interval={interval}
             onCodeRefused={promo.refused}
             onActive={resume ? () => setResumed(true) : undefined}
           />

@@ -7,6 +7,7 @@ type Plan = Workspace["billing"]["plan"];
 export const planTable = (type: AccountTypeInfo): Record<Plan, { label: string; arLabel: string }> => ({
   free: { label: "Free", arLabel: "مجانية" },
   pass: { label: "Project Pass", arLabel: "تصريح المشروع" },
+  trial: { label: "Trial", arLabel: "تجربة" },
   subscription: { label: type.label + " plan", arLabel: "خطة " + type.arLabel },
 });
 

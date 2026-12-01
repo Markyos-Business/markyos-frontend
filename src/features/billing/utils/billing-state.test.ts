@@ -3,10 +3,12 @@ import type { Billing } from "@/types";
 import type { BrandSubscription } from "../types";
 import type { BrandBillingAnswer } from "../types";
 import {
+  carriesAccountPlan,
   accessEndsAt,
   billingView,
   failureBannerDue,
   freeSiteOf,
+  hasPlan,
   historyState,
   inGrace,
   isLegacy,
@@ -63,6 +65,70 @@ describe("statusOf", () => {
 
   it("falls back to the brand's billing without a subscription row", () => {
     expect(statusOf({ plan: "pass" }, null, NOW)).toBe("active");
+  });
+});
+
+describe("pricing v5.2", () => {
+  it("doesn't call a trial a plan", () => {
+    expect(hasPlan({ plan: "trial" })).toBe(false);
+    expect(hasPlan({ plan: "subscription" })).toBe(true);
+    expect(hasPlan(undefined)).toBe(false);
+    expect(statusOf({ plan: "trial" }, null, NOW)).toBe("none");
+  });
+
+  it("reads a brand the account's plan covers as active, with nothing to manage", () => {
+    const answer: BrandBillingAnswer = {
+      billing: { plan: "subscription", coveredBy: { accountType: "studio", interval: "month", brandId: "b1", brandName: "Acme" } },
+      subscription: null,
+      actions: { subscribe: false, cancel: false, resume: false, reactivate: false, updatePaymentUrl: null },
+      history: [],
+    };
+    const view = billingView(answer, NOW);
+    expect(view.status).toBe("active");
+    expect(view.buttons).toEqual([]);
+  });
+
+  it("ignores a covered brand's own old subscription (review AM1)", () => {
+    const view = billingView(
+      answer({
+        billing: { plan: "subscription", subscriptionStatus: "cancelled", provider: "paypal", interval: "month", coveredBy: { accountType: "studio", interval: "year" } },
+        subscription: sub({ status: "cancelled", cancelledAt: NOW - 1000, accessUntil: NOW + 1000 }),
+      }),
+      NOW,
+    );
+    expect(view.status).toBe("active");
+    expect(view.banner).toBeNull();
+    expect(view.accessUntil).toBeNull();
+    expect(view.nextChargeAt).toBeNull();
+  });
+
+  it("keeps a covered brand's own subscription in view while it can still charge", () => {
+    const view = billingView(
+      answer({
+        billing: { plan: "subscription", subscriptionStatus: "active", provider: "paypal", coveredBy: { accountType: "studio", interval: "month" } },
+        subscription: sub({ status: "active" }),
+        actions: actions({ cancel: true }),
+      }),
+      NOW,
+    );
+    expect(view.nextChargeAt).not.toBeNull();
+    expect(view.buttons).toContain("cancel");
+  });
+
+  it("knows the brand that carries the account plan from one it covers", () => {
+    expect(carriesAccountPlan({ ...paid, scope: "account" })).toBe(true);
+    expect(carriesAccountPlan({ ...paid, scope: "account", coveredBy: { accountType: "studio", interval: "month" } })).toBe(false);
+    expect(carriesAccountPlan({ ...paid, scope: "brand" })).toBe(false);
+    expect(carriesAccountPlan({ plan: "free" })).toBe(false);
+  });
+
+  it("shows a trial's suspended subscription as suspended (review AL6)", () => {
+    expect(suspendedToFree({ plan: "trial", subscriptionStatus: "suspended" })).toBe(true);
+  });
+
+  it("leaves moving a brand that carries the account's plan to the server", () => {
+    expect(transferBlocked({ ...paid, scope: "account" })).toBe(false);
+    expect(transferBlocked({ ...paid, scope: "brand" })).toBe(true);
   });
 });
 

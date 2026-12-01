@@ -4,19 +4,37 @@ import type { AccountType, Billing } from "@/types";
 export type Plans = {
   currency: string;
   interval: "month";
-  perBrand: true;
+  /** From before account plans; read `types[kind].scope`. */
+  perBrand: boolean;
   /**
    * A brand without a plan: how many an account may own, its editors, and how
    * many of them may have a live guideline site (the first one is free, decided
    * 25 Nov 2026). `publishedSites` is absent on an older server.
    */
-  free: { brands: number; editors: number | null; publishedSites?: number };
+  free: { brands: number; editors: number | null; publishedSites?: number; editorsByType?: Partial<Record<AccountType, number>> };
   /** False where the staging switch lifts the Free rules. */
   freeRulesApply: boolean;
-  types: Record<AccountType, { monthly: number; limits: { brands: number | null; editors: number | null } }>;
+  types: Record<AccountType, PlanType>;
+  /** The launch offer while it runs, for an account's first purchase. Absent on an older server. */
+  launchOffer?: { until: string; percentOff: number; months: number; monthly: Partial<Record<AccountType, number>> } | null;
   /** Which PayPal app the server bills through; the button must load the same one (billing epic 4.2). */
   paypal?: { clientId: string | null; env: "sandbox" | "live" };
 };
+
+/** One account type's plan. The fields after `limits` are pricing v5.2's, absent on an older server: a monthly plan per brand. */
+export type PlanType = {
+  monthly: number;
+  limits: { brands: number | null; editors: number | null };
+  /** "account": one plan covers the account's brands, up to `limits.brands`, and `limits.editors` people across them. */
+  scope?: "account" | "brand";
+  yearly?: number;
+  yearlyOnSale?: boolean;
+  /** Pricing v5.2 add-ons this type may buy on a paid plan: a unit's monthly price, what it adds, whether it is on sale. */
+  addons?: Partial<Record<AddOnKind, { monthly: number; limit: "brands" | "editors"; adds: number; maxUnits: number; onSale: boolean }>>;
+};
+
+/** The launch offer as this owner would get it now; cents a month. */
+export type LaunchPrice = { amount: number; months: number; regularAmount: number };
 
 /** Why the upgrade modal opened: each paywall moment says what it unlocks. */
 export type UpgradeReason = "publish" | "free_site" | "badge" | "editor" | "brand_limit" | "billing" | "resume";
@@ -101,6 +119,41 @@ export type BrandBillingAnswer = {
   canPublishFree?: boolean;
   /** The owner's current free-site brand, or null. */
   freeSiteBrand?: FreeSiteBrand | null;
+  /** Pricing v5.2, absent on an older server: the launch price this owner would get, or null. */
+  offer?: LaunchPrice | null;
+  /** The account has a plan, and this brand is beyond how many it covers. */
+  overAllowance?: boolean;
+  /** Pricing v5.2 add-ons managed from this brand's page; absent on an older server. */
+  addons?: AddOn[];
+};
+
+export type AddOnKind = "brands" | "seats" | "editors";
+
+/**
+ * One add-on as the server describes it (pricing v5.2): extra room on a paid
+ * plan, by the unit. Prices in cents, times in ms; every value the server's.
+ */
+export type AddOn = {
+  kind: AddOnKind;
+  /** One unit, a month. */
+  unitPrice: number;
+  /** What a unit adds to `limit`: 5 brands, or 1 seat or editor. */
+  adds: number;
+  limit: "brands" | "editors";
+  maxUnits: number;
+  /** Units counting now (0 without a paid plan). */
+  units: number;
+  /** Units the live subscription bills, 0 when there is none. */
+  quantity: number;
+  /** Units PayPal's last payment covered: more count from the next payment (PayPal doesn't prorate). */
+  paidQuantity?: number;
+  /** A change asked of PayPal, not shown there yet. */
+  pendingQuantity: number | null;
+  status: string;
+  cancelledAt: number | null;
+  nextChargeAt: number | null;
+  onSale: boolean;
+  actions: { buy: boolean; change: boolean; cancel: boolean };
 };
 
 /*

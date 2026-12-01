@@ -37,8 +37,8 @@ export function useNewBrandPage() {
       limit: {
         title: isAr ? `وصلت إلى حد حساب ${type.arLabel}` : `You're at your ${type.label.toLowerCase()} limit`,
         description: isAr
-          ? `حسابات ${type.arLabel} تملك حتى ${brandLimit} ${brandLimit === 1 ? type.arHome.noun : type.arHome.nounPlural}. خطط العلامات المدفوعة لا تزيد حد هذا الحساب.`
-          : `${type.label} accounts own up to ${brandLimit} ${brandLimit === 1 ? type.home.noun : type.home.nounPlural}. Per-brand plans do not increase this account limit.`,
+          ? `حسابات ${type.arLabel} تملك حتى ${brandLimit} ${brandLimit === 1 ? type.arHome.noun : type.arHome.nounPlural}. الخطط المدفوعة لا ترفع هذا الحد.`
+          : `${type.label} accounts own up to ${brandLimit} ${brandLimit === 1 ? type.home.noun : type.home.nounPlural}. A paid plan doesn't raise this limit.`,
       },
       view: null,
     };

@@ -69,7 +69,7 @@ test("a brand without a plan says so and subscribes in one click", async ({ page
   await expect(page.getByText("No plan", { exact: true })).toBeVisible();
   await expect(page.getByText("No payments yet.")).toBeVisible();
   await page.getByRole("button", { name: "Subscribe", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Subscribe this brand" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "Choose a plan" })).toBeVisible();
 });
 
 test("cancelling asks why, says what stays, then offers to resume", async ({ page }) => {

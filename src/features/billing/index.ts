@@ -5,9 +5,9 @@ export { useFreeBrandGate } from "./hooks/use-free-brand-gate";
 export { useFreeSite } from "./hooks/use-free-site";
 export type { FreeSite } from "./utils/billing-state";
 export { usePlans } from "./hooks/use-plans";
-export { limitsFor, useLimits, type Limits } from "./hooks/use-limits";
+export { editorSeats, limitsFor, useLimits, type Limits } from "./hooks/use-limits";
 export { billingCopy } from "./copy";
-export { historyState, transferBlocked } from "./utils/billing-state";
+export { carriesAccountPlan, hasPlan, historyState, STATUS_TONE, statusOf, STILL_BILLING, transferBlocked } from "./utils/billing-state";
 export { PROMO_DURATIONS, PROMO_STATUSES } from "./types";
 export type {
   Plans,
@@ -25,3 +25,5 @@ export type {
   PromoRedemption,
   PromoStatus,
 } from "./types";
+export { addOnCopy } from "./addon-copy";
+export type { AddOn, AddOnKind } from "./types";

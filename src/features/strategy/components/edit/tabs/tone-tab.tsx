@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
 import { useToast, Icon, Section, EmptyHint, Button, IconButton } from "@/components/ui";
-import { MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
+import { ItemLangStatus, MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
 import { traitIn } from "@/features/guideline-site";
 import { Lang, Workspace } from "@/types";
 import { InlineText, MiniInput } from "../../shared/inputs";
@@ -140,6 +140,14 @@ export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
                     className="self-start mt-1"
                   />
                 </div>
+                <ItemLangStatus
+                  pairs={[
+                    [t.trait, t.traitAr],
+                    [t.doExample, t.doExampleAr],
+                    [t.dontExample, t.dontExampleAr],
+                  ]}
+                  isAr={uiLang(ws) === "ar"}
+                />
                 {flagged && <MachineDraftFlag isAr={uiLang(ws) === "ar"} />}
                 {isAr && (
                   <OtherCopyHint

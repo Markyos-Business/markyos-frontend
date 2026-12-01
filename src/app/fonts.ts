@@ -11,7 +11,9 @@ export const inter = Inter({
 
 export const plexArabic = IBM_Plex_Sans_Arabic({
   subsets: ["arabic"],
-  weight: ["300", "400", "500", "600", "700"],
+  // The app tops out at 500; 600 and 700 are for the guideline templates'
+  // headings. Nothing uses 300, so it isn't downloaded (UX audit F20).
+  weight: ["400", "500", "600", "700"],
   variable: "--font-plex-arabic",
   display: "swap",
 });

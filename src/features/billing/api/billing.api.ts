@@ -1,6 +1,6 @@
 import { ApiError, api } from "@/lib/api/client";
-import type { Billing } from "@/types";
-import type { BrandBillingAnswer, CancelReason, PromoCheckAnswer } from "../types";
+import type { Billing, BillingInterval } from "@/types";
+import type { AddOnKind, BrandBillingAnswer, CancelReason, PromoCheckAnswer } from "../types";
 
 /*
  * The billing endpoints the Billing tab calls (billing epic 3.3–3.6). Every
@@ -21,6 +21,20 @@ export function cancelPlan(brandId: string, reason: CancelReason, note?: string)
 /** A new subscription the server created to start when the paid month ends; PayPal's button approves it. */
 export function startResume(brandId: string): Promise<{ subscriptionId: string; customId: string }> {
   return api("/billing/paypal/resume/", { method: "POST", body: { brandId } });
+}
+
+/** An add-on's PayPal subscription, made by the server for `quantity` units; the button approves it (pricing v5.2). */
+export function startAddOn(brandId: string, kind: AddOnKind, quantity: number): Promise<{ subscriptionId: string; customId: string }> {
+  return api("/billing/addons/start/", { method: "POST", body: { brandId, kind, quantity } });
+}
+
+/** A different number of units; PayPal's approval link when the payer must agree. */
+export function changeAddOn(brandId: string, kind: AddOnKind, quantity: number): Promise<{ approvalUrl: string | null; page: BrandBillingAnswer }> {
+  return api("/billing/addons/change/", { method: "POST", body: { brandId, kind, quantity } });
+}
+
+export function cancelAddOn(brandId: string, kind: AddOnKind): Promise<{ page: BrandBillingAnswer }> {
+  return api("/billing/addons/cancel/", { method: "POST", body: { brandId, kind } });
 }
 
 export function reactivatePlan(brandId: string): Promise<{ status: string; billing: Billing }> {
@@ -51,11 +65,15 @@ export async function startSubscription(
   brandId: string,
   code: string | null,
   create: (plan: { plan_id: string; custom_id: string }) => Promise<string>,
+  interval: BillingInterval = "month",
 ): Promise<string> {
   if (code) {
     const { subscriptionId } = await api<{ subscriptionId: string; customId: string }>("/billing/paypal/start/", { method: "POST", body: { brandId, code } });
     return subscriptionId;
   }
-  const { planId, customId } = await api<{ planId: string; customId: string }>("/billing/paypal/start/", { method: "POST", body: { brandId } });
+  const { planId, customId } = await api<{ planId: string; customId: string }>("/billing/paypal/start/", {
+    method: "POST",
+    body: { brandId, ...(interval === "year" ? { interval } : {}) },
+  });
   return create({ plan_id: planId, custom_id: customId });
 }

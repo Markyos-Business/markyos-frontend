@@ -3,6 +3,7 @@
 import { useCallback } from "react";
 import { useApp, useCurrentAccount } from "@/contexts/AppContext";
 import { useUpgrade } from "../components/upgrade-provider";
+import { hasPlan } from "../utils/billing-state";
 import { useLimits } from "./use-limits";
 
 /**
@@ -21,7 +22,7 @@ export function useFreeBrandGate() {
 
   return useCallback(
     (action: () => void) => {
-      const unpaid = myWorkspaces.filter((w) => w.ownerAccountId === accountId && w.billing?.plan === "free");
+      const unpaid = myWorkspaces.filter((w) => w.ownerAccountId === accountId && !hasPlan(w.billing));
       if (limits.freeBrands === null || unpaid.length < limits.freeBrands) return action();
       // With several unpaid brands (older accounts), each needs a plan
       // before another fits: the modal says how many and starts with one.

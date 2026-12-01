@@ -98,7 +98,7 @@ test("with the free site taken, publishing explains and offers the subscription"
   await page.getByRole("button", { name: "Publish", exact: true }).click();
   const modal = page.getByRole("dialog", { name: "Your free site is in use" });
   await expect(modal.getByText("Your free site is Nile Bakery. Unpublish it, or subscribe to publish this one.")).toBeVisible();
-  await expect(modal.getByText(/a month, for this brand/)).toBeVisible();
+  await expect(modal.getByText(/a month, for your account/)).toBeVisible();
 });
 
 test("in Arabic, the Billing tab names the free site's brand in Arabic", async ({ page }) => {

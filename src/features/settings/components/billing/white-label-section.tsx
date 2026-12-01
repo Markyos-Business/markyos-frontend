@@ -3,7 +3,7 @@
 import { useAppActions, useSession } from "@/contexts/AppContext";
 import { roleOn } from "@/lib/data/access";
 import { Button, Icon, Row, Section, Switch } from "@/components/ui";
-import { billingCopy, useUpgrade } from "@/features/billing";
+import { billingCopy, hasPlan, useUpgrade } from "@/features/billing";
 import type { Workspace } from "@/types";
 
 /**
@@ -17,7 +17,8 @@ import type { Workspace } from "@/types";
 export function WhiteLabelSection({ ws, typeLabel, isAr }: { ws: Workspace; typeLabel: string; isAr: boolean }) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const { setBrandingCredit } = useAppActions();
-  const paid = ws.billing.plan !== "free";
+  // A trial keeps the badge, as the server does.
+  const paid = hasPlan(ws.billing);
   const removed = paid && !ws.brandingCredit;
   const upgrade = useUpgrade();
   // Only the owner can subscribe; others see the locked switch and the hint.

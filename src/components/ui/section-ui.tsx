@@ -165,7 +165,7 @@ const EditableField = ({
       <button
         type="button"
         onClick={onStart}
-        dir="auto"
+        dir={richIsEmpty(value) ? undefined : "auto"}
         /* Drawn as the field it opens (review, 22 Nov 2026): the same ground,
            corners, underline and padding as the editor, so it reads as
            something to type into and the text doesn't shift on click.

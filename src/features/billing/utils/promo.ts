@@ -63,6 +63,11 @@ export function discountLine(
   const regular = discount.regularAmount ?? subscriptionAmount;
   if (discount.until && regular == null) return null;
   const copy = billingCopy(lang === "ar").promo;
+  // The launch offer is a discount without a code (pricing v5.2).
+  if (!discount.code) {
+    if (!discount.until || regular == null) return null;
+    return billingCopy(lang === "ar").v52.launchDiscount(money(discount.amount, currency, lang), formatDate(discount.until), money(regular, currency, lang));
+  }
   return copy.discount(
     discount.code,
     money(discount.amount, currency, lang),

@@ -1,4 +1,4 @@
-import { draftForm, expect, newBrand, newStudio, sentForm, signIn, test } from "./fixtures";
+import { call, draftForm, expect, newBrand, newStudio, sentForm, signIn, test } from "./fixtures";
 
 /**
  * Duplicate and delete a whole questionnaire (29 Nov 2026): the backend had
@@ -39,4 +39,28 @@ test("a draft can be deleted after confirming; a sent one says why it can't", as
   await dialog.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("link", { name: "Draft to delete" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Sent and answered" })).toBeVisible();
+});
+
+test("a draft's sections move earlier and later from the section menu", async ({ page }) => {
+  const studio = await newStudio();
+  const brand = await newBrand(studio);
+  const form = await draftForm(studio, brand, "Wadi Rum Coffee kickoff", "en");
+  const titles = (f: { sections: { title: { en: string | null } }[] }) => f.sections.map((s) => s.title.en);
+  const before = titles(await call(`/discovery/forms/${form.id}/`, { token: studio.token }));
+  expect(before.length).toBeGreaterThan(1);
+
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/forms/${form.id}/edit`);
+  // The first section is open: it can't go earlier, it can go later.
+  await page.getByRole("button", { name: "Section actions" }).click();
+  await expect(page.getByRole("menuitem", { name: "Move earlier" })).toBeDisabled();
+  await page.getByRole("menuitem", { name: "Move later" }).click();
+
+  await expect.poll(async () => titles(await call(`/discovery/forms/${form.id}/`, { token: studio.token }))).toEqual([
+    before[1],
+    before[0],
+    ...before.slice(2),
+  ]);
+  // The tab row follows the new order.
+  await expect(page.getByRole("tab").first()).toContainText(before[1]!);
 });
