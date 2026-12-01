@@ -230,6 +230,8 @@ test.describe("a transfer the server refuses for billing", () => {
     const toast = page.getByText("Wadi Rum Coffee has a subscription that can still charge, so ownership can't move yet.", { exact: false });
     await expect(toast).toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/wasn't saved/)).toHaveCount(0);
+    // Refused, so never reported as done.
+    await expect(page.getByText("is now the owner", { exact: false })).toHaveCount(0);
     await page.getByRole("button", { name: "Cancel at period end" }).click();
     await page.waitForURL(/\/settings\?tab=billing/);
   });

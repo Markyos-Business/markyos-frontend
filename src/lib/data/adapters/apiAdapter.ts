@@ -71,6 +71,13 @@ export interface ApiAdapter extends BrandRepository {
   publishSite(workspaceId: string, on: boolean): Promise<PublishOutcome>;
   /** This account's vote on a moodboard card; resolves with the card's votes. */
   voteOnCard(workspaceId: string, itemId: string, on: boolean): Promise<VoteOutcome>;
+  /**
+   * Resolves once a save of this brand that `sent` recognises has had the
+   * server's answer: true when stored, false when refused (onRefused has
+   * already said why and loaded the stored copy). For edits the screen must
+   * not report as done before the server agrees, such as handing a brand over.
+   */
+  whenSaved(workspaceId: string, sent: (ws: Workspace) => boolean): Promise<boolean>;
 }
 
 export type VoteOutcome =
@@ -168,6 +175,14 @@ export function createApiAdapter(options: {
   let again = false;
   /** A brand was refused (400/403) during the current sync. */
   let refusedThisRun = false;
+  /** Callers waiting on a particular save's answer (`whenSaved`). */
+  const waiters: { id: string; sent: (ws: Workspace) => boolean; done: (ok: boolean) => void }[] = [];
+  const answer = (ws: Workspace, ok: boolean) => {
+    for (const w of waiters.filter((x) => x.id === ws.id && x.sent(ws))) {
+      waiters.splice(waiters.indexOf(w), 1);
+      w.done(ok);
+    }
+  };
 
   // Feedback has its own API. A refreshed client note must not trigger a
   // whole-brand save or conflict with someone editing the guideline.
@@ -316,6 +331,7 @@ export function createApiAdapter(options: {
           });
           synced.set(ws.id, { json, version: saved.version });
           options.onBilling(ws.id, saved.data.billing);
+          answer(ws, true);
           // Ownership moved (this save handed the brand over): take the
           // server's copy, which has the new owner and this account as editor.
           if (saved.data.ownerAccountId !== ws.ownerAccountId) await adopt(saved, ws.slug);
@@ -343,6 +359,7 @@ export function createApiAdapter(options: {
           else synced.set(ws.id, { json, version: known.version });
           refusedThisRun = true;
           options.onRefused(ws, err);
+          answer(ws, false);
         } else if (known && err.status === 404 && role !== "owner") {
           synced.delete(ws.id);
           options.onLost(ws);
@@ -355,6 +372,7 @@ export function createApiAdapter(options: {
           else refusedCreates.set(ws.id, json);
           refusedThisRun = true;
           options.onRefused(ws, err);
+          answer(ws, false);
         }
       }
     }
@@ -446,6 +464,11 @@ export function createApiAdapter(options: {
         }
         return { ok: false, message: err.message };
       }
+    },
+
+    whenSaved(workspaceId: string, sent: (ws: Workspace) => boolean): Promise<boolean> {
+      // Offline, the save is retried and the answer comes when it lands.
+      return new Promise((done) => waiters.push({ id: workspaceId, sent, done }));
     },
 
     async voteOnCard(workspaceId: string, itemId: string, on: boolean): Promise<VoteOutcome> {
