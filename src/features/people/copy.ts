@@ -19,8 +19,6 @@ const en = {
     itemLabel: "people",
     person: "Person",
     brands: "Brands",
-    count: "On",
-    countValue: (n: number) => (n === 1 ? "1 brand" : `${n} brands`),
   },
   actions: {
     manage: "Manage access",
@@ -94,8 +92,6 @@ const ar: PeopleCopy = {
     itemLabel: "أشخاص",
     person: "الشخص",
     brands: "العلامات",
-    count: "على",
-    countValue: (n) => (n === 1 ? "علامة واحدة" : `${n} علامات`),
   },
   actions: {
     manage: "إدارة الوصول",

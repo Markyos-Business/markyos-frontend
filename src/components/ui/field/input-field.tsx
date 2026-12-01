@@ -131,6 +131,11 @@ const InputField = ({
   const controlled = inputProps.value !== undefined;
   const length = controlled ? String(inputProps.value ?? "").length : typed;
   const glyph = icon ? <Icon name={icon} size={size === "sm" ? 16 : 18} /> : null;
+  // Free text takes the direction of what is typed (Arabic in an English
+  // page, English in an Arabic one), but only once there is text: an empty
+  // field under dir="auto" falls back to LTR and puts an Arabic page's caret
+  // and placeholder on the wrong side. Emails, links, numbers keep their own.
+  const dir = inputProps.dir ?? (FREE_TEXT.has(inputProps.type ?? "text") && length > 0 ? "auto" : undefined);
 
   return (
     <Field
@@ -171,6 +176,7 @@ const InputField = ({
           {...control}
           {...inputProps}
           id={control.id}
+          dir={dir}
           readOnly={control.readOnly ?? inputProps.readOnly}
           aria-describedby={describedBy(inputProps["aria-describedby"], control)}
           onChange={(e) => {
@@ -183,6 +189,9 @@ const InputField = ({
     </Field>
   );
 };
+
+/** Input types whose value is prose in either language. */
+const FREE_TEXT = new Set(["text", "search"]);
 
 /** TextInput, by the UI library's name. */
 const TextInput = InputField;

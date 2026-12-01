@@ -108,7 +108,8 @@ const InlineTextField = ({
       <span className="flex min-w-0 flex-1 flex-col gap-space-1">
         <input
           autoFocus
-          dir="auto"
+          // Empty, the page's direction; with text, the text's (empty under dir="auto" is LTR).
+          dir={draft ? "auto" : undefined}
           value={draft}
           maxLength={maxLength}
           aria-label={label}

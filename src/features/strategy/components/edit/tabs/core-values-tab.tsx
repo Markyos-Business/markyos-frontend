@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
 import { useToast, Section, EmptyHint, Button, IconButton } from "@/components/ui";
-import { MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
+import { ItemLangStatus, MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
 import { valueIn } from "@/features/guideline-site";
 import { Lang, Workspace } from "@/types";
 import { InlineText, MiniInput } from "../../shared/inputs";
@@ -107,6 +107,13 @@ export function CoreValuesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
                   onCommit={(next) =>
                     updateCoreValue(ws.id, v.id, isAr ? { descriptionAr: next } : { description: next })
                   }
+                />
+                <ItemLangStatus
+                  pairs={[
+                    [v.title, v.titleAr],
+                    [v.description, v.descriptionAr],
+                  ]}
+                  isAr={uiLang(ws) === "ar"}
                 />
                 {flagged && <MachineDraftFlag isAr={uiLang(ws) === "ar"} />}
                 {isAr && <OtherCopyHint rich={false} text={[v.title, v.description].filter(Boolean).join(" — ")} />}

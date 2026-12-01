@@ -3,7 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
 import { useToast, EditableField, Section, EmptyHint, Button, IconButton } from "@/components/ui";
-import { MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
+import { FieldLangStatus, ItemLangStatus, MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
 import { personaIn, strategyText, textKey } from "@/features/guideline-site";
 import { Lang, Workspace } from "@/types";
 import { InlineText, MiniInput } from "../../shared/inputs";
@@ -45,6 +45,12 @@ export function AudienceTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
   return (
     <div className="flex flex-col gap-field-stack">
       <Section title={isAr ? "الجمهور المستهدف" : "Target audience"} icon="users">
+        <FieldLangStatus
+          rich={false}
+          en={strategyText(ws.strategy, "targetAudienceSummary", "en", false)}
+          ar={strategyText(ws.strategy, "targetAudienceSummary", "ar", false)}
+          isAr={uiLang(ws) === "ar"}
+        />
         {ws.strategyTranslation.unreviewed.includes(textKey("targetAudienceSummary", lang)) && (
           <MachineDraftFlag isAr={uiLang(ws) === "ar"} />
         )}
@@ -152,6 +158,14 @@ export function AudienceTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
                     onCommit={(next) =>
                       updatePersona(ws.id, p.id, isAr ? { descriptionAr: next } : { description: next })
                     }
+                  />
+                  <ItemLangStatus
+                    pairs={[
+                      [p.name, p.nameAr],
+                      [p.role, p.roleAr],
+                      [p.description, p.descriptionAr],
+                    ]}
+                    isAr={uiLang(ws) === "ar"}
                   />
                   {flagged && <MachineDraftFlag isAr={uiLang(ws) === "ar"} />}
                   {isAr && (
