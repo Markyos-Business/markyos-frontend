@@ -11,7 +11,7 @@ export type Plans = {
    * many of them may have a live guideline site (the first one is free, decided
    * 25 Nov 2026). `publishedSites` is absent on an older server.
    */
-  free: { brands: number; editors: number | null; publishedSites?: number };
+  free: { brands: number; editors: number | null; publishedSites?: number; editorsByType?: Partial<Record<AccountType, number>> };
   /** False where the staging switch lifts the Free rules. */
   freeRulesApply: boolean;
   types: Record<AccountType, PlanType>;
@@ -29,6 +29,8 @@ export type PlanType = {
   scope?: "account" | "brand";
   yearly?: number;
   yearlyOnSale?: boolean;
+  /** Pricing v5.2 add-ons this type may buy on a paid plan: a unit's monthly price, what it adds, whether it is on sale. */
+  addons?: Partial<Record<AddOnKind, { monthly: number; limit: "brands" | "editors"; adds: number; maxUnits: number; onSale: boolean }>>;
 };
 
 /** The launch offer as this owner would get it now; cents a month. */
@@ -121,6 +123,37 @@ export type BrandBillingAnswer = {
   offer?: LaunchPrice | null;
   /** The account has a plan, and this brand is beyond how many it covers. */
   overAllowance?: boolean;
+  /** Pricing v5.2 add-ons managed from this brand's page; absent on an older server. */
+  addons?: AddOn[];
+};
+
+export type AddOnKind = "brands" | "seats" | "editors";
+
+/**
+ * One add-on as the server describes it (pricing v5.2): extra room on a paid
+ * plan, by the unit. Prices in cents, times in ms; every value the server's.
+ */
+export type AddOn = {
+  kind: AddOnKind;
+  /** One unit, a month. */
+  unitPrice: number;
+  /** What a unit adds to `limit`: 5 brands, or 1 seat or editor. */
+  adds: number;
+  limit: "brands" | "editors";
+  maxUnits: number;
+  /** Units counting now (0 without a paid plan). */
+  units: number;
+  /** Units the live subscription bills, 0 when there is none. */
+  quantity: number;
+  /** Units PayPal's last payment covered: more count from the next payment (PayPal doesn't prorate). */
+  paidQuantity?: number;
+  /** A change asked of PayPal, not shown there yet. */
+  pendingQuantity: number | null;
+  status: string;
+  cancelledAt: number | null;
+  nextChargeAt: number | null;
+  onSale: boolean;
+  actions: { buy: boolean; change: boolean; cancel: boolean };
 };
 
 /*

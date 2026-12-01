@@ -1,5 +1,6 @@
 "use client";
 
+import { addOnCopy } from "@/features/billing";
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { AlertBanner, Badge, Button, ContentCard, DataTable, EmptyHint, EmptyState, ErrorState, Icon, KeyValueList, Skeleton, Tag } from "@/components/ui";
@@ -209,7 +210,13 @@ function Facts({ checkout: c }: { checkout: AdminCheckoutDetail }) {
         b.table.noOwner
       ),
     },
-    { label: d.plan, value: d.plans[c.plan] ?? c.plan },
+    {
+      label: d.plan,
+      // An add-on says which and how many units, as the Billing tab names it.
+      value: c.addon
+        ? `${d.plans.addon}: ${addOnCopy(lang === "ar").names[c.addon]} × ${c.quantity ?? 1}`
+        : (d.plans[c.plan] ?? c.plan),
+    },
     { label: d.amount, value: c.provider === "comp" ? "—" : <span className="tabular-nums">{d.perMonth(money(c.amount, c.currency, lang))}</span> },
     { label: d.subscriptionId, value: c.subscriptionId ? <span dir="ltr">{c.subscriptionId}</span> : "—" },
     { label: d.created, value: day(c.createdAt, lang) },

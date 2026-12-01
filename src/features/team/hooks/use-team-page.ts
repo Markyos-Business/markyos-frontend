@@ -3,7 +3,7 @@
 import { useApp, useCurrentAccount } from "@/contexts/AppContext";
 import { useBrandPage } from "@/contexts/pageGuards";
 import { ACCOUNT_TYPES, accountTypeOf } from "@/constants/accountTypes";
-import { billingCopy, editorSeats, useLimits, useUpgrade } from "@/features/billing";
+import { billingCopy, editorSeats, hasPlan, useLimits, useUpgrade } from "@/features/billing";
 import { capabilitiesOn } from "@/lib/data/access";
 import type { TeamRole } from "@/types";
 import { PAGE_SECTION } from "../constants";
@@ -34,7 +34,8 @@ export function useTeamPage(slug: string) {
   // Someone already editing another of the account's brands takes no new seat.
   const isSeated = (email: string) => limits.seatsAcrossAccount && Boolean(editorLimit) && seats.has(email.trim().toLowerCase());
   // The account type allows editors, but this brand has no plan (billing epic).
-  const editorsNeedPlan = editorsFull && limits.type.editors !== 0 && editorLimit === 0;
+  // A free brand that is full (none, or Company Free's one) needs a plan for more.
+  const editorsNeedPlan = editorsFull && limits.type.editors !== 0 && limits.freeBrands !== null && !hasPlan(ws.billing);
   const editorsFullNote = editorsNeedPlan
     ? billingCopy(page.isAr).reason.editor.body(ws.name)
     : editorLimit === 0

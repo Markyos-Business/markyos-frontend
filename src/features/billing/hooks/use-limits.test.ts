@@ -67,6 +67,32 @@ describe("limitsFor", () => {
     v52.types.studio = { ...v52.types.studio, scope: "account" };
     expect(limitsFor(v52, account()).seatsAcrossAccount).toBe(true);
   });
+
+  it("adds what the server says the add-ons give (pricing v5.2)", () => {
+    const v52 = plans();
+    v52.types.studio = { ...v52.types.studio, scope: "account", limits: { brands: 10, editors: 4 } };
+    const withRoom = { billing: { plan: "subscription", addons: { brands: 5, editors: 2 } } } as Pick<Workspace, "billing">;
+    const studio = limitsFor(v52, account(), [brand("subscription"), withRoom]);
+    expect(studio.type).toEqual({ brands: 15, editors: 6 });
+    expect(studio.editorsOn(brand("subscription"))).toBe(6);
+    // Company: a brand's editor add-on counts on that brand alone.
+    v52.types.company = { ...v52.types.company, scope: "brand", limits: { brands: 1, editors: 5 } };
+    const company = limitsFor(v52, account({ accountType: "company" }), [withRoom]);
+    expect(company.type.editors).toBe(5);
+    expect(company.editorsOn(withRoom)).toBe(7);
+    expect(company.editorsOn(brand("subscription"))).toBe(5);
+  });
+});
+
+describe("Company Free", () => {
+  it("takes one editor on a brand without a plan, builders none", () => {
+    const v52 = plans();
+    v52.free = { ...v52.free, editorsByType: { company: 1 } };
+    v52.types.company = { ...v52.types.company, limits: { brands: 1, editors: 5 } };
+    expect(limitsFor(v52, account({ accountType: "company" })).editorsOn(brand("free"))).toBe(1);
+    expect(limitsFor(v52, account({ accountType: "company" })).editorsOn(brand("subscription"))).toBe(5);
+    expect(limitsFor(v52, account()).editorsOn(brand("free"))).toBe(0);
+  });
 });
 
 describe("editorSeats", () => {
