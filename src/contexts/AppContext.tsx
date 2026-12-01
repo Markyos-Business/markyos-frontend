@@ -814,6 +814,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               ar: `لم تُحفظ التغييرات على «${ws.name}». ${errorText(err, "ar")}`,
             });
           },
+          // Two saves changed the same things: this tab's other edits were kept.
+          onConflict: (ws) =>
+            notify(
+              {
+                en: `"${ws.name}" was also changed in another tab or device. Your edits were kept, except where you both changed the same thing: there, the other change was kept. Check what you just edited.`,
+                ar: `عُدّلت «${ws.name}» في تبويب أو جهاز آخر أيضًا. احتُفظ بتعديلاتك، إلا حيث غيّرتما الشيء نفسه فقد احتُفظ بالتعديل الآخر. راجع ما عدّلته للتو.`,
+              },
+              "default"
+            ),
           // Taken off the team: the brand leaves this browser too.
           onLost: (ws) => {
             setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== ws.id) }));
