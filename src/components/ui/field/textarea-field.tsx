@@ -111,6 +111,8 @@ const TextareaField = ({
             assignRef(ref, node);
           }}
           id={control.id}
+          // The direction of what is typed, once there is any (see InputField).
+          dir={rest.dir ?? (length > 0 ? "auto" : undefined)}
           readOnly={control.readOnly ?? rest.readOnly}
           aria-describedby={describedBy(rest["aria-describedby"], control)}
           rows={rest.rows ?? 3}
