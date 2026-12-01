@@ -74,3 +74,24 @@ test.describe("analysis", () => {
     await expect(page.getByRole("status").filter({ hasText: "Sources changed since this analysis." })).toBeVisible();
   });
 });
+
+test("two versions can be compared, section by section", async ({ page }) => {
+  const studio = await newStudio();
+  const brand = await newBrand(studio);
+  const form = await sentForm(studio, brand);
+  await submitAsClient(form);
+  const ready = async (id: string) =>
+    expect.poll(async () => (await call(`/briefs/${id}/`, { token: studio.token })).status, { timeout: 30_000 }).toBe("ready");
+  const first = await call("/briefs/", { method: "POST", token: studio.token, body: { brandId: brand.id, language: "en", confirmCost: false } });
+  await ready(first.id);
+  const second = await call("/briefs/", { method: "POST", token: studio.token, body: { brandId: brand.id, language: "en", confirmCost: false } });
+  await ready(second.id);
+
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/analysis`);
+  await page.getByRole("button", { name: "Compare versions", exact: true }).click();
+  const sheet = page.getByRole("dialog", { name: "What changed in version 2" });
+  await expect(sheet.getByRole("combobox", { name: "Compared with" })).toContainText("Version 1");
+  // The stand-in reads the same sources the same way both times.
+  await expect(sheet.getByText("No changes", { exact: true })).toBeVisible();
+});
