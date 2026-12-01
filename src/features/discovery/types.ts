@@ -240,6 +240,8 @@ export type PublicForm = {
   /** Past its closing date: readable, but nothing more saves. */
   closed?: boolean;
   allowSaveAndResume: boolean;
+  /** Many people answer this link, each as themselves (a leadership questionnaire). */
+  manyRespondents?: boolean;
   sections: { id: string; title: LocalizedText; questions: PublicQuestion[] }[];
 };
 
