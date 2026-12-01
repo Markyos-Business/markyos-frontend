@@ -55,7 +55,8 @@ export function InlineText({
       <input
         {...shared}
         autoFocus
-        dir="auto"
+        // Empty, the page's direction; with text, the text's (empty under dir="auto" is LTR).
+        dir={draft ? "auto" : undefined}
         onChange={(e) => setDraft(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") e.currentTarget.blur();
@@ -69,7 +70,7 @@ export function InlineText({
     <button /* button-audit-ignore: click-to-edit inline text, it reads as the text itself */
       type="button"
       onClick={() => setDraft(value)}
-      dir="auto"
+      dir={value ? "auto" : undefined}
       title={isAr ? "اضغط للتعديل" : "Click to edit"}
       className={`text-start cursor-text rounded-md px-1.5 py-1 -mx-1.5 transition-colors hover:bg-surface-1 bidi-auto ${className}`}
       style={style}
