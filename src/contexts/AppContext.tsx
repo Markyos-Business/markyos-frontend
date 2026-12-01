@@ -541,7 +541,8 @@ interface AppContextValue {
    * owner becomes an editor — there is exactly one owner, and a transfer that
    * left two would leave nobody able to say who decides.
    */
-  transferOwnership: (workspaceId: string, memberId: string) => void;
+  /** Resolves true once the server has stored the hand-over, false when it refused it (and said why). */
+  transferOwnership: (workspaceId: string, memberId: string) => Promise<boolean>;
   // Read-only share links
   createShareLink: (workspaceId: string, scope: ShareScope, departmentId?: string) => string;
   revokeShareLink: (workspaceId: string, linkId: string) => void;
@@ -3184,12 +3185,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const transferOwnership = useCallback(
-    (workspaceId: string, memberId: string) => {
-      let handedTo = "";
+    async (workspaceId: string, memberId: string): Promise<boolean> => {
+      // Read before the change: a state updater may run later than this line.
+      const target = stateRef.current.workspaces.find((w) => w.id === workspaceId)?.team.find((m) => m.id === memberId);
+      if (!target) return false;
+      const handedTo = target.name || target.email;
       mutateWorkspace(workspaceId, (ws) => {
-        const target = ws.team.find((m) => m.id === memberId);
-        if (!target) return ws;
-        handedTo = target.name || target.email;
+        if (!ws.team.some((m) => m.id === memberId)) return ws;
         return touchWorkspace(ws, {
           // One pass over the list, so there is never a moment with two owners
           // or none — the demotion and the promotion are the same write.
@@ -3198,9 +3200,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           ),
         });
       });
-      if (handedTo) logAudit(`Transferred ownership to ${handedTo}`, workspaceId);
+      // Not done until the server agrees: it refuses a hand-over to someone
+      // without an account, or one billing blocks, and then puts the stored
+      // copy back (the adapter's onRefused says why).
+      const stored = isApiAdapter(repo)
+        ? await repo.whenSaved(workspaceId, (ws) => ws.team.some((m) => m.id === memberId && m.role === "owner"))
+        : true;
+      if (stored) logAudit(`Transferred ownership to ${handedTo}`, workspaceId);
+      return stored;
     },
-    [mutateWorkspace, touchWorkspace, logAudit]
+    [mutateWorkspace, touchWorkspace, logAudit, repo]
   );
 
   const createShareLink = useCallback(

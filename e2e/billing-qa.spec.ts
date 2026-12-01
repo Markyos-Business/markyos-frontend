@@ -85,3 +85,26 @@ test("handing over the brand that carries the plan moves the plan to the account
   await page.goto(`/w/${other.slug}/settings?tab=billing`);
   await expect(page.getByRole("button", { name: "Cancel plan" })).toBeVisible();
 });
+
+test.describe("a hand-over the server refuses", () => {
+  test.use({ expectedErrors: [[/status of 400/], { scope: "test" }] });
+
+  test("is never reported as done, and the brand stays yours", async ({ page }) => {
+    const studio = await newStudio();
+    const brand = await newBrand(studio, "Sahara Tea");
+    await signIn(page, studio);
+    await page.goto(`/w/${brand.slug}/team`);
+    // Omar Aziz is on the team but has no Markyos account: the server refuses.
+    await page.getByRole("button", { name: "Omar Aziz actions" }).click();
+    await page.getByRole("menuitem", { name: "Make owner" }).click();
+    const dialog = page.getByRole("dialog", { name: "Transfer Sahara Tea?" });
+    await dialog.getByRole("textbox").fill("Sahara Tea");
+    await dialog.getByRole("button", { name: "Transfer" }).click();
+    await expect(page.getByText("needs a Markyos account", { exact: false })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByText("is now the owner", { exact: false })).toHaveCount(0);
+    const stored = await call(`/brands/${brand.id}/`, { token: studio.token });
+    // Nobody was made owner: Omar is still the client.
+    expect(stored.data.team.find((m: { email: string }) => m.email === brand.clientEmail)?.role).toBe("client");
+    expect(stored.data.team.some((m: { role: string }) => m.role === "owner")).toBe(false);
+  });
+});
