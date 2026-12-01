@@ -37,7 +37,9 @@ export function useTeamPage(slug: string) {
   // A free brand that is full (none, or Company Free's one) needs a plan for more.
   const editorsNeedPlan = editorsFull && limits.type.editors !== 0 && limits.freeBrands !== null && !hasPlan(ws.billing);
   const editorsFullNote = editorsNeedPlan
-    ? billingCopy(page.isAr).reason.editor.body(ws.name)
+    ? limits.seatsAcrossAccount
+      ? billingCopy(page.isAr).v52.accountReason.editor(ws.name)
+      : billingCopy(page.isAr).reason.editor.body(ws.name)
     : editorLimit === 0
       ? page.isAr
         ? `حسابات ${ACCOUNT_TYPES[accountTypeOf(account)].arLabel} تعمل منفردة، فلا يمكنها إضافة محرّرين. أضف الأشخاص كمشاهدين أو عملاء.`

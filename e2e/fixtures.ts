@@ -58,10 +58,13 @@ const stamp = () => `${Date.now()}${Math.floor(Math.random() * 1000)}`;
 
 export type Studio = { email: string; token: string; name: string };
 
-/** `trial`: keep the 14-day trial a new account starts with; by default it is over, so the Free rules apply. */
-export async function newStudio(name = "Layla Haddad", { trial = false } = {}): Promise<Studio> {
+/**
+ * `trial`: keep the 14-day trial a new account starts with; by default it is over, so the Free rules apply.
+ * `type`: the account type (pricing v5.2: Freelancer and Studio plans cover the account, Company's each brand).
+ */
+export async function newStudio(name = "Layla Haddad", { trial = false, type = "studio" as "studio" | "freelancer" | "company" } = {}): Promise<Studio> {
   const email = `e2e-${stamp()}@example.com`;
-  await call("/auth/signup/", { method: "POST", body: { name, email, accountType: "studio" } });
+  await call("/auth/signup/", { method: "POST", body: { name, email, accountType: type } });
   // Usable once the password is set from the emailed link, which signs in.
   const token = new URLSearchParams(setupLink(email).split("?")[1]).get("token");
   const { access } = await call("/auth/password-reset/", { method: "POST", body: { token, password: PASSWORD } });

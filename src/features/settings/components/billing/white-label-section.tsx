@@ -3,7 +3,7 @@
 import { useAppActions, useSession } from "@/contexts/AppContext";
 import { roleOn } from "@/lib/data/access";
 import { Button, Icon, Row, Section, Switch } from "@/components/ui";
-import { billingCopy, hasPlan, useUpgrade } from "@/features/billing";
+import { billingCopy, hasPlan, useAccountScope, useUpgrade } from "@/features/billing";
 import type { Workspace } from "@/types";
 
 /**
@@ -24,6 +24,8 @@ export function WhiteLabelSection({ ws, typeLabel, isAr }: { ws: Workspace; type
   // Only the owner can subscribe; others see the locked switch and the hint.
   const session = useSession();
   const canSubscribe = !paid && roleOn(ws, session) === "owner";
+  // Freelancer and Studio buy one plan for the account, not one per brand.
+  const account = useAccountScope(ws);
   return (
     <Section title={t("Made with Markyos badge", "شارة «صُنع بماركيوس»")} icon="id-badge">
       <Row
@@ -36,10 +38,15 @@ export function WhiteLabelSection({ ws, typeLabel, isAr }: { ws: Workspace; type
                   `لا تظهر شارة «صُنع بماركيوس» على صفحاتك العامة. مضمّن في خطة ${typeLabel}؛ أوقفه لتنسب الفضل لماركيوس.`
                 )
               : t("Your public pages show the “Made with Markyos” badge. Switch on to remove it.", "تظهر شارة «صُنع بماركيوس» على صفحاتك العامة. فعّله لإزالتها.")
-            : t(
-                "Public pages from a brand without a plan show a small “Made with Markyos” badge. Subscribe this brand to remove it from every page at once.",
-                "تظهر شارة «صُنع بماركيوس» الصغيرة على الصفحات العامة للعلامات بلا خطة. اشترك لهذه العلامة لإزالتها من كل الصفحات مرة واحدة."
-              )
+            : account
+              ? t(
+                  "Public pages from a brand without a plan show a small “Made with Markyos” badge. Choose a plan to remove it from every page at once.",
+                  "تظهر شارة «صُنع بماركيوس» الصغيرة على الصفحات العامة للعلامات بلا خطة. اختر خطة لإزالتها من كل الصفحات مرة واحدة."
+                )
+              : t(
+                  "Public pages from a brand without a plan show a small “Made with Markyos” badge. Subscribe this brand to remove it from every page at once.",
+                  "تظهر شارة «صُنع بماركيوس» الصغيرة على الصفحات العامة للعلامات بلا خطة. اشترك لهذه العلامة لإزالتها من كل الصفحات مرة واحدة."
+                )
         }
         right={
           <span className="flex items-center gap-space-3">
@@ -50,7 +57,7 @@ export function WhiteLabelSection({ ws, typeLabel, isAr }: { ws: Workspace; type
       />
       {canSubscribe && (
         <Button variant="secondary" size="sm" className="self-start" onClick={() => upgrade.open({ ws, reason: "badge" })}>
-          {billingCopy(isAr).reason.billing.title}
+          {account ? billingCopy(isAr).v52.subscribeTitle : billingCopy(isAr).reason.billing.title}
         </Button>
       )}
     </Section>

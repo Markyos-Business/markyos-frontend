@@ -20,6 +20,8 @@ const en = {
       freeSite: "Your free site. It shows the Made with Markyos badge.",
     },
     upgradeHint: "Subscribe this brand to put its guideline site live.",
+    /** The same where one plan covers the account (Freelancer, Studio). */
+    upgradeHintAccount: "Choose a plan to put this brand's guideline site live.",
   },
 };
 
@@ -42,6 +44,7 @@ const ar: BuilderCopy = {
       freeSite: "موقعك المجاني، وتظهر عليه شارة «صُنع بماركيوس».",
     },
     upgradeHint: "اشترك لهذه العلامة لنشر موقع دليلها.",
+    upgradeHintAccount: "اختر خطة لنشر موقع دليل هذه العلامة.",
   },
 };
 

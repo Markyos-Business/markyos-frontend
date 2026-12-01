@@ -35,3 +35,9 @@ function subscribe(fn: () => void) {
 export function usePlans(): Plans | null {
   return useSyncExternalStore(subscribe, () => plans, () => null);
 }
+
+/** Whether the brand's owner buys one plan for the whole account (Freelancer, Studio), not one per brand (QA M4). */
+export function useAccountScope(ws: { ownerAccountType?: string | null }): boolean {
+  const current = usePlans();
+  return Boolean(ws.ownerAccountType && current?.types[ws.ownerAccountType as keyof Plans["types"]]?.scope === "account");
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { billingCopy } from "@/features/billing";
+import { billingCopy, useAccountScope } from "@/features/billing";
 import { type FormEvent, useState } from "react";
 import { useAccountCopy } from "@/contexts/useAccountCopy";
 import { useAppActions } from "@/contexts/AppContext";
@@ -26,6 +26,8 @@ type InviteMemberFormProps = {
 export function InviteMemberForm({ ws, isAr, canGovern, editorsFull, editorsFullNote, isSeated, onUpgrade, onDone }: InviteMemberFormProps) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const copy = useAccountCopy(isAr);
+  // Freelancer and Studio buy one plan for the account, not one per brand.
+  const account = useAccountScope(ws);
   const { addTeamMember } = useAppActions();
   const { showToast } = useToast();
   const [name, setName] = useState("");
@@ -68,7 +70,7 @@ export function InviteMemberForm({ ws, isAr, canGovern, editorsFull, editorsFull
           <p className="text-caption text-text-muted">{editorsFullNote}</p>
           {onUpgrade && (
             <Button type="button" variant="secondary" size="sm" onClick={onUpgrade}>
-              {billingCopy(isAr).reason.billing.title}
+              {account ? billingCopy(isAr).v52.subscribeTitle : billingCopy(isAr).reason.billing.title}
             </Button>
           )}
         </div>
