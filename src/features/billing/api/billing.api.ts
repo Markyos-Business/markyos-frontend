@@ -1,5 +1,5 @@
 import { ApiError, api } from "@/lib/api/client";
-import type { Billing } from "@/types";
+import type { Billing, BillingInterval } from "@/types";
 import type { BrandBillingAnswer, CancelReason, PromoCheckAnswer } from "../types";
 
 /*
@@ -51,11 +51,15 @@ export async function startSubscription(
   brandId: string,
   code: string | null,
   create: (plan: { plan_id: string; custom_id: string }) => Promise<string>,
+  interval: BillingInterval = "month",
 ): Promise<string> {
   if (code) {
     const { subscriptionId } = await api<{ subscriptionId: string; customId: string }>("/billing/paypal/start/", { method: "POST", body: { brandId, code } });
     return subscriptionId;
   }
-  const { planId, customId } = await api<{ planId: string; customId: string }>("/billing/paypal/start/", { method: "POST", body: { brandId } });
+  const { planId, customId } = await api<{ planId: string; customId: string }>("/billing/paypal/start/", {
+    method: "POST",
+    body: { brandId, ...(interval === "year" ? { interval } : {}) },
+  });
   return create({ plan_id: planId, custom_id: customId });
 }

@@ -310,3 +310,24 @@ describe("a save that lost the race", () => {
     vi.useRealTimers();
   });
 });
+
+describe("billing is the server's", () => {
+  it("doesn't send a brand again when only its billing changed (review AM5)", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("window", { localStorage: memoryStorage(), sessionStorage: memoryStorage() });
+    const repo = adapter();
+    const state = signedInState();
+    try {
+      await repo.save(state);
+      await vi.advanceTimersByTimeAsync(1000);
+      const start = calls.length;
+      const covered = { ...state.workspaces[0], billing: { plan: "subscription" as const, coveredBy: { accountType: "studio", interval: "month" as const, brandId: "b1", brandName: "Acme" } } };
+      await repo.save({ ...state, workspaces: [covered] });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(calls.length).toBe(start);
+      await repo.endSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

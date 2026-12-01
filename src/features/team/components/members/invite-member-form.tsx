@@ -15,22 +15,27 @@ type InviteMemberFormProps = {
   canGovern: boolean;
   editorsFull: boolean;
   editorsFullNote: string;
+  /** They already hold one of the account's editor seats. */
+  isSeated: (email: string) => boolean;
   /** Editors need a plan on this brand: opens the upgrade modal. */
   onUpgrade?: () => void;
   onDone: () => void;
 };
 
 /** Adds someone to the brand's team with a role. */
-export function InviteMemberForm({ ws, isAr, canGovern, editorsFull, editorsFullNote, onUpgrade, onDone }: InviteMemberFormProps) {
+export function InviteMemberForm({ ws, isAr, canGovern, editorsFull, editorsFullNote, isSeated, onUpgrade, onDone }: InviteMemberFormProps) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const copy = useAccountCopy(isAr);
   const { addTeamMember } = useAppActions();
   const { showToast } = useToast();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
-  const [role, setRole] = useState<TeamRole>("editor");
+  // Shown as viewer when the seats are full, and it stays the choice: typing
+  // the email of someone already seated doesn't switch it to editor (review AL2).
+  const [role, setRole] = useState<TeamRole>(() => (editorsFull ? "viewer" : "editor"));
   // A full brand can't take another editor, so the invite falls back to viewer.
-  const inviteRole: TeamRole = role === "editor" && editorsFull ? "viewer" : role;
+  const full = editorsFull && !isSeated(email);
+  const inviteRole: TeamRole = role === "editor" && full ? "viewer" : role;
 
   function submit(e: FormEvent) {
     e.preventDefault();
@@ -54,11 +59,11 @@ export function InviteMemberForm({ ws, isAr, canGovern, editorsFull, editorsFull
         value={inviteRole}
         onChange={setRole}
         options={ROLES.map((r) => {
-          const full = r === "editor" && editorsFull;
-          return { value: r, label: r === "client" ? copy.reviewerLabel : ROLE_LABELS[r][isAr ? "ar" : "en"], disabled: full, title: full ? editorsFullNote : undefined };
+          const off = r === "editor" && full;
+          return { value: r, label: r === "client" ? copy.reviewerLabel : ROLE_LABELS[r][isAr ? "ar" : "en"], disabled: off, title: off ? editorsFullNote : undefined };
         })}
       />
-      {editorsFull && (
+      {full && (
         <div className="flex flex-wrap items-center gap-ctl-row">
           <p className="text-caption text-text-muted">{editorsFullNote}</p>
           {onUpgrade && (

@@ -3,14 +3,14 @@
 import { useApp, useCurrentAccount } from "@/contexts/AppContext";
 import { useBrandPage } from "@/contexts/pageGuards";
 import { ACCOUNT_TYPES, accountTypeOf } from "@/constants/accountTypes";
-import { billingCopy, useLimits, useUpgrade } from "@/features/billing";
+import { billingCopy, editorSeats, useLimits, useUpgrade } from "@/features/billing";
 import { capabilitiesOn } from "@/lib/data/access";
 import type { TeamRole } from "@/types";
 import { PAGE_SECTION } from "../constants";
 
 /** The team page: who you are on this brand, and whether its editor seats are full. */
 export function useTeamPage(slug: string) {
-  const { state } = useApp();
+  const { state, myWorkspaces } = useApp();
   const account = useCurrentAccount();
   const page = useBrandPage(slug);
   const limits = useLimits(account);
@@ -27,7 +27,12 @@ export function useTeamPage(slug: string) {
    * The server refuses the same thing; this says so before anyone tries.
    */
   const editorLimit = limits.editorsOn(ws);
-  const editorsFull = canGovern && editorLimit !== null && ws.team.filter((m) => m.role === "editor").length >= editorLimit;
+  // Studio's seats are people across the account; Company's are per brand.
+  const seated = limits.seatsAcrossAccount && editorLimit !== 0 ? myWorkspaces.filter((w) => w.ownerAccountId === ws.ownerAccountId) : [ws];
+  const seats = editorSeats(seated, account?.email);
+  const editorsFull = canGovern && editorLimit !== null && seats.size >= editorLimit;
+  // Someone already editing another of the account's brands takes no new seat.
+  const isSeated = (email: string) => limits.seatsAcrossAccount && Boolean(editorLimit) && seats.has(email.trim().toLowerCase());
   // The account type allows editors, but this brand has no plan (billing epic).
   const editorsNeedPlan = editorsFull && limits.type.editors !== 0 && editorLimit === 0;
   const editorsFullNote = editorsNeedPlan
@@ -36,6 +41,8 @@ export function useTeamPage(slug: string) {
       ? page.isAr
         ? `حسابات ${ACCOUNT_TYPES[accountTypeOf(account)].arLabel} تعمل منفردة، فلا يمكنها إضافة محرّرين. أضف الأشخاص كمشاهدين أو عملاء.`
         : `${ACCOUNT_TYPES[accountTypeOf(account)].label} accounts work solo, so they can't add editors. Add people as a viewer or client.`
+      : limits.seatsAcrossAccount
+        ? billingCopy(page.isAr).v52.seatsFull
       : page.isAr
         ? `امتلأت مقاعد المحرّرين (${editorLimit}) في هذه العلامة. أضف الأشخاص كمشاهدين أو عملاء.`
         : `This brand has its ${editorLimit} editor seats filled. Add people as a viewer or client.`;
@@ -55,6 +62,7 @@ export function useTeamPage(slug: string) {
       canEdit,
       editorsFull,
       editorsFullNote,
+      isSeated,
       onUpgrade: editorsNeedPlan && myRole === "owner" ? () => upgrade.open({ ws, reason: "editor" }) : undefined,
     },
   };

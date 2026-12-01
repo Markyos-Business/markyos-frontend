@@ -127,7 +127,7 @@ export function CancelPlanDialog({
       ) : (
         <div className="flex flex-col gap-space-5">
           <AlertBanner message={error} />
-          <p className="text-body text-text">{onFree ? words.offerFree(ws.name) : words.offer(date)}</p>
+          <p className="text-body text-text">{onFree ? words.offerFree(ws.name) : ws.billing.scope === "account" ? copy.v52.cancelOffer(date) : words.offer(date)}</p>
         </div>
       )}
     </Modal>

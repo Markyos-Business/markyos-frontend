@@ -4,7 +4,8 @@ import type { AccountType, Billing } from "@/types";
 export type Plans = {
   currency: string;
   interval: "month";
-  perBrand: true;
+  /** From before account plans; read `types[kind].scope`. */
+  perBrand: boolean;
   /**
    * A brand without a plan: how many an account may own, its editors, and how
    * many of them may have a live guideline site (the first one is free, decided
@@ -13,10 +14,25 @@ export type Plans = {
   free: { brands: number; editors: number | null; publishedSites?: number };
   /** False where the staging switch lifts the Free rules. */
   freeRulesApply: boolean;
-  types: Record<AccountType, { monthly: number; limits: { brands: number | null; editors: number | null } }>;
+  types: Record<AccountType, PlanType>;
+  /** The launch offer while it runs, for an account's first purchase. Absent on an older server. */
+  launchOffer?: { until: string; percentOff: number; months: number; monthly: Partial<Record<AccountType, number>> } | null;
   /** Which PayPal app the server bills through; the button must load the same one (billing epic 4.2). */
   paypal?: { clientId: string | null; env: "sandbox" | "live" };
 };
+
+/** One account type's plan. The fields after `limits` are pricing v5.2's, absent on an older server: a monthly plan per brand. */
+export type PlanType = {
+  monthly: number;
+  limits: { brands: number | null; editors: number | null };
+  /** "account": one plan covers the account's brands, up to `limits.brands`, and `limits.editors` people across them. */
+  scope?: "account" | "brand";
+  yearly?: number;
+  yearlyOnSale?: boolean;
+};
+
+/** The launch offer as this owner would get it now; cents a month. */
+export type LaunchPrice = { amount: number; months: number; regularAmount: number };
 
 /** Why the upgrade modal opened: each paywall moment says what it unlocks. */
 export type UpgradeReason = "publish" | "free_site" | "badge" | "editor" | "brand_limit" | "billing" | "resume";
@@ -101,6 +117,10 @@ export type BrandBillingAnswer = {
   canPublishFree?: boolean;
   /** The owner's current free-site brand, or null. */
   freeSiteBrand?: FreeSiteBrand | null;
+  /** Pricing v5.2, absent on an older server: the launch price this owner would get, or null. */
+  offer?: LaunchPrice | null;
+  /** The account has a plan, and this brand is beyond how many it covers. */
+  overAllowance?: boolean;
 };
 
 /*

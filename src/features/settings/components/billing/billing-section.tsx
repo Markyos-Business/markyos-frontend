@@ -10,7 +10,8 @@ import type { Workspace } from "@/types";
  * account's one free guideline site (25 Nov 2026).
  */
 export function BillingSection({ ws, isAr, isOwner }: { ws: Workspace; isAr: boolean; isOwner: boolean }) {
-  const plan = ws.billing.plan === "free" ? (isAr ? "بلا خطة" : "No plan") : ws.billing.plan === "pass" ? (isAr ? "تصريح المشروع" : "Project Pass") : (isAr ? "اشتراك شهري" : "Monthly plan");
+  const v = billingCopy(isAr).v52;
+  const plan = ws.billing.plan === "trial" ? v.trial : ws.billing.coveredBy ? (isOwner ? v.covered : v.coveredTeam) : ws.billing.plan === "free" ? (isAr ? "بلا خطة" : "No plan") : ws.billing.plan === "pass" ? (isAr ? "تصريح المشروع" : "Project Pass") : ws.billing.interval === "year" ? (isAr ? "اشتراك سنوي" : "Yearly plan") : (isAr ? "اشتراك شهري" : "Monthly plan");
   const free = useFreeSite(ws);
   const f = billingCopy(isAr).freeSite;
   const hint =

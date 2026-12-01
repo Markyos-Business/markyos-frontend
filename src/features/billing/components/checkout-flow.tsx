@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { PayPalButtons, PayPalScriptProvider, usePayPalScriptReducer } from "@paypal/react-paypal-js";
 import { AlertBanner, Button, Icon, Skeleton, useDialog, useToast } from "@/components/ui";
-import type { Workspace } from "@/types";
+import type { BillingInterval, Workspace } from "@/types";
 import { startResume, startSubscription } from "../api/billing.api";
 import { billingCopy, type BillingCopy } from "../copy";
 import { billingErrorText } from "../hooks/use-plan-actions";
@@ -33,6 +33,7 @@ export function CheckoutFlow({
   onActive,
   mode = "subscribe",
   code = null,
+  interval = "month",
   onCodeRefused,
 }: {
   ws: Workspace;
@@ -42,6 +43,8 @@ export function CheckoutFlow({
   mode?: "subscribe" | "resume";
   /** A promo code the server accepted: start sends it back, and the server makes the subscription. */
   code?: string | null;
+  /** Monthly or yearly; the price is the server's either way. */
+  interval?: BillingInterval;
   /** The server refused the code at start (used up or expired since Apply). */
   onCodeRefused?: (reason: PromoRefusal) => void;
 }) {
@@ -105,7 +108,7 @@ export function CheckoutFlow({
           fundingSource="paypal"
           style={{ layout: "horizontal", shape: "rect", color: "blue", label: "subscribe", height: 40, tagline: false }}
           // A code applied or removed changes how the subscription is made.
-          forceReRender={[code]}
+          forceReRender={[code, interval]}
           createSubscription={async (_data, actions) => {
             reported.current = false;
             try {
@@ -115,7 +118,7 @@ export function CheckoutFlow({
                 return subscriptionId;
               }
               // Only the brand (and a code): the server picks the plan and price (C1).
-              return await startSubscription(ws.id, code, (plan) => actions.subscription.create(plan));
+              return await startSubscription(ws.id, code, (plan) => actions.subscription.create(plan), interval);
             } catch (error) {
               reported.current = true;
               const refused = code ? promoRefusal(error) : null;
