@@ -58,7 +58,7 @@ export function BrandPlanOptions({ ws, typeLabel, isAr }: BrandPlanOptionsProps)
               )
         }
         right={
-          <Badge tone={plan === "free" ? "neutral" : "accent"}>{plan === "pass" ? t("Project Pass", "تصريح المشروع") : plan === "subscription" ? planName : t("Free", "مجانية")}</Badge>
+          <Badge tone={plan === "free" || plan === "trial" ? "neutral" : "accent"}>{plan === "pass" ? t("Project Pass", "تصريح المشروع") : plan === "subscription" ? planName : plan === "trial" ? t("Trial", "تجربة") : t("Free", "مجانية")}</Badge>
         }
       />
 

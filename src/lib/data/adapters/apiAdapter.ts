@@ -108,7 +108,7 @@ const withoutVotes = (boards: Workspace["moodboards"]) =>
 
 /**
  * What `portableJson` leaves out because it has its own API (votes, sign-off
- * pins, approvals, the reader's role), put back from the server's copy.
+ * pins, approvals, the reader's role, billing), put back from the server's copy.
  */
 function withServerOnly(doc: Workspace, server: Workspace): Workspace {
   const votes = new Map<string, string[]>();
@@ -116,6 +116,7 @@ function withServerOnly(doc: Workspace, server: Workspace): Workspace {
   return {
     ...doc,
     viewerRole: server.viewerRole,
+    billing: server.billing,
     signOffPins: server.signOffPins,
     approvals: server.approvals,
     moodboards: doc.moodboards.map((b) => ({
@@ -124,8 +125,8 @@ function withServerOnly(doc: Workspace, server: Workspace): Workspace {
     })),
     published:
       doc.published && server.published
-        ? { ...doc.published, signOffPins: server.published.signOffPins, approvals: server.published.approvals }
-        : doc.published,
+        ? { ...doc.published, signOffPins: server.published.signOffPins, approvals: server.published.approvals, billing: server.published.billing }
+        : doc.published && { ...doc.published, billing: server.billing },
   };
 }
 
@@ -171,9 +172,11 @@ export function createApiAdapter(options: {
   // Feedback has its own API. A refreshed client note must not trigger a
   // whole-brand save or conflict with someone editing the guideline.
   // Moodboard votes too: they are records per account (`voteOnCard`).
+  // Billing is the server's alone (it ignores it on save), so a plan change,
+  // such as an account plan now covering this brand, is never an edit to send.
   const portableJson = (ws: Workspace) => JSON.stringify(local.toPortable({
-    ...ws, viewerRole: undefined, signOffPins: [], approvals: [], moodboards: withoutVotes(ws.moodboards),
-    published: ws.published ? { ...ws.published, signOffPins: [], approvals: [] } : ws.published,
+    ...ws, viewerRole: undefined, signOffPins: [], approvals: [], moodboards: withoutVotes(ws.moodboards), billing: undefined,
+    published: ws.published ? { ...ws.published, signOffPins: [], approvals: [], billing: undefined } : ws.published,
   }));
 
   /** `ws` with every inline file uploaded and swapped for its URL. */

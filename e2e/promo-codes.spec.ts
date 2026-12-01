@@ -166,8 +166,8 @@ test.describe("the upgrade modal", () => {
     await signIn(page, studio);
     await page.goto(`/w/${brand.slug}/settings?tab=billing`);
     await page.getByRole("button", { name: "Subscribe", exact: true }).click();
-    const modal = page.getByRole("dialog", { name: "Subscribe this brand" });
-    await expect(modal.getByText(money("USD 29 a month, for this brand"))).toBeVisible();
+    const modal = page.getByRole("dialog", { name: "Choose a plan" });
+    await expect(modal.getByText(money("USD 29 a month, for your account"))).toBeVisible();
     return { modal, brand };
   }
 
@@ -186,7 +186,7 @@ test.describe("the upgrade modal", () => {
     expect(sent).toEqual([{ brandId: brand.id, code: "MRK-7KQ4-XP2M" }]);
 
     await modal.getByRole("button", { name: "Remove code MRK-7KQ4-XP2M" }).click();
-    await expect(modal.getByText(money("USD 29 a month, for this brand"))).toBeVisible();
+    await expect(modal.getByText(money("USD 29 a month, for your account"))).toBeVisible();
     await expect(modal.getByRole("textbox", { name: "Promo code" })).toHaveValue("");
   });
 
@@ -202,7 +202,7 @@ test.describe("the upgrade modal", () => {
       await field.press("Enter");
       await expect(modal.getByText(sentence, { exact: true })).toBeVisible();
       // The price stays the full one.
-      await expect(modal.getByText(money("USD 29 a month, for this brand"))).toBeVisible();
+      await expect(modal.getByText(money("USD 29 a month, for your account"))).toBeVisible();
     }
     // An empty field is refused before asking the server.
     await field.fill("");
@@ -217,7 +217,7 @@ test.describe("the upgrade modal", () => {
     await page.goto("/brands?code=early50");
     await expect(page).toHaveURL(/\/brands$/);
     await page.getByRole("button", { name: "New brand" }).first().click();
-    const modal = page.getByRole("dialog", { name: "Subscribe to add another brand" });
+    const modal = page.getByRole("dialog", { name: "Choose a plan" });
     await expect(modal.getByRole("textbox", { name: "Promo code" })).toHaveValue("EARLY50");
   });
 });

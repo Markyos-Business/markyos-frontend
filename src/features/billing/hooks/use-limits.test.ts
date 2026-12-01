@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Account, Workspace } from "@/types";
 import type { Plans } from "../types";
-import { limitsFor } from "./use-limits";
+import { editorSeats, limitsFor } from "./use-limits";
 
 const plans = (freeRulesApply = true): Plans => ({
   currency: "usd",
@@ -27,7 +27,7 @@ const account = (extra: Partial<Account> = {}): Account => ({
   accountType: "studio",
   ...extra,
 });
-const brand = (plan: "free" | "subscription") => ({ billing: { plan } }) as Pick<Workspace, "billing">;
+const brand = (plan: "free" | "subscription" | "trial") => ({ billing: { plan } }) as Pick<Workspace, "billing">;
 
 describe("limitsFor", () => {
   it("reads each type's limits from the plans", () => {
@@ -55,5 +55,24 @@ describe("limitsFor", () => {
     const limits = limitsFor(plans(false), account());
     expect(limits.freeBrands).toBeNull();
     expect(limits.editorsOn(brand("free"))).toBeNull();
+  });
+
+  it("gives a trial brand Free's editors, as the server does", () => {
+    expect(limitsFor(plans(), account()).editorsOn(brand("trial"))).toBe(0);
+  });
+
+  it("counts seats across the account only where the plan covers it", () => {
+    expect(limitsFor(plans(), account()).seatsAcrossAccount).toBe(false); // an older server
+    const v52 = plans();
+    v52.types.studio = { ...v52.types.studio, scope: "account" };
+    expect(limitsFor(v52, account()).seatsAcrossAccount).toBe(true);
+  });
+});
+
+describe("editorSeats", () => {
+  const ws = (...team: [string, string][]) => ({ team: team.map(([email, role], i) => ({ id: String(i), name: "", email, role })) }) as unknown as Pick<Workspace, "team">;
+  it("counts a person once across brands, and not the owner", () => {
+    const seats = editorSeats([ws(["e@x.com", "editor"], ["o@x.com", "editor"]), ws(["E@x.com ", "editor"], ["v@x.com", "viewer"])], "o@x.com");
+    expect([...seats]).toEqual(["e@x.com"]);
   });
 });

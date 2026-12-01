@@ -20,7 +20,7 @@ describe("billingCopy", () => {
   it("puts brand names in «» in Arabic and dates as given", () => {
     const ar = billingCopy(true);
     expect(ar.banner.failed("وادي رم", "29 نوفمبر 2026")).toContain("«وادي رم»");
-    expect(ar.transfer.body("وادي رم")).toContain("«وادي رم»");
+    expect(ar.transfer.body("وادي رم")).toContain("«\u2068وادي رم\u2069»");
     expect(billingCopy(false).banner.failed("Wadi Rum", "29 Nov 2026")).toBe(
       "The last payment for Wadi Rum failed. Update the payment method by 29 Nov 2026 to keep the plan.",
     );
