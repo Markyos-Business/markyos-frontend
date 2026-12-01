@@ -9,15 +9,15 @@ describe("plural", () => {
     expect(plural("ar", 0, files)).toBe("لا توجد ملفات");
     expect(plural("ar", 1, files)).toBe("ملف واحد");
     expect(plural("ar", 2, files)).toBe("ملفان");
-    expect(plural("ar", 3, files)).toBe("3 ملفات");
-    expect(plural("ar", 11, files)).toBe("11 ملفًا");
-    expect(plural("ar", 100, files)).toBe("100 ملف");
+    expect(plural("ar", 3, files)).toBe("3\u00A0ملفات");
+    expect(plural("ar", 11, files)).toBe("11\u00A0ملفًا");
+    expect(plural("ar", 100, files)).toBe("100\u00A0ملف");
   });
   it("falls back to other and formats the count", () => {
-    expect(plural("en", 1, { one: "{n} file", other: "{n} files" })).toBe("1 file");
-    expect(plural("en", 0, { one: "{n} file", other: "{n} files" })).toBe("0 files");
-    expect(plural("en", 1200, { one: "{n} file", other: "{n} files" })).toBe("1,200 files");
-    expect(plural("ar", 5, { other: "{n} ملف" })).toBe("5 ملف");
+    expect(plural("en", 1, { one: "{n} file", other: "{n} files" })).toBe("1\u00A0file");
+    expect(plural("en", 0, { one: "{n} file", other: "{n} files" })).toBe("0\u00A0files");
+    expect(plural("en", 1200, { one: "{n} file", other: "{n} files" })).toBe("1,200\u00A0files");
+    expect(plural("ar", 5, { other: "{n} ملف" })).toBe("5\u00A0ملف");
   });
 });
 

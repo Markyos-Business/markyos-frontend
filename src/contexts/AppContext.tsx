@@ -31,7 +31,6 @@ import {
   DepartmentViewItem,
   DeptInstructionSection,
   Draft,
-  DomainStatus,
   GuidelineTemplate,
   GuidePage,
   Lang,
@@ -64,6 +63,8 @@ import {
   ZoneKind,
   PathStepKey,
   KeyTerm,
+  VoiceChannel,
+  DigitStyle,
 } from "@/types";
 import type { SectionOptions } from "@/features/guideline-site/utils/section-options";
 import { between, nBetween } from "@/lib/doc/core/order";
@@ -304,6 +305,8 @@ interface AppContextValue {
   setBrandDetails: (workspaceId: string, patch: Partial<{ industry: string; tagline: string; taglineAr: string; foundedYear: string }>) => void;
   /** Personality & tone: the brand's key terms, replaced as a list. */
   setKeyTerms: (workspaceId: string, terms: KeyTerm[]) => void;
+  /** Personality & tone: the channel registers and the digit style. */
+  setVoiceProfile: (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle }) => void;
   /** Overview: skip a project-path step, or take the skip back. */
   setPathSkip: (workspaceId: string, step: PathStepKey, skipped: boolean) => void;
   /** Overview: the moodboard chosen as the brand's direction, or none. */
@@ -312,8 +315,6 @@ interface AppContextValue {
   setHandoff: (workspaceId: string, by: string) => void;
   toggleClientPassword: (workspaceId: string, enabled: boolean) => void;
   setClientPassword: (workspaceId: string, password: string) => void;
-  setCustomDomain: (workspaceId: string, domain: string) => void;
-  setDomainStatus: (workspaceId: string, status: DomainStatus) => void;
   /** Claims a subdomain. Returns an error message, or null when it was taken. */
   setSubdomain: (workspaceId: string, subdomain: string) => string | null;
   /** Applies billing the server verified (PayPal confirm or cancel), keeping unsaved brand edits. */
@@ -1607,6 +1608,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [mutateWorkspace, touchWorkspace]
   );
 
+  const setVoiceProfile = useCallback(
+    (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle }) => {
+      mutateWorkspace(workspaceId, (ws) => touchWorkspace(ws, { strategy: { ...ws.strategy, ...patch } }));
+    },
+    [mutateWorkspace, touchWorkspace]
+  );
+
   // Project-path records (Overview): not guideline content, so they don't
   // touch updatedAt and never read as unpublished changes.
   const setPathSkip = useCallback(
@@ -1799,26 +1807,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [mutateWorkspace, touchWorkspace]
   );
 
-  const setCustomDomain = useCallback(
-    (workspaceId: string, domain: string) => {
-      mutateWorkspace(workspaceId, (ws) =>
-        touchWorkspace(ws, {
-          clientAccess: { ...ws.clientAccess, customDomain: domain, domainStatus: domain ? "pending" : "none" },
-        })
-      );
-    },
-    [mutateWorkspace, touchWorkspace]
-  );
-
-  const setDomainStatus = useCallback(
-    (workspaceId: string, status: DomainStatus) => {
-      mutateWorkspace(workspaceId, (ws) =>
-        touchWorkspace(ws, { clientAccess: { ...ws.clientAccess, domainStatus: status } })
-      );
-      if (status === "verified") logAudit("Verified custom domain", workspaceId);
-    },
-    [mutateWorkspace, touchWorkspace, logAudit]
-  );
 
   const applyServerBilling = useCallback((workspaceId: string, billing: Billing) => {
     setState((prev) => withServerBilling(prev, workspaceId, billing));
@@ -3206,7 +3194,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           id,
           scope,
           departmentId,
-          label: scope === "department" ? dept?.name || "Department" : "Full strategy",
+          label: scope === "department" ? dept?.name || "" : "",
           createdAt: Date.now(),
           revokedAt: null,
         };
@@ -3795,6 +3783,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setBrandDetails,
       setPathSkip,
       setKeyTerms,
+      setVoiceProfile,
       setDirection,
       setHandoff,
       addColor,
@@ -3809,8 +3798,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setLogoColorIds,
       toggleClientPassword,
       setClientPassword,
-      setCustomDomain,
-      setDomainStatus,
       setSubdomain,
       applyServerBilling,
       setApiKey,
@@ -3950,6 +3937,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setBrandDetails,
       setPathSkip,
       setKeyTerms,
+      setVoiceProfile,
       setDirection,
       setHandoff,
       addColor,
@@ -3964,8 +3952,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setLogoColorIds,
       toggleClientPassword,
       setClientPassword,
-      setCustomDomain,
-      setDomainStatus,
       setSubdomain,
       applyServerBilling,
       setApiKey,

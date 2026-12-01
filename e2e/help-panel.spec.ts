@@ -22,12 +22,16 @@ test("a person opens a screen's help, reads it, votes and searches", async ({ pa
 
   await panel.getByRole("button", { name: "All help" }).click();
   await panel.getByRole("searchbox").fill("invite");
-  await panel.getByRole("button", { name: /Invite people to your studio/ }).click();
-  await expect(panel.getByRole("heading", { name: "Invite people to your studio" })).toBeVisible();
+  // The seeded article's title since the help copy was corrected (backend
+  // helpcenter migration 0008): invites are per brand, not per studio.
+  await panel.getByRole("button", { name: /Invite people to a brand/ }).click();
+  await expect(panel.getByRole("heading", { name: "Invite people to a brand" })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(panel).toHaveCount(0);
 
-  // The sidebar's Help item opens the panel's front page.
-  await page.getByRole("button", { name: "Help centre" }).click();
+  // On a page with no article of its own, the same top-bar button opens the
+  // panel's front page (the sidebar's Help item moved there, UX audit F1).
+  await page.goto(`/w/${brand.slug}/strategy`);
+  await page.getByRole("button", { name: "Help with this page" }).click();
   await expect(page.getByRole("dialog", { name: "Help" }).getByRole("heading", { name: "Getting started" })).toBeVisible();
 });

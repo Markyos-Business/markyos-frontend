@@ -123,7 +123,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
           <div className="flex items-center justify-between">
             <span className="font-semibold text-[13px]">{isAr ? "الشعاران جنبًا إلى جنب" : "Both lockups, side by side"}</span>
             <span
-              className="text-[11px]"
+              className="text-caption"
               style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-muted)" }}
             >
               {isAr ? "الحجم الأصلي · 1:1" : "true size · 1:1"}
@@ -156,7 +156,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
                   simply vanished into the dark tile.
                 */}
                 <span
-                  className="absolute bottom-2 text-[10px]"
+                  className="absolute bottom-2 text-caption"
                   style={{ color: showcaseSlot.lightUrl ? "#7ce7ac" : "#b4b4bb" }}
                 >
                   {/* Only a single-tone mark is reversed for dark grounds; a
@@ -180,7 +180,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
                   solved against that exact ground at 7:1, the bar this
                   interface holds 10px type to.
                 */}
-                <span className="absolute bottom-2 text-[10px]" style={{ color: "#4f4f55" }}>
+                <span className="absolute bottom-2 text-caption" style={{ color: "#4f4f55" }}>
                   {isAr ? "كما رُفع" : "as uploaded"}
                 </span>
               </div>
@@ -217,7 +217,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
                   style={{ color: filled ? "var(--success)" : "var(--warning)" }}
                 />
                 <span dir="auto" className="bidi-auto" style={{ color: filled ? "var(--text)" : "var(--text-muted)" }}>
-                  {filled ? name : isAr ? `${name} — ناقص` : `${name} missing`}
+                  {filled ? name : isAr ? `\u2068${name}\u2069 — ناقص` : `${name} missing`}
                 </span>
               </div>
             );
@@ -275,7 +275,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
         )}
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+          <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
             {isAr ? "ألوان الشعار الأساسية" : "Main logo colours"}
           </span>
           {ws.colors.length === 0 ? (

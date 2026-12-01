@@ -24,7 +24,7 @@ export function BoardColumn({ stage, items, isOver, onDragStart, onDragEnd, onDr
   const label = isAr ? stage.arLabel : stage.label;
   return (
     <section
-      aria-label={isAr ? `${label} — ${items.length} علامات` : `${label} — ${items.length} brand${items.length === 1 ? "" : "s"}`}
+      aria-label={isAr ? `\u2068${label}\u2069 — ${items.length} علامات` : `${label} — ${items.length} brand${items.length === 1 ? "" : "s"}`}
       onDragOver={(e) => {
         e.preventDefault();
         onDragOver(stage.key);
@@ -44,9 +44,9 @@ export function BoardColumn({ stage, items, isOver, onDragStart, onDragEnd, onDr
       <header className="px-1">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[12.5px] font-semibold">{label}</span>
-          <span className="rounded-sm bg-surface-3 px-1.5 py-[2px] text-[11px] font-semibold text-text-muted">{items.length}</span>
+          <span className="rounded-sm bg-surface-3 px-1.5 py-[2px] text-caption font-semibold text-text-muted">{items.length}</span>
         </div>
-        <div className="mt-0.5 text-[11px] text-text-faint">{isAr ? stage.arHint : stage.hint}</div>
+        <div className="mt-0.5 text-caption text-text-faint">{isAr ? stage.arHint : stage.hint}</div>
       </header>
 
       {items.length === 0 ? (

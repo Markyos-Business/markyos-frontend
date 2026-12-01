@@ -19,13 +19,22 @@ export function useNotifications(open: boolean, unreadOnly: boolean) {
   const countSequence = useRef(0);
   const version = useRef(0);
   const mutating = useRef(false);
+  /** The open list reloads itself when the polled count moves: no Refresh button. */
+  const openRef = useRef(open);
+  const lastCount = useRef<number | null>(null);
+  const loadRef = useRef<(page?: number) => Promise<void>>(async () => {});
 
   const refreshCount = useCallback(async () => {
     const stamp = version.current;
     const request = ++countSequence.current;
     try {
       const response = await getUnreadCount();
-      if (alive.current && stamp === version.current && request === countSequence.current) setCount(response.unreadCount);
+      if (alive.current && stamp === version.current && request === countSequence.current) {
+        const changed = lastCount.current !== null && lastCount.current !== response.unreadCount;
+        lastCount.current = response.unreadCount;
+        setCount(response.unreadCount);
+        if (changed && openRef.current && !mutating.current) void loadRef.current(1);
+      }
     } catch { /* Keep the last known count; the inbox exposes errors and Retry. */ }
   }, []);
 
@@ -37,6 +46,7 @@ export function useNotifications(open: boolean, unreadOnly: boolean) {
       const response = await getInbox(unreadOnly, page);
       if (!alive.current || request !== sequence.current || stamp !== version.current) return;
       countSequence.current++;
+      lastCount.current = response.unreadCount;
       setCount(response.unreadCount);
       setList(previous => ({
         items: page === 1 ? response.results : [...(previous.items ?? []), ...response.results.filter(item => !previous.items?.some(existing => existing.id === item.id))],
@@ -46,6 +56,11 @@ export function useNotifications(open: boolean, unreadOnly: boolean) {
       if (alive.current && request === sequence.current) setList(previous => ({ ...previous, loading: false, error: true }));
     }
   }, [unreadOnly]);
+
+  useEffect(() => {
+    openRef.current = open;
+    loadRef.current = load;
+  }, [open, load]);
 
   useEffect(() => {
     alive.current = true;

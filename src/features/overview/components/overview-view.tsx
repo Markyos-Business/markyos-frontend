@@ -195,7 +195,7 @@ function ProjectOverview({ data, slug, isAr, copy, site, onSkip, onHandOff, onRe
       {!fresh && (
         <>
           <div className={column}>
-            <Block block="attention" data={data} title={copy.attention.title} copy={copy} onRetry={onRetry} show className={at(2)}>
+            <Block block="attention" data={data} title={copy.attention.title} copy={copy} onRetry={onRetry} show={!!data.attention?.length} className={at(2)}>
               <AttentionCard items={data.attention ?? []} slug={slug} copy={copy} isAr={isAr} />
             </Block>
             <Block block="glance" data={data} title={copy.soFar.title} copy={copy} onRetry={onRetry} show className={at(4)}>
@@ -295,7 +295,7 @@ function BrandHome({ data, slug, isAr, copy, site, onRetry }: OverviewViewProps 
         </Block>
       </div>
       <div className={column}>
-        <Block block="attention" data={data} title={copy.attention.title} copy={copy} onRetry={onRetry} show className={at(2)}>
+        <Block block="attention" data={data} title={copy.attention.title} copy={copy} onRetry={onRetry} show={!!data.attention?.length} className={at(2)}>
           <AttentionCard items={data.attention ?? []} slug={slug} copy={copy} isAr={isAr} />
         </Block>
         <Block block="people" data={data} title={copy.side.people} copy={copy} onRetry={onRetry} show={!!data.people?.length} className={at(5)}>

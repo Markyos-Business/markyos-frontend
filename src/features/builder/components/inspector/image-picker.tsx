@@ -227,7 +227,7 @@ function UploadTab({
           {busy ? (isAr ? "جارٍ الرفع…" : "Uploading…") : isAr ? "اختر صورة من جهازك" : "Choose an image"}
         </span>
       </button>
-      <span className="text-[11px]" style={{ color: "var(--text-faint)" }}>
+      <span className="text-caption" style={{ color: "var(--text-faint)" }}>
         {isAr
           ? "تُحفظ الصورة في مكتبة أصول المشروع، فيمكن إعادة استخدامها في أقسام أخرى."
           : "Saved to this brand's asset library, so you can reuse it in other sections."}
@@ -296,7 +296,7 @@ function LinkTab({ ws, isAr, onAdded }: { ws: Workspace; isAr: boolean; onAdded:
       <Button variant="secondary" size="sm" block disabled={busy || !url.trim()} onClick={() => void add()}>
         {busy ? (isAr ? "جارٍ الجلب…" : "Fetching…") : isAr ? "إضافة الصورة" : "Add image"}
       </Button>
-      <span className="text-[11px]" style={{ color: "var(--text-faint)" }}>
+      <span className="text-caption" style={{ color: "var(--text-faint)" }}>
         {isAr
           ? "الصق رابطًا مباشرًا لصورة من أي موقع. تأكد من أن الترخيص يسمح بالاستخدام التجاري."
           : "Paste a direct image link from any site. Check that its license allows commercial use."}
@@ -393,7 +393,7 @@ function StockTab({ ws, isAr, onAdded }: { ws: Workspace; isAr: boolean; onAdded
 
       {needsKey ? (
         <div className="flex flex-col gap-field-stack-compact">
-          <span className="text-[11px] leading-[1.6]" style={{ color: "var(--text-faint)" }}>
+          <span className="text-caption leading-[1.6]" style={{ color: "var(--text-faint)" }}>
             {isAr
               ? "يحتاج بحث Unsplash إلى مفتاح وصول مجاني خاص بك. أنشئه من unsplash.com/developers والصقه هنا — يُحفظ في هذا المتصفح فقط."
               : "Unsplash search needs your own free access key. Create one at unsplash.com/developers and paste it here — it's stored in this browser only."}
@@ -463,7 +463,7 @@ function StockTab({ ws, isAr, onAdded }: { ws: Workspace; isAr: boolean; onAdded
                   <img src={r.thumbUrl} alt={r.title} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
                   {importing === r.id && (
                     <span
-                      className="absolute inset-0 grid place-items-center text-[10px] font-semibold"
+                      className="absolute inset-0 grid place-items-center text-caption font-semibold"
                       style={{ background: "rgba(0,0,0,.6)", color: "#fff" }}
                     >
                       {isAr ? "جارٍ الإضافة…" : "Adding…"}
@@ -474,7 +474,7 @@ function StockTab({ ws, isAr, onAdded }: { ws: Workspace; isAr: boolean; onAdded
             </div>
           )}
 
-          <span className="text-[11px] leading-[1.6]" style={{ color: "var(--text-faint)" }}>
+          <span className="text-caption leading-[1.6]" style={{ color: "var(--text-faint)" }}>
             {source === "openverse"
               ? isAr
                 ? "نتائج Openverse مُفلترة على التراخيص التي تسمح بالاستخدام والتعديل التجاري. معظمها يشترط ذكر المصدر، ويُحفظ اسم المصوّر مع الصورة ويظهر أسفلها."

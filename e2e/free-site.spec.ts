@@ -74,7 +74,7 @@ test.describe("a publish the server refuses", () => {
     await mockBrandBilling(page, mayPublishFree);
     await signIn(page, studio);
     await page.goto(`/w/${brand.slug}/builder`);
-    // Publish, not Upgrade to publish: the server says the free slot is open.
+    // Publish: the server says the free slot is open.
     await page.getByRole("button", { name: "Publish", exact: true }).click();
     const confirm = page.getByRole("dialog");
     await expect(confirm.getByText("Your first guideline site is free. It shows the Made with Markyos badge.")).toBeVisible();
@@ -94,7 +94,8 @@ test("with the free site taken, publishing explains and offers the subscription"
   await mockBrandBilling(page, slotTaken);
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/builder`);
-  await page.getByRole("button", { name: "Upgrade to publish" }).click();
+  // Always "Publish": the plan question comes in the dialog it opens.
+  await page.getByRole("button", { name: "Publish", exact: true }).click();
   const modal = page.getByRole("dialog", { name: "Your free site is in use" });
   await expect(modal.getByText("Your free site is Nile Bakery. Unpublish it, or subscribe to publish this one.")).toBeVisible();
   await expect(modal.getByText(/a month, for this brand/)).toBeVisible();
@@ -108,5 +109,5 @@ test("in Arabic, the Billing tab names the free site's brand in Arabic", async (
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
   await expect(page.locator("[dir=rtl]").first()).toBeVisible();
-  await expect(page.getByText(/موقعك المجاني هو «Nile Bakery»/)).toBeVisible();
+  await expect(page.getByText(/موقعك المجاني هو «\u2068?Nile Bakery\u2069?»/)).toBeVisible();
 });

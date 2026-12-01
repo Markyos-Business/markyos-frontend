@@ -25,8 +25,8 @@ export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept
   return (
     <div className="flex min-h-0 max-w-[860px] flex-1 flex-col gap-6 overflow-auto px-7 py-6.5">
       <PageHeader title={isAr ? "المسودات" : "Drafts"} description={t(
-            "Everything a discovery questionnaire, an import or a palette read has proposed. Nothing here has changed the brand — it changes when you accept it.",
-            "كل ما اقترحه استبيان استكشاف أو استيراد أو قراءة ألوان. لا شيء هنا غيّر العلامة بعد، فالتغيير يحدث عند قبولك."
+            "Everything a discovery questionnaire, an import, a palette read or AI has proposed. Nothing here has changed the brand — it changes when you accept it.",
+            "كل ما اقترحه استبيان استكشاف أو استيراد أو قراءة ألوان أو الذكاء الاصطناعي. لا شيء هنا غيّر العلامة بعد، فالتغيير يحدث عند قبولك."
           )} />
 
       <Tabs {...tabIds}

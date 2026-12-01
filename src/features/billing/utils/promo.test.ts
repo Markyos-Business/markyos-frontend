@@ -69,8 +69,8 @@ describe("promoPriceLine", () => {
   });
   it("words Arabic with its plural forms", () => {
     expect(promoPriceLine({ ...terms, months: 2 }, "ar")).toContain("لمدة شهرين");
-    expect(promoPriceLine({ ...terms, months: 3 }, "ar")).toContain("لمدة 3 أشهر");
-    expect(promoPriceLine({ ...terms, months: 12 }, "ar")).toContain("لمدة 12 شهرًا");
+    expect(promoPriceLine({ ...terms, months: 3 }, "ar")).toContain("لمدة 3\u00A0أشهر");
+    expect(promoPriceLine({ ...terms, months: 12 }, "ar")).toContain("لمدة 12\u00A0شهرًا");
   });
 });
 

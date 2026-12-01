@@ -47,7 +47,7 @@ function LinkedItem({ ws, item, isAr, onRemove }: { ws: Workspace; item: DeptIte
   const { confirm } = useDialog();
   const remove = async () => {
     const ok = await confirm({
-      title: isAr ? `إزالة ${title}؟` : `Remove ${title}?`,
+      title: isAr ? `إزالة \u2068${title}\u2069؟` : `Remove ${title}?`,
       body: isAr ? "يُزال من هذا القسم فقط؛ الأصل في الاستراتيجية أو الدليل يبقى كما هو." : "It leaves this department only; the original in Strategy or the guideline stays as it is.",
       confirmLabel: isAr ? "إزالة" : "Remove",
       tone: "danger",
@@ -61,12 +61,12 @@ function LinkedItem({ ws, item, isAr, onRemove }: { ws: Workspace; item: DeptIte
       <div className="min-w-0 flex-1">
         <div className="text-[13px] font-medium">{title}</div>
         <div className="mt-0.5 text-[12px] text-text-secondary">{body}</div>
-        {item.relevanceNote && <div className="mt-1 text-[11px] text-text-faint">Why: {item.relevanceNote}</div>}
+        {item.relevanceNote && <div className="mt-1 text-caption text-text-faint">Why: {item.relevanceNote}</div>}
       </div>
       <ActionsDropdown
         iconOnly
         size="sm"
-        label={isAr ? `إجراءات ${title}` : `${title} actions`}
+        label={isAr ? `إجراءات \u2068${title}\u2069` : `${title} actions`}
         items={[{ label: isAr ? "إزالة من القسم" : "Remove from department", icon: "trash", tone: "danger", onSelect: () => void remove() }]}
       />
     </div>

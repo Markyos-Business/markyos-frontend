@@ -41,7 +41,7 @@ export function TemplatePicker({ isAr, onPick, onUpload, hasBoard }: TemplatePic
               <span dir="auto" className="bidi-auto block text-[12.5px] font-medium">
                 {isAr ? t.arTitle : t.title}
               </span>
-              <span dir="auto" className="bidi-auto mt-0.5 block text-[11px] text-text-faint">
+              <span dir="auto" className="bidi-auto mt-0.5 block text-caption text-text-faint">
                 {isAr ? t.arDescription : t.description}
               </span>
               <span className="mt-1 block text-[10.5px] text-text-faint">{t.zones.map((z) => (isAr ? z.arTitle : z.title)).join(" · ")}</span>

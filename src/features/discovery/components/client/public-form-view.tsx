@@ -48,7 +48,7 @@ function Notice({ problem, lang, theme }: { problem: PublicFormProblem; lang: La
       dir={isAr ? "rtl" : "ltr"}
       lang={lang}
       style={paletteVars(palette)}
-      className={`grid min-h-screen place-items-center bg-[var(--f-background)] px-space-6 text-[var(--f-text)] ${isAr ? "font-arabic" : ""}`}
+      className={`grid min-h-screen place-items-center bg-[var(--f-background)] px-space-6 pb-[var(--mk-badge-reserve,0px)] text-[var(--f-text)] ${isAr ? "font-arabic" : ""}`}
     >
       <div className="flex max-w-120 flex-col items-center gap-space-4 text-center">
         <span className="grid size-control place-items-center rounded-lg bg-[var(--f-raised)] text-[var(--f-muted)]">
@@ -68,7 +68,7 @@ export function PublicFormView({ token }: { token: string }) {
   if (problem && !(problem === "closed" && submitted)) {
     return <Notice problem={problem} lang={lang} theme={form?.theme ?? NEUTRAL} />;
   }
-  if (!form) return <div aria-busy="true" className="min-h-screen" />;
+  if (!form) return <div aria-busy="true" className="min-h-screen bg-[var(--f-background,transparent)]" />;
 
   return (
     <ClientForm

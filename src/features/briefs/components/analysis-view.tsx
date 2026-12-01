@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertBanner, Badge, Button, EmptyState, Icon, PageHeader, Skeleton, Tooltip, useDialog, useToast } from "@/components/ui";
+import { AlertBanner, Badge, Button, EmptyState, Icon, PageHeader, Skeleton, Tooltip, useToast } from "@/components/ui";
 import { SelectField } from "@/components/ui";
 import { formatDay } from "@/features/discovery";
 import { useBriefAnalysis } from "../hooks/use-brief-analysis";
 import { useBriefOverview } from "../hooks/use-brief-overview";
 import { startAnalysis } from "../api/briefs.api";
-import { costLine, withCostConfirm } from "../utils/cost";
+import { allowanceLine } from "../utils/cost";
 import type { Workspace } from "@/types";
 import { StudioReport } from "./report/studio-report";
 import { ShareWithClient } from "./share/share-with-client";
@@ -24,7 +24,6 @@ type AnalysisViewProps = { brandId: string; brandSlug: string; isAr: boolean; wo
 export function AnalysisView({ brandId, brandSlug, isAr, workspace }: AnalysisViewProps) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const overview = useBriefOverview(brandId);
-  const { confirm } = useDialog();
   const { showToast } = useToast();
   const [chosen, setChosen] = useState<string | null>(null);
   const [starting, setStarting] = useState(false);
@@ -47,16 +46,9 @@ export function AnalysisView({ brandId, brandSlug, isAr, workspace }: AnalysisVi
   const run = async (language: "en" | "ar") => {
     setStarting(true);
     try {
-      const started = await withCostConfirm(
-        (confirmCost) => startAnalysis(brandId, language, confirmCost),
-        (quote) =>
-          confirm({
-            title: t("Run a new analysis?", "تشغيل تحليل جديد؟"),
-            body: costLine(quote, isAr),
-            confirmLabel: t("Run analysis", "تشغيل التحليل"),
-            isAr,
-          })
-      );
+      // No cost to confirm (pricing v5.1); at the month's limit the server
+      // refuses and errorText says so.
+      const started = await startAnalysis(brandId, language, false);
       if (started) {
         setChosen(started.id);
         overview.reload();
@@ -102,9 +94,13 @@ export function AnalysisView({ brandId, brandSlug, isAr, workspace }: AnalysisVi
         )}
         {data.canEdit && analysis.status === "ready" && <ShareWithClient analysis={analysis} isAr={isAr} />}
         {data.canEdit && data.configured && (
-          <Button variant="secondary" onClick={() => void run(analysis.language)} disabled={starting || running} icon={<Icon name="history" size={18} />}>
-            {t("Run again", "تشغيل مجددًا")}
-          </Button>
+          <>
+            <Button variant="secondary" onClick={() => void run(analysis.language)} disabled={starting || running} icon={<Icon name="history" size={18} />}>
+              {t("Run again", "تشغيل مجددًا")}
+            </Button>
+            {/* What's left of the month's re-runs, seen before the limit is hit. */}
+            {allowanceLine(data.quote, isAr) && <span className="text-caption text-text-muted">{allowanceLine(data.quote, isAr)}</span>}
+          </>
         )}
       </div>
     </div>

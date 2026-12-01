@@ -6,7 +6,7 @@ import { useAuthLang } from "../../hooks/shared/use-auth-lang";
 
 /** The "OR" rule between the Google button and the form. */
 const OrRule = ({ label }: { label: string }) => (
-  <div className="flex items-center gap-3 text-[11px] text-text-faint">
+  <div className="flex items-center gap-3 text-caption text-text-faint">
     <span className="h-px flex-1 bg-hairline" />
     {label}
     <span className="h-px flex-1 bg-hairline" />

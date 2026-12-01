@@ -5,6 +5,7 @@ import { Button, Icon } from "@/components/ui";
 import { SelectField } from "@/components/ui";
 import { WARNING_META } from "../../constants";
 import type { Overview } from "../../types";
+import { allowanceLine } from "../../utils/cost";
 
 type RunPanelProps = {
   overview: Overview;
@@ -15,7 +16,7 @@ type RunPanelProps = {
 
 /**
  * Before the first analysis: what it would read, whether that looks thin,
- * and what it costs.
+ * and what it uses of the month's AI limit.
  */
 export function RunPanel({ overview, isAr, running, onRun }: RunPanelProps) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
@@ -64,12 +65,8 @@ export function RunPanel({ overview, isAr, running, onRun }: RunPanelProps) {
           </div>
         )
       )}
-      {overview.configured && (
-        <p className="text-caption text-text-muted">
-          {quote.free
-            ? t("First analysis free", "التحليل الأول مجاني")
-            : t(`${quote.credits} credits`, `${quote.credits} رصيد`)}
-        </p>
+      {overview.configured && allowanceLine(quote, isAr) && (
+        <p className="text-caption text-text-muted">{allowanceLine(quote, isAr)}</p>
       )}
     </section>
   );

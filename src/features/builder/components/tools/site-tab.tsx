@@ -26,7 +26,7 @@ export function SiteTab({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
           value={ws.siteMode}
           onChange={(m) => setSiteMode(ws.id, m)}
         />
-        <span className="px-1 text-[11px] text-text-faint">
+        <span className="px-1 text-caption text-text-faint">
           {isAr
             ? "«تلقائي» يتبع نظام تصميم القالب المختار — بعض القوالب فاتحة بطبيعتها وبعضها داكن — ويستخدم لونًا باسم Canvas من لوحتك عندما يتوافق معه. هذا يخص موقع العميل فقط — سمة لوحة التحكم منفصلة."
             : "Auto follows the chosen template's design system — some are light systems, some dark — and uses a Canvas swatch from your palette when it agrees. This is the client's site only; your own interface theme is separate."}

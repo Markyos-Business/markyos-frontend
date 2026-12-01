@@ -206,7 +206,11 @@ export function CanvasFrame({
               // that scrolls, and a frame that simply grows to fit its content
               // cannot show anyone whether their hero fits above the fold.
               height: FRAME_HEIGHT[breakpoint],
-              transform: scale < 1 ? `scale(${scale})` : undefined,
+              // Always a transform, at 100% too: it is what makes this box the
+              // containing block for the page's `position: fixed` parts. Without
+              // it a template's floating "Download assets" left the phone frame
+              // and covered the inspector's controls.
+              transform: `scale(${scale})`,
               transformOrigin: "top left",
               transition:
                 "width var(--duration-slow) var(--ease-standard), height var(--duration-slow) var(--ease-standard), transform var(--duration-slow) var(--ease-standard)",

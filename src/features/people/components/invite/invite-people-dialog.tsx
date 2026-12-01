@@ -1,7 +1,7 @@
 "use client";
 
 import { FormDialog } from "@/components/ui";
-import { CheckboxField, InputField, RadioField } from "@/components/ui";
+import { CheckboxField, Icon, InputField, RadioField } from "@/components/ui";
 import type { Workspace } from "@/types";
 import { MEMBER_ROLES } from "../../constants";
 import { usePeopleLang } from "../../hooks/use-people-lang";
@@ -29,15 +29,18 @@ export function InvitePeopleDialog({ invite, owned }: InvitePeopleDialogProps) {
         onChange={(e) => invite.setEmail(e.target.value)}
         autoFocus
       />
-      <InputField label={d.name} hint={d.nameHint} dir="auto" value={invite.name} onChange={(e) => invite.setName(e.target.value)} />
+      <InputField label={d.name} dir="auto" value={invite.name} onChange={(e) => invite.setName(e.target.value)} />
       <RadioField
         label={d.role}
         value={invite.role}
         onChange={(v) => invite.setRole(v as MemberRole)}
         error={invite.errors.role}
+        // Each option is a sentence; side by side they wrap unevenly (two
+        // columns in Arabic, one in English). One column in both.
+        orientation="vertical"
         options={MEMBER_ROLES.map((r) => ({ value: r, label: c.roleHelp[r] }))}
       />
-      <fieldset className="flex flex-col gap-field-stack-compact">
+      <fieldset className="flex flex-col gap-field-stack-compact" aria-invalid={invite.errors.brands ? true : undefined} aria-describedby={invite.errors.brands ? "invite-brands-error" : undefined}>
         <legend className="mb-space-3 text-caption text-text-muted">{d.brands}</legend>
         {owned.map((w) => (
           <CheckboxField
@@ -45,10 +48,12 @@ export function InvitePeopleDialog({ invite, owned }: InvitePeopleDialogProps) {
             label={<span dir="auto">{w.name}</span>}
             checked={invite.brands.includes(w.id)}
             onChange={() => invite.toggleBrand(w.id)}
+            state={invite.errors.brands ? "error" : undefined}
           />
         ))}
         {invite.errors.brands && (
-          <span role="alert" className="text-caption text-danger">
+          <span id="invite-brands-error" role="alert" className="flex items-center gap-space-3 text-caption text-danger">
+            <Icon name="exclamation-circle" size={16} aria-hidden />
             {invite.errors.brands}
           </span>
         )}

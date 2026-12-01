@@ -11,11 +11,10 @@ import { InterfaceLangSync } from "@/contexts/InterfaceLangSync";
 import { InterfaceUiStrings } from "@/contexts/InterfaceUiStrings";
 import { LANG_INIT_SCRIPT } from "@/lib/i18n/interfaceLang";
 import { SIDEBAR_INIT_SCRIPT } from "@/lib/sidebarRails";
+import { markyosShare } from "@/lib/share-metadata";
 import "./tailwind.css";
 
-export const metadata: Metadata = {
-  description: "Brand books that work in both directions.",
-};
+export const metadata: Metadata = markyosShare;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

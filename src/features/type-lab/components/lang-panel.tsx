@@ -18,7 +18,7 @@ export function LangPanel(p: LangPanelState) {
         <span
           // The accent is a fill; as 11px text on its own tint it lands under
           // the 7:1 bar that type this size carries.
-          className={`rounded-full px-2.5 py-1 text-[11px] ${p.live ? "bg-accent-soft text-accent-on-soft" : "bg-surface-2 text-text-faint"}`}
+          className={`rounded-full px-2.5 py-1 text-caption ${p.live ? "bg-accent-soft text-accent-on-soft" : "bg-surface-2 text-text-faint"}`}
           title={p.live ? t("Rendering the uploaded font file", "يعرض ملف الخط المرفوع") : t("No font file applied — showing the interface font", "لا ملف خط مطبّق، يُعرض خط الواجهة")}
         >
           {p.familyLabel}
@@ -48,7 +48,7 @@ export function LangPanel(p: LangPanelState) {
       {"onTracking" in p ? (
         <SliderField label={t("Tracking", "التباعد")} value={p.tracking} min={-0.05} max={0.05} step={0.005} valueText={`${p.tracking.toFixed(3)}em`} onChange={p.onTracking} />
       ) : (
-        <div className="flex items-center gap-2 text-[11px] text-text-faint">
+        <div className="flex items-center gap-2 text-caption text-text-faint">
           <Icon name="info-circle" size={13} />
           {t("Tracking is locked to 0 for Arabic — negative tracking breaks letter-joining.", "التباعد مثبّت على 0 للعربية، فالتباعد السالب يكسر اتصال الحروف.")}
         </div>

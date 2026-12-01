@@ -38,7 +38,7 @@ export function BuilderTopBar(b: BuilderPageState) {
   const status = notLive
     ? { tone: "warning" as const, text: words.status.notLive, hint: words.status.notLiveHint }
     : !live
-    ? { tone: "neutral" as const, text: isAr ? "غير منشور" : "Not published" }
+    ? { tone: "neutral" as const, text: isAr ? "مسودة" : "Draft" }
     : hasUnpublished
       ? { tone: "warning" as const, text: isAr ? "تغييرات غير منشورة" : "Unpublished changes" }
       : { tone: "success" as const, text: isAr ? "منشور" : "Published", hint: freeSite?.kind === "this" ? words.status.freeSite : undefined };
@@ -97,23 +97,19 @@ export function BuilderTopBar(b: BuilderPageState) {
             ]}
           />
         )}
-        {!allowed ? (
-          <Button variant="primary" size="sm" onClick={onPublish} title={freeSite?.kind === "taken" ? free.taken(freeSite.brand?.name ?? null) : words.upgradeHint}>
-            {words.upgrade}
-          </Button>
-        ) : (
+        {/* Always "Publish" (or "Update"): the plan question is asked when
+            publishing is tried, in the upgrade dialog, not while editing. */}
         <Button
           variant="primary"
           size="sm"
           onClick={onPublish}
           // Going live on the free slot says so before the click (the confirm says it again).
-          title={freeSite?.kind === "available" && !live ? free.note : undefined}
+          title={!allowed ? (freeSite?.kind === "taken" ? free.taken(freeSite.brand?.name ?? null) : words.upgradeHint) : freeSite?.kind === "available" && !live ? free.note : undefined}
           // Says why it is disabled in the kit's tooltip: a `title` never shows on a disabled button, so it looked broken.
-          disabledReason={upToDate ? (isAr ? "لا توجد تغييرات منذ آخر نشر." : "Nothing has changed since the last publish.") : undefined}
+          disabledReason={allowed && upToDate ? (isAr ? "لا توجد تغييرات منذ آخر نشر." : "Nothing has changed since the last publish.") : undefined}
         >
           {live ? (isAr ? "تحديث" : "Update") : isAr ? "نشر" : "Publish"}
         </Button>
-        )}
       </div>
     </header>
   );

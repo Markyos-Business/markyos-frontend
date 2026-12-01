@@ -39,7 +39,7 @@ describe("previewLines", () => {
     expect(previewLines(form({ months: 30 }), plans, "en", label)).toEqual([]);
   });
   it("words Arabic", () => {
-    expect(previewLines(form({ accountTypes: ["studio"] }), plans, "ar", () => "استوديو")[0]).toContain("لمدة 3 أشهر");
+    expect(previewLines(form({ accountTypes: ["studio"] }), plans, "ar", () => "استوديو")[0]).toContain("لمدة 3\u00A0أشهر");
   });
 });
 
@@ -107,8 +107,8 @@ describe("discountedCents", () => {
 describe("discountLabel", () => {
   it("words the discount from its fields in both languages", () => {
     const discount = { kind: "percent" as const, value: 50, duration: "repeating" as const, months: 3 };
-    expect(discountLabel(discount, "en")).toBe("50% off for 3 months");
-    expect(discountLabel(discount, "ar")).toBe("خصم 50٪ لمدة 3 أشهر");
+    expect(discountLabel(discount, "en")).toBe("50% off for 3\u00A0months");
+    expect(discountLabel(discount, "ar")).toBe("خصم 50٪ لمدة 3\u00A0أشهر");
     expect(discountLabel({ kind: "amount", value: 500, duration: "once", months: 1 }, "en").replace(/\s/g, " ")).toBe("USD 5 off the first month");
     expect(discountLabel({ kind: "percent", value: 20, duration: "forever", months: null }, "en")).toBe("20% off forever");
     expect(discountLabel({ kind: "percent", value: 20, duration: "forever", months: null }, "ar")).toBe("خصم 20٪ دائمًا");

@@ -36,7 +36,7 @@ export function WorkspaceCard({
 
   const t = (en: string, ar: string) => lang === "ar" ? ar : en;
   return (
-    <Link href={`/w/${workspace.slug}/overview`} aria-label={t(`Open ${workspace.name}`, `فتح ${workspace.name}`)} className="mk-card block h-full rounded-card">
+    <Link href={`/w/${workspace.slug}/overview`} aria-label={t(`Open ${workspace.name}`, `فتح \u2068${workspace.name}\u2069`)} className="mk-card block h-full rounded-card">
       <DashboardCard
         title={<span dir="auto">{workspace.name}</span>}
         subtitle={c.edited(formatRelative(workspace.updatedAt, undefined, lang))}

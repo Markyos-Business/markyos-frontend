@@ -43,7 +43,7 @@ export function ResetConfirmStep({ reset }: { reset: ResetState }) {
             <span dir="ltr" className="flex-1 font-mono text-[17px] font-semibold tracking-[0.12em]">
               {reset.issued}
             </span>
-            <span className="shrink-0 text-[11px] text-text-faint">{c.reset.minutes}</span>
+            <span className="shrink-0 text-caption text-text-faint">{c.reset.minutes}</span>
           </div>
         ) : (
           /* No code was issued, because no account matched — said this way

@@ -93,7 +93,7 @@ export function CompetitiveTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
 
   async function removeRow(id: string, name: string) {
     const ok = await confirm({
-      title: isAr ? `إزالة ${name}؟` : `Remove ${name}?`,
+      title: isAr ? `إزالة \u2068${name}\u2069؟` : `Remove ${name}?`,
       body: isAr ? "يُحذف صفه وكل ما كُتب فيه." : "Its row and everything written in it are deleted.",
       confirmLabel: isAr ? "إزالة" : "Remove",
       tone: "danger",
@@ -146,14 +146,14 @@ export function CompetitiveTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
             <thead>
               <tr>
                 <th className="text-start p-0" style={{ minWidth: 150 }}>
-                  <span className="text-[11px] font-semibold uppercase px-2.5 py-2 inline-block" style={{ letterSpacing: ".06em", color: "var(--text-faint)" }}>
+                  <span className="text-caption font-semibold uppercase px-2.5 py-2 inline-block" style={{ letterSpacing: ".06em", color: "var(--text-faint)" }}>
                     {isAr ? "المنافس" : "Competitor"}
                   </span>
                 </th>
                 {columns.map((col, i) => (
                   <th key={col.id} className="text-start p-0" style={{ minWidth: 160 }}>
                     <div className="flex items-center gap-ctl-row px-2.5 py-2">
-                      <span className="truncate text-[11px] font-semibold uppercase" style={{ letterSpacing: ".06em", color: "var(--text-faint)" }}>
+                      <span className="truncate text-caption font-semibold uppercase" style={{ letterSpacing: ".06em", color: "var(--text-faint)" }}>
                         {columnLabel(col)}
                       </span>
                       {/* One ⋯ per column, like a row's: no buttons in the header cells. */}
@@ -344,7 +344,7 @@ function PasteTableModal({ ws, onClose }: { ws: Workspace; onClose: () => void }
               ))}
             </tbody>
           </table>
-          <div className="text-[11px] mt-2" style={{ color: "var(--text-faint)" }}>
+          <div className="text-caption mt-2" style={{ color: "var(--text-faint)" }}>
             {isAr
               ? `${body.length} صفًا × ${Math.max(0, header.length - 1)} عمودًا`
               : `${body.length} competitor${body.length === 1 ? "" : "s"} × ${Math.max(0, header.length - 1)} column${header.length - 1 === 1 ? "" : "s"}`}

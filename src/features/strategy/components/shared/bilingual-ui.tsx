@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon, RichText, richIsEmpty, richToPlainText } from "@/components/ui";
+import { Icon, LangStatus, RichText, richIsEmpty, richToPlainText } from "@/components/ui";
 
 /**
  * Small shared pieces for editing the strategy in two languages.
@@ -10,7 +10,7 @@ import { Icon, RichText, richIsEmpty, richToPlainText } from "@/components/ui";
 export function MachineDraftFlag({ isAr }: { isAr: boolean }) {
   return (
     <span
-      className="inline-flex items-center gap-1.5 self-start text-[11px] font-semibold px-2 py-1 rounded-md"
+      className="inline-flex items-center gap-1.5 self-start text-caption font-semibold px-2 py-1 rounded-md"
       style={{ background: "var(--warning-soft)", color: "var(--warning)" }}
     >
       <Icon name="language" size={11} />
@@ -54,4 +54,10 @@ export function OtherCopyHint({ text, rich = true, label }: { text: string; rich
       </div>
     </details>
   );
+}
+
+/** A strategy field's AR/EN status, under its title: which languages are written (UX audit F11). */
+export function FieldLangStatus({ en, ar, isAr, rich = true }: { en: string; ar: string; isAr: boolean; rich?: boolean }) {
+  const written = (text: string) => (rich ? !richIsEmpty(text) : text.trim() !== "");
+  return <LangStatus en={written(en)} ar={written(ar)} isAr={isAr} className="self-start" />;
 }

@@ -14,6 +14,8 @@ type PublicPageShellProps = {
   workspaceId?: string;
   /** The badge's version: auto follows the page. */
   theme?: "light" | "dark" | "auto";
+  /** For a page with its own full-height background: it pads itself by `var(--mk-badge-reserve)`, so no strip of the body shows below it. */
+  padsItself?: boolean;
   children: ReactNode;
 };
 
@@ -29,8 +31,8 @@ type PublicPageShellProps = {
  * Nothing on the client can switch the badge off: a paid page simply never
  * receives it.
  */
-const PublicPageShell = ({ showBadge, pageType = "other", locale, pageId = "", workspaceId = "", theme = "auto", children }: PublicPageShellProps) => (
-  <BadgeFrame showBadge={showBadge} pageType={pageType} locale={locale} pageId={pageId} workspaceId={workspaceId} theme={theme} signupBase="/signup" websiteBase={MARKETING_URL}>
+const PublicPageShell = ({ showBadge, pageType = "other", locale, pageId = "", workspaceId = "", theme = "auto", padsItself, children }: PublicPageShellProps) => (
+  <BadgeFrame showBadge={showBadge} pageType={pageType} locale={locale} pageId={pageId} workspaceId={workspaceId} theme={theme} signupBase="/signup" websiteBase={MARKETING_URL} padsItself={padsItself}>
     {children}
   </BadgeFrame>
 );

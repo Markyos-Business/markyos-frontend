@@ -4,6 +4,7 @@ import {
   AppState,
   Asset,
   Competitor,
+  CompetitorColumn,
   PositioningOption,
   Moodboard,
   PublishedSnapshot,
@@ -305,7 +306,14 @@ function migrate(parsed: AppState): AppState {
     tagline: typeof ws.tagline === "string" ? ws.tagline : "",
     foundedYear: typeof ws.foundedYear === "string" ? ws.foundedYear : "",
     colors: Array.isArray(ws.colors) ? ws.colors : [],
-    logo: ws.logo ?? { arabic: emptySlot("arabic"), latin: emptySlot("latin"), symbol: emptySlot("symbol") },
+    // Slot by slot and field by field: a brand made through the API or an
+    // import can carry only some slots, or a slot with only some fields, and a
+    // missing slot (or its clearspace) took the whole Visual identity page down.
+    logo: {
+      arabic: { ...emptySlot("arabic"), ...ws.logo?.arabic },
+      latin: { ...emptySlot("latin"), ...ws.logo?.latin },
+      symbol: { ...emptySlot("symbol"), ...ws.logo?.symbol },
+    },
     logoUsageNotes: typeof ws.logoUsageNotes === "string" ? ws.logoUsageNotes : "",
     logoColorIds: Array.isArray(ws.logoColorIds) ? ws.logoColorIds : [],
     typography: ws.typography ?? defaultTypography(),
@@ -336,7 +344,11 @@ function migrate(parsed: AppState): AppState {
         (c: Competitor) => ({ ...c, cells: c.cells ?? {} })
       ),
       competitorColumns: Array.isArray(ws.strategy?.competitorColumns)
-        ? ws.strategy.competitorColumns
+        ? // The default "Notes" column shipped without its Arabic label, so
+          // every Arabic brand showed an English column head; give it back.
+          ws.strategy.competitorColumns.map((c: CompetitorColumn) =>
+            c.id === "notes" && c.label === "Notes" && !c.labelAr ? { ...c, labelAr: "ملاحظات" } : c
+          )
         : defaultCompetitorColumns(),
       positioningStatement: typeof ws.strategy?.positioningStatement === "string" ? ws.strategy.positioningStatement : "",
       uvp: typeof ws.strategy?.uvp === "string" ? ws.strategy.uvp : "",

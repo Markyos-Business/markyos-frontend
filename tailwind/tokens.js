@@ -32,6 +32,15 @@ export const darkTokens = {
   "--font-brand": "var(--font-bricolage), var(--font-plex-arabic), \"Inter\", var(--font-inter), sans-serif",
   "--font-arabic": "var(--font-plex-arabic), var(--font-inter), sans-serif",
   "--font-mono": "ui-monospace, Menlo, monospace",
+  /*
+   * Body and caption sizes as variables, so Arabic can take its own: Plex
+   * Arabic at Inter's 14/12px reads a size smaller and its marks collide at
+   * Latin line heights. `html:lang(ar)` in base.js sets 15/13px at 1.7.
+   */
+  "--fs-body": "0.875rem",
+  "--lh-body": "1.3125rem",
+  "--fs-caption": "0.75rem",
+  "--lh-caption": "1.125rem",
   /* Inter's alternate glyphs the spec asks for. Arabic faces ignore them. */
   "--font-features": "\"cv01\", \"cv05\", \"cv09\", \"cv11\"",
   /*
@@ -156,6 +165,15 @@ export const darkTokens = {
   "--attention-soft": "rgba(255, 179, 122, 0.12)",
   /* A neutral soft fill: the outline button, a progress track. */
   "--ink-soft": "rgba(255, 255, 255, 0.1)",
+  /* The chosen side of a "choose one" control in dark (choice/pill-segments).
+     --surface-0 (#111) is darker than its --ink-soft track, so it looked
+     pressed in: a wash of white reads raised over any ground. The accent on
+     that wash is 4.7:1, under dark's 7:1 for small type, so the chosen label
+     is white (about 11:1). Light leaves both unset (below) and keeps the card
+     surface and the accent. Plain values, not aliases: an alias would freeze
+     the root's colours inside a deeper theme (the builder's brand canvas). */
+  "--segment-on": "rgba(255, 255, 255, 0.12)",
+  "--segment-on-text": "#ffffff",
   /*
    * The ink to put ON a filled accent/status surface.
    *
@@ -442,6 +460,9 @@ export const lightTokens = {
   "--attention-soft": "rgba(122, 52, 0, 0.07)",
   "--info-soft": "rgba(0, 74, 95, 0.08)",
   "--ink-soft": "rgba(10, 10, 10, 0.06)",
+  /* Unset in light: pill-segments falls back to --surface-0 and the accent. */
+  "--segment-on": "initial",
+  "--segment-on-text": "initial",
   /* Here the accent is deep, so the legible ink on it is white. */
   "--accent-ink": "#ffffff",
   "--status-ink": "#ffffff",

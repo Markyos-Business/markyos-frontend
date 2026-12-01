@@ -161,6 +161,34 @@ export interface KeyTerm {
   avoid: string;
 }
 
+/**
+ * Which language register the brand writes in on a channel (Brand Brain
+ * plan, 4.10): formal or plain Modern Standard Arabic, a dialect, or how
+ * formal its English is.
+ */
+export type VoiceRegister =
+  | "msa_formal"
+  | "msa_plain"
+  | "gulf"
+  | "saudi"
+  | "egyptian"
+  | "levantine"
+  | "english_formal"
+  | "english_plain";
+
+/** One channel the brand speaks on, and how it writes there. */
+export interface VoiceChannel {
+  id: string;
+  channel: string;
+  channelAr?: string;
+  register: VoiceRegister;
+  note: string;
+  noteAr?: string;
+}
+
+/** Whether the brand writes 0-9 or ٠-٩ in Arabic. */
+export type DigitStyle = "western" | "arabic_indic";
+
 export interface VoiceTrait {
   id: string;
   trait: string;
@@ -264,6 +292,10 @@ export interface BrandStrategy {
   voiceTraits: VoiceTrait[];
   /** Say / Arabic / Not: the brand's own words (Personality & tone; shown on the brand home). */
   keyTerms?: KeyTerm[];
+  /** Personality & tone: the register per channel (the voice profile). */
+  voiceChannels?: VoiceChannel[];
+  /** Personality & tone: the digits the brand writes in Arabic. */
+  digits?: DigitStyle;
   /** The Arabic copy of each narrative field. See the note on Persona. */
   purposeAr?: string;
   missionAr?: string;
@@ -553,7 +585,15 @@ export type DraftSource = "brief" | "ai" | "ingestion" | "palette";
  * later phases write into them and a queue that has to be re-shaped when the
  * second producer arrives is a queue that gets bypassed instead.
  */
-export type DraftTargetType = "strategyField" | "guidelineSection" | "palette" | "copy";
+export type DraftTargetType = "strategyField" | "guidelineSection" | "palette" | "copy" | "voiceProfile";
+
+/** A `voiceProfile` draft's content (apps/ai/voice.py), as JSON. */
+export interface VoiceProfileDraft {
+  traits: Omit<VoiceTrait, "id" | "source">[];
+  channels: Omit<VoiceChannel, "id">[];
+  digits: DigitStyle;
+  terms: Omit<KeyTerm, "id">[];
+}
 
 /**
  * Where a draft came from, in enough detail for a reviewer to judge it.
@@ -573,6 +613,8 @@ export interface DraftProvenance {
   promptVersion?: string;
   /** Who asked for it — an account name, or the client's name on a discovery form. */
   requestedBy: string;
+  /** AI drafts in the brand's voice: words the brand avoids that it used, and where. */
+  termFlags?: { path: string; words: string[] }[];
 }
 
 /**

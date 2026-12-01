@@ -190,7 +190,8 @@ export function AppSidebar({
         {!collapsed && (
           <>
             {/* Slide in as the rail opens; on collapse they're gone at once, before the width finishes. */}
-            <span className={`flex-1 truncate text-body font-medium ${opened ? "animate-label-in" : ""}`}>{name}</span>
+            {/* The count sits right after its label, not across the row at the far edge. */}
+            <span className={`min-w-0 truncate text-body font-medium ${opened ? "animate-label-in" : ""}`}>{name}</span>
             {badge !== undefined && (
               <span className={opened ? "animate-label-in" : undefined}>
                 <Badge tone={active ? "accent" : "neutral"}>{badge}</Badge>

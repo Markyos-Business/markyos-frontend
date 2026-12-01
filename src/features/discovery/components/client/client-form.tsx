@@ -1,14 +1,26 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { Icon, usePublicPageLocale } from "@/components/ui";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Icon, LangToggle, usePublicPageLocale } from "@/components/ui";
 import type { Lang } from "@/types";
 import { AnswerError, isEmptyAnswer, textIn, validateAnswer } from "../../utils/question-types";
 import { formPalette, paletteVars } from "../../utils/theme";
 import { plural } from "@/lib/i18n/plural";
+import { formatDay } from "../../utils/format";
 import { evaluateVisibility } from "../../utils/visibility";
 import type { AnswerValue, PublicForm, PublicQuestion, UploadedFile } from "../../types";
 import { CLIENT_INPUTS } from "./type-inputs";
+
+// The kit's tokens LangToggle paints with, pointed at the form's own colours.
+const FORM_TOGGLE_VARS = {
+  "--ink-soft": "var(--f-raised)",
+  "--hairline-strong": "var(--f-line)",
+  "--surface-0": "var(--f-surface)",
+  "--segment-on": "var(--f-segment-on)",
+  "--segment-on-text": "var(--f-segment-on-text)",
+  "--accent-text": "var(--f-accent-text)",
+  "--text-secondary": "var(--f-muted)",
+} as CSSProperties;
 
 export type SaveState = "idle" | "saving" | "saved" | "error";
 
@@ -30,6 +42,8 @@ type ClientFormProps = {
 
 const COPY = {
   start: { en: "Start", ar: "ابدأ" },
+  continue: { en: "Continue", ar: "تابع" },
+  untitled: { en: "A few questions for you", ar: "بعض الأسئلة لك" },
   next: { en: "Next section", ar: "القسم التالي" },
   back: { en: "Back", ar: "رجوع" },
   submit: { en: "Submit answers", ar: "إرسال الإجابات" },
@@ -130,6 +144,13 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
     onAnswer(q.id, value);
   };
 
+  // Where a returning client left off: the first section with something left.
+  const answered = all.filter((q) => visible.has(q.id) && !isEmptyAnswer(q.type, answers[q.id] ?? null)).length;
+  const unfinished = sections.findIndex((s) => s.questions.some((q) => visible.has(q.id) && isEmptyAnswer(q.type, answers[q.id] ?? null)));
+  const resumeAt = unfinished === -1 ? sections.length : unfinished + 1;
+  // A questionnaire named after its studio would read "Acme, from Acme".
+  const named = form.name.trim().toLowerCase() !== form.studioName.trim().toLowerCase();
+
   const progress = sections.length ? Math.min(step, sections.length) / sections.length : 0;
 
   return (
@@ -137,7 +158,7 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
       dir={isAr ? "rtl" : "ltr"}
       lang={lang}
       style={paletteVars(palette)}
-      className={`flex flex-col bg-[var(--f-background)] text-[var(--f-text)] ${preview ? "min-h-full" : "min-h-screen"} ${isAr ? "font-arabic" : ""}`}
+      className={`flex flex-col bg-[var(--f-background)] pb-[var(--mk-badge-reserve,0px)] text-[var(--f-text)] ${preview ? "min-h-full" : "min-h-screen"} ${isAr ? "font-arabic" : ""}`}
     >
       <header className="flex min-h-16 items-center justify-between gap-space-5 px-space-6">
         {form.logoUrl ? (
@@ -153,23 +174,10 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
             </span>
           )}
           {form.languages.length > 1 && (
-            <div role="radiogroup" aria-label={isAr ? "اللغة" : "Language"} className="flex rounded-full bg-[var(--f-raised)] p-1 shadow-[inset_0_0_0_1px_var(--f-line)]">
-              {(["en", "ar"] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  role="radio"
-                  aria-checked={lang === l}
-                  lang={l}
-                  onClick={() => onLang(l)}
-                  className={`grid h-8 min-w-10 place-items-center rounded-full px-space-4 text-caption font-medium ${
-                    lang === l ? "bg-[var(--f-surface)] text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)]" : "text-[var(--f-muted)]"
-                  }`}
-                >
-                  {l === "en" ? "EN" : "ع"}
-                </button>
-              ))}
-            </div>
+            // The kit's switch, on the form's palette rather than the app's.
+            <span style={FORM_TOGGLE_VARS} className="contents">
+              <LangToggle value={lang} onChange={onLang} label={isAr ? "اللغة" : "Language"} scope="form" />
+            </span>
           )}
         </div>
       </header>
@@ -180,19 +188,28 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
             <span className="text-caption text-[var(--f-muted)]">
               {c("step")} {step} {c("of")} {sections.length}
             </span>
-            <span className="h-1.5 overflow-hidden rounded-full bg-[var(--f-raised)]">
+            {/* Width, not a scaled fill: it grows from this form's own start edge.
+                `rtl:` would also match the page around an English form. */}
+            <span
+              role="progressbar"
+              aria-label={isAr ? "التقدّم" : "Progress"}
+              aria-valuemin={0}
+              aria-valuemax={sections.length}
+              aria-valuenow={Math.min(step, sections.length)}
+              className="h-1.5 overflow-hidden rounded-full bg-[var(--f-line)]"
+            >
               <span
-                className="block h-full origin-left rounded-full bg-[var(--f-accent)] transition-transform duration-base rtl:origin-right"
-                style={{ transform: `scaleX(${progress})` }}
+                className="block h-full rounded-full bg-[var(--f-accent)] transition-[width] duration-base motion-reduce:transition-none"
+                style={{ width: `${progress * 100}%` }}
               />
             </span>
           </div>
         </div>
       )}
 
-      <main className="flex-1 px-space-6 py-space-8">
+      <main className="flex flex-1 flex-col px-space-6 py-space-8">
         {/* Keyed by step, so a new section crossfades in (120ms; off under reduced motion). */}
-        <div key={submitted ? "done" : step} className="mx-auto flex w-full max-w-160 animate-fade-in flex-col gap-space-8">
+        <div key={submitted ? "done" : step} className={`mx-auto flex w-full max-w-160 animate-fade-in flex-col gap-space-8 ${submitted || step === 0 ? "my-auto" : ""}`}>
           {submitted ? (
             <div className="flex flex-col items-start gap-space-5 rounded-card bg-[var(--f-surface)] p-space-10 shadow-[inset_0_0_0_1px_var(--f-line)]">
               <span className="grid size-control place-items-center rounded-lg bg-[var(--f-accent)] text-[var(--f-accent-ink)]">
@@ -206,25 +223,43 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
               </p>
             </div>
           ) : step === 0 ? (
-            <div className="flex flex-col gap-space-6 rounded-card bg-[var(--f-surface)] p-space-10 shadow-[inset_0_0_0_1px_var(--f-line)]">
-              {/* The studio writes the title in one language; it keeps its own
-                  direction inside the other without moving the layout. */}
-              <Heading dir="auto" style={{ textAlign: isAr ? "right" : "left" }} className={`text-h2 font-medium ${isAr ? "leading-[1.3]" : ""}`}>{form.name}</Heading>
-              <p className="text-caption text-[var(--f-muted)]">
-                {isAr
-                  ? <>{plural("ar", all.length, { one: "سؤال واحد", two: "سؤالان", few: "{n} أسئلة", many: "{n} سؤالًا", other: "{n} سؤال" })} من <bdi>{form.studioName}</bdi></>
-                  : <>{plural("en", all.length, { one: "{n} question", other: "{n} questions" })} from <bdi>{form.studioName}</bdi></>}
-              </p>
-              {textIn(form.theme.welcome, lang) && (
-                <p className={`whitespace-pre-line text-body text-[var(--f-muted)] ${isAr ? "leading-[1.7]" : ""}`}>{textIn(form.theme.welcome, lang)}</p>
-              )}
-              {form.allowSaveAndResume && <p className="text-caption text-[var(--f-muted)]">{c("resume")}</p>}
-              <div>
-                <button type="button" onClick={() => go(1)} className="flex h-11 items-center gap-space-3 rounded-lg bg-[var(--f-accent)] px-space-8 text-body font-medium text-[var(--f-accent-ink)]">
-                  {c("start")}
-                  <Icon name="arrow-right" size={18} />
-                </button>
+            <div className="flex flex-col gap-space-8 rounded-card bg-[var(--f-surface)] p-space-8 shadow-[inset_0_0_0_1px_var(--f-line)] sm:p-space-10">
+              <div className="flex flex-col gap-space-4">
+                {/* The studio writes the title in one language; it keeps its own
+                    direction inside the other without moving the layout. */}
+                <Heading dir={named ? "auto" : undefined} style={{ textAlign: isAr ? "right" : "left" }} className={`text-h2 font-medium ${isAr ? "leading-[1.3]" : ""}`}>
+                  {named ? form.name : c("untitled")}
+                </Heading>
+                <p className={`whitespace-pre-line text-body text-[var(--f-muted)] ${isAr ? "leading-[1.7]" : ""}`}>
+                  {textIn(form.theme.welcome, lang) ||
+                    (isAr ? <>ستساعد إجاباتك <bdi>{form.studioName}</bdi> على فهم ما تحتاج إليه.</> : <>Your answers help <bdi>{form.studioName}</bdi> understand what you need.</>)}
+                </p>
               </div>
+              <ul className="flex flex-col gap-space-4 text-body">
+                <StartFact icon="file-alt">
+                  {answered > 0
+                    ? isAr
+                      ? `أجبت عن ${answered} من ${visible.size}`
+                      : `${answered} of ${visible.size} answered`
+                    : isAr
+                      ? `${plural("ar", all.length, { one: "سؤال واحد", two: "سؤالان", few: "{n} أسئلة", many: "{n} سؤالًا", other: "{n} سؤال" })} في ${plural("ar", sections.length, { one: "قسم واحد", two: "قسمين", few: "{n} أقسام", many: "{n} قسمًا", other: "{n} قسم" })}`
+                      : `${plural("en", all.length, { one: "{n} question", other: "{n} questions" })} in ${plural("en", sections.length, { one: "{n} section", other: "{n} sections" })}`}
+                </StartFact>
+                {form.closesAt && (
+                  <StartFact icon="calendar">
+                    {isAr ? "يُغلق في" : "Closes"} <bdi>{formatDay(form.closesAt, isAr)}</bdi>
+                  </StartFact>
+                )}
+                {form.allowSaveAndResume && <StartFact icon="check-circle">{c("resume")}</StartFact>}
+              </ul>
+              <button
+                type="button"
+                onClick={() => go(answered > 0 ? resumeAt : 1)}
+                className="flex h-11 items-center justify-center gap-space-3 rounded-lg bg-[var(--f-accent)] px-space-8 text-body font-medium text-[var(--f-accent-ink)] sm:self-start"
+              >
+                {answered > 0 ? c("continue") : c("start")}
+                <Icon name="arrow-right" size={18} />
+              </button>
             </div>
           ) : (
             section && (
@@ -295,5 +330,17 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
       </main>
 
     </div>
+  );
+}
+
+/** One line of what to expect, on the start card. */
+function StartFact({ icon, children }: { icon: string; children: ReactNode }) {
+  return (
+    <li className="flex items-start gap-space-4">
+      <span aria-hidden className="flex h-[1lh] items-center text-[var(--f-muted)]">
+        <Icon name={icon} size={18} />
+      </span>
+      <span>{children}</span>
+    </li>
   );
 }
