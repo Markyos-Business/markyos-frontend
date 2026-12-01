@@ -33,6 +33,8 @@ type Copy = {
     subscribeTitle: string;
     subscribeBody: (brands: number | null) => string;
     limitBody: (brand: string, brands: number | null, count?: number) => string;
+    /** For an account plan, in place of `reason.publish`, `reason.badge` and `reason.editor` (QA M4): one plan covers the brands. */
+    accountReason: Record<"publish" | "badge" | "editor", (brand: string) => string>;
     includesBrands: (brands: number | null) => string;
     includesSeats: (people: number) => string;
     perYear: (amount: string) => string;
@@ -285,6 +287,11 @@ const en: Copy = {
     limitBody: (b, n, count = 1) => {
       const have = count > 1 ? `Your account has ${count} brands without a plan, including ${b}.` : `Your account has one brand without a plan: ${b}.`;
       return `${have} ${n === null ? "A plan covers all your brands." : `A plan covers up to ${n} brands.`}`;
+    },
+    accountReason: {
+      publish: (b) => `Choose a plan to put ${b}'s guideline site live. One plan covers your brands, and you can keep building for free.`,
+      badge: (b) => `With a plan, your brands can hide the Made with Markyos badge. Choose one to switch it off on ${b}.`,
+      editor: () => "Your account has no plan, and its editor room is used. Choose a plan to add editors across your brands, or add them as viewers.",
     },
     includesBrands: (n) => (n === null ? "All your brands" : `Up to ${n} brands`),
     includesSeats: (n) => `${n} people: you and ${plural("en", n - 1, { one: "{n} editor", other: "{n} editors" })} across your brands`,
@@ -554,6 +561,11 @@ const ar: Copy = {
           ? `في حسابك ${plural("ar", count, { one: "علامة واحدة", two: "علامتان", few: "{n} علامات", other: "{n} علامة" })} بلا خطة، منها «\u2068${b}\u2069».`
           : `في حسابك علامة واحدة بلا خطة: «\u2068${b}\u2069».`;
       return `${have} ${n === null ? "تشمل الخطة كل علاماتك." : `تشمل الخطة حتى ${plural("ar", n, { one: "علامة واحدة", two: "علامتين", few: "{n} علامات", other: "{n} علامة" })}.`}`;
+    },
+    accountReason: {
+      publish: (b) => `اختر خطة لينشر موقع دليل «\u2068${b}\u2069». خطة واحدة تشمل علاماتك، ويمكنك مواصلة البناء مجانًا.`,
+      badge: (b) => `بخطة تستطيع علاماتك إخفاء شارة «صُنع بماركيوس». اختر خطة لإخفائها عن «\u2068${b}\u2069».`,
+      editor: () => "حسابك بلا خطة، وقد امتلأت مقاعد المحررين. اختر خطة لتضيف محررين في كل علاماتك، أو أضفهم كمشاهدين.",
     },
     includesBrands: (n) =>
       n === null ? "كل علاماتك" : `حتى ${plural("ar", n, { one: "علامة واحدة", two: "علامتين", few: "{n} علامات", other: "{n} علامة" })}`,
