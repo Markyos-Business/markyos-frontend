@@ -1,5 +1,8 @@
 import { api } from "@/lib/api/client";
+import type { Lang } from "@/types/lang";
 import type {
+  AlignmentReport,
+  AlignmentView,
   DiscoveryForm,
   FormListPage,
   FormListQuery,
@@ -76,4 +79,10 @@ export const changeLink = (id: string, action: "revoke" | "regenerate") =>
 
 export const reopenForm = (id: string) => api<DiscoveryForm>(form(id, "reopen/"), { method: "POST" });
 
-export const getResponses = (id: string) => api<ResponsesView>(form(id, "responses/"));
+/** `responseId`: on a leadership questionnaire, which leader's answers. */
+export const getResponses = (id: string, responseId?: string | null) =>
+  api<ResponsesView>(form(id, `responses/${responseId ? `?response=${encodeURIComponent(responseId)}` : ""}`));
+
+export const getAlignment = (id: string) => api<AlignmentView>(form(id, "alignment/"));
+export const runAlignment = (id: string, language: Lang) =>
+  api<AlignmentReport>(form(id, "alignment/"), { method: "POST", body: { language } });

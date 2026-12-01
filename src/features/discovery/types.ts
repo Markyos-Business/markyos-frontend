@@ -118,6 +118,8 @@ export type DiscoveryForm = {
   workspaceName: string;
   workspaceSlug: string;
   templateKey: string;
+  /** Answered by many people from one link: a leadership questionnaire. */
+  manyRespondents?: boolean;
   name: string;
   languages: Lang[];
   primaryLanguage: Lang;
@@ -222,6 +224,8 @@ export type ResponsesView = {
   counters: { answered: number; total: number; timeToSubmitSeconds: number | null; respondents: number; files: number };
   /** The uploaded files answers refer to, by asset id. */
   files: Record<string, UploadedFile>;
+  /** A leadership questionnaire: everyone who answered, first to submit first. */
+  leaders?: { id: string; name: string; submittedAt: string | null }[];
 };
 
 /** A question as the client's form receives it: published content only. */
@@ -256,4 +260,44 @@ export type PublicResponse = {
   answers: Record<string, AnswerValue>;
   files: Record<string, UploadedFile>;
   submittedAt: string | null;
+};
+
+
+/*
+ * The leadership alignment report (apps/ai/alignment.py): where leaders
+ * agree, partly agree or disagree, each one quoted by answer, and what to
+ * decide. Every value is the server's.
+ */
+export type AlignmentStatus = "agree" | "partly" | "disagree";
+export type AlignmentCitation = { sourceId: string; quote: string };
+export type AlignmentReport = {
+  id: string;
+  formId: string;
+  status: "queued" | "running" | "ready" | "failed";
+  language: Lang;
+  /** Whose answers the report read, in order. */
+  leaders: { label: string; role: string; responseId: string }[];
+  content: {
+    summary: string;
+    themes: {
+      title: string;
+      status: AlignmentStatus;
+      summary: string;
+      positions: { leader: string; stance: string; citations: AlignmentCitation[] }[];
+      decide: string;
+    }[];
+    decisions: { title: string; why: string }[];
+  } | null;
+  /** Each quote's answer: `A.<answer id>` → its leader, question and response. */
+  sources: Record<string, { leader: string; questionId: string; answerId: string; responseId: string; label: string }>;
+  errorCode: string;
+  createdAt: string;
+};
+export type AlignmentView = {
+  leaders: number;
+  minLeaders: number;
+  maxLeaders: number;
+  canRun: boolean;
+  allowance: { tool: string; onPlan: boolean; limit: number | null; used: number; left: number | null; renewsOn: string; enforced: boolean; allowed: boolean };
+  report: AlignmentReport | null;
 };
