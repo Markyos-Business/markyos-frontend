@@ -114,7 +114,9 @@ test("a yearly plan says a year on the Billing tab", async ({ page }) => {
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
   await expect(page.getByText(money("USD 290 a year"))).toBeVisible();
-  await expect(page.getByText("a month", { exact: false })).toHaveCount(0);
+  // Only add-ons (monthly by design) may say "a month" now; the plan doesn't.
+  const monthly = page.getByText("a month", { exact: false });
+  await expect(monthly).toHaveCount(await page.locator("[data-addon]").getByText("a month", { exact: false }).count());
 });
 
 test("a trial says so, keeps the badge, and still asks for a plan to add a brand", async ({ page }) => {

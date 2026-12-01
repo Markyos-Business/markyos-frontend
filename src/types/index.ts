@@ -108,6 +108,8 @@ export interface Billing {
   interval?: BillingInterval;
   /** Paid by the account's plan, which another brand carries. The id and name come to the owner's billing page only. */
   coveredBy?: { accountType: string; interval: BillingInterval; brandId?: string; brandName?: string };
+  /** Room the owner's add-ons add now (pricing v5.2): Studio's brands and seats, a Company brand's editors. Absent when none count. */
+  addons?: { brands?: number; editors?: number };
 }
 
 // ---- v2.0 ----

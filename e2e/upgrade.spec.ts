@@ -35,9 +35,9 @@ test("editors on a brand without a plan point to subscribing it", async ({ page 
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/team`);
   await page.getByRole("button", { name: "Invite", exact: true }).click();
-  await expect(page.getByText("A brand without a plan has no editors. Subscribe Sahara Tea to add editors, or add them as viewers.")).toBeVisible();
+  await expect(page.getByText("Sahara Tea has no plan, and its editor room is used. Subscribe Sahara Tea to add editors, or add them as viewers.")).toBeVisible();
   await page.getByRole("button", { name: "Subscribe this brand", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Editors need a plan on this brand" })).toBeVisible();
+  await expect(page.getByRole("dialog", { name: "More editors need a plan" })).toBeVisible();
 });
 
 test("hiding the badge on a brand without a plan offers the subscription", async ({ page }) => {

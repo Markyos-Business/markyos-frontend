@@ -4,6 +4,7 @@ import { useState } from "react";
 import { AlertBanner, Button, formatDayMonth, Modal, RadioField, TextareaField } from "@/components/ui";
 import type { Billing, Workspace } from "@/types";
 import { cancelPlan } from "../api/billing.api";
+import { addOnCopy } from "../addon-copy";
 import { billingCopy } from "../copy";
 import { billingErrorText } from "../hooks/use-plan-actions";
 import { CANCEL_NOTE_MAX, CANCEL_REASONS, type CancelReason } from "../types";
@@ -22,6 +23,7 @@ export function CancelPlanDialog({
   isAr,
   endsAt,
   onFree = false,
+  withAddOns = false,
   onClose,
   onCancelled,
 }: {
@@ -30,6 +32,8 @@ export function CancelPlanDialog({
   endsAt: number | null;
   /** The brand is already on Free (suspended after the grace): cancelling only stops PayPal charging. */
   onFree?: boolean;
+  /** Add-ons ride on this plan: they are cancelled with it (pricing v5.2). */
+  withAddOns?: boolean;
   onClose: () => void;
   onCancelled: (billing: Billing) => void;
 }) {
@@ -128,6 +132,7 @@ export function CancelPlanDialog({
         <div className="flex flex-col gap-space-5">
           <AlertBanner message={error} />
           <p className="text-body text-text">{onFree ? words.offerFree(ws.name) : ws.billing.scope === "account" ? copy.v52.cancelOffer(date) : words.offer(date)}</p>
+          {withAddOns && !onFree && <p className="text-body text-text-muted">{addOnCopy(isAr).withPlan}</p>}
         </div>
       )}
     </Modal>

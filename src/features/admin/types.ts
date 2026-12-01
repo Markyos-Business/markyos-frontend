@@ -1,3 +1,4 @@
+import type { AddOnKind } from "@/features/billing";
 import type { AccountRole, AccountType } from "@/types";
 
 /** Where an account stands: taken up, switched off, or not taken up yet. */
@@ -173,6 +174,9 @@ export interface AdminCheckout {
   owner: { id: string; email: string; name: string } | null;
   provider: AdminCheckoutProvider;
   plan: string;
+  /** An add-on's kind and units (pricing v5.2), else null. */
+  addon?: AddOnKind | null;
+  quantity?: number | null;
   /** Our status, lower case, as stored. */
   status: string;
   amount: number | null;

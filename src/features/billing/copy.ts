@@ -239,8 +239,8 @@ const en: Copy = {
       done: "Done",
     },
     editor: {
-      title: "Editors need a plan on this brand",
-      body: (b) => `A brand without a plan has no editors. Subscribe ${b} to add editors, or add them as viewers.`,
+      title: "More editors need a plan",
+      body: (b) => `${b} has no plan, and its editor room is used. Subscribe ${b} to add editors, or add them as viewers.`,
       done: "Continue",
     },
     brand_limit: {
@@ -503,8 +503,8 @@ const ar: Copy = {
       done: "تم",
     },
     editor: {
-      title: "المحررون يحتاجون إلى خطة لهذه العلامة",
-      body: (b) => `العلامة بلا خطة ليس لها محررون. اشترك لـ«${b}» لإضافة محررين، أو أضفهم كمشاهدين.`,
+      title: "المزيد من المحررين يحتاج إلى خطة",
+      body: (b) => `«\u2068${b}\u2069» بلا خطة، وقد امتلأت مقاعد محرريها. اشترك لـ«\u2068${b}\u2069» لإضافة محررين، أو أضفهم كمشاهدين.`,
       done: "متابعة",
     },
     brand_limit: {

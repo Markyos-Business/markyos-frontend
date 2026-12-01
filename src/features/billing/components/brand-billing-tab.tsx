@@ -28,6 +28,7 @@ import { useReactivate } from "../hooks/use-plan-actions";
 import type { BillingHistoryItem, BrandBillingAnswer, PendingPlanChange } from "../types";
 import { discountLine } from "../utils/promo";
 import { accessEndsAt, billingView, freeSiteOf, hasPlan, historyState, ownedSubscription, resumeDate, STATUS_TONE, type BillingButton } from "../utils/billing-state";
+import { AddOnsSection } from "./addons-section";
 import { CancelPlanDialog } from "./cancel-plan-dialog";
 import { useUpgrade } from "./upgrade-provider";
 
@@ -91,6 +92,7 @@ export function BrandBillingTab({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
           isAr={isAr}
           endsAt={accessEndsAt(answer.billing, answer.subscription)}
           onFree={!hasPlan(answer.billing)}
+          withAddOns={Boolean(answer.addons?.some((a) => a.quantity > 0 && a.cancelledAt === null))}
           onClose={() => setCancelling(false)}
           onCancelled={(billing) => cancelled(billing, billing.paidUntil ?? accessEndsAt(answer.billing, answer.subscription))}
         />
@@ -283,6 +285,8 @@ function BillingBody({
         )}
         {buttons.length > 0 && <div className="flex flex-wrap gap-ctl-row">{buttons}</div>}
       </Section>
+
+      {answer.addons && answer.addons.length > 0 && <AddOnsSection ws={ws} isAr={isAr} addons={answer.addons} onPage={() => reload()} />}
 
       <History isAr={isAr} history={answer.history} />
     </>

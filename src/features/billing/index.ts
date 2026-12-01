@@ -25,3 +25,5 @@ export type {
   PromoRedemption,
   PromoStatus,
 } from "./types";
+export { addOnCopy } from "./addon-copy";
+export type { AddOn, AddOnKind } from "./types";
