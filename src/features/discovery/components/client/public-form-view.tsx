@@ -63,7 +63,7 @@ function Notice({ problem, lang, theme }: { problem: PublicFormProblem; lang: La
 
 /** The client's link: loads the form, saves as they go, and says plainly when it can't be filled in. */
 export function PublicFormView({ token }: { token: string }) {
-  const { form, problem, answers, files, lang, setLang, submitted, saveState, answer, upload, submit } = usePublicForm(token);
+  const { form, problem, answers, files, lang, setLang, submitted, saveState, answer, upload, submit, name, setName } = usePublicForm(token);
 
   if (problem && !(problem === "closed" && submitted)) {
     return <Notice problem={problem} lang={lang} theme={form?.theme ?? NEUTRAL} />;
@@ -82,6 +82,8 @@ export function PublicFormView({ token }: { token: string }) {
       files={files}
       lang={lang}
       onLang={setLang}
+      name={name}
+      onName={setName}
     />
   );
 }

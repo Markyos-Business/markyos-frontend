@@ -35,8 +35,9 @@ test("editors on a brand without a plan point to subscribing it", async ({ page 
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/team`);
   await page.getByRole("button", { name: "Invite", exact: true }).click();
-  await expect(page.getByText("Sahara Tea has no plan, and its editor room is used. Subscribe Sahara Tea to add editors, or add them as viewers.")).toBeVisible();
-  await page.getByRole("button", { name: "Subscribe this brand", exact: true }).click();
+  // Studio buys one plan for the account, so the words are the account's (QA M4).
+  await expect(page.getByText("Your account has no plan, and its editor room is used. Choose a plan to add editors across your brands, or add them as viewers.")).toBeVisible();
+  await page.getByRole("button", { name: "Choose a plan", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "More editors need a plan" })).toBeVisible();
 });
 
@@ -45,8 +46,10 @@ test("hiding the badge on a brand without a plan offers the subscription", async
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings`);
-  await page.getByRole("button", { name: "Subscribe this brand", exact: true }).click();
-  await expect(page.getByRole("dialog", { name: "Removing the badge needs a plan" })).toBeVisible();
+  await page.getByRole("button", { name: "Choose a plan", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Removing the badge needs a plan" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("With a plan, your brands can hide the Made with Markyos badge. Choose one to switch it off on Sahara Tea.")).toBeVisible();
 });
 
 test("the new-brand form asks for a plan before creating a second free brand", async ({ page }) => {

@@ -33,12 +33,16 @@ type Copy = {
     subscribeTitle: string;
     subscribeBody: (brands: number | null) => string;
     limitBody: (brand: string, brands: number | null, count?: number) => string;
+    /** For an account plan, in place of `reason.publish`, `reason.badge` and `reason.editor` (QA M4): one plan covers the brands. */
+    accountReason: Record<"publish" | "badge" | "editor", (brand: string) => string>;
     includesBrands: (brands: number | null) => string;
     includesSeats: (people: number) => string;
     perYear: (amount: string) => string;
     trial: string;
     trialTitle: string;
     trialBody: (date: string | null) => string;
+    trialEndedTitle: string;
+    trialEndedBody: (date: string) => string;
     covered: string;
     /** The same, to a team member who doesn't own the plan. */
     coveredTeam: string;
@@ -286,6 +290,11 @@ const en: Copy = {
       const have = count > 1 ? `Your account has ${count} brands without a plan, including ${b}.` : `Your account has one brand without a plan: ${b}.`;
       return `${have} ${n === null ? "A plan covers all your brands." : `A plan covers up to ${n} brands.`}`;
     },
+    accountReason: {
+      publish: (b) => `Choose a plan to put ${b}'s guideline site live. One plan covers your brands, and you can keep building for free.`,
+      badge: (b) => `With a plan, your brands can hide the Made with Markyos badge. Choose one to switch it off on ${b}.`,
+      editor: () => "Your account has no plan, and its editor room is used. Choose a plan to add editors across your brands, or add them as viewers.",
+    },
     includesBrands: (n) => (n === null ? "All your brands" : `Up to ${n} brands`),
     includesSeats: (n) => `${n} people: you and ${plural("en", n - 1, { one: "{n} editor", other: "{n} editors" })} across your brands`,
     perYear: (a) => `${a} a year`,
@@ -295,6 +304,9 @@ const en: Copy = {
       d
         ? `Until ${d} this account has its plan's AI limits. Choose a plan to keep them and to add brands and editors.`
         : "This account has its plan's AI limits for now. Choose a plan to keep them and to add brands and editors.",
+    trialEndedTitle: "Your trial has ended",
+    trialEndedBody: (d) =>
+      `It ended on ${d}. This account is on Free now: Free's AI limits, one brand without a plan, and the Made with Markyos badge. Choose a plan to get your plan's features back.`,
     covered: "Covered by your plan",
     coveredTeam: "Covered by the owner's plan",
     coveredBody: (b, home) => (home ? `Your account's plan covers ${b}. It is managed from ${home}.` : `The account's plan covers ${b}.`),
@@ -555,6 +567,11 @@ const ar: Copy = {
           : `في حسابك علامة واحدة بلا خطة: «\u2068${b}\u2069».`;
       return `${have} ${n === null ? "تشمل الخطة كل علاماتك." : `تشمل الخطة حتى ${plural("ar", n, { one: "علامة واحدة", two: "علامتين", few: "{n} علامات", other: "{n} علامة" })}.`}`;
     },
+    accountReason: {
+      publish: (b) => `اختر خطة لينشر موقع دليل «\u2068${b}\u2069». خطة واحدة تشمل علاماتك، ويمكنك مواصلة البناء مجانًا.`,
+      badge: (b) => `بخطة تستطيع علاماتك إخفاء شارة «صُنع بماركيوس». اختر خطة لإخفائها عن «\u2068${b}\u2069».`,
+      editor: () => "حسابك بلا خطة، وقد امتلأت مقاعد المحررين. اختر خطة لتضيف محررين في كل علاماتك، أو أضفهم كمشاهدين.",
+    },
     includesBrands: (n) =>
       n === null ? "كل علاماتك" : `حتى ${plural("ar", n, { one: "علامة واحدة", two: "علامتين", few: "{n} علامات", other: "{n} علامة" })}`,
     includesSeats: (n) =>
@@ -566,6 +583,9 @@ const ar: Copy = {
       d
         ? `حتى ${d} لهذا الحساب حدود الذكاء الاصطناعي في خطته. اختر خطة لتحتفظ بها ولتضيف علامات ومحررين.`
         : "لهذا الحساب الآن حدود الذكاء الاصطناعي في خطته. اختر خطة لتحتفظ بها ولتضيف علامات ومحررين.",
+    trialEndedTitle: "انتهت تجربتك",
+    trialEndedBody: (d) =>
+      `انتهت في ${d}. حسابك الآن على الخطة المجانية: حدود الذكاء الاصطناعي فيها، وعلامة واحدة بلا خطة، وشارة «صُنع بماركيوس». اختر خطة لتستعيد مزايا خطتك.`,
     covered: "مشمولة بخطتك",
     coveredTeam: "مشمولة بخطة المالك",
     coveredBody: (b, home) => (home ? `تشمل خطة حسابك «\u2068${b}\u2069»، وتُدار من «\u2068${home}\u2069».` : `تشمل خطة الحساب «\u2068${b}\u2069».`),

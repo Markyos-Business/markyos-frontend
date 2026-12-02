@@ -12,7 +12,7 @@ export const getPublicForm = (token: string, resumeToken: string | null) =>
     headers: resumeToken ? { "X-Resume-Token": resumeToken } : undefined,
   });
 
-export const savePublicAnswers = (token: string, body: { answers: Record<string, AnswerValue>; resumeToken: string | null; language: Lang }) =>
+export const savePublicAnswers = (token: string, body: { answers: Record<string, AnswerValue>; resumeToken: string | null; language: Lang; respondentName?: string }) =>
   api<{ resumeToken: string; savedAt: string; status: string }>(base(token, "answers/"), { method: "POST", body });
 
 export const uploadPublicFile = (token: string, questionId: string, file: File, resumeToken: string | null, language: Lang) => {

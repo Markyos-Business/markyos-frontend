@@ -77,7 +77,9 @@ export function UpgradeModal({
   const limits = type?.limits;
   const title = account && (reason === "billing" || reason === "brand_limit") ? v.subscribeTitle : words.title;
   const body =
-    account && reason === "billing"
+    account && (reason === "publish" || reason === "badge" || reason === "editor")
+      ? v.accountReason[reason](ws.name)
+      : account && reason === "billing"
       ? v.subscribeBody(limits?.brands ?? null)
       : account && reason === "brand_limit"
         ? v.limitBody(ws.name, limits?.brands ?? null, count)

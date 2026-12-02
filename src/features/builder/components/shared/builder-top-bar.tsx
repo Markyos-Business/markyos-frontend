@@ -5,7 +5,7 @@ import type { BuilderPageState } from "../../hooks/use-builder-page";
 import { ViewSwitcher } from "../canvas/view-switcher";
 import { ReviewChip } from "../review/review-panel";
 import { isLive, publishedButNotLive } from "@/lib/data/publication";
-import { billingCopy } from "@/features/billing";
+import { billingCopy, useAccountScope } from "@/features/billing";
 import { builderCopy } from "../../copy";
 
 /**
@@ -33,6 +33,7 @@ export function BuilderTopBar(b: BuilderPageState) {
   const allowed = canPublish;
   const words = builderCopy(isAr).publication;
   const free = billingCopy(isAr).freeSite;
+  const accountPlan = useAccountScope(ws);
   const upToDate = live && !hasUnpublished;
   const back = isAr ? `العودة إلى ${ws.name}` : `Back to ${ws.name}`;
   const status = notLive
@@ -104,7 +105,7 @@ export function BuilderTopBar(b: BuilderPageState) {
           size="sm"
           onClick={onPublish}
           // Going live on the free slot says so before the click (the confirm says it again).
-          title={!allowed ? (freeSite?.kind === "taken" ? free.taken(freeSite.brand?.name ?? null) : words.upgradeHint) : freeSite?.kind === "available" && !live ? free.note : undefined}
+          title={!allowed ? (freeSite?.kind === "taken" ? free.taken(freeSite.brand?.name ?? null) : accountPlan ? words.upgradeHintAccount : words.upgradeHint) : freeSite?.kind === "available" && !live ? free.note : undefined}
           // Says why it is disabled in the kit's tooltip: a `title` never shows on a disabled button, so it looked broken.
           disabledReason={allowed && upToDate ? (isAr ? "لا توجد تغييرات منذ آخر نشر." : "Nothing has changed since the last publish.") : undefined}
         >

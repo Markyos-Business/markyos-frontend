@@ -74,7 +74,8 @@ export function useMemberActions(ws: Workspace, isAr: boolean) {
       isAr,
     });
     if (!ok) return;
-    transferOwnership(ws.id, m.id);
+    // Said once the server has stored it; a refusal shows its own reason.
+    if (!(await transferOwnership(ws.id, m.id))) return;
     showToast(isAr ? `أصبح \u2068${who}\u2069 المالك، وأنت الآن محرّر في هذه العلامة.` : `${who} is now the owner. You're an editor on this brand.`, "success");
   }
 

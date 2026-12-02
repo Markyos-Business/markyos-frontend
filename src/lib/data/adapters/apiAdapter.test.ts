@@ -331,3 +331,70 @@ describe("billing is the server's", () => {
     }
   });
 });
+
+describe("whenSaved (a hand-over is reported once the server answers)", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    vi.stubGlobal("window", { localStorage: memoryStorage(), sessionStorage: memoryStorage() });
+  });
+
+  /** The brand stored, then the same brand with its name changed: the edit waited on. */
+  async function storedThenEdited(repo: ReturnType<typeof adapter>) {
+    const state = signedInState();
+    await repo.save(state);
+    await vi.advanceTimersByTimeAsync(1000); // the create goes up
+    const edited = { ...state, workspaces: [{ ...state.workspaces[0], name: "Handed over" }] };
+    return { state, edited, brand: state.workspaces[0] };
+  }
+
+  it("resolves true once the edit is stored", async () => {
+    vi.useFakeTimers();
+    try {
+      const repo = adapter();
+      const { edited, brand } = await storedThenEdited(repo);
+      const answer = repo.whenSaved(brand.id, (ws) => ws.name === "Handed over");
+      await repo.save(edited);
+      await vi.advanceTimersByTimeAsync(1000);
+      await expect(answer).resolves.toBe(true);
+      await repo.endSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("resolves false when the server refuses it, after reporting why", async () => {
+    vi.useFakeTimers();
+    const onRefused = vi.fn();
+    const repo = createApiAdapter({ onServerCopy: noop, onRefused, onLost: noop, onBilling: noop });
+    try {
+      const { edited, brand } = await storedThenEdited(repo);
+      vi.mocked(api)
+        .mockRejectedValueOnce(new ApiError("Needs an account", 400, {}, { code: "owner_not_joined" }))
+        .mockImplementationOnce(async () => ({ id: brand.id, slug: brand.slug, version: 3, data: brand, fileBase: "" }));
+      const answer = repo.whenSaved(brand.id, (ws) => ws.name === "Handed over");
+      await repo.save(edited);
+      await vi.advanceTimersByTimeAsync(1000);
+      await expect(answer).resolves.toBe(false);
+      expect(onRefused).toHaveBeenCalledTimes(1);
+      await repo.endSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("isn't answered by a save of other changes", async () => {
+    vi.useFakeTimers();
+    try {
+      const repo = adapter();
+      const { state, brand } = await storedThenEdited(repo);
+      let settled = false;
+      void repo.whenSaved(brand.id, (ws) => ws.name === "Handed over").then(() => (settled = true));
+      await repo.save({ ...state, workspaces: [{ ...brand, name: "Something else" }] });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(settled).toBe(false);
+      await repo.endSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

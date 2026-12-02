@@ -123,6 +123,8 @@ export type BrandBillingAnswer = {
   offer?: LaunchPrice | null;
   /** The account has a plan, and this brand is beyond how many it covers. */
   overAllowance?: boolean;
+  /** When the owner's trial ended (ms), while the server says to mention it: a trial that ran, ended lately, nothing bought since. */
+  trialEndedAt?: number | null;
   /** Pricing v5.2 add-ons managed from this brand's page; absent on an older server. */
   addons?: AddOn[];
 };

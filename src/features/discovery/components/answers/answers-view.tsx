@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AlertBanner, Badge, Button, EmptyState, Icon, Skeleton, StatTile, useDialog, useToast, PageHeader } from "@/components/ui";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { AlertBanner, Badge, Button, EmptyState, Icon, SelectField, Skeleton, StatTile, useDialog, useToast, PageHeader } from "@/components/ui";
 import { translateText } from "@/features/strategy";
 import { useCitationJump } from "@/hooks/useCitationJump";
 import { STATUS_META } from "../../constants";
@@ -10,6 +11,7 @@ import { textIn } from "../../utils/question-types";
 import { reopenForm } from "../../api/discovery.api";
 import type { FormEventType, ResponsesView, UploadedFile } from "../../types";
 import { formatDayTime, formatDuration } from "../../utils/format";
+import { AlignmentPanel } from "./alignment-panel";
 import { TYPE_RESULTS } from "./type-results";
 import { errorText } from "@/lib/api/errorText";
 
@@ -42,7 +44,12 @@ const EVENT_LABELS: Record<FormEventType, { en: string; ar: string; icon: string
  * section, each in the language it was written in.
  */
 export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr, analysis, aside }: AnswersViewProps) {
-  const { data, error, loading, reload } = useResponses(formId);
+  // A leadership questionnaire: whose answers (`?response=`), and the page to link quotes back to.
+  const params = useSearchParams();
+  const pathname = usePathname();
+  const router = useRouter();
+  const responseId = params.get("response");
+  const { data, error, loading, reload } = useResponses(formId, responseId);
   const { confirm } = useDialog();
   const { showToast } = useToast();
   const [sectionId, setSectionId] = useState<string | null>(null);
@@ -87,7 +94,10 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
               {status[lang]}
             </Badge>
             <span>
-              {form.recipientName || t("No client named", "لم يُحدَّد العميل")} · {form.workspaceName}
+              {form.manyRespondents
+                ? t("Leadership questionnaire", "استبيان القيادة")
+                : form.recipientName || t("No client named", "لم يُحدَّد العميل")}{" "}
+              · {form.workspaceName}
             </span>
           </div>
         </>}
@@ -117,6 +127,22 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
       />
 
       <AlertBanner message={error} />
+
+      {form.manyRespondents && <AlignmentPanel formId={formId} isAr={isAr} answersHref={pathname} />}
+
+      {form.manyRespondents && (data.leaders?.length ?? 0) > 0 && (
+        <div className="max-w-sm print:hidden">
+          <SelectField
+            label={t("Answers from", "إجابات")}
+            value={data.response?.id ?? ""}
+            onChange={(value) => router.replace(`${pathname}?response=${encodeURIComponent(value)}`, { scroll: false })}
+            options={data.leaders!.map((l, i) => ({
+              value: l.id,
+              label: `${l.name || t(`Leader ${i + 1}`, `القائد ${i + 1}`)}${l.submittedAt ? "" : t(" (not submitted)", " (لم يُرسل)")}`,
+            }))}
+          />
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-space-4 sm:grid-cols-4">
         <StatTile value={`${counters.answered}/${counters.total}`} label={t("Answered", "أُجيب عنها")} />

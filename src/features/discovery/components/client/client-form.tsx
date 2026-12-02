@@ -9,7 +9,7 @@ import { plural } from "@/lib/i18n/plural";
 import { formatDay } from "../../utils/format";
 import { evaluateVisibility } from "../../utils/visibility";
 import type { AnswerValue, PublicForm, PublicQuestion, UploadedFile } from "../../types";
-import { CLIENT_INPUTS } from "./type-inputs";
+import { CLIENT_INPUTS, field } from "./type-inputs";
 
 // The kit's tokens LangToggle paints with, pointed at the form's own colours.
 const FORM_TOGGLE_VARS = {
@@ -38,6 +38,9 @@ type ClientFormProps = {
   onLang: (lang: Lang) => void;
   /** The studio's preview: nothing saves, and it sits inside a frame. */
   preview?: boolean;
+  /** A questionnaire many leaders answer: who is answering (the report quotes them by name). */
+  name?: string;
+  onName?: (name: string) => void;
 };
 
 const COPY = {
@@ -57,6 +60,9 @@ const COPY = {
   doneTitle: { en: "Your answers are in", ar: "وصلت إجاباتك" },
   step: { en: "Section", ar: "القسم" },
   of: { en: "of", ar: "من" },
+  yourName: { en: "Your name", ar: "اسمك" },
+  nameHint: { en: "Each leader answers on their own. Your name shows who said what in the report.", ar: "يجيب كل قائد بنفسه. يُظهر اسمك في التقرير من قال ماذا." },
+  nameFirst: { en: "Add your name to start.", ar: "أضف اسمك للبدء." },
 } as const;
 
 /**
@@ -64,9 +70,10 @@ const COPY = {
  * one section at a time, in the language they choose. Shared by the public
  * link and the studio's live preview.
  */
-export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubmit, submitted, onUpload, files, lang, onLang, preview = false }: ClientFormProps) {
+export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubmit, submitted, onUpload, files, lang, onLang, preview = false, name = "", onName }: ClientFormProps) {
   const Heading = preview ? "h3" : "h1";
   const [step, setStep] = useState(0);
+  const [nameError, setNameError] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -252,9 +259,33 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
                 )}
                 {form.allowSaveAndResume && <StartFact icon="check-circle">{c("resume")}</StartFact>}
               </ul>
+              {form.manyRespondents && (
+                <label className="flex flex-col gap-space-2">
+                  <span className="text-body font-medium text-[var(--f-text)]">{c("yourName")}</span>
+                  <input
+                    dir="auto"
+                    autoComplete="name"
+                    maxLength={120}
+                    value={name}
+                    onChange={(e) => {
+                      onName?.(e.target.value);
+                      if (e.target.value.trim()) setNameError(false);
+                    }}
+                    aria-invalid={nameError || undefined}
+                    aria-describedby="respondent-name-hint"
+                    className={`${field} ${isAr ? "leading-[1.7]" : ""}`}
+                  />
+                  <span id="respondent-name-hint" role={nameError ? "alert" : undefined} className={`text-caption ${nameError ? "font-medium text-[var(--f-text)]" : "text-[var(--f-muted)]"}`}>
+                    {nameError ? c("nameFirst") : c("nameHint")}
+                  </span>
+                </label>
+              )}
               <button
                 type="button"
-                onClick={() => go(answered > 0 ? resumeAt : 1)}
+                onClick={() => {
+                  if (form.manyRespondents && !preview && !name.trim()) return setNameError(true);
+                  go(answered > 0 ? resumeAt : 1);
+                }}
                 className="flex h-11 items-center justify-center gap-space-3 rounded-lg bg-[var(--f-accent)] px-space-8 text-body font-medium text-[var(--f-accent-ink)] sm:self-start"
               >
                 {answered > 0 ? c("continue") : c("start")}
