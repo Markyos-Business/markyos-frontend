@@ -2,6 +2,7 @@ import { AlertBanner, AppFooter, PageHeader } from "@/components/ui";
 import { PAGE_SECTION, SHOW_UNFINISHED_SETTINGS } from "../constants";
 import type { SettingsView as SettingsViewProps } from "../hooks/use-settings-page";
 import { BillingSection } from "./billing/billing-section";
+import { AiConnectorSection } from "./connector/ai-connector-section";
 import { BrandSection } from "./brand/brand-section";
 import { ClientAccessSection } from "./access/client-access-section";
 import { CustomDomainSection } from "./access/custom-domain-section";
@@ -59,6 +60,8 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       {SHOW_UNFINISHED_SETTINGS && <OwnerOnly locked={locked}><CustomDomainSection ws={ws} isAr={isAr} /></OwnerOnly>}
       <BillingSection ws={ws} isAr={isAr} isOwner={isOwner} />
       <OwnerOnly locked={locked}><WhiteLabelSection ws={ws} typeLabel={typeLabel} isAr={isAr} /></OwnerOnly>
+      {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
+      {isOwner && <AiConnectorSection ws={ws} isAr={isAr} />}
       {SHOW_UNFINISHED_SETTINGS && <OwnerOnly locked={locked}><DeveloperSection ws={ws} isAr={isAr} /></OwnerOnly>}
       <DesignTokensSection ws={ws} isAr={isAr} canGovern={canGovern} />
       <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
