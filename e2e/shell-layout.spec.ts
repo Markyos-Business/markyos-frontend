@@ -1,4 +1,4 @@
-import { djangoShell, expect, newStudio, PASSWORD, signIn, test } from "./fixtures";
+import { djangoShell, expect, newBrand, newStudio, PASSWORD, signIn, test } from "./fixtures";
 
 /**
  * The app frame is exactly one screen tall and only its pane scrolls. If
@@ -40,4 +40,16 @@ test("the admin dashboard and the brands home never scroll the document", async 
   // laptop screen). What must hold is that nothing paints below that footer.
   expect(await endsAtItsFooter(member)).toBe(true);
   await context.close();
+});
+
+test("the beta strip speaks the brand page's language, not the account's default", async ({ page }) => {
+  // No language chosen on the account (it would default to Arabic), an English brand:
+  // the brand's pages are English, so the strip above them is too.
+  const studio = await newStudio();
+  const brand = await newBrand(studio, "Sahara Tea");
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/settings`);
+  const strip = page.locator("[data-beta-notice]");
+  await expect(strip).toContainText("Markyos is in beta");
+  await expect(strip.getByRole("button", { name: "Dismiss notice" })).toBeVisible();
 });
