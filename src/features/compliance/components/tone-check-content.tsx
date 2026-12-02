@@ -1,23 +1,36 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { AlertBanner, Badge, Button, EmptyHint, PageHeader, Progress, SelectField, SurfaceCard, TextareaField } from "@/components/ui";
+import { AlertBanner, Badge, Button, CopyButton, EmptyHint, PageHeader, Progress, SegmentedControl, SelectField, SurfaceCard, TextareaField } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
 import { api } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
 import type { Workspace } from "@/types";
-import { toneCopy, type ToneFlagKind, type ToneLabel } from "../tone-copy";
+import { toneCopy, type ToneFlagKind, type ToneLabel, type WritingMode } from "../tone-copy";
 
 const MAX_CHARS = 4000;
 
 type ToneFlag = { excerpt: string; kind: ToneFlagKind; trait: string | null; issue: string; suggestion: string; start: number; end: number; word?: string };
+type Allowance = { tool: string; limit: number | null; left: number | null; enforced: boolean };
 type ToneAnswer = {
   score: number;
   label: ToneLabel;
   traits: { trait: string; score: number }[];
   flags: ToneFlag[];
-  allowance?: { limit: number | null; left: number | null; enforced: boolean };
+  summary?: string;
+  allowance?: Allowance;
 };
+type TextAnswer = {
+  text: string;
+  changes: { what: string; why: string }[];
+  avoidedWords: string[];
+  target: "en" | "ar" | null;
+  allowance?: Allowance;
+};
+type Answer = { mode: WritingMode; tone?: ToneAnswer; text?: TextAnswer };
+
+const MODES: WritingMode[] = ["quick", "deep", "rewrite", "translate"];
+const hasArabic = (value: string) => /[\u0600-\u06FF]/.test(value);
 
 type BadgeTone = NonNullable<ComponentProps<typeof Badge>["tone"]>;
 const LABEL_TONE: Record<ToneLabel, BadgeTone> = { on_brand: "success", close: "warning", off_brand: "danger" };
@@ -38,15 +51,29 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
   const [text, setText] = useState("");
   const [channel, setChannel] = useState("");
   const [busy, setBusy] = useState(false);
-  const [answer, setAnswer] = useState<ToneAnswer | null>(null);
+  const [mode, setMode] = useState<WritingMode>("quick");
+  const [target, setTarget] = useState<"en" | "ar" | "">("");
+  const [answer, setAnswer] = useState<Answer | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Translate goes to the other language unless someone picks one.
+  const into = target || (hasArabic(text) ? "en" : "ar");
 
   async function check() {
     setBusy(true);
     setError(null);
+    const language = isAr ? "ar" : "en";
+    const brand = `/brands/${encodeURIComponent(ws.id)}/ai`;
     try {
-      const result = await api<ToneAnswer>(`/brands/${encodeURIComponent(ws.id)}/ai/tone-check/`, { method: "POST", body: { text, channel, language: isAr ? "ar" : "en" } });
-      setAnswer(result);
+      if (mode === "quick") {
+        const tone = await api<ToneAnswer>(`${brand}/tone-check/`, { method: "POST", body: { text, channel, language } });
+        setAnswer({ mode, tone });
+      } else if (mode === "deep") {
+        const tone = await api<ToneAnswer>(`${brand}/writing/`, { method: "POST", body: { mode, text, channel, language } });
+        setAnswer({ mode, tone });
+      } else {
+        const result = await api<TextAnswer>(`${brand}/writing/`, { method: "POST", body: { mode, text, channel, language, target: mode === "translate" ? into : "" } });
+        setAnswer({ mode, text: result });
+      }
     } catch (err) {
       setError(errorText(err, isAr ? "ar" : "en"));
     } finally {
@@ -54,7 +81,11 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
     }
   }
 
-  const allowance = answer?.allowance;
+  const allowance = answer?.tone?.allowance ?? answer?.text?.allowance;
+  const left =
+    allowance?.enforced && allowance.limit !== null && allowance.left !== null
+      ? (allowance.tool === "writing" ? c.writingLeft : c.left)(allowance.left, allowance.limit)
+      : null;
   // The model names traits as the brand wrote them; show the reader's language when the brand has it.
   const traitName = (name: string) => {
     const known = traits.find((t) => t.trait === name || t.traitAr === name);
@@ -74,7 +105,19 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
         </div>
       )}
 
-      <SurfaceCard className="flex flex-col gap-field-stack">
+      {/* Checking writing edits nothing of the brand: viewers on Company check their own. */}
+      <SurfaceCard className="flex flex-col gap-field-stack" data-viewer-input>
+        <SegmentedControl<WritingMode>
+          label={c.mode}
+          // Four tasks share the row, so they fit a phone in Arabic too.
+          fullWidth
+          value={mode}
+          onChange={(next) => {
+            setMode(next);
+            setAnswer(null);
+          }}
+          options={MODES.map((value) => ({ value, label: c.modes[value] }))}
+        />
         <TextareaField
           label={c.text}
           hint={c.textHint}
@@ -93,29 +136,69 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
             options={[{ value: "", label: c.anyChannel }, ...channels.map((ch) => ({ value: ch.channel, label: isAr ? ch.channelAr || ch.channel : ch.channel }))]}
           />
         )}
+        {mode === "translate" && (
+          <SegmentedControl<"en" | "ar">
+            label={c.into}
+            value={into}
+            onChange={setTarget}
+            options={[
+              { value: "ar", label: c.languages.ar },
+              { value: "en", label: c.languages.en },
+            ]}
+          />
+        )}
         <div className="flex flex-wrap items-center gap-ctl-row">
           <Button variant="primary" loading={busy} disabled={!text.trim() || traits.length === 0} onClick={() => void check()}>
-            {c.check}
+            {c.run[mode]}
           </Button>
-          {allowance?.enforced && allowance.limit !== null && allowance.left !== null && (
-            <span className="text-caption text-text-muted">{c.left(allowance.left, allowance.limit)}</span>
-          )}
+          {left && <span className="text-caption text-text-muted">{left}</span>}
         </div>
         {error && <AlertBanner tone="danger" message={error} />}
       </SurfaceCard>
 
-      {answer && (
+      {answer?.text && (
+        <SurfaceCard className="flex flex-col gap-space-8" data-writing-result={answer.mode}>
+          <div className="flex flex-wrap items-center justify-between gap-ctl-row">
+            <h3 className="text-h5 font-medium text-text">{answer.mode === "translate" ? c.translation : c.rewrite}</h3>
+            <CopyButton variant="secondary" size="sm" text={answer.text.text} label={c.copy} />
+          </div>
+          {answer.text.avoidedWords.length > 0 && <AlertBanner tone="warning" message={c.stillAvoided(answer.text.avoidedWords.join(isAr ? "، " : ", "))} />}
+          <p dir="auto" className="whitespace-pre-wrap text-body text-text">{answer.text.text}</p>
+          {answer.text.changes.length > 0 && (
+            <div className="flex flex-col gap-space-4">
+              <h4 className="text-body font-medium text-text">{c.changes}</h4>
+              <ul className="flex flex-col gap-space-3">
+                {answer.text.changes.map((change, i) => (
+                  <li key={i} className="flex flex-col gap-space-1 rounded-card bg-surface-sunken p-space-6">
+                    <bdi dir="auto" className="text-body font-medium text-text">{change.what}</bdi>
+                    <span className="text-body text-text-muted">{change.why}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </SurfaceCard>
+      )}
+
+      {answer?.tone && (
         <SurfaceCard className="flex flex-col gap-space-8" data-tone-result>
           <div className="flex flex-wrap items-center gap-space-5">
             <span className="text-body text-text-muted">{c.score}</span>
-            <bdi dir="ltr" className="text-h3 font-medium tabular-nums text-text">{answer.score}</bdi>
-            <Badge tone={LABEL_TONE[answer.label]}>{c.labels[answer.label]}</Badge>
+            <bdi dir="ltr" className="text-h3 font-medium tabular-nums text-text">{answer.tone.score}</bdi>
+            <Badge tone={LABEL_TONE[answer.tone.label]}>{c.labels[answer.tone.label]}</Badge>
           </div>
 
-          {answer.traits.length > 0 && (
+          {answer.tone.summary && (
+            <div className="flex flex-col gap-space-2" data-tone-summary>
+              <h3 className="text-h5 font-medium text-text">{c.summary}</h3>
+              <p className="text-body text-text">{answer.tone.summary}</p>
+            </div>
+          )}
+
+          {answer.tone.traits.length > 0 && (
             <div className="flex flex-col gap-space-5">
               <h3 className="text-h5 font-medium text-text">{c.traits}</h3>
-              {answer.traits.map((t) => (
+              {answer.tone.traits.map((t) => (
                 <div key={t.trait} className="flex flex-col gap-space-2">
                   <span className="text-body text-text">{traitName(t.trait)}</span>
                   <Progress label={traitName(t.trait)} value={t.score} tone={scoreTone(t.score)} showValue />
@@ -126,11 +209,11 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
 
           <div className="flex flex-col gap-space-5">
             <h3 className="text-h5 font-medium text-text">{c.flags}</h3>
-            {answer.flags.length === 0 ? (
+            {answer.tone.flags.length === 0 ? (
               <EmptyHint>{c.noFlags}</EmptyHint>
             ) : (
               <ul className="flex flex-col gap-space-4">
-                {answer.flags.map((f) => (
+                {answer.tone.flags.map((f) => (
                   <li key={`${f.start}-${f.end}`} className="flex flex-col gap-space-2 rounded-card bg-surface-sunken p-space-6" data-tone-flag={f.kind}>
                     <div className="flex flex-wrap items-center gap-space-3">
                       <Badge tone={f.kind === "term" ? "danger" : f.kind === "clarity" ? "neutral" : "warning"}>{c.kinds[f.kind]}</Badge>

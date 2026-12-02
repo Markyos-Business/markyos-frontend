@@ -25,7 +25,7 @@ const brandPages: Record<string, Name> = {
   "": ["Overview", "نظرة عامة"], overview: ["Overview", "نظرة عامة"], assets: ["Assets", "الأصول"], builder: ["Guideline editor", "محرر الدليل"],
   strategy: ["Strategy", "الاستراتيجية"], "visual-identity": ["Visual identity", "الهوية البصرية"],
   moodboard: ["Moodboards", "الألواح الإلهامية"], brief: ["Brand brief", "ملخص العلامة"], team: ["Team", "الفريق"],
-  compliance: ["Check", "التدقيق"], departments: ["Departments", "الأقسام"], discovery: ["Discovery", "الاكتشاف"],
+  compliance: ["Check", "التدقيق"], mockups: ["Mockups", "صانع النماذج"], departments: ["Departments", "الأقسام"], discovery: ["Discovery", "الاكتشاف"],
   forms: ["Questionnaires", "الاستبيانات"], drafts: ["Drafts", "المسودات"],
   settings: ["Settings", "الإعدادات"],
 };
