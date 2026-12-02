@@ -41,6 +41,8 @@ const groups = [
     { key: "visual-identity", label: "Visual identity", arLabel: "الهوية البصرية", icon: "shapes", path: "visual-identity" },
     // Opens the editor; the dot and the arrow are the public site.
     { key: "builder", label: "Guideline site", arLabel: "موقع الدليل", icon: "globe", path: "builder" },
+    // Templates drawn from the approved logo, colours and fonts (phase 1).
+    { key: "mockups", label: "Mockups", arLabel: "صانع النماذج", icon: "id-badge", path: "mockups" },
   ] },
   { key: "run", label: "Run", arLabel: "أدِر", heading: true, items: [
     { key: "departments", label: "Departments", arLabel: "الأقسام", icon: "sitemap", path: "departments" },
