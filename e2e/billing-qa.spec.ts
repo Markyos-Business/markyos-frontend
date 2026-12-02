@@ -129,4 +129,5 @@ test("the ended trial in Arabic", async ({ page }) => {
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
   await expect(page.getByText("انتهت تجربتك")).toBeVisible();
+  await expect(page.getByText(/^انتهت في .+\. حسابك الآن على الخطة المجانية/)).toBeVisible();
 });

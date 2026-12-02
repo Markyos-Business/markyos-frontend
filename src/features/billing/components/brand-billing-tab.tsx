@@ -241,8 +241,9 @@ function BillingBody({
       {view.banner === "queued" && <AlertBanner tone="info" title={t.queuedTitle} message={t.queuedBody(ws.name, date(view.resumesOn))} />}
       {view.pendingChange && <PendingChange isAr={isAr} change={view.pendingChange} price={price(view.pendingChange.amount, sub?.currency ?? "usd")} />}
       {trial && <AlertBanner tone="info" title={v.trialTitle} message={v.trialBody(date(billing.paidUntil))} />}
-      {/* The server says so only after a trial that ran, for 30 days, and not once anything is bought. */}
-      {billing.plan === "free" && answer.trialEndedAt && <AlertBanner tone="info" title={v.trialEndedTitle} message={v.trialEndedBody(date(answer.trialEndedAt) ?? "")} />}
+      {/* The server says so only after a trial that ran, for 30 days, and not once anything is bought.
+          A payment on its way (or any other billing banner) speaks for itself instead. */}
+      {billing.plan === "free" && !view.banner && answer.trialEndedAt && <AlertBanner tone="info" title={v.trialEndedTitle} message={v.trialEndedBody(date(answer.trialEndedAt) ?? "")} />}
       {covered && (
         <AlertBanner
           tone="info"
