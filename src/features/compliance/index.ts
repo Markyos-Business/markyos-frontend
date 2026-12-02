@@ -3,5 +3,6 @@
 export { AssetColorContent } from "./components/asset-color-content";
 export { CopyLinterContent } from "./components/copy-linter-content";
 export { ToneCheckContent } from "./components/tone-check-content";
+export { AskContent } from "./components/ask-content";
 export { useCompliancePage } from "./hooks/use-compliance-page";
 export { detectScript, lintCopy } from "./utils/copy-lint";

@@ -105,7 +105,8 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
         </div>
       )}
 
-      <SurfaceCard className="flex flex-col gap-field-stack">
+      {/* Checking writing edits nothing of the brand: viewers on Company check their own. */}
+      <SurfaceCard className="flex flex-col gap-field-stack" data-viewer-input>
         <SegmentedControl<WritingMode>
           label={c.mode}
           // Four tasks share the row, so they fit a phone in Arabic too.
