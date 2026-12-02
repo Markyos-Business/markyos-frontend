@@ -4,6 +4,7 @@
  */
 export type ToneLabel = "on_brand" | "close" | "off_brand";
 export type ToneFlagKind = "trait" | "register" | "term" | "clarity";
+export type WritingMode = "quick" | "deep" | "rewrite" | "translate";
 
 type ToneCopy = {
   tab: string;
@@ -28,6 +29,18 @@ type ToneCopy = {
   avoidedWord: (word: string) => string;
   quote: (text: string) => string;
   privacy: string;
+  mode: string;
+  modes: Record<WritingMode, string>;
+  run: Record<WritingMode, string>;
+  into: string;
+  languages: { en: string; ar: string };
+  summary: string;
+  rewrite: string;
+  translation: string;
+  changes: string;
+  copy: string;
+  stillAvoided: (words: string) => string;
+  writingLeft: (left: number, limit: number) => string;
 };
 
 const en: ToneCopy = {
@@ -53,7 +66,19 @@ const en: ToneCopy = {
   suggestion: "Try:",
   avoidedWord: (word) => `A word the brand avoids: ${word}.`,
   quote: (text) => `“${text}”`,
-  privacy: "The writing isn't saved. Each check uses one of the month's quick tone checks.",
+  privacy: "The writing isn't saved. A quick check uses one of the month's quick tone checks; a deep check, rewrite or translation uses one writing task.",
+  mode: "Task",
+  modes: { quick: "Quick check", deep: "Deep check", rewrite: "Rewrite", translate: "Translate" },
+  run: { quick: "Check tone", deep: "Run deep check", rewrite: "Rewrite in brand voice", translate: "Translate" },
+  into: "Into",
+  languages: { en: "English", ar: "Arabic" },
+  summary: "What to fix first",
+  rewrite: "Rewrite",
+  translation: "Translation",
+  changes: "What changed",
+  copy: "Copy",
+  stillAvoided: (words) => `Still uses a word the brand avoids: ${words}. Edit it before you use this.`,
+  writingLeft: (left, limit) => `${left} of ${limit} writing tasks left this month`,
 };
 
 const ar: ToneCopy = {
@@ -78,7 +103,19 @@ const ar: ToneCopy = {
   suggestion: "جرّب:",
   avoidedWord: (word) => `كلمة تتجنّبها العلامة: «\u2068${word}\u2069».`,
   quote: (text) => `«\u2068${text}\u2069»`,
-  privacy: "لا يُحفظ النص. يستخدم كل فحص واحدًا من فحوص النبرة السريعة لهذا الشهر.",
+  privacy: "لا يُحفظ النص. يستخدم الفحص السريع واحدًا من فحوص النبرة السريعة لهذا الشهر، ويستخدم الفحص المعمّق وإعادة الصياغة والترجمة مهمة كتابة واحدة.",
+  mode: "المهمة",
+  modes: { quick: "فحص سريع", deep: "فحص معمّق", rewrite: "إعادة صياغة", translate: "ترجمة" },
+  run: { quick: "افحص النبرة", deep: "ابدأ الفحص المعمّق", rewrite: "أعد الصياغة بصوت العلامة", translate: "ترجم" },
+  into: "إلى",
+  languages: { en: "الإنجليزية", ar: "العربية" },
+  summary: "ما يُصلح أولًا",
+  rewrite: "إعادة الصياغة",
+  translation: "الترجمة",
+  changes: "ما الذي تغيّر",
+  copy: "نسخ",
+  stillAvoided: (words) => `ما زال النص يستخدم كلمة تتجنّبها العلامة: «\u2068${words}\u2069». عدّلها قبل الاستخدام.`,
+  writingLeft: (left, limit) => `بقي ${left} من ${limit} مهمة كتابة هذا الشهر`,
 };
 
 export const toneCopy = (isAr: boolean): ToneCopy => (isAr ? ar : en);
