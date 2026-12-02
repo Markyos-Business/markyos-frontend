@@ -57,12 +57,17 @@ export default function WorkspaceLayout({
    * toast after it. Stopping typing, pasting and dropping here, before any
    * page sees them, keeps every field showing the stored value. Clicks still
    * go through: tabs, links and anything else that only shows things.
+   * Inputs that edit nothing of the brand (asking it a question, checking
+   * your own writing) sit inside `data-viewer-input` and still take typing.
    */
   const pane = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = pane.current;
     if (!el || !readOnly) return;
-    const stop = (e: Event) => e.preventDefault();
+    const stop = (e: Event) => {
+      if (e.target instanceof Element && e.target.closest("[data-viewer-input]")) return;
+      e.preventDefault();
+    };
     const events = ["beforeinput", "paste", "drop"] as const;
     events.forEach((type) => el.addEventListener(type, stop, true));
     return () => events.forEach((type) => el.removeEventListener(type, stop, true));
