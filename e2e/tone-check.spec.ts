@@ -45,3 +45,31 @@ test("without voice traits the check says what to add first", async ({ page }) =
   await tab.getByLabel("Writing to check").fill("Anything");
   await expect(tab.getByRole("button", { name: "Check tone" })).toBeDisabled();
 });
+
+test("deep check, rewrite and translate each answer in their own way", async ({ page }) => {
+  const company = await newStudio("Omar Aziz", { type: "company" });
+  const brand = await newBrand(company, "Sahara Tea");
+  await withVoice(company.token, brand.id);
+  await signIn(page, company);
+  await page.goto(`/w/${brand.slug}/compliance?tab=tone`);
+  const tab = page.locator("[data-tone-check]");
+  await tab.getByLabel("Writing to check").fill("Grab our luxury coffee today");
+
+  await tab.getByRole("radio", { name: "Deep check" }).click();
+  await tab.getByRole("button", { name: "Run deep check" }).click();
+  await expect(page.locator("[data-tone-summary]")).toContainText("Stand-in summary");
+  await expect(page.locator('[data-tone-flag="term"]')).toContainText("luxury");
+
+  await tab.getByRole("radio", { name: "Rewrite" }).click();
+  await expect(page.locator("[data-tone-result]")).toHaveCount(0);
+  await tab.getByRole("button", { name: "Rewrite in brand voice" }).click();
+  const rewrite = page.locator('[data-writing-result="rewrite"]');
+  await expect(rewrite).toContainText("A stand-in rewrite in the brand's voice.");
+  await expect(rewrite).toContainText("Stand-in change");
+
+  await tab.getByRole("radio", { name: "Translate" }).click();
+  // English text goes into Arabic unless someone picks otherwise.
+  await expect(tab.getByRole("radio", { name: "Arabic" })).toBeChecked();
+  await tab.getByRole("button", { name: "Translate", exact: true }).click();
+  await expect(page.locator('[data-writing-result="translate"]')).toContainText("نسخة بديلة بصوت العلامة.");
+});
