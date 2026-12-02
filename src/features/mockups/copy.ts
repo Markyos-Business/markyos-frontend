@@ -4,6 +4,8 @@
  */
 import type { MockupKey } from "./utils/templates";
 
+export type SceneKey = "card" | "sign" | "post" | "letterhead";
+
 type MockupsCopy = {
   section: string;
   title: string;
@@ -23,6 +25,15 @@ type MockupsCopy = {
   addLogo: string;
   fromBrand: string;
   defaults: { person: string; role: string; phone: string };
+  scenesTitle: string;
+  scenesHint: string;
+  scenes: Record<SceneKey, string>;
+  makeScene: string;
+  makeAnother: string;
+  making: string;
+  sceneLeft: (left: number, limit: number) => string;
+  sceneMade: string;
+  sceneNote: string;
 };
 
 const en: MockupsCopy = {
@@ -50,6 +61,15 @@ const en: MockupsCopy = {
   addLogo: "Go to Visual identity",
   fromBrand: "From the brand: logo, colours and fonts",
   defaults: { person: "Nour Haddad", role: "Brand manager", phone: "+966 55 123 4567" },
+  scenesTitle: "AI scenes",
+  scenesHint: "Brand Brain paints a photo around the mockup: a desk, a shop front, a hand. The logo, colours and type stay exactly your files; the AI only paints what's around them.",
+  scenes: { card: "Business card on a desk", sign: "Sign on a shop front", post: "Post on a phone", letterhead: "Letterhead on a desk" },
+  makeScene: "Make the scene",
+  makeAnother: "Make another",
+  making: "Painting… about 30 seconds",
+  sceneLeft: (left, limit) => `${left} of ${limit} AI mockups left this month`,
+  sceneMade: "Scene ready.",
+  sceneNote: "Each scene uses one of the month's AI mockups. Scenes aren't saved: download the ones you want to keep.",
 };
 
 const ar: MockupsCopy = {
@@ -77,6 +97,15 @@ const ar: MockupsCopy = {
   addLogo: "إلى الهوية البصرية",
   fromBrand: "من العلامة: الشعار والألوان والخطوط",
   defaults: { person: "نور حداد", role: "مديرة العلامة", phone: "+966 55 123 4567" },
+  scenesTitle: "مشاهد بالذكاء الاصطناعي",
+  scenesHint: "يرسم عقل العلامة صورة حول النموذج: مكتب، أو واجهة متجر، أو يد. يبقى الشعار والألوان والخطوط ملفاتك كما هي؛ الذكاء يرسم ما حولها فقط.",
+  scenes: { card: "بطاقة عمل على مكتب", sign: "لافتة على واجهة متجر", post: "منشور على هاتف", letterhead: "ورقة رسمية على مكتب" },
+  makeScene: "اصنع المشهد",
+  makeAnother: "اصنع غيره",
+  making: "يرسم… نحو 30 ثانية",
+  sceneLeft: (left, limit) => `بقي ${left} من ${limit} نموذجاً بالذكاء الاصطناعي هذا الشهر`,
+  sceneMade: "المشهد جاهز.",
+  sceneNote: "كل مشهد يستخدم واحداً من نماذج الذكاء الاصطناعي لهذا الشهر. لا تُحفظ المشاهد: نزّل ما تريد الاحتفاظ به.",
 };
 
 export const mockupsCopy = (isAr: boolean) => (isAr ? ar : en);

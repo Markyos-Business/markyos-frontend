@@ -94,3 +94,42 @@ test("a brand with no logo is sent to add one", async ({ page }) => {
   await expect(page.getByRole("link", { name: "Go to Visual identity" })).toHaveAttribute("href", `/w/${brand.slug}/visual-identity`);
   await expect(page.locator("[data-mockup]")).toHaveCount(0);
 });
+
+test("an AI scene is painted around the mockup and downloads", async ({ page }) => {
+  const { studio, brand } = await brandWithIdentity();
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/mockups`);
+  const scene = page.locator('[data-scene="card"]');
+  await expect(scene).toContainText("Business card on a desk");
+  await scene.getByRole("button", { name: "Make the scene" }).click();
+  // The local stand-in paints a plain backdrop; the brand's pixels come back on top.
+  await expect(scene.getByRole("img", { name: "Business card on a desk" })).toBeVisible();
+  const middle = await scene.locator("img").evaluate(async (img: HTMLImageElement) => {
+    const c = document.createElement("canvas");
+    c.width = img.naturalWidth;
+    c.height = img.naturalHeight;
+    const ctx = c.getContext("2d")!;
+    ctx.drawImage(img, 0, 0);
+    const [r, g, b] = ctx.getImageData(Math.round(c.width / 2), Math.round(c.height / 2) - 100, 1, 1).data;
+    return `#${[r, g, b].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  });
+  expect(middle).toBe("#0b3d2e");
+  const [download] = await Promise.all([page.waitForEvent("download"), scene.getByRole("button", { name: "Download PNG" }).click()]);
+  expect(download.suggestedFilename()).toBe(`${brand.slug}-card-scene-en.png`);
+  await expect(scene.getByRole("button", { name: "Make another" })).toBeVisible();
+});
+
+test("viewers see the mockups but not the AI scenes", async ({ page }) => {
+  const { studio, brand } = await brandWithIdentity();
+  const viewer = await newStudio("Nour Haddad");
+  const stored = await call(`/brands/${brand.id}/`, { token: studio.token });
+  await call(`/brands/${brand.id}/`, {
+    method: "PUT",
+    token: studio.token,
+    body: { version: stored.version, data: { ...stored.data, team: [...stored.data.team, { id: "v1", name: "Nour Haddad", email: viewer.email, role: "viewer" }] } },
+  });
+  await signIn(page, viewer);
+  await page.goto(`/w/${brand.slug}/mockups`);
+  await expect(page.locator("[data-mockup]")).toHaveCount(5);
+  await expect(page.locator("[data-scenes]")).toHaveCount(0);
+});

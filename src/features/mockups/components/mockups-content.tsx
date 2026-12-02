@@ -3,12 +3,19 @@
 import { useMemo, useState } from "react";
 import { AlertBanner, Button, EmptyState, FormGrid, InputField, PageHeader, SegmentedControl, SurfaceCard } from "@/components/ui";
 import { familyFiles } from "@/features/guideline-site";
+import { useSession } from "@/contexts/AppContext";
 import { useRequest } from "@/hooks/useRequest";
+import { API_ENABLED } from "@/lib/api/client";
+import { roleOn } from "@/lib/data/access";
 import type { Workspace } from "@/types";
-import { mockupsCopy } from "../copy";
-import { hasLogo, loadKit, logoFor } from "../utils/kit";
+import type { Allowance } from "../api/scene.api";
+import { mockupsCopy, type SceneKey } from "../copy";
+import { brandColours, hasLogo, loadKit, logoFor } from "../utils/kit";
 import { TEMPLATES, type MockupDetails } from "../utils/templates";
 import { MockupCard } from "./mockup-card";
+import { SceneCard } from "./scene-card";
+
+const SCENES: SceneKey[] = ["card", "sign", "post", "letterhead"];
 
 type Lang = "en" | "ar";
 
@@ -44,6 +51,12 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   const slot = logoFor(ws, lang);
   const key = JSON.stringify([ws.id, lang, slot?.url, slot?.lightUrl, ws.colors, ws.typography, ws.tagline, ws.taglineAr]);
   const kit = useRequest(() => loadKit(ws, lang, familyFiles), key);
+  // Scenes use the month's AI mockups, so only the people who decide on the brand make them.
+  const role = roleOn(ws, useSession());
+  const paints = API_ENABLED && (role === "owner" || role === "editor");
+  const [allowance, setAllowance] = useState<Allowance | null>(null);
+  const left =
+    allowance?.enforced && allowance.limit !== null && allowance.left !== null ? c.sceneLeft(allowance.left, allowance.limit) : null;
 
   if (!hasLogo(ws)) {
     return (
@@ -101,6 +114,34 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
             />
           ))}
         </div>
+      )}
+
+      {kit.data && paints && (
+        <section className="flex flex-col gap-space-6" data-scenes>
+          <div className="flex flex-col gap-space-2">
+            <h2 className="text-h4 font-medium text-text">{c.scenesTitle}</h2>
+            <p className="max-w-prose text-body text-text-muted">{c.scenesHint}</p>
+            {left && <p className="text-caption text-text-muted">{left}</p>}
+          </div>
+          <div className="grid grid-cols-1 gap-space-8 md:grid-cols-2">
+            {SCENES.map((scene) => (
+              <SceneCard
+                key={scene}
+                ws={ws}
+                scene={scene}
+                title={c.scenes[scene]}
+                kit={kit.data!}
+                details={details}
+                primary={brandColours(ws).primary}
+                fileName={`${ws.slug}-${scene}-scene-${lang}.png`}
+                lang={isAr ? "ar" : "en"}
+                labels={{ make: c.makeScene, again: c.makeAnother, making: c.making, download: c.download, made: c.sceneMade, downloaded: c.downloaded }}
+                onAllowance={setAllowance}
+              />
+            ))}
+          </div>
+          <p className="text-caption text-text-muted">{c.sceneNote}</p>
+        </section>
       )}
     </div>
   );
