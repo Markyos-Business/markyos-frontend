@@ -53,6 +53,9 @@ test("a trial that has ended leaves the brand on Free, with the badge and a plan
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
   await expect(page.getByRole("button", { name: "Subscribe", exact: true })).toBeVisible();
   await expect(page.getByText("Your trial is running")).toHaveCount(0);
+  // Says why the plan's features went, with the day it ended.
+  await expect(page.getByText("Your trial has ended")).toBeVisible();
+  await expect(page.getByText(/^It ended on .+\. This account is on Free now/)).toBeVisible();
   await expect(page.getByText("Trial", { exact: true })).toHaveCount(0);
   await page.goto(`/w/${brand.slug}/settings`);
   await expect(page.getByRole("switch", { name: /Made with Markyos/ })).toBeDisabled();
@@ -107,4 +110,23 @@ test.describe("a hand-over the server refuses", () => {
     expect(stored.data.team.find((m: { email: string }) => m.email === brand.clientEmail)?.role).toBe("client");
     expect(stored.data.team.some((m: { role: string }) => m.role === "owner")).toBe(false);
   });
+});
+
+test("an account that never had a trial is never told it ended", async ({ page }) => {
+  // newStudio's default: marked used without a trial, as migration 0028 left older accounts.
+  const studio = await newStudio();
+  const brand = await newBrand(studio, "Sahara Tea");
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/settings?tab=billing`);
+  await expect(page.getByRole("button", { name: "Subscribe", exact: true })).toBeVisible();
+  await expect(page.getByText("Your trial has ended")).toHaveCount(0);
+});
+
+test("the ended trial in Arabic", async ({ page }) => {
+  const studio = await newStudio("Layla Haddad", { trial: true });
+  const brand = await newBrand(studio, "Sahara Tea");
+  djangoShell(`from django.utils import timezone; from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(studio.email)}).update(trial_ends_at=timezone.now(), trial_notices=2, admin_lang="ar")`);
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/settings?tab=billing`);
+  await expect(page.getByText("انتهت تجربتك")).toBeVisible();
 });

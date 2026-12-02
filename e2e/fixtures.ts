@@ -68,7 +68,7 @@ export async function newStudio(name = "Layla Haddad", { trial = false, type = "
   // Usable once the password is set from the emailed link, which signs in.
   const token = new URLSearchParams(setupLink(email).split("?")[1]).get("token");
   const { access } = await call("/auth/password-reset/", { method: "POST", body: { token, password: PASSWORD } });
-  if (!trial) djangoShell(`from django.utils import timezone; from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(email)}).update(trial_ends_at=timezone.now(), trial_notices=2)`);
+  if (!trial) djangoShell(`from django.utils import timezone; from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(email)}).update(trial_ends_at=timezone.now(), trial_started_at=None, trial_notices=2)`);
   return { email, token: access, name };
 }
 
