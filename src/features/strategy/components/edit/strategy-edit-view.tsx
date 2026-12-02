@@ -3,6 +3,7 @@
 import { AlertBanner, Button, PageHeader } from "@/components/ui";
 import { SINGLE_TEXT_TABS, STRATEGY_TABS, strategySectionHref } from "../../constants";
 import type { StrategyPageState } from "../../hooks/use-strategy-page";
+import { AssistantPanel } from "./assistant-panel";
 import { AudienceTab } from "./tabs/audience-tab";
 import { CompetitiveTab } from "./tabs/competitive-tab";
 import { CoreValuesTab } from "./tabs/core-values-tab";
@@ -51,6 +52,8 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
         {tab === "audience" && <AudienceTab ws={ws} lang={lang} />}
         {tab === "competitive" && <CompetitiveTab ws={ws} lang={lang} />}
         {tab === "tone" && <ToneTab ws={ws} lang={lang} />}
+        {/* Inside the keyed block, so the conversation clears with the section. */}
+        <AssistantPanel ws={ws} section={tab} isAr={isAr} />
       </div>
       <TabSequence current={tab} slug={slug} isAr={isAr} empty={emptyTabs} />
     </div>
