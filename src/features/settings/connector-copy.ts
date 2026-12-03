@@ -25,6 +25,19 @@ type ConnectorCopy = {
   revokeBody: string;
   revoked: string;
   limit: (max: number) => string;
+  signInTitle: string;
+  signInHint: string;
+  address: string;
+  copyAddress: string;
+  appsTitle: string;
+  noApps: string;
+  appActions: (app: string) => string;
+  disconnect: string;
+  disconnectTitle: (app: string) => string;
+  disconnectBody: string;
+  disconnected: string;
+  linksTitle: string;
+  linksHint: string;
 };
 
 const en: ConnectorCopy = {
@@ -50,6 +63,19 @@ const en: ConnectorCopy = {
   revokeBody: "The AI tool using this link stops reading the brand at once. This can't be undone; you can create a new link.",
   revoked: "Link revoked.",
   limit: (max) => `Up to ${max} links a brand. Revoke one to create another.`,
+  signInTitle: "Connect by signing in",
+  signInHint: "In Claude or ChatGPT, add a custom connector with this address. It will ask you to sign in to Markyos and choose this brand.",
+  address: "Connector address",
+  copyAddress: "Copy address",
+  appsTitle: "Connected apps",
+  noApps: "No apps connected yet.",
+  appActions: (app) => `${app} actions`,
+  disconnect: "Disconnect",
+  disconnectTitle: (app) => `Disconnect ${app}?`,
+  disconnectBody: "It stops reading the brand at once. You can connect it again by signing in from the app.",
+  disconnected: "App disconnected.",
+  linksTitle: "Secret links",
+  linksHint: "For a tool that can't sign in: a private link that works on its own.",
 };
 
 const ar: ConnectorCopy = {
@@ -75,6 +101,19 @@ const ar: ConnectorCopy = {
   revokeBody: "تتوقف الأداة التي تستخدم هذا الرابط عن قراءة العلامة فوراً. لا يمكن التراجع، ويمكنك إنشاء رابط جديد.",
   revoked: "أُلغي الرابط.",
   limit: (max) => `حتى ${max} روابط لكل علامة. ألغِ رابطاً لتنشئ غيره.`,
+  signInTitle: "اربط بتسجيل الدخول",
+  signInHint: "في Claude أو ChatGPT، أضف موصّلاً مخصّصاً بهذا العنوان. سيطلب منك تسجيل الدخول إلى ماركيوس واختيار هذه العلامة.",
+  address: "عنوان الموصّل",
+  copyAddress: "انسخ العنوان",
+  appsTitle: "التطبيقات المتصلة",
+  noApps: "لا تطبيقات متصلة بعد.",
+  appActions: (app) => `إجراءات ${app}`,
+  disconnect: "افصل",
+  disconnectTitle: (app) => `فصل ${app}؟`,
+  disconnectBody: "يتوقف عن قراءة العلامة فوراً. ويمكنك ربطه من جديد بتسجيل الدخول من التطبيق.",
+  disconnected: "فُصل التطبيق.",
+  linksTitle: "روابط سرّية",
+  linksHint: "لأداة لا تدعم تسجيل الدخول: رابط خاص يعمل وحده.",
 };
 
 export const connectorCopy = (isAr: boolean) => (isAr ? ar : en);

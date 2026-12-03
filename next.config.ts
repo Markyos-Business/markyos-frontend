@@ -4,7 +4,12 @@ const nextConfig: NextConfig = {
   // Optional isolated output for gallery checks alongside a running app.
   distDir: process.env.NEXT_BUILD_DIR ?? ".next",
   async headers() {
-    return ["/reset", "/confirm-email"].map(source => ({source, headers:[{key:"Referrer-Policy",value:"no-referrer"},{key:"X-Robots-Tag",value:"noindex, nofollow"}]}));
+    return [
+      ...["/reset", "/confirm-email"].map(source => ({source, headers:[{key:"Referrer-Policy",value:"no-referrer"},{key:"X-Robots-Tag",value:"noindex, nofollow"}]})),
+      // The AI-app consent page can't be framed by another site (clickjacking
+      // an Allow click), and its request id never leaves in a Referer.
+      {source: "/connect/:path*", headers:[{key:"Content-Security-Policy",value:"frame-ancestors 'none'"},{key:"X-Frame-Options",value:"DENY"},{key:"Referrer-Policy",value:"no-referrer"},{key:"X-Robots-Tag",value:"noindex, nofollow"}]},
+    ];
   },
   // The front door is always login; it sends anyone already signed in on to their home.
   async redirects() {

@@ -8,6 +8,7 @@ import { errorText } from "@/lib/api/errorText";
 import type { Workspace } from "@/types";
 import { connectorCopy } from "../../connector-copy";
 import { createConnectorLink, listConnectorLinks, revokeConnectorLink } from "../../api/connector.api";
+import { ConnectedApps } from "./connected-apps";
 
 /**
  * The AI Connector (owners): secret links that let the team's own ChatGPT or
@@ -65,6 +66,15 @@ export function AiConnectorSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
         <p className="max-w-prose text-body text-text-muted">{c.hint}</p>
 
         {data && !data.available && <AlertBanner tone="info" message={c.paidOnly} />}
+
+        {data?.available && <ConnectedApps ws={ws} isAr={isAr} />}
+
+        {data?.available && (
+          <div className="flex flex-col gap-space-2">
+            <h3 className="text-h5 font-medium text-text">{c.linksTitle}</h3>
+            <p className="text-caption text-text-muted">{c.linksHint}</p>
+          </div>
+        )}
 
         {fresh && (
           <AlertBanner
