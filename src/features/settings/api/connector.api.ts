@@ -21,3 +21,12 @@ export const createConnectorLink = (brandId: string, label: string) =>
 
 export const revokeConnectorLink = (brandId: string, linkId: string) =>
   api(`${base(brandId)}${encodeURIComponent(linkId)}/revoke/`, { method: "POST" });
+
+export type ConnectedApp = { id: string; app: string; connectedAt: number; connectedBy: string | null; lastUsedAt: number | null };
+
+/** AI apps connected to this brand by signing in (OAuth; owners only). */
+export const listConnectedApps = (brandId: string) =>
+  api<{ apps: ConnectedApp[] }>(`/brands/${encodeURIComponent(brandId)}/ai/connected-apps/`);
+
+export const disconnectApp = (brandId: string, grantId: string) =>
+  api(`/brands/${encodeURIComponent(brandId)}/ai/connected-apps/${encodeURIComponent(grantId)}/revoke/`, { method: "POST" });
