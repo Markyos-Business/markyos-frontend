@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { AlertBanner, Badge, Button, CopyButton, EmptyHint, PageHeader, Progress, SegmentedControl, SelectField, SurfaceCard, TextareaField } from "@/components/ui";
+import { AlertBanner, Badge, Button, CopyButton, EmptyHint, PageHeader, SegmentedControl, SelectField, SurfaceCard, TextareaField } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
 import { api } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
@@ -34,7 +34,13 @@ const hasArabic = (value: string) => /[\u0600-\u06FF]/.test(value);
 
 type BadgeTone = NonNullable<ComponentProps<typeof Badge>["tone"]>;
 const LABEL_TONE: Record<ToneLabel, BadgeTone> = { on_brand: "success", close: "warning", off_brand: "danger" };
-const scoreTone = (n: number) => (n >= 80 ? "success" : n >= 50 ? "warning" : "danger");
+/**
+ * Labels only, no numbers (decided 3 Dec 2026). The golden set showed the
+ * same text scoring up to 13 points apart on two runs, and the plan's rule
+ * is to show the label and hide the number until the score holds within 5.
+ * A trait's label uses the server's bands: 80 and up on brand, 50 up close.
+ */
+const labelOf = (n: number): ToneLabel => (n >= 80 ? "on_brand" : n >= 50 ? "close" : "off_brand");
 
 /**
  * The quick tone check (Brand Brain): paste writing, get a score against the
@@ -185,7 +191,6 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
         <SurfaceCard className="flex flex-col gap-space-8" data-tone-result>
           <div className="flex flex-wrap items-center gap-space-5">
             <span className="text-body text-text-muted">{c.score}</span>
-            <bdi dir="ltr" className="text-h3 font-medium tabular-nums text-text">{answer.tone.score}</bdi>
             <Badge tone={LABEL_TONE[answer.tone.label]}>{c.labels[answer.tone.label]}</Badge>
           </div>
 
@@ -200,9 +205,9 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
             <div className="flex flex-col gap-space-5">
               <h3 className="text-h5 font-medium text-text">{c.traits}</h3>
               {answer.tone.traits.map((t) => (
-                <div key={t.trait} className="flex flex-col gap-space-2">
+                <div key={t.trait} className="flex flex-wrap items-center justify-between gap-space-3" data-tone-trait>
                   <span className="text-body text-text">{traitName(t.trait)}</span>
-                  <Progress label={traitName(t.trait)} value={t.score} tone={scoreTone(t.score)} showValue />
+                  <Badge tone={LABEL_TONE[labelOf(t.score)]}>{c.labels[labelOf(t.score)]}</Badge>
                 </div>
               ))}
             </div>
