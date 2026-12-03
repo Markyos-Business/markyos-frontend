@@ -73,3 +73,22 @@ test("deep check, rewrite and translate each answer in their own way", async ({ 
   await tab.getByRole("button", { name: "Translate", exact: true }).click();
   await expect(page.locator('[data-writing-result="translate"]')).toContainText("نسخة بديلة بصوت العلامة.");
 });
+
+test("on a phone the four tasks sit two by two and no label is cut", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  const company = await newStudio("Omar Aziz", { type: "company" });
+  const brand = await newBrand(company, "Sahara Tea");
+  await withVoice(company.token, brand.id);
+  await signIn(page, company);
+  await page.goto(`/w/${brand.slug}/compliance?tab=tone`);
+  const modes = page.locator("[data-tone-check]").getByRole("radio");
+  await expect(modes).toHaveCount(4);
+  for (const name of ["Quick check", "Deep check", "Rewrite", "Translate"]) {
+    const mode = page.locator("[data-tone-check]").getByRole("radio", { name });
+    await expect(mode).toBeVisible();
+    // The whole label fits its segment.
+    expect(await mode.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+  }
+  const [first, third] = [await modes.nth(0).boundingBox(), await modes.nth(2).boundingBox()];
+  expect(third!.y).toBeGreaterThan(first!.y);
+});

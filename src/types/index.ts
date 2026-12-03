@@ -624,6 +624,10 @@ export interface DraftProvenance {
   requestedBy: string;
   /** AI drafts in the brand's voice: words the brand avoids that it used, and where. */
   termFlags?: { path: string; words: string[] }[];
+  /** AI drafts: which tool wrote it, so the app names it in the reader's language. */
+  origin?: "assistant" | "voice" | "dev";
+  /** AI drafts: the brand's sources it cited ("S.purpose"), named by the app. */
+  sourceIds?: string[];
 }
 
 /**

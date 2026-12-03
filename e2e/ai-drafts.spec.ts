@@ -63,3 +63,25 @@ test("rejecting an AI draft asks first and records it on the server", async ({ p
   await expect.poll(() => statusOf(id)).toBe("rejected");
   await expect(page.locator("article").filter({ hasText: line })).toHaveCount(0);
 });
+
+test("an assistant draft names its tool and sources in Arabic, never the model", async ({ page }) => {
+  const studio = await newStudio();
+  const brand = await newBrand(studio);
+  const line = "نجعل القهوة طقساً يومياً.";
+  djangoShell(
+    [
+      "from apps.ai.models import Draft",
+      "from apps.brands.models import Workspace",
+      `Draft.objects.create(workspace=Workspace.objects.get(pk=${JSON.stringify(brand.id)}), target_type="strategyField", target_ref="purpose", content=${JSON.stringify(line)}, provenance={"summary": "Strategy assistant — Purpose", "inputs": ["Message"], "requestedBy": "Nour", "model": "gpt-test-model", "origin": "assistant", "sourceIds": ["S.purpose", "S.value.v1.ar"]})`,
+    ].join("; ")
+  );
+  djangoShell(`from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(studio.email)}).update(admin_lang="ar")`);
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/drafts`);
+
+  const card = page.locator("article").filter({ hasText: line });
+  await expect(card.getByText("المساعد الاستراتيجي — الغاية")).toBeVisible();
+  await expect(card.getByText(/الغاية، قيمة جوهرية \(بالعربية\)/)).toBeVisible();
+  await expect(card).not.toContainText("gpt-test-model");
+  await expect(card).not.toContainText("Strategy assistant");
+});

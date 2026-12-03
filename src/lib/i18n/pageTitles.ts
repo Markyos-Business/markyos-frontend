@@ -3,7 +3,7 @@ import type { Lang } from "@/types/lang";
 type Name = readonly [string, string];
 const pages: Record<string, Name> = {
   "/": ["Log in", "تسجيل الدخول"], "/login": ["Log in", "تسجيل الدخول"],
-  "/signup": ["Create account", "إنشاء حساب"], "/reset": ["Reset password", "إعادة تعيين كلمة المرور"],
+  "/signup": ["Create account", "إنشاء حساب"], "/connect/ai": ["Connect an AI tool", "ربط أداة ذكاء اصطناعي"], "/reset": ["Reset password", "إعادة تعيين كلمة المرور"],
   "/confirm-email": ["Confirm email", "تأكيد البريد الإلكتروني"],
   "/brands": ["Brands", "العلامات"], "/brands/new": ["New brand", "علامة جديدة"],
   "/studio/board": ["Brand board", "لوحة العلامات"], "/account": ["Account", "الحساب"],
