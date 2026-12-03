@@ -32,6 +32,8 @@ type MockupsCopy = {
   makeAnother: string;
   making: string;
   sceneLeft: (left: number, limit: number) => string;
+  sceneCost: string;
+  scenePreview: string;
   sceneMade: string;
   sceneNote: string;
 };
@@ -68,6 +70,8 @@ const en: MockupsCopy = {
   makeAnother: "Make another",
   making: "Painting… about 30 seconds",
   sceneLeft: (left, limit) => `${left} of ${limit} AI mockups left this month`,
+  sceneCost: "Uses 1 AI mockup · about 30 seconds",
+  scenePreview: "The scene is painted around this mockup.",
   sceneMade: "Scene ready.",
   sceneNote: "Each scene uses one of the month's AI mockups. Scenes aren't saved: download the ones you want to keep.",
 };
@@ -104,6 +108,8 @@ const ar: MockupsCopy = {
   makeAnother: "اصنع غيره",
   making: "يرسم… نحو 30 ثانية",
   sceneLeft: (left, limit) => `بقي ${left} من ${limit} نموذجاً بالذكاء الاصطناعي هذا الشهر`,
+  sceneCost: "يستخدم نموذجاً واحداً بالذكاء الاصطناعي · نحو 30 ثانية",
+  scenePreview: "يُرسم المشهد حول هذا النموذج.",
   sceneMade: "المشهد جاهز.",
   sceneNote: "كل مشهد يستخدم واحداً من نماذج الذكاء الاصطناعي لهذا الشهر. لا تُحفظ المشاهد: نزّل ما تريد الاحتفاظ به.",
 };

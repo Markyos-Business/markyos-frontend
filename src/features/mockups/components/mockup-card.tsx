@@ -16,6 +16,7 @@ export function MockupCard({
   details,
   fileName,
   labels,
+  wide = false,
 }: {
   kind: MockupKey;
   title: string;
@@ -23,6 +24,8 @@ export function MockupCard({
   details: MockupDetails;
   fileName: string;
   labels: { download: string; downloaded: (name: string) => string; failed: string };
+  /** Takes the grid's whole row; a tall page keeps a readable width inside it. */
+  wide?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const { showToast } = useToast();
@@ -54,9 +57,9 @@ export function MockupCard({
   }
 
   return (
-    <SurfaceCard className="flex flex-col gap-space-5" data-mockup={kind}>
+    <SurfaceCard className={`flex flex-col gap-space-5 ${wide ? "md:col-span-2" : ""}`} data-mockup={kind}>
       <h3 className="text-h5 font-medium text-text">{title}</h3>
-      <div className="overflow-hidden rounded-card bg-surface-sunken">
+      <div className={`overflow-hidden rounded-card bg-surface-sunken ${wide ? "md:mx-auto md:w-1/2" : ""}`}>
         <canvas
           ref={canvas}
           width={size.width}

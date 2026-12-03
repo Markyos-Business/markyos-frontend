@@ -101,9 +101,13 @@ test("an AI scene is painted around the mockup and downloads", async ({ page }) 
   await page.goto(`/w/${brand.slug}/mockups`);
   const scene = page.locator('[data-scene="card"]');
   await expect(scene).toContainText("Business card on a desk");
+  // Before the first scene: what it is painted around, and what a click uses (UX-D5).
+  await expect(scene.locator("[data-scene-preview] img")).toBeVisible();
+  await expect(scene.locator("[data-scene-cost]")).toHaveText("Uses 1 AI mockup · about 30 seconds");
   await scene.getByRole("button", { name: "Make the scene" }).click();
   // The local stand-in paints a plain backdrop; the brand's pixels come back on top.
   await expect(scene.getByRole("img", { name: "Business card on a desk" })).toBeVisible();
+  await expect(scene.locator("[data-scene-preview]")).toHaveCount(0);
   const middle = await scene.locator("img").evaluate(async (img: HTMLImageElement) => {
     const c = document.createElement("canvas");
     c.width = img.naturalWidth;

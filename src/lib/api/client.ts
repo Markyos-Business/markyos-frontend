@@ -117,6 +117,11 @@ export function refreshSession(): Promise<boolean> {
           credentials: "include",
         })
       );
+      // 204: no session cookie, so nothing to restore (signed out, not an error).
+      if (res.status === 204) {
+        accessToken = null;
+        return false;
+      }
       if (!res.ok) {
         if (res.status === 401 || res.status === 403) {
           accessToken = null;

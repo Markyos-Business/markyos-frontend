@@ -5,7 +5,7 @@ beforeEach(() => { setAccessToken(null); vi.stubGlobal("fetch", vi.fn()); });
 afterEach(() => vi.unstubAllGlobals());
 
 function response(status: number, data: unknown, headers: Record<string, string> = {}) {
-  vi.mocked(fetch).mockResolvedValueOnce(new Response(JSON.stringify(data), { status, headers }));
+  vi.mocked(fetch).mockResolvedValueOnce(new Response(status === 204 ? null : JSON.stringify(data), { status, headers }));
 }
 
 describe("API failure metadata", () => {
@@ -50,6 +50,12 @@ describe("API failure metadata", () => {
     expect(getAccessToken()).toBe("existing");
     expect(expired).not.toHaveBeenCalled();
     setSessionExpiredHandler(null);
+  });
+  it("treats no session cookie (204) as signed out, not an error", async () => {
+    setAccessToken("existing");
+    response(204, {});
+    expect(await refreshSession()).toBe(false);
+    expect(getAccessToken()).toBeNull();
   });
   it("clears a rejected session", async () => {
     setAccessToken("existing");

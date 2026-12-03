@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AlertBanner, Button, Icon, SurfaceCard, useToast } from "@/components/ui";
 import { errorText } from "@/lib/api/errorText";
 import { triggerBlobDownload } from "@/lib/rasterize";
@@ -51,13 +51,16 @@ export function SceneCard({
   primary: string;
   fileName: string;
   lang: "en" | "ar";
-  labels: { make: string; again: string; making: string; download: string; made: string; downloaded: (name: string) => string };
+  labels: { make: string; again: string; making: string; download: string; made: string; downloaded: (name: string) => string; cost: string; preview: string };
   onAllowance: (a: Allowance) => void;
 }) {
   const { showToast } = useToast();
   const [busy, setBusy] = useState(false);
   const [image, setImage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Before the first scene, the flat mockup it will be painted around: the card
+  // says what it will make instead of standing empty (UX-D5).
+  const flat = useMemo(() => (image ? null : source(scene, kit, details)), [image, scene, kit, details]);
 
   async function make() {
     setBusy(true);
@@ -83,12 +86,22 @@ export function SceneCard({
   return (
     <SurfaceCard className="flex flex-col gap-space-5" data-scene={scene}>
       <h3 className="text-h5 font-medium text-text">{title}</h3>
-      {image && (
+      {image ? (
         <div className="overflow-hidden rounded-card bg-surface-sunken">
           {/* A data URL made on this page: next/image has nothing to optimise. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={image} alt={title} className="block h-auto w-full" />
         </div>
+      ) : (
+        flat && (
+          <figure className="flex flex-col gap-space-3" data-scene-preview>
+            <div className="overflow-hidden rounded-card bg-surface-sunken p-space-5">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={flat} alt="" className="mx-auto block max-h-48 w-auto" />
+            </div>
+            <figcaption className="text-caption text-text-muted">{labels.preview}</figcaption>
+          </figure>
+        )
       )}
       {error && <AlertBanner tone="danger" message={error} />}
       <div className="flex flex-wrap items-center gap-ctl-row">
@@ -100,6 +113,7 @@ export function SceneCard({
             {labels.download}
           </Button>
         )}
+        <span className="text-caption text-text-muted" data-scene-cost>{labels.cost}</span>
       </div>
     </SurfaceCard>
   );
