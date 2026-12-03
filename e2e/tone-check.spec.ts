@@ -28,8 +28,12 @@ test("a company checks writing against its voice and sees what to change", async
   await tab.getByLabel("Writing to check").fill("Grab our luxury coffee today");
   await tab.getByRole("button", { name: "Check tone" }).click();
   const result = page.locator("[data-tone-result]");
-  await expect(result.getByText("72")).toBeVisible();
-  await expect(result.getByText("Close", { exact: true })).toBeVisible();
+  // Labels, not numbers: the score moved too much between runs (3 Dec 2026).
+  await expect(result.getByText("Close", { exact: true }).first()).toBeVisible();
+  await expect(result.getByText("72")).toHaveCount(0);
+  // Each trait gets a label too (the stand-in scores them 70: close).
+  await expect(result.locator("[data-tone-trait]").first()).toContainText("Close");
+  await expect(result.locator("[role=progressbar]")).toHaveCount(0);
   // The stand-in's flag, and the word the brand avoids, found by the server.
   await expect(result.locator('[data-tone-flag="clarity"]')).toContainText("Grab");
   await expect(result.locator('[data-tone-flag="term"]')).toContainText("luxury");
