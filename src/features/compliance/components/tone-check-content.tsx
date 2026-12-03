@@ -109,8 +109,9 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
       <SurfaceCard className="flex flex-col gap-field-stack" data-viewer-input>
         <SegmentedControl<WritingMode>
           label={c.mode}
-          // Four tasks share the row, so they fit a phone in Arabic too.
+          // Four tasks share the row; on a phone they go two by two so none is cut.
           fullWidth
+          gridOnPhone
           value={mode}
           onChange={(next) => {
             setMode(next);

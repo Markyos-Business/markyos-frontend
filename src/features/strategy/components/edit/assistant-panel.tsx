@@ -6,6 +6,7 @@ import { useSession } from "@/contexts/AppContext";
 import { API_ENABLED } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
 import { roleOn } from "@/lib/data/access";
+import { sourceName } from "@/lib/i18n/brand-sources";
 import type { Workspace } from "@/types";
 import { assistantCopy, fieldName } from "../../assistant-copy";
 import { sendAssistantMessage, type AssistantReply, type AssistantTurn } from "../../api/assistant.api";
@@ -90,7 +91,7 @@ export function AssistantPanel({ ws, section, isAr }: { ws: Workspace; section: 
                         <span className="text-caption text-text-muted">{c.from}</span>
                         {e.sources.map((s) => (
                           <span key={s.id} title={s.quote}>
-                            <Badge tone="neutral">{s.label}</Badge>
+                            <Badge tone="neutral">{sourceName(s.id, isAr, s.label)}</Badge>
                           </span>
                         ))}
                       </div>

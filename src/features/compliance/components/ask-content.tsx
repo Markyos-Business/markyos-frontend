@@ -7,6 +7,7 @@ import { useRequest } from "@/hooks/useRequest";
 import { api } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
 import { roleOn } from "@/lib/data/access";
+import { sourceName } from "@/lib/i18n/brand-sources";
 import type { Workspace } from "@/types";
 import { askCopy } from "../ask-copy";
 
@@ -110,7 +111,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
                   <span className="text-caption text-text-muted">{c.from}</span>
                   {point.sources.map((s) => (
                     <span key={s.id} title={s.quote}>
-                      <Badge tone="neutral">{s.label}</Badge>
+                      <Badge tone="neutral">{sourceName(s.id, isAr, s.label)}</Badge>
                     </span>
                   ))}
                 </div>

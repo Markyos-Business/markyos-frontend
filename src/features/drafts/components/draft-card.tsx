@@ -2,6 +2,7 @@
 
 import { ActionsDropdown, Badge, Icon } from "@/components/ui";
 import type { Draft } from "@/types";
+import { sourceName } from "@/lib/i18n/brand-sources";
 import { formatRelative } from "@/lib/utils";
 import { SOURCE_META, STATUS_LABEL, STATUS_TONE } from "../constants";
 import { targetLabel } from "../hooks/use-drafts-page";
@@ -16,10 +17,22 @@ type DraftCardProps = {
 };
 
 /** One proposal: where it came from, what it says verbatim, and the decision. */
+/** AI tools name themselves here, not in the server's English summary (UX-D1). */
+const ORIGIN_NAME = {
+  assistant: { en: "Strategy assistant", ar: "المساعد الاستراتيجي" },
+  voice: { en: "Voice draft", ar: "مسودة الصوت" },
+  dev: { en: "Developer check", ar: "فحص المطوّر" },
+} as const;
+
 export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const status = STATUS_LABEL[d.status][isAr ? "ar" : "en"];
   const voice = voiceDraftOf(d);
+  const p = d.provenance;
+  const origin = p.origin && ORIGIN_NAME[p.origin];
+  const summary = origin ? `${isAr ? origin.ar : origin.en} — ${targetLabel(d, isAr)}` : p.summary;
+  // Named from the ids when the server sent them; the model's id stays out of the card (UX-D2).
+  const inputs = p.sourceIds ? p.sourceIds.map((id) => sourceName(id, isAr)) : p.inputs;
   return (
     <article className="mk-surface flex flex-col gap-3 rounded-card bg-surface-1 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -60,12 +73,11 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
 
       <div className="flex flex-col gap-0.5 text-[11.5px] text-text-faint">
         <span dir="auto" className="bidi-auto">
-          {d.provenance.summary}
+          {summary}
         </span>
         <span>
-          {t("From", "من")} {d.provenance.requestedBy}
-          {d.provenance.inputs.length > 0 && ` · ${d.provenance.inputs.join(", ")}`}
-          {d.provenance.model && ` · ${d.provenance.model}`}
+          {t("From", "من")} {p.requestedBy}
+          {inputs.length > 0 && ` · ${inputs.join(isAr ? "، " : ", ")}`}
         </span>
         {d.decidedAt && (
           <span>
