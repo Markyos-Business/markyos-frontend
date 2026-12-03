@@ -145,8 +145,10 @@ jobs:
   # ---------------------------------------------------------- notify-failure --
   # Slack, 2026-11-25: one message when CI fails on a push to a branch that
   # deploys (release/staging-v1 -> staging, main -> production), so the team
-  # knows why a deploy is held back. Passing runs and pull requests send
-  # nothing; deploy results come from the Vercel Slack app and a Railway
+  # knows why a deploy is held back. Failed pull requests post too (3 Dec
+  # 2026: a failed check on a pull request holds the deploy just the
+  # same). Passing runs send nothing; deploy results come from the
+  # Vercel Slack app and a Railway
   # webhook. The message logic is scripts/notify-slack.sh, the same in all
   # three repos. It never fails: the run's result is the jobs above.
   notify-failure:
@@ -154,7 +156,7 @@ jobs:
     needs: [check, sweeps]
     if: >-
       always() && (
-        (github.event_name == 'push' && contains(needs.*.result, 'failure')) ||
+        ((github.event_name == 'push' || github.event_name == 'pull_request') && contains(needs.*.result, 'failure')) ||
         (github.event_name == 'workflow_dispatch' && inputs.notify_test)
       )
     runs-on: ubuntu-latest
@@ -171,5 +173,10 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
           SLACK_WEBHOOK_URL_PROD: ${{ secrets.SLACK_WEBHOOK_URL_PROD }}
           SLACK_WEBHOOK_URL_TEST: ${{ secrets.SLACK_WEBHOOK_URL_TEST }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BASE: ${{ github.base_ref }}
+          PR_HEAD: ${{ github.head_ref }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
           NOTIFY_TEST: ${{ github.event_name == 'workflow_dispatch' && inputs.notify_test && '1' || '0' }}
         run: bash scripts/notify-slack.sh
