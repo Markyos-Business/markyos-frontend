@@ -104,9 +104,11 @@ const Switch = ({ checked, onToggle, label, disabled = false, loading = false }:
 
 type EmptyHintProps = { children: ReactNode };
 
-const EmptyHint = ({ children }: EmptyHintProps) => (
-  <div className="mk-surface rounded-lg bg-surface-sunken px-space-6 py-space-5 text-caption text-text-faint">{children}</div>
-);
+/**
+ * "Nothing here yet" inside a section: plain muted text. It used to sit on a
+ * sunken box with a control's corner, which read as a field to type into (UX-D8).
+ */
+const EmptyHint = ({ children }: EmptyHintProps) => <p className="py-space-3 text-caption text-text-muted">{children}</p>;
 
 type EditableFieldProps = {
   label: string;

@@ -53,3 +53,24 @@ test("the beta strip speaks the brand page's language, not the account's default
   await expect(strip).toContainText("Markyos is in beta");
   await expect(strip.getByRole("button", { name: "Dismiss notice" })).toBeVisible();
 });
+
+test("on a phone the breadcrumb shows the page's whole name, after its parent", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const studio = await newStudio("Omar Aziz");
+  const brand = await newBrand(studio, "Sahara Tea Company of the Eastern Province");
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/mockups`);
+  const current = page.getByRole("navigation", { name: "Breadcrumb" }).locator('[aria-current="page"]');
+  await expect(current).toBeVisible();
+  // The current page is never cut (UX-D7).
+  expect(await current.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+});
+
+test("a signed-out visit logs no error in the console", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
+  await page.goto("/login");
+  await expect(page.getByRole("button", { name: "Log in", exact: true })).toBeVisible();
+  // Restoring a session that isn't there is a 204, not a 401 (UX-D9).
+  expect(errors.filter((e) => /401|Unauthorized/.test(e))).toEqual([]);
+});

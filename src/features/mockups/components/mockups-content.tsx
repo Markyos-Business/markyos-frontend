@@ -8,7 +8,7 @@ import { useRequest } from "@/hooks/useRequest";
 import { API_ENABLED } from "@/lib/api/client";
 import { roleOn } from "@/lib/data/access";
 import type { Workspace } from "@/types";
-import type { Allowance } from "../api/scene.api";
+import { getMockupAllowance, type Allowance } from "../api/scene.api";
 import { mockupsCopy, type SceneKey } from "../copy";
 import { brandColours, hasLogo, loadKit, logoFor } from "../utils/kit";
 import { TEMPLATES, type MockupDetails } from "../utils/templates";
@@ -55,8 +55,11 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   const role = roleOn(ws, useSession());
   const paints = API_ENABLED && (role === "owner" || role === "editor");
   const [allowance, setAllowance] = useState<Allowance | null>(null);
+  // What's left shows from the start, not only after the first scene (UX-D5).
+  const before = useRequest(() => (paints ? getMockupAllowance(ws.id) : Promise.resolve(null)), `${ws.id}:${paints}`);
+  const shown = allowance ?? before.data ?? null;
   const left =
-    allowance?.enforced && allowance.limit !== null && allowance.left !== null ? c.sceneLeft(allowance.left, allowance.limit) : null;
+    shown?.enforced && shown.limit !== null && shown.left !== null ? c.sceneLeft(shown.left, shown.limit) : null;
 
   if (!hasLogo(ws)) {
     return (
@@ -111,6 +114,8 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
               details={details}
               fileName={`${ws.slug}-${t.key}-${lang}.png`}
               labels={{ download: c.download, downloaded: c.downloaded, failed: c.failed }}
+              // Five templates: the letterhead, the tallest, gets the last row to itself (UX-D11).
+              wide={t.key === "letterhead"}
             />
           ))}
         </div>
@@ -123,7 +128,7 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
             <p className="max-w-prose text-body text-text-muted">{c.scenesHint}</p>
             {left && <p className="text-caption text-text-muted">{left}</p>}
           </div>
-          <div className="grid grid-cols-1 gap-space-8 md:grid-cols-2">
+          <div className="grid grid-cols-1 items-start gap-space-8 md:grid-cols-2">
             {SCENES.map((scene) => (
               <SceneCard
                 key={scene}
@@ -135,7 +140,7 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
                 primary={brandColours(ws).primary}
                 fileName={`${ws.slug}-${scene}-scene-${lang}.png`}
                 lang={isAr ? "ar" : "en"}
-                labels={{ make: c.makeScene, again: c.makeAnother, making: c.making, download: c.download, made: c.sceneMade, downloaded: c.downloaded }}
+                labels={{ make: c.makeScene, again: c.makeAnother, making: c.making, download: c.download, made: c.sceneMade, downloaded: c.downloaded, cost: c.sceneCost, preview: c.scenePreview }}
                 onAllowance={setAllowance}
               />
             ))}

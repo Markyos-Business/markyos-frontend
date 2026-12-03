@@ -13,3 +13,10 @@ export const makeScene = (brandId: string, body: { scene: SceneKey; image: strin
     method: "POST",
     body,
   });
+
+/** What's left of the month's AI mockups, before the first scene (apps/ai/limits.py). */
+export const getMockupAllowance = async (brandId: string): Promise<Allowance | null> => {
+  const summary = await api<{ tools: Record<string, Allowance> }>(`/brands/${encodeURIComponent(brandId)}/ai-limits/`);
+  const m = summary.tools.mockup;
+  return m ? { limit: m.limit, left: m.left, enforced: m.enforced } : null;
+};

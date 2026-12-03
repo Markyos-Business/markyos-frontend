@@ -31,8 +31,20 @@ const Breadcrumb = ({ items, label, className = "" }: BreadcrumbProps) => {
   return (
     <nav aria-label={label ?? t.breadcrumb} className={`min-w-0 ${className}`}>
       <ol className="flex min-w-0 items-center gap-space-3 text-body text-text-muted">
+        {/* On a phone only the parent and the current page show, after "…", so
+            neither is cut to a few letters (UX-D7); the current page never shrinks first. */}
+        {last > 1 && (
+          <li aria-hidden="true" className="flex shrink-0 items-center sm:hidden">
+            …
+          </li>
+        )}
         {items.map((item, index) => (
-          <li key={`${index}-${item.label}`} className={`flex min-w-0 items-center gap-space-3 ${index === last ? "" : "max-w-[50%]"}`}>
+          <li
+            key={`${index}-${item.label}`}
+            className={`items-center gap-space-3 ${index < last - 1 ? "hidden sm:flex" : "flex"} ${
+              index === last ? "min-w-0 max-w-full shrink-0" : "min-w-0 max-w-[50%]"
+            }`}
+          >
             {index > 0 && <span aria-hidden="true">/</span>}
             {index === last ? (
               <bdi aria-current="page" className="truncate text-text">{item.label}</bdi>

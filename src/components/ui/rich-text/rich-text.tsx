@@ -440,10 +440,11 @@ const RichTextEditor = ({
               aria-label={label}
               // The editor loses focus (and the selection with it) the moment a
               // toolbar button takes it, so the press must not move focus at all.
+              // On a touch screen the 28px button gets a 44px target around it (UX-D6).
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => run(t.action)}
               disabled={!editable}
-              className="grid size-ctl-xs cursor-pointer place-items-center rounded-md enabled:hover:text-text disabled:cursor-not-allowed disabled:text-text-disabled"
+              className="relative grid size-ctl-xs cursor-pointer place-items-center rounded-md enabled:hover:text-text disabled:cursor-not-allowed disabled:text-text-disabled [@media(pointer:coarse)]:before:absolute [@media(pointer:coarse)]:before:-inset-2 [@media(pointer:coarse)]:before:content-['']"
             >
               <Icon name={t.icon} size={16} />
             </button>
