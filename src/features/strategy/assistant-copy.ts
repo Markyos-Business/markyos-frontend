@@ -16,6 +16,7 @@ type AssistantCopy = {
   from: string;
   thinking: string;
   savedTo: (field: string) => string;
+  suggested: (field: string) => string;
   openDrafts: string;
   fields: Record<string, string>;
   privacy: string;
@@ -35,6 +36,7 @@ const en: AssistantCopy = {
   from: "From",
   thinking: "Thinking…",
   savedTo: (field) => `Suggested text for ${field} is waiting in Drafts.`,
+  suggested: (field) => `Suggested ${field}`,
   openDrafts: "Open Drafts",
   fields: {
     purpose: "Purpose",
@@ -61,6 +63,7 @@ const ar: AssistantCopy = {
   from: "من",
   thinking: "يفكّر…",
   savedTo: (field) => `نص مقترح لـ«${field}» ينتظرك في المسودات.`,
+  suggested: (field) => `اقتراح لـ«${field}»`,
   openDrafts: "افتح المسودات",
   fields: {
     purpose: "الغاية",

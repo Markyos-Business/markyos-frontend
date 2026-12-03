@@ -98,6 +98,10 @@ export function AssistantPanel({ ws, section, isAr }: { ws: Workspace; section: 
                     )}
                     {e.proposal && (
                       <div className="flex flex-col gap-space-3" data-assistant-proposal>
+                        {/* Named, so the new text doesn't read as part of the reply (UX-D10). */}
+                        <span className="text-caption font-medium text-text-muted">
+                          {c.suggested(fieldName(isAr, e.proposal.field, e.proposal.language))}
+                        </span>
                         <p dir="auto" className="whitespace-pre-line rounded-card bg-surface-card p-space-5 text-body text-text">
                           {e.proposal.text}
                         </p>
