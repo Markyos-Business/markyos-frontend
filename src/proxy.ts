@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { hostOf, isAppHost, redirectFor, slugForHost } from "@/lib/domains/custom-host";
+import { hostOf, isAppHost, isPublicFile, redirectFor, slugForHost } from "@/lib/domains/custom-host";
 
 /**
  * A brand's guideline site on its own domain (4 Dec 2026). Requests on the
@@ -19,6 +19,8 @@ export async function proxy(request: NextRequest) {
     }
     return NextResponse.next();
   }
+  // The site's own files (fonts, logos) load on its domain like anywhere else.
+  if (isPublicFile(request.nextUrl.pathname)) return NextResponse.next();
   const api = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/+$/, "");
   const slug = api ? await slugForHost(host, api) : null;
   if (!slug) return new NextResponse("Not found", { status: 404, headers: { "Content-Type": "text/plain" } });
@@ -30,6 +32,8 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Not static files, images, the app's API routes or files in public/.
-  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|icon.svg|robots.txt|sitemap.xml|.*\\.(?:png|jpg|jpeg|svg|webp|woff2?|ico)$).*)"],
+  // Every path but Next's own built files: on a custom domain nothing else may
+  // reach the app's pages unchecked (security review M1: a ".png" ending
+  // used to skip the proxy and serve any page there).
+  matcher: ["/((?!_next/static|_next/image).*)"],
 };
