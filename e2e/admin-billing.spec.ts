@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { djangoShell, expect, newStudio, PASSWORD, test, type Studio } from "./fixtures";
+import { djangoShell, expect, newBrand, newStudio, PASSWORD, test, type Studio } from "./fixtures";
 import { checkoutDetail, checkoutRow, compRow, mockAdminBilling } from "./admin-billing-mocks";
 import { day, NOW } from "./billing-mocks";
 
@@ -258,4 +258,40 @@ test("a reason is required to override limits", async ({ page }) => {
   await dialog.getByRole("button", { name: "Save limits" }).click();
   await expect(dialog.getByText("Enter a reason.")).toBeVisible();
   expect(calls).toBe(0);
+});
+
+test("an admin gives an account's brand a free plan and ends it, from the account page", async ({ page }) => {
+  // The real backend, no mocks (4 Dec 2026: admins couldn't find where to give a plan).
+  const admin = await newAdmin();
+  const owner = await newStudio("Nour Haddad");
+  const brand = await newBrand(owner, "Sahara Tea");
+  const id = djangoShell(`from apps.accounts.models import User; print(User.objects.get(email=${JSON.stringify(owner.email)}).pk)`);
+  await signInAdmin(page, admin);
+  await page.goto(`/admin/users/${id}`);
+
+  const card = page.locator("section").filter({ has: page.getByRole("heading", { name: "Plan and brands" }) });
+  await expect(card.getByText("Free", { exact: true })).toBeVisible();
+  await expect(card.locator("[data-plan-help]")).toContainText("Change account type");
+
+  await card.getByRole("button", { name: /Sahara Tea actions/ }).click();
+  await page.getByRole("menuitem", { name: "Give a free plan" }).click();
+  const dialog = page.getByRole("dialog", { name: "Comp a plan for Sahara Tea" });
+  const now = new Date();
+  const until = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  const date = dialog.getByRole("textbox", { name: /Ends on/ });
+  await date.fill(typed(until));
+  await date.press("Tab");
+  await dialog.getByRole("textbox", { name: /Reason/ }).fill("Internal testing");
+  await dialog.getByRole("button", { name: "Comp plan" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(card.getByText("Free from Markyos", { exact: true })).toBeVisible();
+  expect(djangoShell(`from apps.brands.entitlements import is_paid; from apps.brands.models import Workspace; print(is_paid(Workspace.objects.get(pk=${JSON.stringify(brand.id)})))`)).toBe("True");
+
+  await card.getByRole("button", { name: /Sahara Tea actions/ }).click();
+  await page.getByRole("menuitem", { name: "End comp" }).click();
+  const confirm = page.getByRole("dialog", { name: "End the comp for Sahara Tea?" });
+  await confirm.getByRole("textbox", { name: "Reason" }).fill("Testing done");
+  await confirm.getByRole("button", { name: "End comp" }).click();
+  await expect(card.getByText("Free", { exact: true })).toBeVisible();
+  await expect(card.getByText("Free from Markyos", { exact: true })).toHaveCount(0);
 });
