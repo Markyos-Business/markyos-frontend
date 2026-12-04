@@ -16,7 +16,7 @@ const PLAN_LABEL: Record<PlanKind, { en: string; ar: string }> = {
   trial: { en: "Trial", ar: "تجربة" },
   subscription: { en: "Paid", ar: "مدفوعة" },
   pass: { en: "Pass", ar: "اشتراك لمرة واحدة" },
-  comp: { en: "Free from Markyos", ar: "مُهداة من ماركيوس" },
+  comp: { en: "Comped", ar: "مُهداة" },
 };
 const PLAN_TONE: Record<PlanKind, "neutral" | "accent" | "success" | "warning"> = {
   free: "neutral",
@@ -72,14 +72,14 @@ export function UserBrands({ userId }: { userId: string }) {
       footer={
         <p className="text-caption text-text-muted" data-plan-help>
           {t(
-            "Give a brand this account owns a free plan, or end one, from its ⋯. The account type (Freelancer, Studio, Company) is changed with Change account type above.",
-            "امنح علامة يملكها هذا الحساب خطة مجانية، أو أنهِها، من قائمة ⋯ الخاصة بها. ويُغيَّر نوع الحساب (مستقل، استوديو، شركة) من «تغيير نوع الحساب» في الأعلى.",
+            "Comp a plan for a brand this account owns (a free paid plan, with an end date), or end it, from the brand's ⋯. The account type (Freelancer, Studio, Company) is changed with Change account type above.",
+            "أهدِ خطة لعلامة يملكها هذا الحساب (خطة مدفوعة مجانًا حتى تاريخ تختاره)، أو أنهِها، من قائمة ⋯ الخاصة بالعلامة. ويُغيَّر نوع الحساب (مستقل، استوديو، شركة) من «تغيير نوع الحساب» في الأعلى.",
           )}
         </p>
       }
     >
       <DataTable
-        label={c.detail.brands}
+        label={t("Plan and brands", "الخطة والعلامات")}
         itemLabel={c.detail.brands}
         columns={columns}
         rows={brands.data ?? undefined}
@@ -97,7 +97,9 @@ export function UserBrands({ userId }: { userId: string }) {
             const compId = r.plan.compId;
             return [{ label: b.actions.endComp, icon: "times", tone: "danger", onSelect: () => void billing.end({ id: compId, brand: { id: r.id, name: r.name, slug: r.slug } }) }];
           }
-          return [{ label: t("Give a free plan", "امنح خطة مجانية"), icon: "star", onSelect: () => billing.setCompFor({ id: r.id, name: r.name }) }];
+          // A brand with its own paid plan can't be comped (the server refuses), so it isn't offered.
+          if ((r.plan.kind === "subscription" || r.plan.kind === "pass") && !r.plan.viaAccount) return [];
+          return [{ label: b.actions.comp, icon: "star", onSelect: () => billing.setCompFor({ id: r.id, name: r.name }) }];
         }}
       />
       <CompDialog actions={billing} />

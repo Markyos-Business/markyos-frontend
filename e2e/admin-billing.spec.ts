@@ -274,7 +274,7 @@ test("an admin gives an account's brand a free plan and ends it, from the accoun
   await expect(card.locator("[data-plan-help]")).toContainText("Change account type");
 
   await card.getByRole("button", { name: /Sahara Tea actions/ }).click();
-  await page.getByRole("menuitem", { name: "Give a free plan" }).click();
+  await page.getByRole("menuitem", { name: "Comp a plan" }).click();
   const dialog = page.getByRole("dialog", { name: "Comp a plan for Sahara Tea" });
   const now = new Date();
   const until = new Date(now.getFullYear(), now.getMonth() + 1, now.getDate());
@@ -284,7 +284,7 @@ test("an admin gives an account's brand a free plan and ends it, from the accoun
   await dialog.getByRole("textbox", { name: /Reason/ }).fill("Internal testing");
   await dialog.getByRole("button", { name: "Comp plan" }).click();
   await expect(dialog).toBeHidden();
-  await expect(card.getByText("Free from Markyos", { exact: true })).toBeVisible();
+  await expect(card.getByText("Comped", { exact: true })).toBeVisible();
   expect(djangoShell(`from apps.brands.entitlements import is_paid; from apps.brands.models import Workspace; print(is_paid(Workspace.objects.get(pk=${JSON.stringify(brand.id)})))`)).toBe("True");
 
   await card.getByRole("button", { name: /Sahara Tea actions/ }).click();
@@ -293,5 +293,5 @@ test("an admin gives an account's brand a free plan and ends it, from the accoun
   await confirm.getByRole("textbox", { name: "Reason" }).fill("Testing done");
   await confirm.getByRole("button", { name: "End comp" }).click();
   await expect(card.getByText("Free", { exact: true })).toBeVisible();
-  await expect(card.getByText("Free from Markyos", { exact: true })).toHaveCount(0);
+  await expect(card.getByText("Comped", { exact: true })).toHaveCount(0);
 });
