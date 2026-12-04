@@ -57,7 +57,8 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       <OwnerOnly locked={locked}><ClientAccessSection ws={ws} clientLink={clientLink} isAr={isAr} /></OwnerOnly>
       <GuidelineDesignSection ws={ws} isAr={isAr} />
       {SHOW_UNFINISHED_SETTINGS && <OwnerOnly locked={locked}><SubdomainSection ws={ws} isAr={isAr} /></OwnerOnly>}
-      {SHOW_UNFINISHED_SETTINGS && <OwnerOnly locked={locked}><CustomDomainSection ws={ws} isAr={isAr} /></OwnerOnly>}
+      {/* Owners only: the server refuses anyone else (4 Dec 2026). */}
+      {isOwner && <CustomDomainSection ws={ws} isAr={isAr} />}
       <BillingSection ws={ws} isAr={isAr} isOwner={isOwner} />
       <OwnerOnly locked={locked}><WhiteLabelSection ws={ws} typeLabel={typeLabel} isAr={isAr} /></OwnerOnly>
       {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
