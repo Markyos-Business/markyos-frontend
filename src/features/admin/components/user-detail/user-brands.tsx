@@ -1,55 +1,106 @@
 "use client";
 
-import { ContentCard, DataTable, EmptyState, Tag } from "@/components/ui";
-import { useBillingActions } from "../../hooks/billing/use-billing-actions";
-import { useAdminBillingLang } from "../../hooks/shared/use-admin-lang";
-import { CompDialog } from "../billing/comp-dialog";
+import { Badge, ContentCard, DataTable, EmptyState, Tag } from "@/components/ui";
 import type { DataColumn } from "@/components/ui";
-import { useAdminLang } from "../../hooks/shared/use-admin-lang";
+import { useBillingActions } from "../../hooks/billing/use-billing-actions";
+import { useAdminBillingLang, useAdminLang } from "../../hooks/shared/use-admin-lang";
 import { useAdminUserBrands } from "../../hooks/user-detail/use-admin-user-brands";
 import type { AdminUserBrand } from "../../types";
-import { relativeTime } from "../../utils/format";
+import { formatDate, relativeTime } from "../../utils/format";
+import { CompDialog } from "../billing/comp-dialog";
 
-/** The brands this account owns or sits on a team of; an owned brand can be comped from its ⋯. */
+type PlanKind = AdminUserBrand["plan"]["kind"];
+
+const PLAN_LABEL: Record<PlanKind, { en: string; ar: string }> = {
+  free: { en: "Free", ar: "مجانية" },
+  trial: { en: "Trial", ar: "تجربة" },
+  subscription: { en: "Paid", ar: "مدفوعة" },
+  pass: { en: "Pass", ar: "اشتراك لمرة واحدة" },
+  comp: { en: "Comped", ar: "مُهداة" },
+};
+const PLAN_TONE: Record<PlanKind, "neutral" | "accent" | "success" | "warning"> = {
+  free: "neutral",
+  trial: "warning",
+  subscription: "success",
+  pass: "success",
+  comp: "accent",
+};
+
+/**
+ * The account's brands and the plan each is on (4 Dec 2026: admins couldn't
+ * find where to give a plan). An owned brand gets a free plan, or has it
+ * ended, from its ⋯; the server decides everything about the plan.
+ */
 export function UserBrands({ userId }: { userId: string }) {
-  const { c, lang } = useAdminLang();
+  const { c, lang, isAr } = useAdminLang();
   const brands = useAdminUserBrands(userId);
   const { b } = useAdminBillingLang();
-  // Comping is for the brands this account owns; the plan is the brand's.
-  const billing = useBillingActions(() => undefined);
+  const t = (en: string, ar: string) => (isAr ? ar : en);
+  const billing = useBillingActions(() => brands.reload());
   const columns: DataColumn<AdminUserBrand>[] = [
-    { key: "name", header: c.detail.brand, cell: (b) => <span dir="auto" className="font-medium text-text">{b.name}</span>, sortValue: (b) => b.name },
-    { key: "stage", header: c.detail.stage, cell: (b) => c.stages[b.stage || "none"] ?? b.stage, sortValue: (b) => b.stage },
+    { key: "name", header: c.detail.brand, cell: (r) => <span dir="auto" className="font-medium text-text">{r.name}</span>, sortValue: (r) => r.name },
+    {
+      key: "plan",
+      header: t("Plan", "الخطة"),
+      cell: (r) => (
+        <span className="flex flex-wrap items-center gap-space-3">
+          <Badge tone={PLAN_TONE[r.plan.kind]}>{PLAN_LABEL[r.plan.kind][isAr ? "ar" : "en"]}</Badge>
+          {r.plan.until && <span className="text-caption text-text-muted">{t("until", "حتى")} {formatDate(r.plan.until, lang)}</span>}
+          {r.plan.viaAccount && <span className="text-caption text-text-muted">{t("account plan", "خطة الحساب")}</span>}
+        </span>
+      ),
+      sortValue: (r) => r.plan.kind,
+    },
+    { key: "stage", header: c.detail.stage, cell: (r) => c.stages[r.stage || "none"] ?? r.stage, sortValue: (r) => r.stage },
     {
       key: "role",
       header: c.table.role,
-      cell: (b) => <Tag tone={b.role === "owner" ? "primary" : "neutral"}>{c.detail.brandRoles[b.role] ?? b.role}</Tag>,
-      sortValue: (b) => b.role,
+      cell: (r) => <Tag tone={r.role === "owner" ? "primary" : "neutral"}>{c.detail.brandRoles[r.role] ?? r.role}</Tag>,
+      sortValue: (r) => r.role,
     },
     {
       key: "updated",
       header: c.detail.updated,
-      cell: (b) => <span className="text-text-muted">{relativeTime(b.updatedAt, lang)}</span>,
-      sortValue: (b) => b.updatedAt,
+      cell: (r) => <span className="text-text-muted">{relativeTime(r.updatedAt, lang)}</span>,
+      sortValue: (r) => r.updatedAt,
     },
   ];
   return (
-    <ContentCard title={c.detail.brands} flush>
+    <ContentCard
+      title={t("Plan and brands", "الخطة والعلامات")}
+      flush
+      footer={
+        <p className="text-caption text-text-muted" data-plan-help>
+          {t(
+            "Comp a plan for a brand this account owns (a free paid plan, with an end date), or end it, from the brand's ⋯. The account type (Freelancer, Studio, Company) is changed with Change account type above.",
+            "أهدِ خطة لعلامة يملكها هذا الحساب (خطة مدفوعة مجانًا حتى تاريخ تختاره)، أو أنهِها، من قائمة ⋯ الخاصة بالعلامة. ويُغيَّر نوع الحساب (مستقل، استوديو، شركة) من «تغيير نوع الحساب» في الأعلى.",
+          )}
+        </p>
+      }
+    >
       <DataTable
-        label={c.detail.brands}
+        label={t("Plan and brands", "الخطة والعلامات")}
         itemLabel={c.detail.brands}
         columns={columns}
         rows={brands.data ?? undefined}
-        getRowId={(b) => b.id}
-        getRowLabel={(b) => b.name}
+        getRowId={(r) => r.id}
+        getRowLabel={(r) => r.name}
         loading={brands.loading}
         error={brands.error}
         onRetry={brands.reload}
         empty={<EmptyState icon="swatchbook" title={c.detail.noBrandsTitle} description={c.detail.noBrandsBody} />}
         stickyHeader={false}
-        rowActions={(row) =>
-          row.role === "owner" ? [{ label: b.actions.comp, icon: "star", onSelect: () => billing.setCompFor({ id: row.id, name: row.name }) }] : []
-        }
+        rowActions={(r) => {
+          // A plan is the owner's brand's: only owned brands are given or lose one here.
+          if (r.role !== "owner") return [];
+          if (r.plan.compId) {
+            const compId = r.plan.compId;
+            return [{ label: b.actions.endComp, icon: "times", tone: "danger", onSelect: () => void billing.end({ id: compId, brand: { id: r.id, name: r.name, slug: r.slug } }) }];
+          }
+          // A brand with its own paid plan can't be comped (the server refuses), so it isn't offered.
+          if ((r.plan.kind === "subscription" || r.plan.kind === "pass") && !r.plan.viaAccount) return [];
+          return [{ label: b.actions.comp, icon: "star", onSelect: () => billing.setCompFor({ id: r.id, name: r.name }) }];
+        }}
       />
       <CompDialog actions={billing} />
     </ContentCard>

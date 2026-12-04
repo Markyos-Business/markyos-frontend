@@ -9,7 +9,7 @@ import { UserBrands } from "./user-brands";
 
 type OverviewTabProps = { user: AdminUser; sessionCount: number | null; onChanged: () => void };
 
-/** The account at a glance: counts, its details, its limits, and its brands. */
+/** The account at a glance: counts, its brands and their plans, its details and its limits. */
 export function OverviewTab({ user, sessionCount, onChanged }: OverviewTabProps) {
   const { c, lang } = useAdminLang();
   const d = c.detail;
@@ -20,6 +20,9 @@ export function OverviewTab({ user, sessionCount, onChanged }: OverviewTabProps)
         <StatCard label={d.brandsMember} value={user.brandsMember} footnote={d.memberFootnote} />
         <StatCard label={d.sessions} value={sessionCount ?? "—"} footnote={d.sessionsFootnote} loading={sessionCount === null} />
       </StatGrid>
+
+      {/* First: what the account can use (4 Dec 2026, admins couldn't find it). */}
+      <UserBrands userId={user.id} />
 
       <ContentCard title={d.details}>
         <KeyValueList
@@ -39,8 +42,6 @@ export function OverviewTab({ user, sessionCount, onChanged }: OverviewTabProps)
       </ContentCard>
 
       <LimitsSection user={user} onChanged={onChanged} />
-
-      <UserBrands userId={user.id} />
     </div>
   );
 }

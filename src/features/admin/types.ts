@@ -99,6 +99,8 @@ export interface AdminUserBrand {
   stage: string;
   role: "owner" | "editor" | "viewer" | "client";
   updatedAt: string;
+  /** The brand's plan now, as billing decides it. `compId` is set on a comp an admin can end. */
+  plan: { kind: "free" | "trial" | "subscription" | "pass" | "comp"; until: string | null; compId: string | null; viaAccount: boolean };
 }
 
 /** `POST /admin/users/`: someone new, waiting for the emailed link. */
