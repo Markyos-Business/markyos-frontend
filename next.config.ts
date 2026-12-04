@@ -11,10 +11,10 @@ const nextConfig: NextConfig = {
       {source: "/connect/:path*", headers:[{key:"Content-Security-Policy",value:"frame-ancestors 'none'"},{key:"X-Frame-Options",value:"DENY"},{key:"Referrer-Policy",value:"no-referrer"},{key:"X-Robots-Tag",value:"noindex, nofollow"}]},
     ];
   },
-  // The front door is always login; it sends anyone already signed in on to their home.
+  // The front door ("/" → /login) is in src/proxy.ts: it must not apply on a
+  // brand's custom domain, and config redirects run before the proxy.
   async redirects() {
     return [
-      { source: "/", destination: "/login", permanent: false },
       // The website's sign-up buttons all point at /start (with ?type=, ?plan=
       // and ?lang=); the query string carries through to the sign-up form.
       { source: "/start", destination: "/signup", permanent: false },
