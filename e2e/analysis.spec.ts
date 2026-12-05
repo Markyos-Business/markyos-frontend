@@ -95,3 +95,23 @@ test("two versions can be compared, section by section", async ({ page }) => {
   // The stand-in reads the same sources the same way both times.
   await expect(sheet.getByText("No changes", { exact: true })).toBeVisible();
 });
+
+test("an Arabic report reads in Arabic, right to left, whatever the interface language", async ({ page }) => {
+  const studio = await newStudio();
+  const brand = await newBrand(studio);
+  const form = await sentForm(studio, brand);
+  await submitAsClient(form);
+  const started = await call("/briefs/", { method: "POST", token: studio.token, body: { brandId: brand.id, language: "ar", confirmCost: false } });
+  await expect.poll(async () => (await call(`/briefs/${started.id}/`, { token: studio.token })).status, { timeout: 30_000 }).toBe("ready");
+
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/analysis`);
+  // The page around it stays in English (the interface language).
+  await expect(page.getByRole("combobox", { name: "Version" })).toBeVisible();
+  // The report itself has one language and direction (screenshot, 5 Dec 2026).
+  const routes = page.locator('[lang="ar"][dir="rtl"] #section-routes');
+  await expect(routes).toBeVisible();
+  await expect(routes.getByText("المخاطر", { exact: true }).first()).toBeVisible();
+  await expect(routes.getByText("Risks", { exact: true })).toHaveCount(0);
+  await expect(routes.getByText(/^Fit \d/)).toHaveCount(0);
+});

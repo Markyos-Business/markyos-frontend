@@ -131,16 +131,22 @@ export function AnalysisView({ brandId, brandSlug, isAr, workspace }: AnalysisVi
       ) : running ? (
         <RunningView analysis={analysis} isAr={isAr} />
       ) : (
-        <StudioReport
-          workspace={workspace}
-          analysis={analysis}
-          slug={brandSlug}
-          canEdit={data.canEdit}
-          isAr={isAr}
-          onSection={replaceSection}
-          header={header}
-          onRerun={() => void run(analysis.language)}
-        />
+        // The report reads in its own language and direction, like its shared
+        // and printed copy (report-document.tsx); the page around it keeps the
+        // interface language. One language per report (screenshot, 5 Dec 2026:
+        // English labels on an Arabic report).
+        <div dir={analysis.language === "ar" ? "rtl" : "ltr"} lang={analysis.language}>
+          <StudioReport
+            workspace={workspace}
+            analysis={analysis}
+            slug={brandSlug}
+            canEdit={data.canEdit}
+            isAr={analysis.language === "ar"}
+            onSection={replaceSection}
+            header={header && <div dir={isAr ? "rtl" : "ltr"} lang={isAr ? "ar" : "en"}>{header}</div>}
+            onRerun={() => void run(analysis.language)}
+          />
+        </div>
       )}
     </div>
   );

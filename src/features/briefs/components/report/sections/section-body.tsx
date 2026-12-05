@@ -34,10 +34,12 @@ const Card = ({ children, className = "" }: { children: ReactNode; className?: s
   <div className={`flex flex-col gap-space-4 rounded-card bg-surface-sunken p-space-6 shadow-edge-soft ${className}`}>{children}</div>
 );
 
+// The title keeps the room it needs: the badge and actions wrap under it
+// when the card is narrow, instead of squeezing it to a few words a line.
 const Head = ({ title, right }: { title: ReactNode; right?: ReactNode }) => (
-  <div className="flex items-start justify-between gap-space-4">
-    <h3 className="bidi-plain text-body font-medium text-text">{title}</h3>
-    {right && <div className="flex shrink-0 items-center gap-space-3">{right}</div>}
+  <div className="flex flex-wrap items-start justify-between gap-space-3">
+    <h3 className="bidi-plain min-w-[12rem] flex-1 text-body font-medium text-text">{title}</h3>
+    {right && <div className="flex flex-wrap items-center gap-space-3">{right}</div>}
   </div>
 );
 
