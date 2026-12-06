@@ -47,7 +47,7 @@ const en: ToneCopy = {
   tab: "Tone check",
   title: "Tone check",
   description:
-    "Paste a caption, an email or a page. The Brand Brain reads it against this brand's voice, trait by trait, says how close it is and marks what to change.",
+    "Paste a caption, an email or a page. Nabeeh reads it against this brand's voice, trait by trait, says how close it is and marks what to change.",
   noVoice: "Add voice traits under Strategy → Personality & tone first: the check compares the writing with them.",
   checkingAgainst: "Checking against:",
   text: "Writing to check",
@@ -84,7 +84,7 @@ const en: ToneCopy = {
 const ar: ToneCopy = {
   tab: "فحص النبرة",
   title: "فحص النبرة",
-  description: "الصق منشورًا أو رسالة أو صفحة، ويقرؤها عقل العلامة مقابل صوت هذه العلامة سمةً سمة، ويبيّن مدى قربها منه، ويحدّد ما ينبغي تغييره.",
+  description: "الصق منشورًا أو رسالة أو صفحة، ويقرؤها نبيه مقابل صوت هذه العلامة سمةً سمة، ويبيّن مدى قربها منه، ويحدّد ما ينبغي تغييره.",
   noVoice: "أضف سمات الصوت أولًا من الاستراتيجية ← الشخصية والنبرة، فالفحص يقارن النص بها.",
   checkingAgainst: "يفحص مقابل:",
   text: "النص المراد فحصه",
