@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 type AvatarTone = "muted" | "accent";
+/** Nabeeh's mark: ن, the first letter of نبيه. The same in both languages. */
+const NABEEH_MARK = "ن";
 type AvatarPresence = "online" | "busy" | "away" | "offline";
 
 const tones: Record<AvatarTone, string> = {
@@ -18,7 +20,16 @@ const presences: Record<AvatarPresence, string> = {
 };
 
 type AvatarProps = {
-  initials: string;
+  /** A person's initials. Not needed for `nabeeh`. */
+  initials?: string;
+  /**
+   * `nabeeh`: the face of Nabeeh (نبيه), the AI inside Markyos — its first
+   * letter, ن, on the accent, the same in both languages (decided 7 Dec 2026).
+   * Everywhere the AI speaks; never for a person.
+   */
+  variant?: "person" | "nabeeh";
+  /** The accessible name when the avatar stands alone ("Nabeeh" / «نبيه»); left out, it's decorative. */
+  label?: string;
   /** A photo; the initials show while it loads or if it fails. */
   src?: string | null;
   /** Diameter in pixels; the initials scale with it. Default 30. */
@@ -51,8 +62,24 @@ const AvatarImage = ({ src }: { src: string }) => {
   );
 };
 
-/** A person: their photo, or their initials on a tinted circle, with optional presence. */
-const Avatar = ({ initials, src, size = 30, tone = "muted", presence, presenceLabel, className = "" }: AvatarProps) => (
+/** A person: their photo, or their initials on a tinted circle, with optional presence. Or Nabeeh's face. */
+const Avatar = ({ initials = "", src, size = 30, tone = "muted", presence, presenceLabel, variant = "person", label, className = "" }: AvatarProps) => {
+  if (variant === "nabeeh") {
+    return (
+      <span
+        role={label ? "img" : undefined}
+        aria-label={label}
+        aria-hidden={label ? undefined : true}
+        data-nabeeh
+        className={`inline-grid shrink-0 place-items-center rounded-full font-arabic font-medium leading-none ${tones.accent} ${className}`}
+        style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.52)) }}
+      >
+        {/* The letter sits a touch low in Arabic fonts; nudged up to the optical centre. */}
+        <span lang="ar" className="-translate-y-[0.06em]">{NABEEH_MARK}</span>
+      </span>
+    );
+  }
+  return (
   <span className={`relative inline-grid shrink-0 ${className}`} style={{ width: size, height: size }}>
     <span
       className={`grid place-items-center overflow-hidden rounded-full font-medium ${tones[tone]}`}
@@ -73,7 +100,8 @@ const Avatar = ({ initials, src, size = 30, tone = "muted", presence, presenceLa
       />
     )}
   </span>
-);
+  );
+};
 
 export { Avatar };
 export type { AvatarPresence, AvatarProps, AvatarTone };

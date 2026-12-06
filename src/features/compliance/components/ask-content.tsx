@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ActionsDropdown, AlertBanner, Badge, Button, EmptyHint, formatDayMonth, PageHeader, SurfaceCard, TextareaField, useToast } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, formatDayMonth, PageHeader, SurfaceCard, TextareaField, useToast } from "@/components/ui";
 import { useAppActions, useSession } from "@/contexts/AppContext";
 import { useRequest } from "@/hooks/useRequest";
 import { api } from "@/lib/api/client";
@@ -102,7 +102,10 @@ export function AskContent({ ws }: { ws: Workspace }) {
 
       {answer?.found && (
         <SurfaceCard className="flex flex-col gap-space-6" data-ask-answer>
-          <h3 className="text-h5 font-medium text-text">{c.answer}</h3>
+          <h3 className="flex items-center gap-space-3 text-h5 font-medium text-text">
+            <Avatar variant="nabeeh" size={24} />
+            {c.answer}
+          </h3>
           <ul className="flex flex-col gap-space-5">
             {answer.points.map((point, i) => (
               <li key={i} className="flex flex-col gap-space-3">

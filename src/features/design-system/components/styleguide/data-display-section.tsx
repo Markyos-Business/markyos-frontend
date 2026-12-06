@@ -88,6 +88,10 @@ const DataDisplaySection = ({ c }: { c: StyleGuideCopy }) => (
         {PRESENCE.map(({ presence }) => (
           <Avatar key={presence} initials="OA" size={40} presence={presence} presenceLabel={c.statuses[presence]} />
         ))}
+        {/* Nabeeh (نبيه), the AI: wherever it speaks. */}
+        {[20, 24, 40, 56].map((size) => (
+          <Avatar key={`nabeeh-${size}`} variant="nabeeh" size={size} label={c.nabeeh} />
+        ))}
       </Demo>
 
       <Demo name="AvatarGroup" className="flex flex-col gap-space-5">

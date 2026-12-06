@@ -20,6 +20,7 @@ const en = {
   tags: { primary: "Admin", success: "Active", warning: "Trial", danger: "Overdue", neutral: "Member", indigo: "Company" },
   statuses: { online: "Online", away: "Away", busy: "Busy", offline: "Offline" },
   unread: "3 unread",
+  nabeeh: "Nabeeh",
   recentActivity: "Recent activity",
   details: [
     { label: "Email", value: "nour.haddad@studio.sa" },
@@ -99,6 +100,7 @@ const ar: StyleGuideCopy = {
   tags: { primary: "مسؤول", success: "نشط", warning: "تجربة", danger: "متأخر", neutral: "عضو", indigo: "شركة" },
   statuses: { online: "متصل", away: "بعيد", busy: "مشغول", offline: "غير متصل" },
   unread: "3 غير مقروءة",
+  nabeeh: "نبيه",
   recentActivity: "النشاط الأخير",
   details: [
     { label: "البريد الإلكتروني", value: "nour.haddad@studio.sa" },
