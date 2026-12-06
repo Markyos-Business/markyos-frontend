@@ -24,7 +24,7 @@ type AssistantCopy = {
 
 const en: AssistantCopy = {
   title: "Strategy assistant",
-  hint: "Think this section through with Brand Brain. It reads your strategy and identity, asks before it tells, and the decision stays yours. Ask it to write a field and the text goes to Drafts.",
+  hint: "Think this section through with Nabeeh. It reads your strategy and identity, asks before it tells, and the decision stays yours. Ask it to write a field and the text goes to Drafts.",
   start: "Talk it through",
   message: "Your message",
   placeholder: "Is our purpose specific enough?",
@@ -32,7 +32,7 @@ const en: AssistantCopy = {
   startOver: "Start over",
   left: (left, limit) => `${left} of ${limit} messages left this month`,
   you: "You",
-  assistant: "Brand Brain",
+  assistant: "Nabeeh",
   from: "From",
   thinking: "Thinking…",
   savedTo: (field) => `Suggested text for ${field} is waiting in Drafts.`,
@@ -51,7 +51,7 @@ const en: AssistantCopy = {
 
 const ar: AssistantCopy = {
   title: "المساعد الاستراتيجي",
-  hint: "فكّر في هذا القسم مع عقل العلامة. يقرأ استراتيجيتك وهويتك، ويسأل قبل أن يقول، والقرار لك. اطلب منه أن يكتب حقلاً، فيذهب النص إلى المسودات.",
+  hint: "فكّر في هذا القسم مع نبيه. يقرأ استراتيجيتك وهويتك، ويسأل قبل أن يقول، والقرار لك. اطلب منه أن يكتب حقلاً، فيذهب النص إلى المسودات.",
   start: "ناقش القسم",
   message: "رسالتك",
   placeholder: "هل غايتنا محددة بما يكفي؟",
@@ -59,7 +59,7 @@ const ar: AssistantCopy = {
   startOver: "ابدأ من جديد",
   left: (left, limit) => `بقي ${left} من ${limit} رسالة هذا الشهر`,
   you: "أنت",
-  assistant: "عقل العلامة",
+  assistant: "نبيه",
   from: "من",
   thinking: "يفكّر…",
   savedTo: (field) => `نص مقترح لـ«${field}» ينتظرك في المسودات.`,
