@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { AlertBanner, Badge, Button, CopyButton, EmptyHint, PageHeader, SegmentedControl, SelectField, SurfaceCard, TextareaField } from "@/components/ui";
+import { AlertBanner, Avatar, Badge, Button, CopyButton, EmptyHint, PageHeader, SegmentedControl, SelectField, SurfaceCard, TextareaField } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
 import { api } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
@@ -166,7 +166,10 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
       {answer?.text && (
         <SurfaceCard className="flex flex-col gap-space-8" data-writing-result={answer.mode}>
           <div className="flex flex-wrap items-center justify-between gap-ctl-row">
-            <h3 className="text-h5 font-medium text-text">{answer.mode === "translate" ? c.translation : c.rewrite}</h3>
+            <h3 className="flex items-center gap-space-3 text-h5 font-medium text-text">
+              <Avatar variant="nabeeh" size={24} />
+              {answer.mode === "translate" ? c.translation : c.rewrite}
+            </h3>
             <CopyButton variant="secondary" size="sm" text={answer.text.text} label={c.copy} />
           </div>
           {answer.text.avoidedWords.length > 0 && <AlertBanner tone="warning" message={c.stillAvoided(answer.text.avoidedWords.join(isAr ? "، " : ", "))} />}
@@ -190,6 +193,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
       {answer?.tone && (
         <SurfaceCard className="flex flex-col gap-space-8" data-tone-result>
           <div className="flex flex-wrap items-center gap-space-5">
+            <Avatar variant="nabeeh" size={24} />
             <span className="text-body text-text-muted">{c.score}</span>
             <Badge tone={LABEL_TONE[answer.tone.label]}>{c.labels[answer.tone.label]}</Badge>
           </div>

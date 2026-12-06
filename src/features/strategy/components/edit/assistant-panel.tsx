@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AlertBanner, Badge, Button, Icon, Section, TextareaField } from "@/components/ui";
+import { AlertBanner, Avatar, Badge, Button, Icon, Section, TextareaField } from "@/components/ui";
 import { useSession } from "@/contexts/AppContext";
 import { API_ENABLED } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
@@ -84,7 +84,14 @@ export function AssistantPanel({ ws, section, isAr }: { ws: Workspace; section: 
                       e.role === "user" ? "self-end bg-accent-soft" : "self-start bg-surface-sunken"
                     }`}
                   >
-                    <span className="text-caption text-text-muted">{e.role === "user" ? c.you : c.assistant}</span>
+                    {e.role === "user" ? (
+                      <span className="text-caption text-text-muted">{c.you}</span>
+                    ) : (
+                      <span className="flex items-center gap-space-2 text-caption text-text-muted">
+                        <Avatar variant="nabeeh" size={20} />
+                        {c.assistant}
+                      </span>
+                    )}
                     <p dir="auto" className="whitespace-pre-line text-body text-text">{e.text}</p>
                     {e.sources && e.sources.length > 0 && (
                       <div className="flex flex-wrap items-center gap-space-3">
