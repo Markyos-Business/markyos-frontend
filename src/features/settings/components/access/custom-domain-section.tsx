@@ -13,14 +13,16 @@ import { checkDomain, connectDomain, getDomain, removeDomain, type DnsRecord } f
  * Custom domain (4 Dec 2026): the brand's published guideline site at the
  * owner's own domain. The owner names it, Markyos registers it with its host
  * (Vercel) and lists the DNS records to add; checking (here, or hourly on
- * the server) marks it verified once DNS points at Markyos. Paid plans only,
- * one domain per brand. Every decision is the server's.
+ * the server) moves it through waiting for DNS → issuing certificate → live,
+ * or failed after a week without DNS. Studio brands before handoff and
+ * Company brands only, one domain per brand. Every decision is the server's.
  */
 const COPY = {
   en: {
     title: "Custom domain",
-    paidOnly: "Paid plans",
-    upgrade: "Custom domains come with a paid plan. Your guideline site stays on its Markyos link until then.",
+    paidOnly: "Studio and Company",
+    upgrade: "Custom domains come with the Studio and Company plans. Your guideline site stays on its Markyos link until then.",
+    handedOff: "Custom domains end at handoff. The client can connect one on the Company plan. The guideline site stays on its Markyos link.",
     seePlans: "See plans",
     notReady: "Custom domains are being set up. Your guideline site stays on its Markyos link until then.",
     intro: "Serve the published guideline site on a domain you own, like guide.yourbrand.com.",
@@ -28,7 +30,13 @@ const COPY = {
     hint: "A subdomain you control works best. You add a DNS record for it next.",
     connect: "Connect domain",
     waiting: "Waiting for DNS",
-    connected: "Connected",
+    issuing: "Issuing certificate",
+    connected: "Live",
+    failed: "Failed",
+    issuingBody: "DNS is set up. The site's security certificate is being issued, which usually takes a few minutes.",
+    failedBody: "Remove the domain and connect it again once its DNS is ready.",
+    rootWarning: "This is a root domain. A subdomain like brand.yourcompany.com is easier to set up and keeps your main website untouched.",
+    cloudflare: "Using Cloudflare? Set these records to “DNS only” (grey cloud), not proxied, or the certificate can't be issued.",
     addRecords: "Add these records where your domain's DNS is managed (often where you bought it). It can take a few minutes to a few hours to take effect.",
     type: "Type",
     name: "Name",
@@ -40,6 +48,7 @@ const COPY = {
     checkNow: "Check now",
     checked: (when: string) => `Last checked ${when}.`,
     stillWaiting: "Not verified yet. Check again after the DNS change takes effect.",
+    stillIssuing: "DNS is set up. The certificate is still being issued.",
     verifiedNow: "Domain connected.",
     live: "The guideline site is served here while it's published.",
     open: "Open site",
@@ -50,8 +59,9 @@ const COPY = {
   },
   ar: {
     title: "نطاق خاص",
-    paidOnly: "الخطط المدفوعة",
-    upgrade: "النطاق الخاص متاح مع الخطط المدفوعة. يبقى موقع الدليل على رابطه في ماركيوس حتى ذلك الحين.",
+    paidOnly: "Studio وCompany",
+    upgrade: "النطاق الخاص متاح مع خطتي Studio وCompany. يبقى موقع الدليل على رابطه في ماركيوس حتى ذلك الحين.",
+    handedOff: "ينتهي النطاق الخاص عند التسليم. يستطيع العميل ربط نطاق مع خطة Company. يبقى موقع الدليل على رابطه في ماركيوس.",
     seePlans: "عرض الخطط",
     notReady: "يجري إعداد النطاقات الخاصة. يبقى موقع الدليل على رابطه في ماركيوس حتى ذلك الحين.",
     intro: "اعرض موقع الدليل المنشور على نطاق تملكه، مثل guide.yourbrand.com.",
@@ -59,7 +69,13 @@ const COPY = {
     hint: "يُفضَّل نطاق فرعي تتحكم فيه. ستضيف له سجل DNS في الخطوة التالية.",
     connect: "ربط النطاق",
     waiting: "بانتظار إعداد DNS",
-    connected: "مربوط",
+    issuing: "جارٍ إصدار الشهادة",
+    connected: "يعمل",
+    failed: "تعذّر",
+    issuingBody: "اكتمل إعداد DNS. يجري إصدار شهادة الأمان للموقع، ويستغرق ذلك عادةً بضع دقائق.",
+    failedBody: "أزِل النطاق واربطه من جديد بعد تجهيز إعدادات DNS.",
+    rootWarning: "هذا نطاق رئيسي. النطاق الفرعي مثل brand.yourcompany.com أسهل في الإعداد ولا يمسّ موقعك الرئيسي.",
+    cloudflare: "تستخدم Cloudflare؟ اضبط هذه السجلات على «DNS only» (السحابة الرمادية) لا على الوكيل، وإلا تعذّر إصدار الشهادة.",
     addRecords: "أضف هذه السجلات حيث تُدار إعدادات DNS لنطاقك (غالبًا لدى الجهة التي اشتريته منها). قد يستغرق تطبيقها من دقائق إلى بضع ساعات.",
     type: "النوع",
     name: "الاسم",
@@ -71,6 +87,7 @@ const COPY = {
     checkNow: "تحقّق الآن",
     checked: (when: string) => `آخر تحقّق ${when}.`,
     stillWaiting: "لم يُتحقَّق منه بعد. تحقّق مجددًا بعد أن يسري تغيير DNS.",
+    stillIssuing: "اكتمل إعداد DNS، وما زالت الشهادة قيد الإصدار.",
     verifiedNow: "تم ربط النطاق.",
     live: "يُعرض موقع الدليل هنا ما دام منشورًا.",
     open: "فتح الموقع",
@@ -125,7 +142,7 @@ export function CustomDomainSection({ ws, isAr }: { ws: Workspace; isAr: boolean
   const [now] = useState(() => Date.now());
 
   if (!API_ENABLED || !state.data) return null;
-  const { domain, available, configured } = state.data;
+  const { domain, available, reason, configured } = state.data;
 
   async function run(work: () => Promise<unknown>, done?: string) {
     setBusy(true);
@@ -147,7 +164,11 @@ export function CustomDomainSection({ ws, isAr }: { ws: Workspace; isAr: boolean
     try {
       const next = await checkDomain(ws.id);
       state.reload();
-      showToast(next.domain?.status === "verified" ? c.verifiedNow : c.stillWaiting, next.domain?.status === "verified" ? "success" : "default");
+      const status = next.domain?.status;
+      showToast(
+        status === "verified" ? c.verifiedNow : status === "issuing" ? c.stillIssuing : c.stillWaiting,
+        status === "verified" ? "success" : "default",
+      );
     } catch (err) {
       setError(errorText(err, lang));
     } finally {
@@ -160,8 +181,17 @@ export function CustomDomainSection({ ws, isAr }: { ws: Workspace; isAr: boolean
     if (ok) await run(() => removeDomain(ws.id), c.removed);
   }
 
+  const STATUS = {
+    pending: { tone: "warning", label: c.waiting },
+    issuing: { tone: "info", label: c.issuing },
+    verified: { tone: "success", label: c.connected },
+    failed: { tone: "danger", label: c.failed },
+  } as const;
+  // A root domain gets an A record; a subdomain a CNAME.
+  const isRoot = !!domain?.records.some((r) => r.type === "A");
+
   const badge = domain ? (
-    <Badge tone={domain.status === "verified" ? "success" : "warning"}>{domain.status === "verified" ? c.connected : c.waiting}</Badge>
+    <Badge tone={STATUS[domain.status].tone}>{STATUS[domain.status].label}</Badge>
   ) : !available ? (
     <Badge tone="neutral">{c.paidOnly}</Badge>
   ) : undefined;
@@ -171,7 +201,9 @@ export function CustomDomainSection({ ws, isAr }: { ws: Workspace; isAr: boolean
       <div className="flex flex-col gap-field-stack" data-custom-domain>
         {error && <AlertBanner tone="danger" message={error} />}
 
-        {!domain && !available && (
+        {!domain && !available && reason === "handed_off" && <p className="text-body text-text-muted">{c.handedOff}</p>}
+
+        {!domain && !available && reason !== "handed_off" && (
           <div className="flex flex-col gap-space-5">
             <p className="text-body text-text-muted">{c.upgrade}</p>
             <div>
@@ -204,16 +236,19 @@ export function CustomDomainSection({ ws, isAr }: { ws: Workspace; isAr: boolean
         {domain && (
           <>
             <span dir="ltr" className="font-mono text-body text-text" data-domain-name>{domain.domain}</span>
-            {domain.status === "verified" ? (
-              <p className="text-body text-text-muted">{c.live}</p>
-            ) : (
+            {domain.status === "verified" && <p className="text-body text-text-muted">{c.live}</p>}
+            {domain.status === "issuing" && <p className="text-body text-text-muted">{c.issuingBody}</p>}
+            {domain.status === "failed" && <AlertBanner tone="danger" title={domain.error || undefined} message={c.failedBody} />}
+            {domain.status === "pending" && (
               <>
+                {isRoot && <AlertBanner tone="warning" message={c.rootWarning} />}
                 <p className="text-body text-text-muted">{c.addRecords}</p>
                 <div className="flex flex-col gap-space-3">
                   {domain.records.map((r) => (
                     <Record key={`${r.type}-${r.name}-${r.value}`} record={r} c={c} />
                   ))}
                 </div>
+                <p className="text-caption text-text-muted">{c.cloudflare}</p>
                 {domain.checkedAt && (
                   <p className="text-caption text-text-muted">
                     {c.checked(formatRelative(new Date(domain.checkedAt).getTime(), Math.max(now, new Date(domain.checkedAt).getTime()), lang))}
@@ -226,9 +261,9 @@ export function CustomDomainSection({ ws, isAr }: { ws: Workspace; isAr: boolean
                 <Button variant="secondary" size="sm" asChild>
                   <a href={`https://${domain.domain}`} target="_blank" rel="noopener noreferrer">{c.open}</a>
                 </Button>
-              ) : (
+              ) : domain.status !== "failed" ? (
                 <Button variant="secondary" size="sm" loading={busy} onClick={() => void check()}>{c.checkNow}</Button>
-              )}
+              ) : null}
               <Button variant="danger" size="sm" disabled={busy} onClick={() => void remove(domain.domain)}>{c.remove}</Button>
             </div>
           </>

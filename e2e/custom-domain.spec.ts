@@ -8,13 +8,13 @@ import { expect, newBrand, newStudio, signIn, test } from "./fixtures";
  * tests with Vercel stood in for (apps/brands/test_domains.py).
  */
 
-test("a free brand's owner is told custom domains come with a paid plan", async ({ page }) => {
+test("a free brand's owner is told custom domains come with Studio and Company", async ({ page }) => {
   const studio = await newStudio("Nour Haddad");
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings`);
   const section = page.locator("[data-custom-domain]");
-  await expect(section).toContainText("Custom domains come with a paid plan.");
+  await expect(section).toContainText("Custom domains come with the Studio and Company plans.");
   await expect(section.getByRole("link", { name: "See plans" })).toHaveAttribute("href", `/w/${brand.slug}/settings?tab=billing`);
   await expect(section.getByRole("textbox", { name: "Domain" })).toHaveCount(0);
 });
