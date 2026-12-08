@@ -70,7 +70,14 @@ export type DomainStatus = "none" | "pending" | "verified";
 
 export interface ClientAccess {
   passwordEnabled: boolean;
+  /**
+   * Only what was typed or generated in this session. The server stores a
+   * hash and always sends this back empty (audit SEC-3); an empty value on
+   * save keeps the current password.
+   */
   password: string;
+  /** From the server: a password is set, even though it can't be shown. */
+  passwordSet?: boolean;
   customDomain: string;
   domainStatus: DomainStatus;
   /**
