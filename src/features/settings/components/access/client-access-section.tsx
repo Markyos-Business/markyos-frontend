@@ -12,7 +12,9 @@ export function ClientAccessSection({ ws, clientLink, isAr }: { ws: Workspace; c
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const copy = useAccountCopy(isAr);
   const { toggleClientPassword, setClientPassword } = useAppActions();
-  const { password, passwordEnabled } = ws.clientAccess;
+  const { password, passwordEnabled, passwordSet } = ws.clientAccess;
+  // Stored only as a hash: once saved it can't be shown again, only replaced.
+  const hidden = !password && !!passwordSet;
   return (
     <Section title={copy.accessTitle} icon="lock">
       <Row
@@ -22,9 +24,21 @@ export function ClientAccessSection({ ws, clientLink, isAr }: { ws: Workspace; c
       />
       {passwordEnabled && (
         <div className="mk-field-row">
-          <InputField label={t("Password", "كلمة المرور")} value={password} onChange={(e) => setClientPassword(ws.id, e.target.value)} placeholder={t("Set a password", "عيّن كلمة مرور")} />
-          {/* Shown in the clear on purpose — the studio reads it out to a
-              client — so it gets a Copy, like the client link below. */}
+          <InputField
+            label={t("Password", "كلمة المرور")}
+            value={password}
+            onChange={(e) => setClientPassword(ws.id, e.target.value)}
+            placeholder={hidden ? t("Type a new one to replace it", "اكتب كلمة جديدة لاستبدالها") : t("Set a password", "عيّن كلمة مرور")}
+            hint={
+              hidden
+                ? t("A password is set. It's stored securely, so it can't be shown again; copy a new one when you set it.", "كلمة المرور معيّنة، وهي محفوظة بأمان فلا يمكن عرضها مجددًا؛ انسخ الجديدة عند تعيينها.")
+                : password
+                  ? t("Copy it now: once saved, it can't be shown again.", "انسخها الآن، فبعد الحفظ لا يمكن عرضها مجددًا.")
+                  : undefined
+            }
+          />
+          {/* Shown in the clear while it's being set — the studio reads it out
+              to a client — so it gets a Copy, like the client link below. */}
           <CopyButton
             variant="secondary"
             size="md"
