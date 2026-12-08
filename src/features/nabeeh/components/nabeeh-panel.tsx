@@ -1,0 +1,290 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, Icon, Skeleton, TextareaField, useDialog, useToast } from "@/components/ui";
+import type { Allowance } from "@/features/briefs";
+import { errorText } from "@/lib/api/errorText";
+import { sourceName } from "@/lib/i18n/brand-sources";
+import { formatRelative } from "@/lib/utils";
+import type { Workspace } from "@/types";
+import { deleteChat, getChat, listChats, sendChatMessage, type ChatMessage, type ChatSummary } from "../api/chat.api";
+import { nabeehCopy, type NabeehCopy } from "../copy";
+import { pageKey } from "../page-key";
+
+const MAX_MESSAGE = 2000;
+const STARTER_ICONS = {
+  summary: "align-left",
+  gaps: "search",
+  tagline: "pen",
+  page: "question-circle",
+} as const;
+
+type Props = {
+  workspace: Workspace;
+  isAr: boolean;
+  view: "chat" | "history";
+  chatId: string | null;
+  /** A new chat got its id from the server. */
+  onChat: (id: string) => void;
+  /** Open a past chat, or start a new one with null. */
+  onPick: (id: string | null) => void;
+};
+
+/** The Nabeeh panel's body: the open chat, or the list of past chats. */
+export function NabeehPanel(props: Props) {
+  return props.view === "history" ? <History {...props} /> : <Chat {...props} />;
+}
+
+function Chat({ workspace, isAr, chatId, onChat, onPick }: Props) {
+  const c = nabeehCopy(isAr);
+  const lang = isAr ? "ar" : "en";
+  const page = pageKey(usePathname());
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [loading, setLoading] = useState(!!chatId);
+  const [pending, setPending] = useState<string | null>(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [allowance, setAllowance] = useState<Allowance | null>(null);
+  const current = useRef(chatId);
+  const end = useRef<HTMLDivElement>(null);
+
+  // A past chat opens with its messages; a new one starts empty.
+  useEffect(() => {
+    if (!chatId) return;
+    let live = true;
+    getChat(workspace.id, chatId)
+      .then((thread) => live && setMessages(thread.messages))
+      .catch((err) => {
+        if (!live) return;
+        // Deleted elsewhere or past its 90 days: start a new chat instead.
+        if ((err as { status?: number })?.status === 404) onPick(null);
+        else setError(errorText(err, lang));
+      })
+      .finally(() => live && setLoading(false));
+    return () => {
+      live = false;
+    };
+    // Only on opening: the chat's own id arrives later for a new chat.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [messages.length, pending]);
+
+  async function send(text: string) {
+    const body = text.trim();
+    if (!body || pending) return;
+    setPending(body);
+    setMessage("");
+    setError(null);
+    try {
+      const sent = await sendChatMessage(workspace.id, current.current, { message: body, language: lang, page });
+      const mine: ChatMessage = { id: `mine-${sent.message.id}`, role: "user", text: body, sources: [], createdAt: sent.message.createdAt };
+      setMessages((list) => [...list, mine, sent.message]);
+      setAllowance(sent.allowance);
+      if (!current.current) {
+        current.current = sent.chat.id;
+        onChat(sent.chat.id);
+      }
+    } catch (err) {
+      setError(errorText(err, lang));
+      // Nothing was saved: the message comes back to the field to try again.
+      setMessage(body);
+    } finally {
+      setPending(null);
+    }
+  }
+
+  const left = allowance?.enforced && allowance.limit !== null && allowance.left !== null ? c.left(allowance.left, allowance.limit) : null;
+  const empty = !loading && messages.length === 0 && !pending;
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-space-6" data-nabeeh-chat>
+      <div className="flex min-h-0 flex-1 flex-col gap-space-5 overflow-y-auto">
+        {loading && <Skeleton className="h-ctl-lg w-full" />}
+        {empty && <Welcome c={c} brand={workspace.name} onStart={(prompt) => void send(prompt)} hasPage={!!page} />}
+        {(messages.length > 0 || pending) && (
+          <ol className="flex flex-col gap-space-5" aria-live="polite" aria-busy={!!pending}>
+            {messages.map((m) => (
+              <Turn key={m.id} m={m} c={c} isAr={isAr} />
+            ))}
+            {pending && (
+              <>
+                <Turn m={{ id: "pending", role: "user", text: pending, sources: [], createdAt: "" }} c={c} isAr={isAr} />
+                <li className="flex items-center gap-space-3 self-start text-caption text-text-muted" data-nabeeh-thinking>
+                  <Avatar variant="nabeeh" size={20} />
+                  {c.thinking}
+                </li>
+              </>
+            )}
+          </ol>
+        )}
+        <div ref={end} />
+      </div>
+
+      <div className="flex flex-col gap-space-3">
+        {error && <AlertBanner tone="danger" message={error} />}
+        <TextareaField
+          label={c.message}
+          dir="auto"
+          rows={2}
+          maxRows={6}
+          maxLength={MAX_MESSAGE}
+          value={message}
+          placeholder={c.placeholder}
+          autoFocus
+          onChange={(e) => setMessage(e.target.value)}
+          onKeyDown={(e) => {
+            // Enter sends; Shift+Enter adds a line, and so does Enter while an
+            // input method is still composing a word.
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              void send(message);
+            }
+          }}
+          data-nabeeh-input
+        />
+        <div className="flex flex-wrap items-center gap-ctl-row">
+          <Button variant="primary" size="sm" loading={!!pending} loadingText={c.thinking} disabled={!message.trim()} onClick={() => void send(message)}>
+            {c.send}
+          </Button>
+          <span className="text-caption text-text-muted">{left ?? c.keys}</span>
+        </div>
+        <p className="text-caption text-text-muted">{c.privacy}</p>
+      </div>
+    </div>
+  );
+}
+
+function Welcome({ c, brand, onStart, hasPage }: { c: NabeehCopy; brand: string; onStart: (prompt: string) => void; hasPage: boolean }) {
+  return (
+    <div className="flex flex-col gap-space-6 py-space-6" data-nabeeh-welcome>
+      <Avatar variant="nabeeh" size={46} />
+      <div className="flex flex-col gap-space-3">
+        <h3 className="text-h4 font-medium text-text">
+          <bdi>{c.greeting(brand)}</bdi>
+        </h3>
+        <p className="text-body text-text-muted">{c.intro}</p>
+      </div>
+      <ul className="flex flex-col gap-space-3">
+        {c.starters
+          .filter((s) => s.key !== "page" || hasPage)
+          .map((s) => (
+            <li key={s.key}>
+              <Button
+                variant="ghost"
+                size="sm"
+                block
+                className="justify-start"
+                icon={<Icon name={STARTER_ICONS[s.key]} size={16} />}
+                onClick={() => onStart(s.prompt)}
+                data-nabeeh-starter={s.key}
+              >
+                {s.label}
+              </Button>
+            </li>
+          ))}
+      </ul>
+    </div>
+  );
+}
+
+function Turn({ m, c, isAr }: { m: ChatMessage; c: NabeehCopy; isAr: boolean }) {
+  const mine = m.role === "user";
+  return (
+    <li
+      data-turn={m.role}
+      className={`flex max-w-[90%] flex-col gap-space-3 rounded-card p-space-5 ${mine ? "self-end bg-accent-soft" : "self-start bg-surface-sunken"}`}
+    >
+      {mine ? (
+        <span className="sr-only">{c.you}</span>
+      ) : (
+        <span className="flex items-center gap-space-2 text-caption text-text-muted">
+          <Avatar variant="nabeeh" size={20} />
+          {c.nabeeh}
+        </span>
+      )}
+      <p dir="auto" className="whitespace-pre-line text-body text-text">
+        {m.text}
+      </p>
+      {m.sources.length > 0 && (
+        <div className="flex flex-wrap items-center gap-space-3" data-nabeeh-sources>
+          <span className="text-caption text-text-muted">{c.from}</span>
+          {m.sources.map((s) => (
+            <span key={s.id} title={s.quote}>
+              <Badge tone="neutral">{sourceName(s.id, isAr, s.label)}</Badge>
+            </span>
+          ))}
+        </div>
+      )}
+    </li>
+  );
+}
+
+function History({ workspace, isAr, onPick }: Props) {
+  const c = nabeehCopy(isAr);
+  const lang = isAr ? "ar" : "en";
+  const { confirm } = useDialog();
+  const { showToast } = useToast();
+  const [chats, setChats] = useState<ChatSummary[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let live = true;
+    listChats(workspace.id)
+      .then((r) => live && setChats(r.chats))
+      .catch((err) => live && setError(errorText(err, lang)));
+    return () => {
+      live = false;
+    };
+  }, [workspace.id, lang]);
+
+  async function remove(chat: ChatSummary) {
+    const ok = await confirm({ title: c.removeTitle, body: c.removeBody, confirmLabel: c.remove, tone: "danger", isAr });
+    if (!ok) return;
+    try {
+      await deleteChat(workspace.id, chat.id);
+      setChats((list) => list?.filter((x) => x.id !== chat.id) ?? null);
+      showToast(c.removed, "success");
+    } catch (err) {
+      showToast(errorText(err, lang), "danger");
+    }
+  }
+
+  if (error) return <AlertBanner tone="danger" message={error} />;
+  if (!chats) return <Skeleton className="h-ctl-lg w-full" />;
+  if (chats.length === 0) return <EmptyHint>{c.noChats}</EmptyHint>;
+  return (
+    <ul className="flex flex-col gap-space-3" data-nabeeh-history>
+      {chats.map((chat) => {
+        const title = chat.title || c.untitled;
+        return (
+          <li key={chat.id} className="relative flex items-center gap-space-4 rounded-card bg-surface-sunken p-space-5" data-nabeeh-chat-row>
+            <Icon name="history" size={18} className="shrink-0 text-text-muted" />
+            <div className="flex min-w-0 flex-1 flex-col gap-space-1">
+              {/* The title opens the chat and stretches over the row. */}
+              <button /* button-audit-ignore: a row's title link, stretched over the row */
+                type="button"
+                onClick={() => onPick(chat.id)}
+                className="truncate text-start text-body font-medium text-text after:absolute after:inset-0 after:content-['']"
+              >
+                <bdi dir="auto">{title}</bdi>
+              </button>
+              <span className="text-caption text-text-muted">{formatRelative(Date.parse(chat.updatedAt), undefined, lang)}</span>
+            </div>
+            <div className="relative">
+              <ActionsDropdown
+                iconOnly
+                size="sm"
+                label={c.chatActions(title)}
+                items={[{ label: c.remove, icon: "trash", tone: "danger", onSelect: () => void remove(chat) }]}
+              />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

@@ -9,6 +9,7 @@ import { UiStringsProvider } from "@/components/ui";
 import { canOpenBrandPage } from "@/lib/data/brandNavigation";
 import { BrandAccessNotice, BrandLoading, ClientBrandHome } from "@/features/shell";
 import { PaymentFailedBanner } from "@/features/billing";
+import { NabeehPanelProvider } from "@/features/nabeeh";
 
 export default function WorkspaceLayout({
   children,
@@ -134,6 +135,8 @@ export default function WorkspaceLayout({
   return (
     // The kit's own words follow this brand's language, like the rest of its pages.
     <UiStringsProvider lang={isAr ? "ar" : "en"}>
+    {/* Nabeeh's panel stays open, on the same chat, from page to page. */}
+    <NabeehPanelProvider key={ws.id} workspace={ws} isAr={isAr}>
     <AppLayout
       dir={isAr ? "rtl" : "ltr"}
       style={{ fontFamily: isAr ? "var(--font-arabic)" : "var(--font-sans)" }}
@@ -157,6 +160,7 @@ export default function WorkspaceLayout({
       {!focused && <PaymentFailedBanner ws={ws} isAr={isAr} />}
       {canOpenBrandPage(role, pathname, ws.slug) ? children : <BrandAccessNotice workspace={ws} isAr={isAr} />}
     </AppLayout>
+    </NabeehPanelProvider>
     </UiStringsProvider>
   );
 }
