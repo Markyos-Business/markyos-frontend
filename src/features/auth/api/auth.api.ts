@@ -36,6 +36,7 @@ export function toAccount(a: ApiAccount): Account {
     isAdmin: a.isAdmin,
     avatarUrl: a.avatarUrl,
     twoFactorEnabled: a.twoFactorEnabled,
+    twoFactorRequired: a.twoFactorRequired ?? false,
     pendingEmail: a.pendingEmail,
     hasPassword: a.hasPassword,
   };

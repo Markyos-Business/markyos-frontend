@@ -1289,6 +1289,8 @@ export interface Account {
   isAdmin?: boolean;
   avatarUrl?: string | null;
   twoFactorEnabled?: boolean;
+  /** Admins and content managers: two-step sign-in is always on (server only). */
+  twoFactorRequired?: boolean;
   /** A new email asked for and not yet confirmed from its inbox (server only). */
   pendingEmail?: string | null;
   /** False for a Google-only account (server only); absent means it has one. */

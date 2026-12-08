@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { djangoShell, expect, newBrand, newStudio, PASSWORD, signIn, test, type Studio } from "./fixtures";
+import { djangoShell, expect, newBrand, newStudio, signIn, test, type Studio, signInWithCode } from "./fixtures";
 import { day, freeAnswer, mockBrandBilling, NOW, paidAnswer } from "./billing-mocks";
 import { codeRow, DISCOUNT, mockCodeCheck, mockPromoAdmin, NEW_BATCH } from "./promo-mocks";
 
@@ -31,11 +31,8 @@ async function newAdmin(): Promise<Studio> {
 }
 
 async function signInAdmin(page: Page, admin: Studio) {
-  await page.goto("/login?lang=en");
-  await page.getByLabel("Email").fill(admin.email);
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.locator('button[type="submit"]').click();
-  await page.waitForURL(/\/(admin|brands)/);
+  // Admins always get the emailed code (audit SEC-2).
+  await signInWithCode(page, admin, /\/(admin|brands)/);
 }
 
 test.describe("admin codes", () => {

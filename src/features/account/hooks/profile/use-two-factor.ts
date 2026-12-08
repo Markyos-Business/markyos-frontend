@@ -40,6 +40,8 @@ export function useTwoFactor(account: Account) {
     // A Google-only account signs in through Google, which has its own checks.
     available: account.hasPassword !== false,
     enabled,
+    /** Admins and content managers can't turn it off. */
+    required: !!account.twoFactorRequired,
     open,
     start: () => setOpen(true),
     close,
