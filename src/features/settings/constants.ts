@@ -8,3 +8,11 @@ export const PAGE_SECTION = { en: "Settings", ar: "الإعدادات" } as cons
  * one relies on them before they work. The stored values are untouched.
  */
 export const SHOW_UNFINISHED_SETTINGS = process.env.NEXT_PUBLIC_UNFINISHED_SETTINGS === "1";
+
+/**
+ * Custom domains for guideline sites: built and tested on staging (8 Dec
+ * 2026), hidden by the owner's call until launch. Set
+ * NEXT_PUBLIC_CUSTOM_DOMAINS="1" to show the section; the backend and any
+ * connected domain are untouched while it is hidden.
+ */
+export const SHOW_CUSTOM_DOMAINS = process.env.NEXT_PUBLIC_CUSTOM_DOMAINS === "1";

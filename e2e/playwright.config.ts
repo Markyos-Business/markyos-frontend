@@ -50,7 +50,7 @@ export default defineConfig({
     {
       command: "npx next build && npx next start -p 3100",
       cwd: path.resolve(here, ".."),
-      env: { NEXT_PUBLIC_API_URL: API },
+      env: { NEXT_PUBLIC_API_URL: API, NEXT_PUBLIC_CUSTOM_DOMAINS: "1" },
       url: `${BASE}/login`,
       reuseExistingServer: true,
       timeout: 600_000,

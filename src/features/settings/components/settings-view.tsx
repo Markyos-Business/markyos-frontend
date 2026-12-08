@@ -1,5 +1,5 @@
 import { AlertBanner, AppFooter, PageHeader } from "@/components/ui";
-import { PAGE_SECTION, SHOW_UNFINISHED_SETTINGS } from "../constants";
+import { PAGE_SECTION, SHOW_CUSTOM_DOMAINS, SHOW_UNFINISHED_SETTINGS } from "../constants";
 import type { SettingsView as SettingsViewProps } from "../hooks/use-settings-page";
 import { BillingSection } from "./billing/billing-section";
 import { AiConnectorSection } from "./connector/ai-connector-section";
@@ -58,7 +58,7 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       <GuidelineDesignSection ws={ws} isAr={isAr} />
       {SHOW_UNFINISHED_SETTINGS && <OwnerOnly locked={locked}><SubdomainSection ws={ws} isAr={isAr} /></OwnerOnly>}
       {/* Owners only: the server refuses anyone else (4 Dec 2026). */}
-      {isOwner && <CustomDomainSection ws={ws} isAr={isAr} />}
+      {isOwner && SHOW_CUSTOM_DOMAINS && <CustomDomainSection ws={ws} isAr={isAr} />}
       <BillingSection ws={ws} isAr={isAr} isOwner={isOwner} />
       <OwnerOnly locked={locked}><WhiteLabelSection ws={ws} typeLabel={typeLabel} isAr={isAr} /></OwnerOnly>
       {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
