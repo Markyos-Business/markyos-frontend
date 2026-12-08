@@ -1,4 +1,4 @@
-import { call, djangoShell, expect, newStudio, PASSWORD, test } from "./fixtures";
+import { call, djangoShell, expect, newStudio, test, signInWithCode } from "./fixtures";
 /**
  * Website content: a platform admin writes an article with an uploaded image
  * in the text, publishes it, the public API serves it in both languages, and
@@ -11,11 +11,8 @@ test("an article goes from draft to the public API and back", async ({ page }) =
   test.setTimeout(120_000);
   const admin = await newStudio("Abdullah");
   djangoShell(`from apps.accounts.models import User; u=User.objects.get(email=${JSON.stringify(admin.email)}); u.role=User.Role.ADMIN; u.save()`);
-  await page.goto("/login?lang=en");
-  await page.getByLabel("Email").fill(admin.email);
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.locator('button[type="submit"]').click();
-  await page.waitForURL(/\/admin/);
+  // Admins and content managers always get the emailed code (audit SEC-2).
+  await signInWithCode(page, admin, /\/admin/);
   await page.goto("/admin/cms?lang=en");
   await page.getByRole("button", { name: "New article" }).click();
   await page.getByLabel("English title").fill(title);
