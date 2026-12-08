@@ -1,4 +1,4 @@
-import { djangoShell, expect, newBrand, newStudio, PASSWORD, signIn, test } from "./fixtures";
+import { djangoShell, expect, newBrand, newStudio, signIn, test, signInWithCode } from "./fixtures";
 
 /**
  * The app frame is exactly one screen tall and only its pane scrolls. If
@@ -22,11 +22,8 @@ test("the admin dashboard and the brands home never scroll the document", async 
   await page.setViewportSize({ width: 1440, height: 760 });
   const admin = await newStudio("Abdullah");
   djangoShell(`from apps.accounts.models import User; u=User.objects.get(email=${JSON.stringify(admin.email)}); u.role=User.Role.ADMIN; u.save()`);
-  await page.goto("/login?lang=en");
-  await page.getByLabel("Email").fill(admin.email);
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.locator('button[type="submit"]').click();
-  await page.waitForURL(/\/admin$/);
+  // Admins and content managers always get the emailed code (audit SEC-2).
+  await signInWithCode(page, admin, /\/admin$/);
   await expect(page.getByRole("heading", { name: "Brands by plan" })).toBeVisible();
   expect(await fitsTheScreen(page)).toBe(true);
 
