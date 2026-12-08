@@ -18,4 +18,12 @@ describe("sourceName", () => {
   it("falls back to the server's label", () => {
     expect(sourceName("X.new", true, "Something")).toBe("Something");
   });
+  it("names Nabeeh's discovery, analysis and brand sources", () => {
+    expect(sourceName("F1.Q12", false)).toBe("Questionnaire · Q12");
+    expect(sourceName("F2.Q3", true)).toBe("الاستبيان · س3");
+    expect(sourceName("C1.T4", false)).toBe("Call notes");
+    expect(sourceName("C2.P0", true)).toBe("ملاحظات المكالمة");
+    expect(sourceName("A.gaps", true)).toBe("التحليل · الفجوات");
+    expect(sourceName("B.overview", false)).toBe("Overview document");
+  });
 });

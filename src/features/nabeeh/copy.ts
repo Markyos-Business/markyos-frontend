@@ -41,7 +41,7 @@ const en: NabeehCopy = {
   history: "Past chats",
   back: "Back to the chat",
   greeting: (brand) => `How can I help with ${brand}?`,
-  intro: "Nabeeh reads this brand's strategy and identity, answers from them and shows its sources.",
+  intro: "Nabeeh reads this brand's discovery, analysis, strategy and identity, answers from them and shows its sources.",
   starters: [
     { key: "summary", label: "Summarise this brand", prompt: "Summarise this brand in a few lines." },
     { key: "gaps", label: "What's missing from the strategy?", prompt: "What's missing or weak in this brand's strategy?" },
@@ -75,7 +75,7 @@ const ar: NabeehCopy = {
   history: "المحادثات السابقة",
   back: "عودة إلى المحادثة",
   greeting: (brand) => `كيف أساعدك في ${brand}؟`,
-  intro: "يقرأ نبيه استراتيجية هذه العلامة وهويتها، ويجيب منهما ويذكر مصادره.",
+  intro: "يقرأ نبيه اكتشاف هذه العلامة وتحليلها واستراتيجيتها وهويتها، ويجيب منها ويذكر مصادره.",
   starters: [
     { key: "summary", label: "لخّص هذه العلامة", prompt: "لخّص هذه العلامة في بضعة أسطر." },
     { key: "gaps", label: "ما الناقص في الاستراتيجية؟", prompt: "ما الناقص أو الضعيف في استراتيجية هذه العلامة؟" },
