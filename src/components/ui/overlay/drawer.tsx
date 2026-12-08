@@ -10,6 +10,8 @@ type DrawerProps = {
   title: string;
   onClose: () => void;
   closeLabel: string;
+  /** Icon buttons before the close button, in the header. */
+  actions?: ReactNode;
   children: ReactNode;
 };
 
@@ -17,7 +19,7 @@ type DrawerProps = {
  * A panel on the page's end side, over the content: a source, a detail, a
  * side task. Escape and the close button dismiss it; it mirrors in RTL.
  */
-const Drawer = ({ open, title, onClose, closeLabel, children }: DrawerProps) => {
+const Drawer = ({ open, title, onClose, closeLabel, actions, children }: DrawerProps) => {
   useEffect(() => {
     if (!open) return;
     const close = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -35,7 +37,10 @@ const Drawer = ({ open, title, onClose, closeLabel, children }: DrawerProps) => 
     >
       <div className="flex items-center justify-between gap-space-4">
         <h2 className="text-h5 font-medium">{title}</h2>
-        <IconButton icon="times" label={closeLabel} onClick={onClose} />
+        <div className="flex items-center gap-ctl-row">
+          {actions}
+          <IconButton icon="times" label={closeLabel} onClick={onClose} />
+        </div>
       </div>
       {children}
     </aside>

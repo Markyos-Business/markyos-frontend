@@ -1,0 +1,105 @@
+/**
+ * The Nabeeh panel's words. One shape in both languages; copy.test.ts holds
+ * them to it.
+ */
+type Starter = { key: "summary" | "gaps" | "tagline" | "page"; label: string; prompt: string };
+
+type NabeehCopy = {
+  title: string;
+  open: string;
+  close: string;
+  newChat: string;
+  history: string;
+  back: string;
+  greeting: (brand: string) => string;
+  intro: string;
+  starters: Starter[];
+  message: string;
+  placeholder: string;
+  send: string;
+  thinking: string;
+  keys: string;
+  you: string;
+  nabeeh: string;
+  from: string;
+  left: (left: number, limit: number) => string;
+  privacy: string;
+  noChats: string;
+  untitled: string;
+  chatActions: (title: string) => string;
+  remove: string;
+  removeTitle: string;
+  removeBody: string;
+  removed: string;
+};
+
+const en: NabeehCopy = {
+  title: "Nabeeh",
+  open: "Ask Nabeeh",
+  close: "Close Nabeeh",
+  newChat: "New chat",
+  history: "Past chats",
+  back: "Back to the chat",
+  greeting: (brand) => `How can I help with ${brand}?`,
+  intro: "Nabeeh reads this brand's strategy and identity, answers from them and shows its sources.",
+  starters: [
+    { key: "summary", label: "Summarise this brand", prompt: "Summarise this brand in a few lines." },
+    { key: "gaps", label: "What's missing from the strategy?", prompt: "What's missing or weak in this brand's strategy?" },
+    { key: "tagline", label: "Write a tagline option", prompt: "Write three tagline options for this brand." },
+    { key: "page", label: "Explain this page", prompt: "Explain what this page is for and what this brand has here so far." },
+  ],
+  message: "Message Nabeeh",
+  placeholder: "Ask anything about this brand…",
+  send: "Send",
+  thinking: "Thinking…",
+  keys: "Enter sends. Shift+Enter adds a line.",
+  you: "You",
+  nabeeh: "Nabeeh",
+  from: "From",
+  left: (left, limit) => `${left} of ${limit} Nabeeh answers left this month`,
+  privacy: "Your chats are private to you and deleted 90 days after the last message. Each message uses one of the month's Nabeeh answers.",
+  noChats: "No past chats on this brand yet.",
+  untitled: "Chat",
+  chatActions: (title) => `${title} actions`,
+  remove: "Delete",
+  removeTitle: "Delete this chat?",
+  removeBody: "It can't be brought back.",
+  removed: "Chat deleted",
+};
+
+const ar: NabeehCopy = {
+  title: "نبيه",
+  open: "اسأل نبيه",
+  close: "أغلق نبيه",
+  newChat: "محادثة جديدة",
+  history: "المحادثات السابقة",
+  back: "عودة إلى المحادثة",
+  greeting: (brand) => `كيف أساعدك في ${brand}؟`,
+  intro: "يقرأ نبيه استراتيجية هذه العلامة وهويتها، ويجيب منهما ويذكر مصادره.",
+  starters: [
+    { key: "summary", label: "لخّص هذه العلامة", prompt: "لخّص هذه العلامة في بضعة أسطر." },
+    { key: "gaps", label: "ما الناقص في الاستراتيجية؟", prompt: "ما الناقص أو الضعيف في استراتيجية هذه العلامة؟" },
+    { key: "tagline", label: "اكتب خياراً لشعار لفظي", prompt: "اكتب ثلاثة خيارات لشعار لفظي لهذه العلامة." },
+    { key: "page", label: "اشرح هذه الصفحة", prompt: "اشرح الغرض من هذه الصفحة وما لدى هذه العلامة فيها حتى الآن." },
+  ],
+  message: "رسالة إلى نبيه",
+  placeholder: "اسأل أي شيء عن هذه العلامة…",
+  send: "أرسل",
+  thinking: "يفكّر…",
+  keys: "Enter للإرسال، وShift+Enter لسطر جديد.",
+  you: "أنت",
+  nabeeh: "نبيه",
+  from: "من",
+  left: (left, limit) => `بقي ${left} من ${limit} إجابة من نبيه هذا الشهر`,
+  privacy: "محادثاتك خاصة بك، وتُحذف بعد 90 يوماً من آخر رسالة. كل رسالة تستخدم إجابة واحدة من إجابات نبيه لهذا الشهر.",
+  noChats: "لا محادثات سابقة في هذه العلامة بعد.",
+  untitled: "محادثة",
+  chatActions: (title) => `إجراءات ${title}`,
+  remove: "احذف",
+  removeTitle: "حذف هذه المحادثة؟",
+  removeBody: "لا يمكن استعادتها بعد الحذف.",
+  removed: "حُذفت المحادثة",
+};
+
+export const nabeehCopy = (isAr: boolean): NabeehCopy => (isAr ? ar : en);
+export type { NabeehCopy, Starter };
