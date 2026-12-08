@@ -5,6 +5,20 @@ const nextConfig: NextConfig = {
   distDir: process.env.NEXT_BUILD_DIR ?? ".next",
   async headers() {
     return [
+      // Every page (audit SEC-1, 8 Dec 2026): no other site may frame the
+      // app (clickjacking a Delete or a Pay click), the browser never guesses
+      // a file's type, and only the origin leaves in a Referer. The app frames
+      // none of its own pages. Listed first so the stricter rules below win.
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
       ...["/reset", "/confirm-email"].map(source => ({source, headers:[{key:"Referrer-Policy",value:"no-referrer"},{key:"X-Robots-Tag",value:"noindex, nofollow"}]})),
       // The AI-app consent page can't be framed by another site (clickjacking
       // an Allow click), and its request id never leaves in a Referer.
