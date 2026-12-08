@@ -14,6 +14,8 @@ export interface ApiAccount {
   isAdmin: boolean;
   avatarUrl: string | null;
   twoFactorEnabled: boolean;
+  /** Admins and content managers: always on, can't be turned off. */
+  twoFactorRequired?: boolean;
   pendingEmail: string | null;
   /** False for a Google-only account: no password to check or to protect. */
   hasPassword: boolean;

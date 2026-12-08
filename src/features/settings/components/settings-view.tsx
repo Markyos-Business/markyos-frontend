@@ -7,7 +7,6 @@ import { BrandSection } from "./brand/brand-section";
 import { ClientAccessSection } from "./access/client-access-section";
 import { CustomDomainSection } from "./access/custom-domain-section";
 import { DesignTokensSection } from "./design/design-tokens-section";
-import { DeveloperSection } from "./developer/developer-section";
 import { GuidelineDesignSection } from "./design/guideline-design-section";
 import { SubdomainSection } from "./access/subdomain-section";
 import { WhiteLabelSection } from "./billing/white-label-section";
@@ -63,7 +62,6 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       <OwnerOnly locked={locked}><WhiteLabelSection ws={ws} typeLabel={typeLabel} isAr={isAr} /></OwnerOnly>
       {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
       {isOwner && <AiConnectorSection ws={ws} isAr={isAr} />}
-      {SHOW_UNFINISHED_SETTINGS && <OwnerOnly locked={locked}><DeveloperSection ws={ws} isAr={isAr} /></OwnerOnly>}
       <DesignTokensSection ws={ws} isAr={isAr} canGovern={canGovern} />
       <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>

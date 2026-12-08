@@ -15,11 +15,13 @@ export function TwoFactorSection({ twoFactor }: { twoFactor: TwoFactorState }) {
       <Row
         label={enabled ? t("On", "مفعّل") : t("Off", "متوقف")}
         hint={
-          enabled
+          twoFactor.required
+            ? t("Always on for admin and content accounts.", "مفعّل دائمًا لحسابات الإدارة والمحتوى.")
+            : enabled
             ? t("Signing in with your password also asks for a code we email you.", "تسجيل الدخول بكلمة المرور يطلب أيضًا رمزًا نرسله إلى بريدك.")
             : t("Add a code we email you to every sign-in with your password, so a stolen password isn't enough.", "أضف رمزًا نرسله إلى بريدك مع كل تسجيل دخول بكلمة المرور، فلا تكفي كلمة مرور مسروقة.")
         }
-        right={<Switch checked={enabled} onToggle={twoFactor.start} label={t("Two-step sign-in", "التحقق بخطوتين")} />}
+        right={<Switch checked={enabled} onToggle={twoFactor.start} disabled={twoFactor.required} label={t("Two-step sign-in", "التحقق بخطوتين")} />}
       />
       <FormDialog
         open={twoFactor.open}

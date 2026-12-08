@@ -320,8 +320,6 @@ interface AppContextValue {
   /** Applies billing the server verified (PayPal confirm or cancel), keeping unsaved brand edits. */
   applyServerBilling: (workspaceId: string, billing: Billing) => void;
   // v3.0 developer / Figma
-  setApiKey: (workspaceId: string, key: string) => void;
-  setWebhookUrl: (workspaceId: string, url: string) => void;
   toggleFigmaSync: (workspaceId: string, connected: boolean) => void;
   // v5.0 white-label
   toggleWhiteLabel: (workspaceId: string, on: boolean) => void;
@@ -1834,19 +1832,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => withServerBilling(prev, workspaceId, billing));
   }, []);
 
-  const setApiKey = useCallback(
-    (workspaceId: string, key: string) => {
-      mutateWorkspace(workspaceId, (ws) => touchWorkspace(ws, { developer: { ...ws.developer, apiKey: key } }));
-    },
-    [mutateWorkspace, touchWorkspace]
-  );
-
-  const setWebhookUrl = useCallback(
-    (workspaceId: string, url: string) => {
-      mutateWorkspace(workspaceId, (ws) => touchWorkspace(ws, { developer: { ...ws.developer, webhookUrl: url } }));
-    },
-    [mutateWorkspace, touchWorkspace]
-  );
 
   const toggleFigmaSync = useCallback(
     (workspaceId: string, connected: boolean) => {
@@ -3830,8 +3815,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setClientPassword,
       setSubdomain,
       applyServerBilling,
-      setApiKey,
-      setWebhookUrl,
       toggleFigmaSync,
       toggleWhiteLabel,
       setBrandingCredit,
@@ -3984,8 +3967,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setClientPassword,
       setSubdomain,
       applyServerBilling,
-      setApiKey,
-      setWebhookUrl,
       toggleFigmaSync,
       toggleWhiteLabel,
       setBrandingCredit,

@@ -5,6 +5,8 @@
  * thrown before it finishes loading are missed, which is the price of costing
  * nothing when off. No personal data: no IP, cookies or form contents.
  */
+import { SENTRY_DATA_COLLECTION, scrubEvent } from "@/lib/sentry-privacy";
+
 const dsn = process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 if (dsn) {
@@ -12,7 +14,8 @@ if (dsn) {
     Sentry.init({
       dsn,
       environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? process.env.NODE_ENV,
-      sendDefaultPii: false,
+      dataCollection: SENTRY_DATA_COLLECTION,
+      beforeSend: scrubEvent,
       tracesSampleRate: 0,
     }),
   );

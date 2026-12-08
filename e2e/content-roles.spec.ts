@@ -1,4 +1,4 @@
-import { djangoShell, expect, newStudio, PASSWORD, signIn, test } from "./fixtures";
+import { djangoShell, expect, newStudio, signIn, test, signInWithCode } from "./fixtures";
 
 /**
  * Content roles through the interface: an admin gives a writer the blog
@@ -10,11 +10,8 @@ test("an editor added for the blog can draft there and nowhere else", async ({ p
   const writer = await newStudio("Nour Haddad");
   djangoShell(`from apps.accounts.models import User; u=User.objects.get(email=${JSON.stringify(admin.email)}); u.role=User.Role.ADMIN; u.save()`);
 
-  await page.goto("/login?lang=en");
-  await page.getByLabel("Email").fill(admin.email);
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.locator('button[type="submit"]').click();
-  await page.waitForURL(/\/admin/);
+  // Admins and content managers always get the emailed code (audit SEC-2).
+  await signInWithCode(page, admin, /\/admin/);
   await page.goto("/admin/cms/people");
   await page.getByRole("button", { name: "Add person" }).click();
   await page.getByLabel("Email of their Markyos account").fill(writer.email);
@@ -60,11 +57,8 @@ test("a content manager runs the CMS and nothing else of the admin area", async 
   djangoShell(`from apps.accounts.models import User; u=User.objects.get(email=${JSON.stringify(admin.email)}); u.role=User.Role.ADMIN; u.save()`);
   const id = djangoShell(`from apps.accounts.models import User; print(User.objects.get(email=${JSON.stringify(manager.email)}).pk)`);
 
-  await page.goto("/login?lang=en");
-  await page.getByLabel("Email").fill(admin.email);
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.locator('button[type="submit"]').click();
-  await page.waitForURL(/\/admin/);
+  // Admins and content managers always get the emailed code (audit SEC-2).
+  await signInWithCode(page, admin, /\/admin/);
   await page.goto(`/admin/users/${id}`);
   await page.getByRole("button", { name: "Change role" }).click();
   const dialog = page.getByRole("dialog");
@@ -74,12 +68,8 @@ test("a content manager runs the CMS and nothing else of the admin area", async 
 
   const context = await browser.newContext();
   const cms = await context.newPage();
-  await cms.goto("/login?lang=en");
-  await cms.getByLabel("Email").fill(manager.email);
-  await cms.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await cms.locator('button[type="submit"]').click();
-  // Their home is the CMS.
-  await cms.waitForURL(/\/admin\/cms$/);
+  // Admins and content managers always get the emailed code (audit SEC-2).
+  await signInWithCode(cms, manager, /\/admin\/cms$/);
   const nav = cms.getByRole("navigation", { name: "Admin" });
   for (const name of ["Blog", "Guides", "Help centre", "Help categories", "Media", "Redirects", "Website traffic", "CMS people"]) {
     await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();

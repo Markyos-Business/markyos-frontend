@@ -70,7 +70,14 @@ export type DomainStatus = "none" | "pending" | "verified";
 
 export interface ClientAccess {
   passwordEnabled: boolean;
+  /**
+   * Only what was typed or generated in this session. The server stores a
+   * hash and always sends this back empty (audit SEC-3); an empty value on
+   * save keeps the current password.
+   */
   password: string;
+  /** From the server: a password is set, even though it can't be shown. */
+  passwordSet?: boolean;
   customDomain: string;
   domainStatus: DomainStatus;
   /**
@@ -1289,6 +1296,8 @@ export interface Account {
   isAdmin?: boolean;
   avatarUrl?: string | null;
   twoFactorEnabled?: boolean;
+  /** Admins and content managers: two-step sign-in is always on (server only). */
+  twoFactorRequired?: boolean;
   /** A new email asked for and not yet confirmed from its inbox (server only). */
   pendingEmail?: string | null;
   /** False for a Google-only account (server only); absent means it has one. */

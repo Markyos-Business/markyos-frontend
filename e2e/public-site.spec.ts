@@ -57,7 +57,11 @@ test("with the free site taken, a free brand is offered an upgrade, and the serv
   );
 
   await signIn(page, studio);
+  // Opening a sparse API-made brand saves once; let that land before the
+  // click, as the test above does, or the click can race it.
+  const settled = page.waitForResponse((r) => r.request().method() === "PUT" && /\/brands\/[^/]+\/$/.test(r.url()), { timeout: 8_000 }).catch(() => null);
   await page.goto(`/w/${brand.slug}/builder`);
+  await settled;
   // The button stays "Publish"; the plan question comes when it is clicked.
   const upgrade = page.getByRole("button", { name: "Publish", exact: true });
   await expect(upgrade).toBeVisible();
