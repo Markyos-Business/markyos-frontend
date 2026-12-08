@@ -3,7 +3,7 @@ import {
   djangoShell,
   expect,
   newStudio,
-  PASSWORD,
+  signInWithCode,
   test,
   type Studio,
 } from "./fixtures";
@@ -128,11 +128,8 @@ async function newAdmin(): Promise<Studio> {
 }
 
 async function signInAdmin(page: Page, admin: Studio) {
-  await page.goto("/login?lang=en");
-  await page.getByLabel("Email").fill(admin.email);
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.locator('button[type="submit"]').click();
-  await page.waitForURL(/\/admin/);
+  // Admins always get the emailed code (audit SEC-2).
+  await signInWithCode(page, admin, /\/admin/);
 }
 
 test("sign-ups list, filter, search, export and delete", async ({ page }) => {

@@ -154,6 +154,27 @@ export async function submitAsClient(form: any, answer = "نحمّص القهو�
   return first.id as string;
 }
 
+/**
+ * Signs in an account that always gets the emailed code (admins and content
+ * managers, audit SEC-2): the password, then the newest sign-in code, read
+ * from the backend's database where the inbox would be.
+ */
+export async function signInWithCode(page: Page, studio: Studio, landing: RegExp = /\/(admin|brands)/) {
+  await page.goto("/login?lang=en");
+  await page.getByLabel("Email").fill(studio.email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.locator('button[type="submit"]').click();
+  await page.getByRole("heading", { name: "Enter your sign-in code" }).waitFor();
+  const code = djangoShell(
+    `from apps.authentication.models import OTPCode; print(OTPCode.objects.filter(user__email=${JSON.stringify(studio.email)}, purpose="login").latest("created_at").code)`
+  );
+  await page.getByRole("group", { name: "Sign-in code" }).locator("input").first().click();
+  await page.keyboard.type(code);
+  const submit = page.getByRole("button", { name: "Sign in", exact: true });
+  if (await submit.isEnabled().catch(() => false)) await submit.click().catch(() => {});
+  await page.waitForURL(landing);
+}
+
 export async function signIn(page: Page, studio: Studio) {
   await page.goto("/login?lang=en");
   await page.getByLabel("Email").fill(studio.email);
