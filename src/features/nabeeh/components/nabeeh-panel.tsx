@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, Icon, Skeleton, TextareaField, useDialog, useToast } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, Icon, RichText, Skeleton, TextareaField, useDialog, useToast } from "@/components/ui";
 import type { Allowance } from "@/features/briefs";
 import { errorText } from "@/lib/api/errorText";
 import { sourceName } from "@/lib/i18n/brand-sources";
@@ -10,6 +10,7 @@ import { formatRelative } from "@/lib/utils";
 import type { Workspace } from "@/types";
 import { deleteChat, getChat, listChats, sendChatMessage, type ChatMessage, type ChatSummary } from "../api/chat.api";
 import { nabeehCopy, type NabeehCopy } from "../copy";
+import { markdownToHtml } from "../markdown";
 import { pageKey } from "../page-key";
 
 const MAX_MESSAGE = 2000;
@@ -206,9 +207,15 @@ function Turn({ m, c, isAr }: { m: ChatMessage; c: NabeehCopy; isAr: boolean }) 
           {c.nabeeh}
         </span>
       )}
-      <p dir="auto" className="whitespace-pre-line text-body text-text">
-        {m.text}
-      </p>
+      {mine ? (
+        <p dir="auto" className="whitespace-pre-line text-body text-text">
+          {m.text}
+        </p>
+      ) : (
+        // Nabeeh writes simple Markdown (headings, lists, bold): shown with
+        // the kit's rich-text typography, sanitized twice (markdown.ts).
+        <RichText value={markdownToHtml(m.text)} className="text-body text-text" />
+      )}
       {m.sources.length > 0 && (
         <div className="flex flex-wrap items-center gap-space-3" data-nabeeh-sources>
           <span className="text-caption text-text-muted">{c.from}</span>
