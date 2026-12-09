@@ -185,3 +185,21 @@ test("files attached to a chat are read in the browser, sent and kept", async ({
   await page.reload();
   await expect(page.locator("[data-nabeeh-kept-files]")).toContainText("market.pdf");
 });
+
+test("Nabeeh's face listens while the person types, and only the newest reply's face is live", async ({ page }) => {
+  const studio = await newStudio("Omar Aziz");
+  const brand = await newBrand(studio, "Sahara Tea");
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/nabeeh`);
+  const face = page.locator("[data-nabeeh-welcome] svg.nbh");
+  await expect(face).toHaveAttribute("data-state", "resting");
+  await page.getByLabel("Message Nabeeh").fill("Who is this brand for?");
+  await expect(face).toHaveAttribute("data-state", "listening");
+  await page.getByLabel("Message Nabeeh").press("Enter");
+  const reply = page.locator('[data-turn="assistant"]');
+  await expect(reply).toHaveCount(1);
+  // Only the newest reply's face is live; it listens again as the person types.
+  await expect(reply.locator("svg.nbh")).not.toHaveAttribute("data-still", /.*/);
+  await page.getByLabel("Message Nabeeh").fill("And");
+  await expect(reply.locator("svg.nbh")).toHaveAttribute("data-state", "listening");
+});
