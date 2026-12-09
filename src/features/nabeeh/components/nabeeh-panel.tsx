@@ -21,6 +21,11 @@ const STARTER_ICONS = {
   page: "question-circle",
 } as const;
 
+type HistoryProps = Pick<Props, "workspace" | "isAr" | "onPick"> & {
+  /** The chat open beside the list (the full page), marked in it. */
+  activeId?: string | null;
+};
+
 type Props = {
   workspace: Workspace;
   isAr: boolean;
@@ -37,7 +42,8 @@ export function NabeehPanel(props: Props) {
   return props.view === "history" ? <History {...props} /> : <Chat {...props} />;
 }
 
-function Chat({ workspace, isAr, chatId, onChat, onPick }: Props) {
+/** One chat: its messages, the welcome and starters when new, and the input. */
+export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "view">) {
   const c = nabeehCopy(isAr);
   const lang = isAr ? "ar" : "en";
   const page = pageKey(usePathname());
@@ -230,7 +236,8 @@ function Turn({ m, c, isAr }: { m: ChatMessage; c: NabeehCopy; isAr: boolean }) 
   );
 }
 
-function History({ workspace, isAr, onPick }: Props) {
+/** The person's past chats on this brand: open one, or delete it. */
+export function History({ workspace, isAr, onPick, activeId }: HistoryProps) {
   const c = nabeehCopy(isAr);
   const lang = isAr ? "ar" : "en";
   const { confirm } = useDialog();
@@ -268,7 +275,12 @@ function History({ workspace, isAr, onPick }: Props) {
       {chats.map((chat) => {
         const title = chat.title || c.untitled;
         return (
-          <li key={chat.id} className="relative flex items-center gap-space-4 rounded-card bg-surface-sunken p-space-5" data-nabeeh-chat-row>
+          <li
+            key={chat.id}
+            aria-current={chat.id === activeId ? "true" : undefined}
+            className={`relative flex items-center gap-space-4 rounded-card p-space-5 ${chat.id === activeId ? "bg-accent-soft" : "bg-surface-sunken"}`}
+            data-nabeeh-chat-row
+          >
             <Icon name="history" size={18} className="shrink-0 text-text-muted" />
             <div className="flex min-w-0 flex-1 flex-col gap-space-1">
               {/* The title opens the chat and stretches over the row. */}

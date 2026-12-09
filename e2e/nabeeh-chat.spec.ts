@@ -92,3 +92,37 @@ test("viewers don't get Nabeeh", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Sahara Tea", level: 1 })).toBeVisible();
   await expect(page.getByRole("button", { name: "Ask Nabeeh" })).toHaveCount(0);
 });
+
+test("the full page shares the chat with the panel and lists past chats", async ({ page }) => {
+  const studio = await newStudio("Omar Aziz");
+  const brand = await newBrand(studio, "Sahara Tea");
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/overview`);
+  await page.getByRole("button", { name: "Ask Nabeeh" }).click();
+  const panel = page.getByRole("dialog", { name: "Nabeeh" });
+  await panel.getByLabel("Message Nabeeh").fill("What is missing?");
+  await panel.getByLabel("Message Nabeeh").press("Enter");
+  await expect(panel.locator('[data-turn="assistant"]')).toHaveCount(1);
+
+  // Open as a page: the same chat, wide, with the list beside it.
+  await panel.getByRole("link", { name: "Open as a page" }).click();
+  await page.waitForURL(`**/w/${brand.slug}/nabeeh`);
+  const view = page.locator("[data-nabeeh-page]");
+  await expect(view.locator('[data-turn="user"]')).toContainText("What is missing?");
+  await expect(page.getByRole("dialog", { name: "Nabeeh" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Ask Nabeeh" })).toHaveCount(0);
+  const list = page.getByRole("complementary", { name: "Past chats" });
+  await expect(list.locator('[data-nabeeh-chat-row][aria-current="true"]')).toContainText("What is missing?");
+
+  // A new chat from the page appears in the list once it has a message.
+  await list.getByRole("button", { name: "New chat" }).click();
+  await expect(view.locator("[data-nabeeh-welcome]")).toBeVisible();
+  await view.getByLabel("Message Nabeeh").fill("Who is it for?");
+  await view.getByLabel("Message Nabeeh").press("Enter");
+  await expect(view.locator('[data-turn="assistant"]')).toHaveCount(1);
+  await expect(list.locator("[data-nabeeh-chat-row]")).toHaveCount(2);
+
+  // Picking the older one opens it.
+  await list.getByRole("button", { name: "What is missing?", exact: true }).click();
+  await expect(view.locator('[data-turn="user"]')).toContainText("What is missing?");
+});

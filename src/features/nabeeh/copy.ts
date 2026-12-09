@@ -8,6 +8,8 @@ type NabeehCopy = {
   title: string;
   open: string;
   close: string;
+  openPage: string;
+  notAvailable: string;
   newChat: string;
   history: string;
   back: string;
@@ -37,6 +39,8 @@ const en: NabeehCopy = {
   title: "Nabeeh",
   open: "Ask Nabeeh",
   close: "Close Nabeeh",
+  openPage: "Open as a page",
+  notAvailable: "Nabeeh is for the brand's owner and editors.",
   newChat: "New chat",
   history: "Past chats",
   back: "Back to the chat",
@@ -71,6 +75,8 @@ const ar: NabeehCopy = {
   title: "نبيه",
   open: "اسأل نبيه",
   close: "أغلق نبيه",
+  openPage: "افتح في صفحة كاملة",
+  notAvailable: "نبيه متاح لمالك العلامة ومحرريها.",
   newChat: "محادثة جديدة",
   history: "المحادثات السابقة",
   back: "عودة إلى المحادثة",
