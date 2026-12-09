@@ -5,9 +5,13 @@ import type { NabeehPage } from "../page-key";
 export type ChatSource = { id: string; label: string; quote: string };
 export type ChatMessage = { id: string; role: "user" | "assistant"; text: string; sources: ChatSource[]; createdAt: string };
 export type ChatSummary = { id: string; title: string; createdAt: string; updatedAt: string };
-export type ChatThread = ChatSummary & { messages: ChatMessage[] };
-export type ChatSent = { chat: ChatSummary; message: ChatMessage; allowance: Allowance };
-type SendBody = { message: string; language: "en" | "ar"; page?: NabeehPage | "" };
+/** A file attached to the chat: only its text was sent, kept with the chat. */
+export type ChatAttachment = { id: string; name: string; kind: "pdf" | "docx" | "md" | "txt"; chars: number; createdAt: string };
+export type ChatThread = ChatSummary & { messages: ChatMessage[]; attachments: ChatAttachment[] };
+export type ChatSent = { chat: ChatSummary & { attachments: ChatAttachment[] }; message: ChatMessage; allowance: Allowance };
+/** A file's name and the text read out of it in the browser. */
+export type ChatFile = { name: string; text: string };
+type SendBody = { message: string; language: "en" | "ar"; page?: NabeehPage | ""; attachments?: ChatFile[] };
 
 const base = (brandId: string) => `/brands/${encodeURIComponent(brandId)}/ai/chats/`;
 

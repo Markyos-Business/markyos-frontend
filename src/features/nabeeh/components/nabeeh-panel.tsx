@@ -2,14 +2,15 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, Icon, RichText, Skeleton, TextareaField, useDialog, useToast } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, Icon, RichText, Skeleton, TextareaField, UploadList, useDialog, useToast } from "@/components/ui";
 import type { Allowance } from "@/features/briefs";
 import { errorText } from "@/lib/api/errorText";
 import { sourceName } from "@/lib/i18n/brand-sources";
 import { formatRelative } from "@/lib/utils";
 import type { Workspace } from "@/types";
-import { deleteChat, getChat, listChats, sendChatMessage, type ChatMessage, type ChatSummary } from "../api/chat.api";
+import { deleteChat, getChat, listChats, sendChatMessage, type ChatAttachment, type ChatMessage, type ChatSummary } from "../api/chat.api";
 import { nabeehCopy, type NabeehCopy } from "../copy";
+import { FILE_ACCEPT, MAX_FILES, readChatFile, type PendingFile } from "../files";
 import { markdownToHtml } from "../markdown";
 import { pageKey } from "../page-key";
 
@@ -53,6 +54,11 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
   const [message, setMessage] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [allowance, setAllowance] = useState<Allowance | null>(null);
+  // Files kept with the chat, and files chosen but not yet sent.
+  const [kept, setKept] = useState<ChatAttachment[]>([]);
+  const [files, setFiles] = useState<PendingFile[]>([]);
+  const [reading, setReading] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
   const current = useRef(chatId);
   const end = useRef<HTMLDivElement>(null);
 
@@ -61,7 +67,11 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
     if (!chatId) return;
     let live = true;
     getChat(workspace.id, chatId)
-      .then((thread) => live && setMessages(thread.messages))
+      .then((thread) => {
+        if (!live) return;
+        setMessages(thread.messages);
+        setKept(thread.attachments ?? []);
+      })
       .catch((err) => {
         if (!live) return;
         // Deleted elsewhere or past its 90 days: start a new chat instead.
@@ -80,6 +90,24 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
     end.current?.scrollIntoView({ block: "end" });
   }, [messages.length, pending]);
 
+  async function attach(list: FileList | null) {
+    const chosen = Array.from(list ?? []);
+    if (!chosen.length) return;
+    setError(null);
+    if (kept.length + files.length + chosen.length > MAX_FILES) {
+      setError(c.tooManyFiles);
+      return;
+    }
+    setReading(true);
+    const read = [];
+    for (const file of chosen) read.push(await readChatFile(file, c));
+    setReading(false);
+    const failed = read.find((r) => "error" in r);
+    if (failed && "error" in failed) setError(failed.error);
+    const ok = read.flatMap((r) => ("file" in r ? [r.file] : []));
+    setFiles((list) => [...list, ...ok.filter((f) => !list.some((x) => x.id === f.id))]);
+  }
+
   async function send(text: string) {
     const body = text.trim();
     if (!body || pending) return;
@@ -87,7 +115,10 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
     setMessage("");
     setError(null);
     try {
-      const sent = await sendChatMessage(workspace.id, current.current, { message: body, language: lang, page });
+      const attachments = files.map(({ name, text }) => ({ name, text }));
+      const sent = await sendChatMessage(workspace.id, current.current, { message: body, language: lang, page, ...(attachments.length ? { attachments } : {}) });
+      setKept(sent.chat.attachments ?? []);
+      setFiles([]);
       const mine: ChatMessage = { id: `mine-${sent.message.id}`, role: "user", text: body, sources: [], createdAt: sent.message.createdAt };
       setMessages((list) => [...list, mine, sent.message]);
       setAllowance(sent.allowance);
@@ -97,7 +128,8 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
       }
     } catch (err) {
       setError(errorText(err, lang));
-      // Nothing was saved: the message comes back to the field to try again.
+      // Nothing was saved: the message comes back to the field to try again,
+      // and the chosen files stay chosen.
       setMessage(body);
     } finally {
       setPending(null);
@@ -133,6 +165,23 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
 
       <div className="flex flex-col gap-space-3">
         {error && <AlertBanner tone="danger" message={error} />}
+        {kept.length > 0 && (
+          <div className="flex flex-wrap items-center gap-space-3" data-nabeeh-kept-files>
+            <Icon name="file-alt" size={16} className="text-text-muted" />
+            <span className="text-caption text-text-muted">{c.chatFiles}</span>
+            {kept.map((f) => (
+              <Badge key={f.id} tone="neutral">
+                <bdi dir="auto">{f.name}</bdi>
+              </Badge>
+            ))}
+          </div>
+        )}
+        <UploadList
+          label={c.toSend}
+          doneText={c.ready}
+          items={files.map((f) => ({ id: f.id, name: f.name, size: f.size, status: "done" as const }))}
+          onRemove={(id) => setFiles((list) => list.filter((f) => f.id !== id))}
+        />
         <TextareaField
           label={c.message}
           dir="auto"
@@ -157,9 +206,37 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
           <Button variant="primary" size="sm" loading={!!pending} loadingText={c.thinking} disabled={!message.trim()} onClick={() => void send(message)}>
             {c.send}
           </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Icon name="file-alt" size={16} />}
+            loading={reading}
+            loadingText={c.reading}
+            disabled={!!pending || kept.length + files.length >= MAX_FILES}
+            onClick={() => picker.current?.click()}
+            data-nabeeh-attach
+          >
+            {c.attach}
+          </Button>
+          <input
+            ref={picker}
+            type="file"
+            multiple
+            accept={FILE_ACCEPT}
+            className="sr-only"
+            tabIndex={-1}
+            aria-hidden
+            onChange={(e) => {
+              void attach(e.target.files);
+              e.target.value = "";
+            }}
+            data-nabeeh-file-input
+          />
           <span className="text-caption text-text-muted">{left ?? c.keys}</span>
         </div>
-        <p className="text-caption text-text-muted">{c.privacy}</p>
+        <p className="text-caption text-text-muted">
+          {c.filesNote} {c.privacy}
+        </p>
       </div>
     </div>
   );
