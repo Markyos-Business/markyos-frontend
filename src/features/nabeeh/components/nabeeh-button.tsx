@@ -7,7 +7,8 @@ import { useNabeehPanel } from "./nabeeh-panel-provider";
 /** Opens the Nabeeh panel, beside Help and the bell in the brand top bar. */
 export function NabeehButton({ isAr }: { isAr: boolean }) {
   const panel = useNabeehPanel();
-  if (!panel) return null;
+  // On the full page the chat is already the whole screen.
+  if (!panel || panel.onPage) return null;
   const c = nabeehCopy(isAr);
   return (
     <Button
