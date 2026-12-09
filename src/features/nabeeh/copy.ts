@@ -33,6 +33,17 @@ type NabeehCopy = {
   removeTitle: string;
   removeBody: string;
   removed: string;
+  attach: string;
+  reading: string;
+  ready: string;
+  toSend: string;
+  chatFiles: string;
+  filesNote: string;
+  fileType: string;
+  fileEmpty: (name: string) => string;
+  fileTooLong: (name: string) => string;
+  tooManyFiles: string;
+  fileUnreadable: (name: string) => string;
 };
 
 const en: NabeehCopy = {
@@ -69,6 +80,17 @@ const en: NabeehCopy = {
   removeTitle: "Delete this chat?",
   removeBody: "It can't be brought back.",
   removed: "Chat deleted",
+  attach: "Attach a file",
+  reading: "Reading…",
+  ready: "Ready to send",
+  toSend: "Files to send",
+  chatFiles: "Files in this chat",
+  filesNote: "PDF, Word, Markdown or text, up to 3 per chat. Only the text is sent; the file stays on your device.",
+  fileType: "Attach a PDF, Word, Markdown or text file.",
+  fileEmpty: (name) => `${name} has no text to read. A scanned PDF holds pictures of pages, not text.`,
+  fileTooLong: (name) => `${name} is too long. Attach up to 40,000 characters (about 20 pages).`,
+  tooManyFiles: "A chat holds up to 3 files.",
+  fileUnreadable: (name) => `${name} couldn't be read. Try saving it again as PDF or text.`,
 };
 
 const ar: NabeehCopy = {
@@ -105,6 +127,17 @@ const ar: NabeehCopy = {
   removeTitle: "حذف هذه المحادثة؟",
   removeBody: "لا يمكن استعادتها بعد الحذف.",
   removed: "حُذفت المحادثة",
+  attach: "أرفق ملفاً",
+  reading: "جارٍ القراءة…",
+  ready: "جاهز للإرسال",
+  toSend: "ملفات للإرسال",
+  chatFiles: "ملفات هذه المحادثة",
+  filesNote: "PDF أو Word أو Markdown أو نص، حتى 3 ملفات في المحادثة. يُرسل النص فقط ويبقى الملف على جهازك.",
+  fileType: "أرفق ملف PDF أو Word أو Markdown أو نصاً.",
+  fileEmpty: (name) => `لا يحوي ${name} نصاً يُقرأ. ملف PDF الممسوح ضوئياً يحوي صور صفحات لا نصاً.`,
+  fileTooLong: (name) => `${name} طويل جداً. أرفق حتى 40,000 حرف (نحو 20 صفحة).`,
+  tooManyFiles: "تتّسع المحادثة لثلاثة ملفات على الأكثر.",
+  fileUnreadable: (name) => `تعذّرت قراءة ${name}. جرّب حفظه من جديد بصيغة PDF أو نص.`,
 };
 
 export const nabeehCopy = (isAr: boolean): NabeehCopy => (isAr ? ar : en);

@@ -126,3 +126,62 @@ test("the full page shares the chat with the panel and lists past chats", async 
   await list.getByRole("button", { name: "What is missing?", exact: true }).click();
   await expect(view.locator('[data-turn="user"]')).toContainText("What is missing?");
 });
+
+/** A one-page PDF holding `text`, built by hand so pdf.js reads real text. */
+function pdfWith(text: string) {
+  const stream = `BT /F1 12 Tf 72 720 Td (${text}) Tj ET`;
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${stream.length} >>\nstream\n${stream}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+  ];
+  let out = "%PDF-1.4\n";
+  const offsets = objects.map((body, i) => {
+    const at = out.length;
+    out += `${i + 1} 0 obj\n${body}\nendobj\n`;
+    return at;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  out += offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("");
+  out += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  return Buffer.from(out, "latin1");
+}
+
+test("files attached to a chat are read in the browser, sent and kept", async ({ page }) => {
+  const studio = await newStudio("Omar Aziz");
+  const brand = await newBrand(studio, "Sahara Tea");
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/nabeeh`);
+  const input = page.locator("[data-nabeeh-file-input]");
+
+  // A type it can't read is refused before anything is sent.
+  await input.setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from("x") });
+  await expect(page.getByText("Attach a PDF, Word, Markdown or text file.")).toBeVisible();
+
+  await input.setInputFiles([
+    { name: "market.pdf", mimeType: "application/pdf", buffer: pdfWith("Riyadh cafes grew 12 percent in 2026.") },
+    { name: "notes.md", mimeType: "text/markdown", buffer: Buffer.from("# Tone\n\nWarm, never loud.") },
+  ]);
+  const toSend = page.getByRole("list", { name: "Files to send" });
+  await expect(toSend.getByText("Ready to send")).toHaveCount(2);
+  await toSend.getByRole("button", { name: /notes\.md/ }).click();
+  await expect(toSend.getByText("Ready to send")).toHaveCount(1);
+
+  await page.getByLabel("Message Nabeeh").fill("What does the market report say?");
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+  await expect(page.locator('[data-turn="assistant"]')).toHaveCount(1);
+  await expect(page.locator("[data-nabeeh-kept-files]")).toContainText("market.pdf");
+  await expect(page.getByRole("list", { name: "Files to send" })).toHaveCount(0);
+
+  // The text, not the file, reached the server, and stays with the chat.
+  const chats = await call(`/brands/${brand.id}/ai/chats/`, { token: studio.token });
+  const thread = await call(`/brands/${brand.id}/ai/chats/${chats.chats[0].id}/`, { token: studio.token });
+  expect(thread.attachments).toMatchObject([{ name: "market.pdf", kind: "pdf" }]);
+  expect(thread.attachments[0].chars).toBeGreaterThan(20);
+
+  await page.reload();
+  await expect(page.locator("[data-nabeeh-kept-files]")).toContainText("market.pdf");
+});

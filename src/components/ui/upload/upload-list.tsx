@@ -28,6 +28,9 @@ type UploadListProps = {
   onCancel?: (id: string) => void;
   onRetry?: (id: string) => void;
   onRemove?: (id: string) => void;
+  /** Said for a finished file instead of "Uploaded", when nothing was
+   * uploaded (a file read in the browser: "Ready"). */
+  doneText?: string;
 };
 
 const TILE: Record<UploadStatus, string> = {
@@ -44,10 +47,10 @@ const GLYPH: Record<UploadStatus, string> = { queued: "clock", uploading: "uploa
  * and remove after a failure, remove when done). Status changes are announced
  * once each; the percentage isn't read out as it climbs.
  */
-const UploadList = ({ label, items, onCancel, onRetry, onRemove }: UploadListProps) => {
+const UploadList = ({ label, items, onCancel, onRetry, onRemove, doneText }: UploadListProps) => {
   const { t } = useUiStrings();
   const statusText = (i: UploadItem) =>
-    i.status === "queued" ? t.uploadQueued : i.status === "uploading" ? t.uploadUploading(Math.round(i.progress ?? 0)) : i.status === "done" ? t.uploadDone : (i.error ?? t.uploadFailed);
+    i.status === "queued" ? t.uploadQueued : i.status === "uploading" ? t.uploadUploading(Math.round(i.progress ?? 0)) : i.status === "done" ? (doneText ?? t.uploadDone) : (i.error ?? t.uploadFailed);
 
   // What changed since the last render, said once in a polite live region.
   const [seen, setSeen] = useState<Record<string, UploadStatus>>({});
