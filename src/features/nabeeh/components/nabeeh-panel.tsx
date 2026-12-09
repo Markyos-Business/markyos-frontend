@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, Icon, RichText, Skeleton, TextareaField, UploadList, useDialog, useToast } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Avatar, type NabeehState, Badge, Button, EmptyHint, Icon, RichText, Skeleton, TextareaField, UploadList, useDialog, useToast } from "@/components/ui";
 import type { Allowance } from "@/features/briefs";
 import { errorText } from "@/lib/api/errorText";
 import { sourceName } from "@/lib/i18n/brand-sources";
@@ -143,17 +143,17 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
     <div className="flex min-h-0 flex-1 flex-col gap-space-6" data-nabeeh-chat>
       <div className="flex min-h-0 flex-1 flex-col gap-space-5 overflow-y-auto">
         {loading && <Skeleton className="h-ctl-lg w-full" />}
-        {empty && <Welcome c={c} brand={workspace.name} onStart={(prompt) => void send(prompt)} hasPage={!!page} />}
+        {empty && <Welcome c={c} brand={workspace.name} onStart={(prompt) => void send(prompt)} hasPage={!!page} listening={!!message.trim()} />}
         {(messages.length > 0 || pending) && (
           <ol className="flex flex-col gap-space-5" aria-live="polite" aria-busy={!!pending}>
-            {messages.map((m) => (
-              <Turn key={m.id} m={m} c={c} isAr={isAr} />
+            {messages.map((m, i) => (
+              <Turn key={m.id} m={m} c={c} isAr={isAr} live={!pending && i === messages.length - 1} typing={!!message.trim()} />
             ))}
             {pending && (
               <>
                 <Turn m={{ id: "pending", role: "user", text: pending, sources: [], createdAt: "" }} c={c} isAr={isAr} />
                 <li className="flex items-center gap-space-3 self-start text-caption text-text-muted" data-nabeeh-thinking>
-                  <Avatar variant="nabeeh" size={20} />
+                  <Avatar variant="nabeeh" size={28} state="thinking" />
                   {c.thinking}
                 </li>
               </>
@@ -242,10 +242,10 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
   );
 }
 
-function Welcome({ c, brand, onStart, hasPage }: { c: NabeehCopy; brand: string; onStart: (prompt: string) => void; hasPage: boolean }) {
+function Welcome({ c, brand, onStart, hasPage, listening }: { c: NabeehCopy; brand: string; onStart: (prompt: string) => void; hasPage: boolean; listening: boolean }) {
   return (
     <div className="flex flex-col gap-space-6 py-space-6" data-nabeeh-welcome>
-      <Avatar variant="nabeeh" size={46} />
+      <Avatar variant="nabeeh" size={96} appear state={listening ? "listening" : "resting"} />
       <div className="flex flex-col gap-space-3">
         <h3 className="text-h4 font-medium text-text">
           <bdi>{c.greeting(brand)}</bdi>
@@ -275,7 +275,18 @@ function Welcome({ c, brand, onStart, hasPage }: { c: NabeehCopy; brand: string;
   );
 }
 
-function Turn({ m, c, isAr }: { m: ChatMessage; c: NabeehCopy; isAr: boolean }) {
+/**
+ * Nabeeh's face beside the newest reply is live: it listens while the person
+ * types and raises a brow when the reply ends with a question. Faces beside
+ * older replies are held still.
+ */
+function faceState(text: string, live: boolean, typing: boolean): NabeehState {
+  if (!live) return "resting";
+  if (typing) return "listening";
+  return /[?؟]\s*$/.test(text) ? "asking" : "resting";
+}
+
+function Turn({ m, c, isAr, live = false, typing = false }: { m: ChatMessage; c: NabeehCopy; isAr: boolean; live?: boolean; typing?: boolean }) {
   const mine = m.role === "user";
   return (
     <li
@@ -286,7 +297,7 @@ function Turn({ m, c, isAr }: { m: ChatMessage; c: NabeehCopy; isAr: boolean }) 
         <span className="sr-only">{c.you}</span>
       ) : (
         <span className="flex items-center gap-space-2 text-caption text-text-muted">
-          <Avatar variant="nabeeh" size={20} />
+          <Avatar variant="nabeeh" size={28} state={faceState(m.text, live, typing)} still={!live} />
           {c.nabeeh}
         </span>
       )}
