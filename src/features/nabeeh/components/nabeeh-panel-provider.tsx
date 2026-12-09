@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { usePathname } from "next/navigation";
 import { Drawer, IconButton } from "@/components/ui";
 import { useSession } from "@/contexts/AppContext";
 import { API_ENABLED } from "@/lib/api/client";
@@ -9,7 +10,20 @@ import type { Workspace } from "@/types";
 import { nabeehCopy } from "../copy";
 import { NabeehPanel } from "./nabeeh-panel";
 
-type NabeehPanelApi = { open: boolean; openNabeeh: (from?: HTMLElement | null) => void };
+type NabeehPanelApi = {
+  open: boolean;
+  openNabeeh: (from?: HTMLElement | null) => void;
+  /** The open chat, shared by the panel and the full page. */
+  chatId: string | null;
+  /** Changes whenever a chat is picked or started, to remount the chat view. */
+  chatKey: number;
+  /** Open a past chat, or start a new one with null. */
+  pick: (id: string | null) => void;
+  /** A new chat got its id from the server. */
+  noteChat: (id: string) => void;
+  /** The full page (/w/<slug>/nabeeh) is open: the drawer and button step aside. */
+  onPage: boolean;
+};
 
 const NabeehPanelContext = createContext<NabeehPanelApi | null>(null);
 
@@ -41,43 +55,42 @@ function keepChat(brandId: string, id: string | null) {
 export function NabeehPanelProvider({ workspace, isAr, children }: { workspace: Workspace; isAr: boolean; children: ReactNode }) {
   const c = nabeehCopy(isAr);
   const role = roleOn(workspace, useSession());
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"chat" | "history">("chat");
   const [chatId, setChatIdState] = useState<string | null>(() => readChat(workspace.id));
-  const setChatId = useCallback(
-    (id: string | null) => {
-      setChatIdState(id);
-      keepChat(workspace.id, id);
-    },
-    [workspace.id]
-  );
+  const setChatId = (id: string | null) => {
+    setChatIdState(id);
+    keepChat(workspace.id, id);
+  };
   // A new key starts a fresh chat; it changes when one is picked or started.
   const [chatKey, setChatKey] = useState(0);
   const returnTo = useRef<HTMLElement | null>(null);
 
-  const openNabeeh = useCallback((from?: HTMLElement | null) => {
+  // The React Compiler memoizes these; no manual useCallback/useMemo.
+  const openNabeeh = (from?: HTMLElement | null) => {
     returnTo.current = from ?? null;
     setOpen(true);
-  }, []);
-  const close = useCallback(() => {
+  };
+  const close = () => {
     setOpen(false);
     returnTo.current?.focus();
-  }, []);
-  const api = useMemo(() => ({ open, openNabeeh }), [open, openNabeeh]);
-
-  if (!API_ENABLED || !canEdit(role)) return <>{children}</>;
-
+  };
   const pick = (id: string | null) => {
     setChatId(id);
     setChatKey((k) => k + 1);
     setView("chat");
   };
+  const onPage = /^\/w\/[^/]+\/nabeeh(\/|$)/.test(pathname ?? "");
+  const api = { open, openNabeeh, chatId, chatKey, pick, noteChat: setChatId, onPage };
+
+  if (!API_ENABLED || !canEdit(role)) return <>{children}</>;
 
   return (
     <NabeehPanelContext.Provider value={api}>
       {children}
       <Drawer
-        open={open}
+        open={open && !onPage}
         title={view === "history" ? c.history : c.title}
         onClose={close}
         closeLabel={c.close}
@@ -89,10 +102,12 @@ export function NabeehPanelProvider({ workspace, isAr, children }: { workspace: 
               <IconButton icon="history" label={c.history} onClick={() => setView("history")} />
             )}
             <IconButton icon="plus" label={c.newChat} onClick={() => pick(null)} />
+            {/* The same chat, on a page of its own (Notion-style full screen). */}
+            <IconButton icon="expand-arrows-alt" label={c.openPage} href={`/w/${workspace.slug}/nabeeh`} onClick={() => setOpen(false)} />
           </>
         }
       >
-        {open && (
+        {open && !onPage && (
           <NabeehPanel
             key={view === "history" ? "history" : chatKey}
             workspace={workspace}

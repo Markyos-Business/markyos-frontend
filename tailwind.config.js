@@ -30,6 +30,7 @@
 import plugin from "tailwindcss/plugin";
 import { baseStyles } from "./tailwind/base.js";
 import { iconStyles } from "./tailwind/icons.js";
+import { nabeehStyles, nabeehTokens } from "./tailwind/nabeeh.js";
 import { darkTokens, lightTokens, specAliases } from "./tailwind/tokens.js";
 import { animation, keyframes, motionBase, motionTokens, transitionDelay, transitionDuration, transitionTimingFunction } from "./tailwind/motion.js";
 
@@ -388,7 +389,7 @@ const config = {
     // shared hover rules in tailwind/base.js add `(pointer: fine)` themselves.
     plugin(({ addBase }) => {
       addBase(iconStyles);
-      addBase({ ":root": { ...darkTokens, ...specAliases, ...motionTokens }, ':root[data-theme="light"]': lightTokens });
+      addBase({ ":root": { ...darkTokens, ...specAliases, ...motionTokens, ...nabeehTokens }, ':root[data-theme="light"]': lightTokens });
       // One element in a fixed theme whatever the page's (the Made with
       // Markyos badge's light or dark version). The aliases are restated so
       // they resolve against the scoped values, not the page's.
@@ -398,6 +399,7 @@ const config = {
       });
       addBase(baseStyles);
       addBase(motionBase);
+      addBase(nabeehStyles);
     }),
   ],
 };

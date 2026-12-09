@@ -7,6 +7,8 @@ import {
   ContentCard,
   CountBadge,
   KeyValueList,
+  NABEEH_STATES,
+  NabeehFace,
   StatCard,
   StatGrid,
   StatusDot,
@@ -89,8 +91,18 @@ const DataDisplaySection = ({ c }: { c: StyleGuideCopy }) => (
           <Avatar key={presence} initials="OA" size={40} presence={presence} presenceLabel={c.statuses[presence]} />
         ))}
         {/* Nabeeh (نبيه), the AI: wherever it speaks. */}
-        {[20, 24, 40, 56].map((size) => (
+        {[24, 28, 40, 56].map((size) => (
           <Avatar key={`nabeeh-${size}`} variant="nabeeh" size={size} label={c.nabeeh} />
+        ))}
+      </Demo>
+
+      <Demo name="NabeehFace" className="flex flex-wrap items-end gap-space-8">
+        {/* Nabeeh's six expressions (designer's kit), each with its spoken name. */}
+        {NABEEH_STATES.map((state) => (
+          <figure key={state} className="flex flex-col items-center gap-space-3" data-nabeeh-state={state}>
+            <NabeehFace state={state} size={96} label={c.nabeehStates[state]} />
+            <figcaption className="text-caption text-text-muted">{c.nabeehStates[state]}</figcaption>
+          </figure>
         ))}
       </Demo>
 

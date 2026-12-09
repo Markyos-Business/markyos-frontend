@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { NabeehFace, type NabeehState } from "./nabeeh-face";
 type AvatarTone = "muted" | "accent";
-/** Nabeeh's mark: ن, the first letter of نبيه. The same in both languages. */
-const NABEEH_MARK = "ن";
 type AvatarPresence = "online" | "busy" | "away" | "offline";
 
 const tones: Record<AvatarTone, string> = {
@@ -23,11 +22,19 @@ type AvatarProps = {
   /** A person's initials. Not needed for `nabeeh`. */
   initials?: string;
   /**
-   * `nabeeh`: the face of Nabeeh (نبيه), the AI inside Markyos — its first
-   * letter, ن, on the accent, the same in both languages (decided 7 Dec 2026).
-   * Everywhere the AI speaks; never for a person.
+   * `nabeeh`: Nabeeh (نبيه), the AI inside Markyos, as the character from
+   * the designer's kit (9 Dec 2026; it replaced the ن mark of 7 Dec).
+   * Everywhere the AI speaks; never for a person, and never on anything a
+   * studio's client sees (reports, forms, handed-off sites).
    */
   variant?: "person" | "nabeeh";
+  /** Nabeeh's expression (`nabeeh` only); see NabeehFace. */
+  state?: NabeehState;
+  /** Nabeeh doesn't blink (`nabeeh` only): beside older messages. */
+  still?: boolean;
+  /** Nabeeh rises into its tile when it first shows (`nabeeh` only). Off by
+   * default: nothing animates on first load (MARKYOS_UI §13). */
+  appear?: boolean;
   /** The accessible name when the avatar stands alone ("Nabeeh" / «نبيه»); left out, it's decorative. */
   label?: string;
   /** A photo; the initials show while it loads or if it fails. */
@@ -63,21 +70,9 @@ const AvatarImage = ({ src }: { src: string }) => {
 };
 
 /** A person: their photo, or their initials on a tinted circle, with optional presence. Or Nabeeh's face. */
-const Avatar = ({ initials = "", src, size = 30, tone = "muted", presence, presenceLabel, variant = "person", label, className = "" }: AvatarProps) => {
+const Avatar = ({ initials = "", src, size = 30, tone = "muted", presence, presenceLabel, variant = "person", label, state, still, appear = false, className = "" }: AvatarProps) => {
   if (variant === "nabeeh") {
-    return (
-      <span
-        role={label ? "img" : undefined}
-        aria-label={label}
-        aria-hidden={label ? undefined : true}
-        data-nabeeh
-        className={`inline-grid shrink-0 place-items-center rounded-full font-arabic font-medium leading-none ${tones.accent} ${className}`}
-        style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.52)) }}
-      >
-        {/* The letter sits a touch low in Arabic fonts; nudged up to the optical centre. */}
-        <span lang="ar" className="-translate-y-[0.06em]">{NABEEH_MARK}</span>
-      </span>
-    );
+    return <NabeehFace state={state} size={size} label={label} still={still} appear={appear} className={`shrink-0 ${className}`} />;
   }
   return (
   <span className={`relative inline-grid shrink-0 ${className}`} style={{ width: size, height: size }}>

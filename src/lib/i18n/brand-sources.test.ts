@@ -26,4 +26,10 @@ describe("sourceName", () => {
     expect(sourceName("A.gaps", true)).toBe("التحليل · الفجوات");
     expect(sourceName("B.overview", false)).toBe("Overview document");
   });
+  it("names moodboard and department sources", () => {
+    expect(sourceName("M.mb1.z1", false)).toBe("Moodboard");
+    expect(sourceName("M.mb1.z1", true)).toBe("لوحة الإلهام");
+    expect(sourceName("D.d1", true)).toBe("القسم");
+    expect(sourceName("B.industry", true)).toBe("القطاع");
+  });
 });

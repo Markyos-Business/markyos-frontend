@@ -1,3 +1,5 @@
+import { NABEEH_LABELS } from "@/components/ui";
+
 // The style guide's own demo copy, in English and Arabic. Realistic MENA
 // sample data (spec §7), never lorem ipsum.
 
@@ -21,6 +23,7 @@ const en = {
   statuses: { online: "Online", away: "Away", busy: "Busy", offline: "Offline" },
   unread: "3 unread",
   nabeeh: "Nabeeh",
+  nabeehStates: NABEEH_LABELS.en,
   recentActivity: "Recent activity",
   details: [
     { label: "Email", value: "nour.haddad@studio.sa" },
@@ -101,6 +104,7 @@ const ar: StyleGuideCopy = {
   statuses: { online: "متصل", away: "بعيد", busy: "مشغول", offline: "غير متصل" },
   unread: "3 غير مقروءة",
   nabeeh: "نبيه",
+  nabeehStates: NABEEH_LABELS.ar,
   recentActivity: "النشاط الأخير",
   details: [
     { label: "البريد الإلكتروني", value: "nour.haddad@studio.sa" },
