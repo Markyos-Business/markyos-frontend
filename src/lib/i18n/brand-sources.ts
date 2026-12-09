@@ -36,6 +36,11 @@ const NAMES: [prefix: string, en: string, ar: string][] = [
   ["B.assets", "Assets", "الأصول"],
   ["B.moodboards", "Moodboards", "لوحات الإلهام"],
   ["B.overview", "Overview document", "مستند النظرة العامة"],
+  ["B.industry", "Industry", "القطاع"],
+  ["B.founded", "Founded", "سنة التأسيس"],
+  ["B.handoff", "Hand-off", "التسليم"],
+  ["M", "Moodboard", "لوحة الإلهام"],
+  ["D", "Department", "القسم"],
 ];
 
 // Discovery sources are numbered per brand (F1.Q3, C2.T4), so they're named by kind.
