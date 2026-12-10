@@ -307,3 +307,22 @@ export interface AccountLimits {
 
 /** One limit as sent: a number, null for unlimited, "default" to clear the override. */
 export type LimitInput = number | null | "default";
+
+/** The launch offer as the server reports it (/admin/billing/launch-offer/). Days are UTC, YYYY-MM-DD. */
+export type AdminLaunchOfferStatus = "live" | "scheduled" | "ended" | "off";
+export type AdminLaunchOffer = {
+  status: AdminLaunchOfferStatus;
+  /** Where the window comes from: an admin's save, the server's settings, or nowhere. */
+  source: "admin" | "settings" | "none";
+  firstDay: string | null;
+  lastDay: string | null;
+  startsAt: number | null;
+  endsAt: number | null;
+  percentOff: number;
+  months: number;
+  firstPurchaseOnly: boolean;
+  /** Account types with no PayPal launch plan: the offer can't be saved while any are listed. */
+  missingPlans: string[];
+  updatedAt: number | null;
+  updatedBy: { id: string; email: string; name: string } | null;
+};
