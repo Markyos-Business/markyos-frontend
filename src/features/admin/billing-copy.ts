@@ -10,7 +10,7 @@ type Copy = {
   title: string;
   description: string;
   tabsLabel: string;
-  tabs: { checkouts: string; codes: string; orphans: string; audit: string };
+  tabs: { checkouts: string; codes: string; offer: string; orphans: string; audit: string };
   providers: Record<AdminCheckoutProvider, string>;
   statuses: Record<CheckoutStatusKey, string>;
   /** The status filter's options: one per stored status, so each can be found. */
@@ -193,7 +193,7 @@ const en: Copy = {
   title: "Billing",
   description: "Checkouts, PayPal subscriptions and comps on every brand",
   tabsLabel: "Billing sections",
-  tabs: { checkouts: "Checkouts", codes: "Codes", orphans: "Orphans", audit: "Audit log" },
+  tabs: { checkouts: "Checkouts", codes: "Codes", offer: "Launch offer", orphans: "Orphans", audit: "Audit log" },
   providers: { paypal: "PayPal", stripe: "Stripe", comp: "Comp" },
   statuses: {
     active: "Active",
@@ -294,6 +294,8 @@ const en: Copy = {
       promo_disabled: "Promo code disabled",
       promo_batch_disabled: "Promo batch disabled",
       promo_exported: "Promo codes exported",
+      launch_offer_set: "Launch offer dates set",
+      launch_offer_ended: "Launch offer ended",
       comp_ended: "Comp ended",
       billing_synced: "Synced from PayPal",
       limits_changed: "Limits overridden",
@@ -419,7 +421,7 @@ const ar: Copy = {
   title: "الفوترة",
   description: "عمليات الدفع واشتراكات PayPal والخطط المُهداة لكل العلامات",
   tabsLabel: "أقسام الفوترة",
-  tabs: { checkouts: "عمليات الدفع", codes: "رموز الخصم", orphans: "اشتراكات يتيمة", audit: "سجل التدقيق" },
+  tabs: { checkouts: "عمليات الدفع", codes: "رموز الخصم", offer: "عرض الإطلاق", orphans: "اشتراكات يتيمة", audit: "سجل التدقيق" },
   providers: { paypal: "PayPal", stripe: "Stripe", comp: "مُهداة" },
   statuses: {
     active: "مفعّل",
@@ -520,6 +522,8 @@ const ar: Copy = {
       promo_disabled: "أُوقف رمز خصم",
       promo_batch_disabled: "أُوقفت دفعة رموز",
       promo_exported: "صُدّرت رموز خصم",
+      launch_offer_set: "ضُبطت تواريخ عرض الإطلاق",
+      launch_offer_ended: "أُنهي عرض الإطلاق",
       comp_ended: "أُنهيت الخطة المُهداة",
       billing_synced: "مزامنة من PayPal",
       limits_changed: "تعديل الحدود",

@@ -2,6 +2,7 @@
 
 import { Button, Icon, PageHeader, TabPanel, Tabs, useTabIds } from "@/components/ui";
 import { useBillingActions } from "../../hooks/billing/use-billing-actions";
+import { useLaunchOffer } from "../../hooks/billing/use-launch-offer";
 import { usePromoActions } from "../../hooks/billing/use-promo-actions";
 import { BILLING_TABS, useBillingPage } from "../../hooks/billing/use-billing-page";
 import { useAdminBillingLang, useAdminPromoLang } from "../../hooks/shared/use-admin-lang";
@@ -13,10 +14,11 @@ import { CodesTable } from "./codes-table";
 import { CompDialog } from "./comp-dialog";
 import { GenerateCodesDialog } from "./generate-codes-dialog";
 import { GeneratedCodesModal } from "./generated-codes-modal";
+import { LaunchOfferPanel } from "./launch-offer-panel";
 import { OrphansTable } from "./orphans-table";
 import { SyncDialog } from "./sync-dialog";
 
-const TAB_ICONS = { checkouts: "receipt", codes: "tag", orphans: "unlink", audit: "history" } as const;
+const TAB_ICONS = { checkouts: "receipt", codes: "tag", offer: "calendar", orphans: "unlink", audit: "history" } as const;
 
 /**
  * The admin billing tool (billing epic 4.3): every checkout with its status
@@ -31,6 +33,7 @@ export function AdminBillingView() {
   const actions = useBillingActions(() => page.checkouts.reload());
   const promo = usePromoActions(() => page.codes.reload());
   const { p } = useAdminPromoLang();
+  const offer = useLaunchOffer(page.tab === "offer");
 
   return (
     <>
@@ -61,6 +64,7 @@ export function AdminBillingView() {
             <CodesTable page={page} actions={promo} />
           </div>
         )}
+        {page.tab === "offer" && <LaunchOfferPanel state={offer} />}
         {page.tab === "orphans" && <OrphansTable page={page} />}
         {page.tab === "audit" && <AuditTable page={page} />}
       </TabPanel>

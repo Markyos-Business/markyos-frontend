@@ -7,7 +7,7 @@ import { listAudit, listCheckouts, listOrphans } from "../../api/admin-billing.a
 import { listCodes } from "../../api/admin-promo.api";
 import type { AdminCheckoutQuery } from "../../types";
 
-export const BILLING_TABS = ["checkouts", "codes", "orphans", "audit"] as const;
+export const BILLING_TABS = ["checkouts", "codes", "offer", "orphans", "audit"] as const;
 export type BillingTab = (typeof BILLING_TABS)[number];
 
 /** The server's page size for checkouts, orphans and the audit log. */

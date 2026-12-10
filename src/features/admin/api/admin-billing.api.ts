@@ -6,6 +6,7 @@ import type {
   AdminCheckoutPage,
   AdminCheckoutQuery,
   AdminCompRequest,
+  AdminLaunchOffer,
   AdminOrphanPage,
   AdminUser,
   LimitInput,
@@ -62,4 +63,19 @@ export async function listAudit(page = 1): Promise<AdminAuditPage> {
  */
 export function overrideLimits(accountId: string, limits: Partial<Record<"brands" | "editors", LimitInput>>, reason: string): Promise<AdminUser> {
   return api<AdminUser>(`/admin/accounts/${id(accountId)}/limits/`, { method: "POST", body: { ...limits, reason: reason.trim() } });
+}
+
+/** The launch offer: its days, status and whether every launch plan is set. */
+export function getLaunchOffer(): Promise<AdminLaunchOffer> {
+  return api<AdminLaunchOffer>("/admin/billing/launch-offer/");
+}
+
+/** Sets the offer's days (UTC; the last day runs to its end). The server refuses impossible windows. */
+export function setLaunchOffer(input: { firstDay: string | null; lastDay: string; note: string }): Promise<AdminLaunchOffer> {
+  return api<AdminLaunchOffer>("/admin/billing/launch-offer/", { method: "PUT", body: { ...input, note: input.note.trim() } });
+}
+
+/** Ends the offer now. People who bought on it keep their discounted months. */
+export function endLaunchOffer(note: string): Promise<AdminLaunchOffer> {
+  return api<AdminLaunchOffer>("/admin/billing/launch-offer/end/", { method: "POST", body: { note: note.trim() } });
 }
