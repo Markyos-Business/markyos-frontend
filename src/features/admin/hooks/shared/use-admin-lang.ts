@@ -1,6 +1,7 @@
 "use client";
 
 import { useInterfaceLang } from "@/contexts/useInterfaceLang";
+import { ADMIN_LAUNCH_COPY } from "../../launch-copy";
 import { ADMIN_BILLING_COPY } from "../../billing-copy";
 import { USERS_COPY } from "../../copy";
 import { ADMIN_PROMO_COPY } from "../../promo-copy";
@@ -21,4 +22,10 @@ export function useAdminBillingLang() {
 export function useAdminPromoLang() {
   const { lang } = useInterfaceLang();
   return { lang, isAr: lang === "ar", p: ADMIN_PROMO_COPY[lang], b: ADMIN_BILLING_COPY[lang] } as const;
+}
+
+/** The same language, with the launch offer's copy (and the billing tool's). */
+export function useAdminLaunchLang() {
+  const { lang } = useInterfaceLang();
+  return { lang, isAr: lang === "ar", l: ADMIN_LAUNCH_COPY[lang], b: ADMIN_BILLING_COPY[lang] } as const;
 }
