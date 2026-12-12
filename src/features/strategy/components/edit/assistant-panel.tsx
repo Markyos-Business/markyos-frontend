@@ -34,7 +34,7 @@ export function AssistantPanel({ ws, section, isAr }: { ws: Workspace; section: 
   const [error, setError] = useState<string | null>(null);
   const [allowance, setAllowance] = useState<AssistantReply["allowance"] | null>(null);
 
-  if (!API_ENABLED || (role !== "owner" && role !== "editor")) return null;
+  if (!API_ENABLED || (role !== "owner" && role !== "editor" && role !== "studio")) return null;
 
   async function send() {
     const text = message.trim();

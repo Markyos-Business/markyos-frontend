@@ -25,6 +25,8 @@ type NabeehCopy = {
   nabeeh: string;
   from: string;
   left: (left: number, limit: number) => string;
+  /** The same, on the trial's smaller limit. */
+  trialLeft: (left: number, limit: number) => string;
   privacy: string;
   noChats: string;
   untitled: string;
@@ -72,6 +74,7 @@ const en: NabeehCopy = {
   nabeeh: "Nabeeh",
   from: "From",
   left: (left, limit) => `${left} of ${limit} Nabeeh answers left this month`,
+  trialLeft: (left, limit) => `${left} of ${limit} Nabeeh answers left on your trial`,
   privacy: "Your chats are private to you and deleted 90 days after the last message. Each message uses one of the month's Nabeeh answers.",
   noChats: "No past chats on this brand yet.",
   untitled: "Chat",
@@ -119,6 +122,7 @@ const ar: NabeehCopy = {
   nabeeh: "نبيه",
   from: "من",
   left: (left, limit) => `بقي ${left} من ${limit} إجابة من نبيه هذا الشهر`,
+  trialLeft: (left, limit) => `بقي ${left} من ${limit} إجابة من نبيه في تجربتك`,
   privacy: "محادثاتك خاصة بك، وتُحذف بعد 90 يوماً من آخر رسالة. كل رسالة تستخدم إجابة واحدة من إجابات نبيه لهذا الشهر.",
   noChats: "لا محادثات سابقة في هذه العلامة بعد.",
   untitled: "محادثة",
@@ -140,5 +144,15 @@ const ar: NabeehCopy = {
   fileUnreadable: (name) => `تعذّرت قراءة ${name}. جرّب حفظه من جديد بصيغة PDF أو نص.`,
 };
 
-export const nabeehCopy = (isAr: boolean): NabeehCopy => (isAr ? ar : en);
+/** `company`: a Company brand has no Discovery, so Nabeeh doesn't claim to read it. */
+export const nabeehCopy = (isAr: boolean, company = false): NabeehCopy => {
+  const c = isAr ? ar : en;
+  if (!company) return c;
+  return {
+    ...c,
+    intro: isAr
+      ? "يقرأ نبيه استراتيجية هذه العلامة وهويتها ولوحات الإلهام والأقسام، ويجيب منها ويذكر مصادره."
+      : "Nabeeh reads this brand's strategy, identity, moodboards and departments, answers from them and shows its sources.",
+  };
+};
 export type { NabeehCopy, Starter };

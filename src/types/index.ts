@@ -175,6 +175,10 @@ export interface KeyTerm {
   say: string;
   sayAr: string;
   avoid: string;
+  /** "product": a product name, kept as written in both languages. Absent on older rows: a term. */
+  kind?: "term" | "product";
+  /** When to use it, or why. */
+  note?: string;
 }
 
 /**
@@ -511,7 +515,8 @@ export interface DeveloperSettings {
 
 // ---- v4.0 ----
 
-export type TeamRole = "owner" | "editor" | "viewer" | "client";
+/** "studio": a Company brand's one collaborating studio, an editor that isn't counted as one. */
+export type TeamRole = "owner" | "editor" | "studio" | "viewer" | "client";
 
 export interface TeamMember {
   id: string;
@@ -1095,6 +1100,12 @@ export interface Workspace {
   demo?: boolean;
   /** The brand owner's account type, from the server; decides the Overview's version. */
   ownerAccountType?: AccountType;
+  /**
+   * A Company brand with no plan and no trial (server-computed): no Nabeeh,
+   * AI Connector, new guide password, moodboard or voice per channel. Hidden,
+   * not locked; the server refuses them too (apps/brands/builder.py).
+   */
+  companyFree?: boolean;
   colors: ColorSwatch[];
   logo: Record<SlotKind, LogoSlot>;
   /** How/when to use the logo, and which colors are its main colors — shown on Visual identity > Logo system. */
@@ -1302,6 +1313,8 @@ export interface Account {
   pendingEmail?: string | null;
   /** False for a Google-only account (server only); absent means it has one. */
   hasPassword?: boolean;
+  /** When the 14-day trial ends (ms), while it runs and nothing is paid (server's word). */
+  trialEndsAt?: number | null;
 }
 
 /** Admin runs the platform; content runs the website's content only. */

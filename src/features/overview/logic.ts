@@ -58,12 +58,15 @@ export function actionHref(slug: string, action: MainActionKey, siteUrl: string)
   }
 }
 
-/** Where an attention item is dealt with. */
-export function attentionHref(slug: string, item: AttentionItem): string {
+/**
+ * Where an attention item is dealt with. A company brand has no Discovery
+ * (plan limits v5.2), so its answered questionnaire opens on its answers.
+ */
+export function attentionHref(slug: string, item: AttentionItem, discovery = true): string {
   const b = base(slug);
   switch (item.type) {
     case "form_answered":
-      return `${b}/discovery`;
+      return discovery || !item.ref ? (discovery ? `${b}/discovery` : `${b}/forms`) : `${b}/forms/${item.ref}/answers`;
     case "drafts_waiting":
       return `${b}/drafts`;
     case "signoff_pending":
@@ -77,7 +80,7 @@ export function attentionHref(slug: string, item: AttentionItem): string {
 /** Studio and freelancer brands get the project overview; a company's own brand gets its brand home. */
 export const versionOf = (type: AccountType | undefined): "project" | "home" => (type === "company" ? "home" : "project");
 
-export const canEditRole = (role: OverviewRole) => role === "owner" || role === "editor";
+export const canEditRole = (role: OverviewRole) => role === "owner" || role === "editor" || role === "studio";
 
 /** The guideline site's address: the verified custom domain, else /v/<slug> on this app. */
 export const siteUrl = (site: OverviewData["site"], origin: string) => (site.domain ? `https://${site.domain}` : `${origin}${site.path}`);

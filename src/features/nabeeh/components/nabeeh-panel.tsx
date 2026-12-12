@@ -45,7 +45,7 @@ export function NabeehPanel(props: Props) {
 
 /** One chat: its messages, the welcome and starters when new, and the input. */
 export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "view">) {
-  const c = nabeehCopy(isAr);
+  const c = nabeehCopy(isAr, workspace.ownerAccountType === "company");
   const lang = isAr ? "ar" : "en";
   const page = pageKey(usePathname());
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -136,7 +136,7 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
     }
   }
 
-  const left = allowance?.enforced && allowance.limit !== null && allowance.left !== null ? c.left(allowance.left, allowance.limit) : null;
+  const left = allowance?.enforced && allowance.limit !== null && allowance.left !== null ? (allowance.trial ? c.trialLeft : c.left)(allowance.left, allowance.limit) : null;
   const empty = !loading && messages.length === 0 && !pending;
 
   return (

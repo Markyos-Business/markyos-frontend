@@ -88,7 +88,7 @@ for (const lang of ["en", "ar"] as const) {
   test(`a company brand gets its brand home (${lang})`, async ({ page }) => {
     const owner = await newStudio("Nour Haddad");
     djangoShell(`from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(owner.email)}).update(account_type="company")`);
-    const brand = await newBrand(owner, "Wadi Rum Coffee", { publishable: true });
+    const brand = await newBrand(owner, "Wadi Rum Coffee", { publishable: true, client: false });
     seed(brand, { ...FULL, team: [] });
     setLang(owner, lang);
     await signIn(page, owner);
@@ -199,7 +199,7 @@ test("a block that fails shows its own error and retry; the rest of the page wor
 
 test("company brand home: key terms from Strategy, and voice from saved checks", async ({ page }) => {
   const owner = await newStudio("Nour Haddad");
-  const brand = await newBrand(owner, "Wadi Rum Coffee", { publishable: true });
+  const brand = await newBrand(owner, "Wadi Rum Coffee", { publishable: true, client: false });
   djangoShell(`from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(owner.email)}).update(account_type="company", admin_lang="en")`);
   seed(brand, { ...FULL, team: [] });
   await signIn(page, owner);
@@ -208,16 +208,16 @@ test("company brand home: key terms from Strategy, and voice from saved checks",
   await open(page, brand);
   await expect(page.getByRole("heading", { name: "Voice this month" })).toHaveCount(0);
 
-  // A key term, written in Strategy → Personality & tone.
-  await page.goto(`/w/${brand.slug}/strategy/tone`);
+  // A key term, written in Strategy → Term base.
+  await page.goto(`/w/${brand.slug}/strategy/terms`);
   await page.getByRole("button", { name: "Add term" }).click();
   const row = page.getByRole("row").last();
   await row.getByRole("textbox", { name: "Say" }).fill("Roastery");
   await row.getByRole("textbox", { name: "Arabic" }).fill("محمصة");
-  await row.getByRole("textbox", { name: "Not" }).fill("Factory");
+  await row.getByRole("textbox", { name: "Not", exact: true }).fill("Factory");
   // The edit is saved in the background; wait for it before leaving the page.
   const saved = page.waitForResponse((r) => r.request().method() === "PUT" && r.url().includes(`/brands/${brand.id}/`) && r.ok());
-  await row.getByRole("textbox", { name: "Not" }).press("Enter");
+  await row.getByRole("textbox", { name: "Not", exact: true }).press("Enter");
   await saved;
 
   // A content check, saved (only its outcome).

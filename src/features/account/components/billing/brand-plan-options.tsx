@@ -1,6 +1,7 @@
 "use client";
 
 import { AlertBanner, Badge, Button, formatDate, Row, Section } from "@/components/ui";
+import { trialDaysLeft } from "@/features/shell";
 import type { BadgeTone } from "@/components/ui";
 import { formatRelative } from "@/lib/utils";
 import type { Workspace } from "@/types";
@@ -52,6 +53,10 @@ export function BrandPlanOptions({ ws, typeLabel, isAr }: BrandPlanOptionsProps)
         hint={
           purchasedAt
             ? isAr ? `مفعّلة منذ ${formatRelative(purchasedAt)}` : `Active since ${formatRelative(purchasedAt)}`
+            : plan === "trial" && paidUntil
+              ? isAr
+                ? `تجربة حتى ${date(paidUntil)}، الأيام المتبقية ${trialDaysLeft(paidUntil)}. بدأت تلقائيًا عند تسجيلك؛ اختر خطة لتحتفظ بأدوات خطتك.`
+                : `Trial until ${date(paidUntil)}, ${trialDaysLeft(paidUntil) === 1 ? "1 day" : `${trialDaysLeft(paidUntil)} days`} left. It started when you signed up; choose a plan to keep your plan's tools.`
             : t(
                 "No active plan. Your first guideline site is free with the Made with Markyos badge; other brands need a plan to go live.",
                 "لا توجد خطة مفعّلة. موقع دليلك الأول مجاني وتظهر عليه شارة «صُنع بماركيوس»، وتحتاج العلامات الأخرى إلى خطة لنشر مواقعها.",

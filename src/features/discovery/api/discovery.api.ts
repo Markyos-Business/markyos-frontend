@@ -35,7 +35,8 @@ export const listLibrary = (q: LibraryQuery = {}) =>
     `/discovery/library/${query({ search: q.search?.trim(), category: q.category, type: q.type, page: q.page, page_size: q.pageSize })}`
   );
 
-export const listTemplates = () => api<TemplateWithPreview[]>("/discovery/templates/");
+/** The templates this brand may start: a company brand gets only Leadership alignment (the server decides). */
+export const listTemplates = (brandId?: string) => api<TemplateWithPreview[]>(`/discovery/templates/${query({ brand: brandId })}`);
 
 export const createForm = (body: NewForm) => api<DiscoveryForm>("/discovery/forms/", { method: "POST", body });
 

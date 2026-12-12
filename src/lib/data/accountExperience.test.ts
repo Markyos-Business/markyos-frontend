@@ -20,8 +20,8 @@ describe("account experience", () => {
     expect(accountNavigation("studio", true).map(link => link.href)).not.toContain("/templates");
   });
   it("decides capabilities in one place", () => {
-    expect(accountCapabilities("company")).toEqual({ board: false, audience: "team" });
-    expect(accountCapabilities("studio")).toEqual({ board: true, audience: "client" });
+    expect(accountCapabilities("company")).toEqual({ board: false, audience: "team", discovery: false, clientRole: false, companyAi: true, studioRole: true });
+    expect(accountCapabilities("studio")).toEqual({ board: true, audience: "client", discovery: true, clientRole: true, companyAi: false, studioRole: false });
     expect(accountCapabilities("freelancer").board).toBe(true);
   });
   it.each(["en", "ar"] as const)("gives every account type the same copy keys in %s", lang => {

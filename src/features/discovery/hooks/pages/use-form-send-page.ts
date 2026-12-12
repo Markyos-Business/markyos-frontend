@@ -27,6 +27,7 @@ export function useFormSendPage(slug: string, formId: string) {
       answersHref: `${base}/answers`,
       builderHref: `${base}/edit`,
       isAr,
+      accountType: workspace.ownerAccountType ?? "studio",
     },
   };
 }

@@ -16,8 +16,30 @@ export function accountCapabilities(type: AccountType) {
     board: !company,
     /** Who the brand is for: the studio's client, or the company's own team and partners. */
     audience: company ? "team" : "client",
+    /**
+     * Discovery (questionnaires, call notes, the analysis) and the
+     * brand-building templates: a builder's tools (plan limits v5.2). A
+     * company keeps one questionnaire, Leadership alignment, reached from
+     * its own sidebar item. Hidden, not shown locked; the server refuses
+     * them too (apps/brands/builder.py).
+     */
+    discovery: !company,
+    /** The "client" role, and the client's sign-off on the guideline. */
+    clientRole: !company,
+    /**
+     * Tone check (with deep check, rewrite and translate), Ask the Brand and
+     * the Leadership alignment questionnaire: a company's only (Notion plan
+     * limits, owner's call 12 Dec 2026). Hidden for builders, and refused by
+     * the server (apps/brands/builder.py).
+     */
+    companyAi: company,
+    /** One collaborating studio per brand, an editor not counted as one (the server allows one). */
+    studioRole: company,
   } as const;
 }
+
+/** The questionnaire templates a company brand may start (the server filters too). */
+export const COMPANY_TEMPLATES = ["leadership"] as const;
 
 /** Account wording changes the audience, never the underlying server role. */
 export function accountExperience(type: AccountType, lang: Lang) {
@@ -42,6 +64,18 @@ export function accountExperience(type: AccountType, lang: Lang) {
     brandLanguageArabic: company ? "لغة الهوية: العربية. تظهر في الدليل عند النشر." : "لغة الهوية: العربية. تصل إلى العميل عند النشر.",
     brandLanguageEnglish: company ? "لغة الهوية: الإنجليزية. تظهر في الدليل عند النشر." : "لغة الهوية: الإنجليزية. تصل إلى العميل عند النشر.",
     guidelineLink: company ? "رابط الدليل" : "رابط العميل",
+    formsSearch: company ? "ابحث بالاسم…" : "ابحث بالاسم أو العميل…",
+    departmentPublished: company ? "يظهر هذا القسم في الدليل ضمن قسم «الأقسام»." : "يظهر هذا القسم للعميل ضمن قسم «الأقسام».",
+    departmentInternal: company ? "داخلي فقط — لا يظهر في الدليل المنشور." : "داخلي فقط — لا يظهر للعميل.",
+    formLanguageFirst: company ? "اللغة التي يراها المجيبون أولًا" : "اللغة التي يراها العميل أولًا",
+    templateHint: company
+      ? "قالب موقع الدليل الذي يراه فريقك وشركاؤك. لكل قالب نظام تصميمه الخاص، والألوان والشعار والخطوط تُقرأ من هذا المشروع في جميعها."
+      : "قالب موقع الدليل الذي يراه العميل. لكل قالب نظام تصميمه الخاص، والألوان والشعار والخطوط تُقرأ من هذا المشروع في جميعها.",
+    hiddenSectionHint: company ? "يبقى ظاهرًا لك هنا، ولا يراه من يفتح الدليل." : "يبقى ظاهرًا لك هنا، ولا يراه العميل.",
+    linkOffNotice: company ? "سيرى من لديه الرابط أنه أوقف، وتبقى الإجابات المحفوظة." : "سيرى العميل أن الرابط أوقف، وتبقى الإجابات المحفوظة.",
+    respondentSees: company ? "ما يراه المجيبون" : "ما يراه عميلك",
+    settingsIntro: company ? "وصول الفريق والتصميم والفوترة لعلامة {name}." : "الوصول للعميل والتصميم والفوترة لعلامة {name}.",
+    settingsIntroFull: company ? "وصول الفريق والنطاق الخاص والفوترة والتكاملات لعلامة {name}." : "الوصول للعميل والنطاق الخاص والفوترة والتكاملات لعلامة {name}.",
   };
   return {
     reviewerLabel: company ? "External reviewer" : "Client",
@@ -63,5 +97,17 @@ export function accountExperience(type: AccountType, lang: Lang) {
     brandLanguageArabic: company ? "Brand language set to Arabic. It reaches the guideline when you publish." : "Brand language set to Arabic. Publish to show clients.",
     brandLanguageEnglish: company ? "Brand language set to English. It reaches the guideline when you publish." : "Brand language set to English. Publish to show clients.",
     guidelineLink: company ? "guideline link" : "client link",
+    formsSearch: company ? "Search by name…" : "Search by name or client…",
+    departmentPublished: company ? "This page appears in the guideline under the Departments section." : "This page appears to the client under the Departments section.",
+    departmentInternal: company ? "Internal only — it never appears on the published guideline." : "Internal only — the client never sees it.",
+    formLanguageFirst: company ? "Respondents see first" : "The client sees first",
+    templateHint: company
+      ? "The template your guideline site is built in, as your team and partners see it. Each one is its own design system; colours, logo and type come from this brand in all of them."
+      : "The template the client's guideline site is built in. Each one is its own design system; colours, logo and type come from this brand in all of them.",
+    hiddenSectionHint: company ? "Stays visible to you here; people opening the guideline never see it." : "Stays visible to you here; the client never sees it.",
+    linkOffNotice: company ? "Anyone with the link sees that it was switched off. Answers so far are kept." : "Your client sees that it was switched off. Answers so far are kept.",
+    respondentSees: company ? "What respondents see" : "What your client sees",
+    settingsIntro: company ? "Team access, design and billing for {name}." : "Client access, design and billing for {name}.",
+    settingsIntroFull: company ? "Team access, custom domain, billing and integrations for {name}." : "Client access, custom domain, billing and integrations for {name}.",
   };
 }

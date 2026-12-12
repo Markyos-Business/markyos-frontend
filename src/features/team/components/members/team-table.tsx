@@ -5,7 +5,7 @@ import { Avatar, Badge, DataTable, FormDialog, RadioField } from "@/components/u
 import type { ActionItem, DataColumn } from "@/components/ui";
 import { initialsFor } from "@/lib/utils";
 import type { TeamMember, Workspace } from "@/types";
-import { ROLES, ROLE_TONE } from "../../constants";
+import { ROLES, ROLE_TONE, rolesFor } from "../../constants";
 import { useMemberActions } from "../../hooks/use-member-actions";
 
 type TeamTableProps = { ws: Workspace; isAr: boolean; canGovern: boolean; editorsFull: boolean; editorsFullNote?: string; isSeated: (email: string) => boolean };
@@ -103,7 +103,7 @@ export function TeamTable({ ws, isAr, canGovern, editorsFull, editorsFullNote, i
         value={role}
         onChange={(v) => setRoleChoice(v as TeamMember["role"])}
         // Owner isn't offered: it moves only by Make owner.
-        options={ROLES.filter((r) => r !== "owner").map((r) => {
+        options={rolesFor(ws, changing?.role).map((r) => {
           // A full or unpaid brand says why Editor is off (billing epic).
           const off = r === "editor" && editorsFull && changing?.role !== "editor" && !isSeated(changing?.email ?? "");
           return { value: r, label: roleName(r), disabled: off, description: off ? editorsFullNote : undefined };

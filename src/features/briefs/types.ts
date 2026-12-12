@@ -143,6 +143,8 @@ export type Allowance = {
   renewsOn: string;
   enforced: boolean;
   allowed: boolean;
+  /** A smaller trial limit applies (apps/ai/limits.TRIAL_LIMITS). */
+  trial?: boolean;
 };
 
 /** What a run would use. Pricing v5.1 has no credits: `credits` is 0 and `balance` null. */

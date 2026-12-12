@@ -8,7 +8,8 @@ export type StrategyTab =
   | "positioning-options"
   | "positioning"
   | "uvp"
-  | "tone";
+  | "tone"
+  | "terms";
 export type StrategyMode = "edit" | "read";
 
 export const PAGE_SECTION = { en: "Strategy", ar: "الاستراتيجية" } as const;
@@ -24,6 +25,7 @@ export const STRATEGY_TABS: { key: StrategyTab; label: string; arLabel: string }
   { key: "positioning", label: "Brand positioning", arLabel: "تموضع العلامة" },
   { key: "uvp", label: "Unique value proposition", arLabel: "عرض القيمة الفريد" },
   { key: "tone", label: "Personality & tone", arLabel: "الشخصية والنبرة" },
+  { key: "terms", label: "Term base", arLabel: "قاموس المصطلحات" },
 ];
 
 /** The three tabs that are one written field each. */

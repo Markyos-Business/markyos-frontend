@@ -1,5 +1,6 @@
 import { API_ENABLED } from "@/lib/api/client";
 import { BetaNotice } from "./beta-notice";
+import { TrialBar } from "./trial-bar";
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { MobileSidebar, SidebarDrawerProvider } from "@/components/ui";
 import { HelpPanelProvider } from "@/features/helpcenter";
@@ -50,6 +51,7 @@ export function AppLayout({
         {hasSidebar && <div className="hidden md:flex">{sidebar}</div>}
         <div ref={paneRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <BetaNotice />
+          <TrialBar />
           {topbar}
           {children}
         </div>

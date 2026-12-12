@@ -11,3 +11,4 @@ export * from "./components/sidebar";
 export * from "./components/top-bar";
 export * from "./components/studio-header";
 export * from "./components/brand-loading";
+export { TrialBar, trialDaysLeft } from "./components/trial-bar";

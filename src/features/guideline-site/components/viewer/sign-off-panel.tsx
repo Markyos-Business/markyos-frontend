@@ -8,6 +8,7 @@ import { submitPublicSignOff } from "@/lib/api/public";
 import { formatRelative } from "@/lib/utils";
 import type { PinSection, SignOffPin, Workspace } from "@/types";
 import { gCard, gInset } from "../shared/surface";
+import { accountCapabilities } from "@/lib/data/accountExperience";
 
 const SubmissionEnabled = createContext(false);
 
@@ -21,7 +22,17 @@ const SECTION: Record<PinSection, [string, string]> = {
   color: ["Colour", "الألوان"], typography: ["Typography", "الخطوط"],
 };
 
-export function SignOffPanel({ ws, section, isAr }: { ws: Workspace; section: PinSection; isAr: boolean }) {
+/**
+ * A client's sign-off on one section. A company brand has none (plan limits
+ * v5.2): it isn't approving work made for it, and the server refuses the
+ * note too. Checked here so every template and the published guide agree.
+ */
+export function SignOffPanel(props: { ws: Workspace; section: PinSection; isAr: boolean }) {
+  if (props.ws.ownerAccountType && !accountCapabilities(props.ws.ownerAccountType).clientRole) return null;
+  return <SectionSignOff {...props} />;
+}
+
+function SectionSignOff({ ws, section, isAr }: { ws: Workspace; section: PinSection; isAr: boolean }) {
   const enabled = useContext(SubmissionEnabled);
   const { addSignOffPin } = useAppActions();
   const { showToast } = useToast();

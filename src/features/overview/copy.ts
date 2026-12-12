@@ -1,5 +1,5 @@
 import type { PathStepKey } from "@/types";
-import type { ActivityType, AttentionType, MainActionKey } from "./types";
+import type { ActivityType, AttentionType, MainActionKey, OverviewRole } from "./types";
 
 /*
  * Overview words (redesign, 22 Nov 2026), as keys in both languages:
@@ -61,7 +61,7 @@ type Copy = {
     linkCopied: string;
     linkScope: { strategy: string; department: string };
     activity: string;
-    role: Record<"owner" | "editor" | "viewer" | "client", string>;
+    role: Record<OverviewRole, string>;
   };
   activity: Record<ActivityType, (v: { title: string; by: string }) => string>;
   error: { block: string; retry: string; page: string };
@@ -179,7 +179,7 @@ const en: Copy = {
     linkCopied: "Link copied.",
     linkScope: { strategy: "Strategy", department: "Department" },
     activity: "Recent activity",
-    role: { owner: "Owner", editor: "Editor", viewer: "Viewer", client: "Client" },
+    role: { owner: "Owner", editor: "Editor", studio: "Studio", viewer: "Viewer", client: "Client" },
   },
   activity: {
     form_sent: ({ title, by }) => (by ? `Discovery form “${title}” sent to ${by}` : `Discovery form “${title}” sent`),
@@ -318,7 +318,7 @@ const ar: Copy = {
     linkCopied: "تم نسخ الرابط.",
     linkScope: { strategy: "الاستراتيجية", department: "قسم" },
     activity: "آخر النشاط",
-    role: { owner: "المالك", editor: "محرر", viewer: "مشاهد", client: "عميل" },
+    role: { owner: "المالك", editor: "محرر", studio: "استوديو", viewer: "مشاهد", client: "عميل" },
   },
   activity: {
     form_sent: ({ title, by }) => (by ? `أُرسل استبيان «\u2068${title}\u2069» إلى \u2068${by}\u2069` : `أُرسل استبيان «\u2068${title}\u2069»`),
@@ -346,13 +346,13 @@ const ar: Copy = {
 /** The company's own words: its team and partners, never a client or a studio. */
 const companyEn: Partial<Copy["side"]> & { share: Copy["share"]; attentionSignoff: Copy["attention"]["item"]["signoff_pending"] } = {
   contact: "Contact",
-  role: { owner: "Owner", editor: "Editor", viewer: "Viewer", client: "External reviewer" },
+  role: { owner: "Owner", editor: "Editor", studio: "Studio", viewer: "Viewer", client: "External reviewer" },
   share: { ...en.share, access: "Team and partner access" },
   attentionSignoff: ({ count }) => (count === 1 ? "1 review note to resolve" : `${count} review notes to resolve`),
 };
 const companyAr: typeof companyEn = {
   contact: "جهة التواصل",
-  role: { owner: "المالك", editor: "محرر", viewer: "مشاهد", client: "مراجع خارجي" },
+  role: { owner: "المالك", editor: "محرر", studio: "استوديو", viewer: "مشاهد", client: "مراجع خارجي" },
   share: { ...ar.share, notLive: "الدليل غير منشور بعد. انشره لتتمكن من مشاركة رابطه.", access: "وصول الفريق والشركاء" },
   attentionSignoff: ({ count }) =>
     count === 1 ? "ملاحظة مراجعة واحدة تنتظر الحل" : count === 2 ? "ملاحظتا مراجعة تنتظران الحل" : count <= 10 ? `${count} ملاحظات مراجعة تنتظر الحل` : `${count} ملاحظة مراجعة تنتظر الحل`,

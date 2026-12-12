@@ -3,7 +3,9 @@
 import { FormDialog } from "@/components/ui";
 import { CheckboxField, Icon, InputField, RadioField } from "@/components/ui";
 import type { Workspace } from "@/types";
-import { MEMBER_ROLES } from "../../constants";
+import { memberRolesFor } from "../../constants";
+import { useCurrentAccount } from "@/contexts/AppContext";
+import { accountTypeOf } from "@/constants/accountTypes";
 import { usePeopleLang } from "../../hooks/use-people-lang";
 import type { InvitePeopleState } from "../../hooks/invite/use-invite-people";
 import type { MemberRole } from "../../types";
@@ -14,6 +16,8 @@ type InvitePeopleDialogProps = { invite: InvitePeopleState; owned: Workspace[] }
 export function InvitePeopleDialog({ invite, owned }: InvitePeopleDialogProps) {
   const { c } = usePeopleLang();
   const d = c.inviteDialog;
+  // These are the account's own brands, so its type decides the roles.
+  const roles = memberRolesFor(accountTypeOf(useCurrentAccount()));
   return (
     <FormDialog open={invite.open} title={d.title} description={d.description} submitLabel={d.submit} onClose={invite.close} onSubmit={invite.submit}>
       <InputField
@@ -38,7 +42,7 @@ export function InvitePeopleDialog({ invite, owned }: InvitePeopleDialogProps) {
         // Each option is a sentence; side by side they wrap unevenly (two
         // columns in Arabic, one in English). One column in both.
         orientation="vertical"
-        options={MEMBER_ROLES.map((r) => ({ value: r, label: c.roleHelp[r] }))}
+        options={roles.map((r) => ({ value: r, label: c.roleHelp[r] }))}
       />
       <fieldset className="flex flex-col gap-field-stack-compact" aria-invalid={invite.errors.brands ? true : undefined} aria-describedby={invite.errors.brands ? "invite-brands-error" : undefined}>
         <legend className="mb-space-3 text-caption text-text-muted">{d.brands}</legend>

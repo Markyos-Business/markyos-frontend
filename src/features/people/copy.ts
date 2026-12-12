@@ -4,9 +4,10 @@ const en = {
   title: "People",
   description: "Everyone on your brands, in one place",
   invite: "Invite people",
-  roles: { editor: "Editor", viewer: "Viewer", client: "Client" },
+  roles: { editor: "Editor", studio: "Studio", viewer: "Viewer", client: "Client" },
   roleHelp: {
     editor: "Editor: works on the brand.",
+    studio: "Studio: works on the brand, not counted as an editor.",
     viewer: "Viewer: reads it, changes nothing.",
     client: "Client: reviews and signs off.",
   },
@@ -77,9 +78,10 @@ const ar: PeopleCopy = {
   title: "الأشخاص",
   description: "كل من يعمل على علاماتك في مكان واحد",
   invite: "دعوة أشخاص",
-  roles: { editor: "محرّر", viewer: "مشاهد", client: "عميل" },
+  roles: { editor: "محرّر", studio: "استوديو", viewer: "مشاهد", client: "عميل" },
   roleHelp: {
     editor: "محرّر: يعمل على العلامة.",
+    studio: "استوديو: يعمل على العلامة دون أن يُحتسب محرّرًا.",
     viewer: "مشاهد: يقرأ فقط ولا يغيّر شيئًا.",
     client: "عميل: يراجع ويعتمد.",
   },

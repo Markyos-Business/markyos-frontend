@@ -1,5 +1,6 @@
 "use client";
 
+import { accountExperience } from "@/lib/data/accountExperience";
 import { useState } from "react";
 import { Button, Icon, SegmentedControl, ToggleButton } from "@/components/ui";
 import { ColorPopover } from "@/components/ui";
@@ -369,9 +370,7 @@ export function DesignInspector({
             ? isAr
               ? "يبقى القسم على العروض الأخرى."
               : "The section stays on the other views."
-            : isAr
-              ? "يبقى ظاهرًا لك هنا، ولا يراه العميل."
-              : "Stays visible to you here; the client never sees it."}
+            : accountExperience(ws.ownerAccountType ?? "studio", isAr ? "ar" : "en").hiddenSectionHint}
         </span>
       </Group>
       )}

@@ -1,8 +1,10 @@
 import { AlertBanner, AppFooter, PageHeader } from "@/components/ui";
+import { accountExperience } from "@/lib/data/accountExperience";
 import { PAGE_SECTION, SHOW_CUSTOM_DOMAINS, SHOW_UNFINISHED_SETTINGS } from "../constants";
 import type { SettingsView as SettingsViewProps } from "../hooks/use-settings-page";
 import { BillingSection } from "./billing/billing-section";
 import { AiConnectorSection } from "./connector/ai-connector-section";
+import { AiUsageSection } from "./usage/ai-usage-section";
 import { BrandSection } from "./brand/brand-section";
 import { ClientAccessSection } from "./access/client-access-section";
 import { CustomDomainSection } from "./access/custom-domain-section";
@@ -39,9 +41,10 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
   }
   return (
     <div key={ws.id} className="flex min-h-0 max-w-[720px] flex-1 flex-col gap-6 overflow-auto px-7 py-6.5">
-      <PageHeader title={isAr ? PAGE_SECTION.ar : PAGE_SECTION.en} description={SHOW_UNFINISHED_SETTINGS
-            ? isAr ? `الوصول للعميل والنطاق الخاص والفوترة والتكاملات لعلامة ${ws.name}.` : `Client access, custom domain, billing and integrations for ${ws.name}.`
-            : isAr ? `الوصول للعميل والتصميم والفوترة لعلامة ${ws.name}.` : `Client access, design and billing for ${ws.name}.`} />
+      <PageHeader title={isAr ? PAGE_SECTION.ar : PAGE_SECTION.en} description={(() => {
+            const words = accountExperience(ws.ownerAccountType ?? "studio", isAr ? "ar" : "en");
+            return (SHOW_UNFINISHED_SETTINGS ? words.settingsIntroFull : words.settingsIntro).replace("{name}", ws.name);
+          })()} />
       {locked && (
         <AlertBanner
           tone="info"
@@ -59,9 +62,10 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       {/* Owners only: the server refuses anyone else (4 Dec 2026). */}
       {isOwner && SHOW_CUSTOM_DOMAINS && <CustomDomainSection ws={ws} isAr={isAr} />}
       <BillingSection ws={ws} isAr={isAr} isOwner={isOwner} />
+      <AiUsageSection ws={ws} isAr={isAr} />
       <OwnerOnly locked={locked}><WhiteLabelSection ws={ws} typeLabel={typeLabel} isAr={isAr} /></OwnerOnly>
       {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
-      {isOwner && <AiConnectorSection ws={ws} isAr={isAr} />}
+      {isOwner && !ws.companyFree && <AiConnectorSection ws={ws} isAr={isAr} />}
       <DesignTokensSection ws={ws} isAr={isAr} canGovern={canGovern} />
       <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>

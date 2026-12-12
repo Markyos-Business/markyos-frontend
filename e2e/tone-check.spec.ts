@@ -1,4 +1,4 @@
-import { call, expect, newBrand, newStudio, signIn, test } from "./fixtures";
+import { call, expect, newBrand, newStudio, payBrand, signIn, test } from "./fixtures";
 
 /*
  * The quick tone check on the Check page (Brand Brain, companies). The
@@ -7,6 +7,8 @@ import { call, expect, newBrand, newStudio, signIn, test } from "./fixtures";
  */
 
 async function withVoice(token: string, brandId: string) {
+  // The voice per channel comes with a Company plan (Company Free keeps none).
+  payBrand(brandId);
   const stored = await call(`/brands/${brandId}/`, { token });
   const strategy = {
     ...stored.data.strategy,
@@ -19,7 +21,7 @@ async function withVoice(token: string, brandId: string) {
 
 test("a company checks writing against its voice and sees what to change", async ({ page }) => {
   const company = await newStudio("Omar Aziz", { type: "company" });
-  const brand = await newBrand(company, "Sahara Tea");
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
   await withVoice(company.token, brand.id);
   await signIn(page, company);
   await page.goto(`/w/${brand.slug}/compliance?tab=tone`);
@@ -41,7 +43,7 @@ test("a company checks writing against its voice and sees what to change", async
 
 test("without voice traits the check says what to add first", async ({ page }) => {
   const company = await newStudio("Omar Aziz", { type: "company" });
-  const brand = await newBrand(company, "Sahara Tea");
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
   await signIn(page, company);
   await page.goto(`/w/${brand.slug}/compliance?tab=tone`);
   const tab = page.locator("[data-tone-check]");
@@ -52,7 +54,7 @@ test("without voice traits the check says what to add first", async ({ page }) =
 
 test("deep check, rewrite and translate each answer in their own way", async ({ page }) => {
   const company = await newStudio("Omar Aziz", { type: "company" });
-  const brand = await newBrand(company, "Sahara Tea");
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
   await withVoice(company.token, brand.id);
   await signIn(page, company);
   await page.goto(`/w/${brand.slug}/compliance?tab=tone`);
@@ -81,7 +83,7 @@ test("deep check, rewrite and translate each answer in their own way", async ({ 
 test("on a phone the four tasks sit two by two and no label is cut", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   const company = await newStudio("Omar Aziz", { type: "company" });
-  const brand = await newBrand(company, "Sahara Tea");
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
   await withVoice(company.token, brand.id);
   await signIn(page, company);
   await page.goto(`/w/${brand.slug}/compliance?tab=tone`);

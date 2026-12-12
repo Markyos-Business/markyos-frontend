@@ -1,9 +1,10 @@
 "use client";
 
+import { accountExperience } from "@/lib/data/accountExperience";
 import { useEffect, useState } from "react";
 import { AlertBanner, Badge, Button, CopyButton, EmptyState, Icon, Row, Section, Skeleton, Switch, useDialog, useToast, PageHeader } from "@/components/ui";
 import { InputField, SegmentedToggle, SelectInput } from "@/components/ui";
-import type { Lang } from "@/types";
+import type { AccountType, Lang } from "@/types";
 import { STATUS_META } from "../../constants";
 import { useFormEditor } from "../../hooks/builder/use-form-editor";
 import { formPalette } from "../../utils/theme";
@@ -26,6 +27,8 @@ type ThemeSendViewProps = {
   answersHref: string;
   builderHref: string;
   isAr: boolean;
+  /** The brand owner's account: a company asks its own people, not a client. */
+  accountType?: AccountType;
 };
 
 /** Where the client's link lives. */
@@ -45,7 +48,8 @@ const asPublic = (form: DiscoveryForm, logos: LogoChoice[], studioName: string):
 });
 
 /** Theme the client form with the studio's brand, then send the link. */
-export function ThemeSendView({ formId, logos, swatches, studioName, answersHref, builderHref, isAr }: ThemeSendViewProps) {
+export function ThemeSendView({ formId, logos, swatches, studioName, answersHref, builderHref, isAr, accountType = "studio" }: ThemeSendViewProps) {
+  const words = accountExperience(accountType, isAr ? "ar" : "en");
   const editor = useFormEditor(formId, isAr);
   const { form, run } = editor;
   const { showToast } = useToast();
@@ -239,7 +243,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
                     onClick={async () => {
                       const ok = await confirm({
                         title: t("Switch off this link?", "إيقاف هذا الرابط؟"),
-                        body: t("Your client sees that it was switched off. Answers so far are kept.", "سيرى العميل أن الرابط أوقف، وتبقى الإجابات المحفوظة."),
+                        body: words.linkOffNotice,
                         confirmLabel: t("Switch off", "إيقاف"),
                         tone: "danger",
                         isAr,
@@ -307,7 +311,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
         <div className="flex flex-col gap-space-4 lg:sticky lg:top-0">
           <div className="flex items-center justify-between">
             <h2 className="text-h5 font-medium">{t("Live preview", "معاينة مباشرة")}</h2>
-            <span className="text-caption text-text-muted">{t("What your client sees", "ما يراه عميلك")}</span>
+            <span className="text-caption text-text-muted">{words.respondentSees}</span>
           </div>
           <div className="mk-surface h-[640px] overflow-y-auto rounded-card">
             <ClientForm

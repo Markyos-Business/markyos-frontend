@@ -16,7 +16,8 @@ export function accountNavigation(type: AccountType, apiEnabled: boolean, review
   return [
     { href: "/brands", label: "Brands", arLabel: "العلامات", icon: "shapes" },
     { href: "/people", label: "People", arLabel: "الأشخاص", icon: "users" },
-    ...(apiEnabled ? [{ href: "/forms", label: "Questionnaires", arLabel: "الاستبيانات", icon: "clipboard-list" }] : []),
+    // A company's one questionnaire (Leadership alignment) is on its brand's sidebar.
+    ...(apiEnabled && accountCapabilities(type).discovery ? [{ href: "/forms", label: "Questionnaires", arLabel: "الاستبيانات", icon: "clipboard-list" }] : []),
     ...(accountCapabilities(type).board ? [{ href: "/studio/board", label: "Board", arLabel: "اللوحة", icon: "th-large" }] : []),
   ];
 }

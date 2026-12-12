@@ -24,7 +24,7 @@ test("Freelancer: one plan for the account, up to 3 brands and no editors", asyn
 test("Company: the plan is the brand's own, priced for this brand", async ({ page }) => {
   // A Company account owns one brand (catalog limits), and pays per brand.
   const company = await newStudio("Omar Aziz", { type: "company" });
-  const brand = await newBrand(company, "Sahara Tea");
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
   await signIn(page, company);
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
   await expect(page.getByText("Your account's plan covers", { exact: false })).toHaveCount(0);
@@ -36,7 +36,7 @@ test("Company: the plan is the brand's own, priced for this brand", async ({ pag
 
 test("Company: words stay per brand where Studio's are the account's", async ({ page }) => {
   const company = await newStudio("Omar Aziz", { type: "company" });
-  const brand = await newBrand(company, "Sahara Tea");
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
   await signIn(page, company);
   await page.goto(`/w/${brand.slug}/settings`);
   await page.getByRole("button", { name: "Subscribe this brand", exact: true }).click();

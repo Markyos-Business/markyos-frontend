@@ -30,8 +30,9 @@ async function leaderAnswers(form: any, name: string, words: string) {
 }
 
 test("a leader has to give their name before answering", async ({ page }) => {
-  const studio = await newStudio();
-  const brand = await newBrand(studio);
+  // Leadership alignment is a Company's questionnaire.
+  const studio = await newStudio("Nour Haddad", { type: "company" });
+  const brand = await newBrand(studio, "Wadi Rum Coffee", { client: false });
   const form = await leadershipForm(studio, brand.id);
   await page.goto(`/f/${form.publicToken}`);
   await expect(page.getByLabel("Your name")).toBeVisible();
@@ -46,7 +47,7 @@ test("the studio writes the alignment report and opens each leader's answers fro
   // Alignment reports are a Company feature (pricing v5.2): a company runs its own leadership.
   const studio = await newStudio("Nour Haddad");
   djangoShell(`from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(studio.email)}).update(account_type="company")`);
-  const brand = await newBrand(studio);
+  const brand = await newBrand(studio, "Wadi Rum Coffee", { client: false });
   const form = await leadershipForm(studio, brand.id);
   await leaderAnswers(form, "Nour Haddad", "Grow in Riyadh first");
   await signIn(page, studio);

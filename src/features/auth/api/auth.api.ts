@@ -39,6 +39,7 @@ export function toAccount(a: ApiAccount): Account {
     twoFactorRequired: a.twoFactorRequired ?? false,
     pendingEmail: a.pendingEmail,
     hasPassword: a.hasPassword,
+    trialEndsAt: ms(a.trialEndsAt ?? null),
   };
 }
 

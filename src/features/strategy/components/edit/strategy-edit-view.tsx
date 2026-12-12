@@ -13,6 +13,7 @@ import { SingleTextTab } from "./tabs/single-text-tab";
 import { TabSequence } from "./tab-sequence";
 import { StrategySectionNav } from "./section-nav";
 import { strategyCopy } from "../../copy";
+import { KeyTermsSection } from "./tabs/key-terms";
 import { ToneTab } from "./tabs/tone-tab";
 import { TranslationNotice } from "../translate/translate-strategy";
 import { VisionMissionTab } from "./tabs/vision-mission-tab";
@@ -52,8 +53,9 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
         {tab === "audience" && <AudienceTab ws={ws} lang={lang} />}
         {tab === "competitive" && <CompetitiveTab ws={ws} lang={lang} />}
         {tab === "tone" && <ToneTab ws={ws} lang={lang} />}
+        {tab === "terms" && <KeyTermsSection ws={ws} isAr={isAr} />}
         {/* Inside the keyed block, so the conversation clears with the section. */}
-        <AssistantPanel ws={ws} section={tab} isAr={isAr} />
+        {!ws.companyFree && <AssistantPanel ws={ws} section={tab} isAr={isAr} />}
       </div>
       <TabSequence current={tab} slug={slug} isAr={isAr} empty={emptyTabs} />
     </div>

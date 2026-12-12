@@ -1,6 +1,7 @@
 "use client";
 
 import { BetaNotice } from "./beta-notice";
+import { TrialBar } from "./trial-bar";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -32,5 +33,5 @@ export function AccountHeader({ search }: { search?: ReactNode }) {
     {/* Shrinks on a phone instead of pushing the bell and avatar to a second row (it did in Arabic). */}
     {search && <div className="ms-auto min-w-0 max-w-48 flex-1 sm:w-48 sm:flex-none">{search}</div>}
     <div className={search ? "" : "ms-auto"}><AccountMenu phoneLinks={links} /></div>
-  </header><BetaNotice /></>;
+  </header><BetaNotice /><TrialBar /></>;
 }
