@@ -35,7 +35,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
   const lang = isAr ? "ar" : "en";
   const c = askCopy(isAr);
   const role = roleOn(ws, useSession());
-  const keeps = role === "owner" || role === "editor";
+  const keeps = role === "owner" || role === "editor" || role === "studio";
   const { showToast } = useToast();
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);

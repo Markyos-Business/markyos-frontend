@@ -17,6 +17,7 @@ export function memberRolesFor(type: AccountType, current?: MemberRole): MemberR
 
 export const ROLE_TONE: Record<MemberRole, TagTone> = {
   editor: "success",
+  studio: "success",
   viewer: "neutral",
   client: "warning",
 };

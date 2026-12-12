@@ -80,7 +80,7 @@ export function attentionHref(slug: string, item: AttentionItem, discovery = tru
 /** Studio and freelancer brands get the project overview; a company's own brand gets its brand home. */
 export const versionOf = (type: AccountType | undefined): "project" | "home" => (type === "company" ? "home" : "project");
 
-export const canEditRole = (role: OverviewRole) => role === "owner" || role === "editor";
+export const canEditRole = (role: OverviewRole) => role === "owner" || role === "editor" || role === "studio";
 
 /** The guideline site's address: the verified custom domain, else /v/<slug> on this app. */
 export const siteUrl = (site: OverviewData["site"], origin: string) => (site.domain ? `https://${site.domain}` : `${origin}${site.path}`);

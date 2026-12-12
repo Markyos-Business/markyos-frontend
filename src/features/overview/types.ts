@@ -3,7 +3,7 @@ import type { AccountType, PathStepKey } from "@/types";
 /** What GET /brands/<id>/overview/ returns (apps/brands/overview.py). */
 
 export type StepState = "done" | "in_progress" | "skipped" | "not_started";
-export type OverviewRole = "owner" | "editor" | "viewer" | "client";
+export type OverviewRole = "owner" | "editor" | "studio" | "viewer" | "client";
 export type MainActionKey =
   | "send_form"
   | "read_answers"

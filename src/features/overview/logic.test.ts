@@ -94,8 +94,10 @@ describe("Overview empty states", () => {
 describe("Overview copy", () => {
   it("company copy never says client, studio or agency in Arabic", () => {
     const c = overviewCopy(true, true);
-    // What the brand home shows: everything except the studio-only share-with-client header button.
-    const shown = JSON.stringify({ ...c, header: { ...c.header, share: "" }, action: c.action }) +
+    // What the brand home shows: everything except the studio-only share-with-client header button,
+    // and the Studio role's own name (a company's one collaborating studio, 12 Dec 2026).
+    const role = { ...c.side.role, studio: "" };
+    const shown = JSON.stringify({ ...c, header: { ...c.header, share: "" }, side: { ...c.side, role }, action: c.action }) +
       Object.values(c.attention.item).map((f) => f({ count: 3, title: "x", by: "y" })).join() +
       Object.values(c.activity).map((f) => f({ title: "x", by: "y" })).join();
     expect(shown).not.toMatch(/عميل|استوديو|وكالة/);

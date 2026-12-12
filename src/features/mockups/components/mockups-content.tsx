@@ -53,7 +53,7 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   const kit = useRequest(() => loadKit(ws, lang, familyFiles), key);
   // Scenes use the month's AI mockups, so only the people who decide on the brand make them.
   const role = roleOn(ws, useSession());
-  const paints = API_ENABLED && (role === "owner" || role === "editor");
+  const paints = API_ENABLED && (role === "owner" || role === "editor" || role === "studio");
   const [allowance, setAllowance] = useState<Allowance | null>(null);
   // What's left shows from the start, not only after the first scene (UX-D5).
   const before = useRequest(() => (paints ? getMockupAllowance(ws.id) : Promise.resolve(null)), `${ws.id}:${paints}`);

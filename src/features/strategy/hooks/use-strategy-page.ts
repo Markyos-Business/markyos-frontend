@@ -57,6 +57,7 @@ export function useStrategyPage(slug: string, section: string) {
     positioning: !text(s.positioningStatement, s.positioningStatementAr),
     uvp: !text(s.uvp, s.uvpAr),
     tone: s.voiceTraits.length === 0,
+    terms: (s.keyTerms ?? []).length === 0,
   };
 
   /**
@@ -65,7 +66,7 @@ export function useStrategyPage(slug: string, section: string) {
    * strategy written in English read as finished while you edited the Arabic.
    */
   const parity = strategyParity(s);
-  const toWrite = Object.fromEntries(Object.entries(parity).map(([key, row]) => [key, row[lang]])) as Record<StrategyTab, number>;
+  const toWrite = { terms: 0, ...Object.fromEntries(Object.entries(parity).map(([key, row]) => [key, row[lang]])) } as Record<StrategyTab, number>;
 
   return {
     ws,

@@ -971,7 +971,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // An editor's change to owner-only settings is dropped too, matching
       // the server, which keeps the stored values on an editor's save.
       const apply =
-        role === "editor"
+        role === "editor" || role === "studio"
           ? (ws: Workspace) => ({
               ...fn(ws),
               team: ws.team,
@@ -3270,7 +3270,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const current = stateRef.current;
       const workspace = current.workspaces.find((ws) => ws.id === workspaceId);
       const role = workspace ? roleOn(workspace, current.session) : null;
-      if (role !== "owner" && role !== "editor") throw new Error("Only owners and editors can propose changes.");
+      if (role !== "owner" && role !== "editor" && role !== "studio") throw new Error("Only owners and editors can propose changes.");
       approval = workspace!.approvals.find((a) => a.id === submissionId) ?? {
         id: submissionId, summary, proposedBy: current.session?.name || current.session?.email || "", status: "pending", createdAt: Date.now(),
       };
