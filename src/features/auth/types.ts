@@ -19,6 +19,8 @@ export interface ApiAccount {
   pendingEmail: string | null;
   /** False for a Google-only account: no password to check or to protect. */
   hasPassword: boolean;
+  /** While the trial runs and nothing is paid: when it ends (ISO); else null. */
+  trialEndsAt?: string | null;
 }
 
 export type { Strength } from "@/lib/passwordStrength";

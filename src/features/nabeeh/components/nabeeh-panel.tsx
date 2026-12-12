@@ -136,7 +136,7 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
     }
   }
 
-  const left = allowance?.enforced && allowance.limit !== null && allowance.left !== null ? c.left(allowance.left, allowance.limit) : null;
+  const left = allowance?.enforced && allowance.limit !== null && allowance.left !== null ? (allowance.trial ? c.trialLeft : c.left)(allowance.left, allowance.limit) : null;
   const empty = !loading && messages.length === 0 && !pending;
 
   return (
