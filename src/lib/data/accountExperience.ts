@@ -63,6 +63,8 @@ export function accountExperience(type: AccountType, lang: Lang) {
     brandLanguageEnglish: company ? "لغة الهوية: الإنجليزية. تظهر في الدليل عند النشر." : "لغة الهوية: الإنجليزية. تصل إلى العميل عند النشر.",
     guidelineLink: company ? "رابط الدليل" : "رابط العميل",
     formsSearch: company ? "ابحث بالاسم…" : "ابحث بالاسم أو العميل…",
+    departmentPublished: company ? "يظهر هذا القسم في الدليل ضمن قسم «الأقسام»." : "يظهر هذا القسم للعميل ضمن قسم «الأقسام».",
+    departmentInternal: company ? "داخلي فقط — لا يظهر في الدليل المنشور." : "داخلي فقط — لا يظهر للعميل.",
     formLanguageFirst: company ? "اللغة التي يراها المجيبون أولًا" : "اللغة التي يراها العميل أولًا",
     templateHint: company
       ? "قالب موقع الدليل الذي يراه فريقك وشركاؤك. لكل قالب نظام تصميمه الخاص، والألوان والشعار والخطوط تُقرأ من هذا المشروع في جميعها."
@@ -94,6 +96,8 @@ export function accountExperience(type: AccountType, lang: Lang) {
     brandLanguageEnglish: company ? "Brand language set to English. It reaches the guideline when you publish." : "Brand language set to English. Publish to show clients.",
     guidelineLink: company ? "guideline link" : "client link",
     formsSearch: company ? "Search by name…" : "Search by name or client…",
+    departmentPublished: company ? "This page appears in the guideline under the Departments section." : "This page appears to the client under the Departments section.",
+    departmentInternal: company ? "Internal only — it never appears on the published guideline." : "Internal only — the client never sees it.",
     formLanguageFirst: company ? "Respondents see first" : "The client sees first",
     templateHint: company
       ? "The template your guideline site is built in, as your team and partners see it. Each one is its own design system; colours, logo and type come from this brand in all of them."
