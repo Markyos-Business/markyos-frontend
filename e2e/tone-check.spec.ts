@@ -39,6 +39,8 @@ test("a company checks writing against its voice and sees what to change", async
   // The stand-in's flag, and the word the brand avoids, found by the server.
   await expect(result.locator('[data-tone-flag="clarity"]')).toContainText("Grab");
   await expect(result.locator('[data-tone-flag="term"]')).toContainText("luxury");
+  // With the brand's own word for it, from the term base (audit, 12 Dec 2026).
+  await expect(result.locator('[data-tone-flag="term"]')).toContainText("specialty coffee");
 });
 
 test("without voice traits the check says what to add first", async ({ page }) => {
