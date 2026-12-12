@@ -40,6 +40,8 @@ type ToneCopy = {
   changes: string;
   copy: string;
   stillAvoided: (words: string) => string;
+  /** A kept word and what the brand writes instead. */
+  swap: (word: string, instead: string) => string;
   writingLeft: (left: number, limit: number) => string;
 };
 
@@ -78,6 +80,7 @@ const en: ToneCopy = {
   changes: "What changed",
   copy: "Copy",
   stillAvoided: (words) => `Still uses a word the brand avoids: ${words}. Edit it before you use this.`,
+  swap: (word, instead) => `${word} (write ${instead})`,
   writingLeft: (left, limit) => `${left} of ${limit} writing tasks left this month`,
 };
 
@@ -115,6 +118,7 @@ const ar: ToneCopy = {
   changes: "ما الذي تغيّر",
   copy: "نسخ",
   stillAvoided: (words) => `ما زال النص يستخدم كلمة تتجنّبها العلامة: «\u2068${words}\u2069». عدّلها قبل الاستخدام.`,
+  swap: (word, instead) => `${word} (اكتب: ${instead})`,
   writingLeft: (left, limit) => `بقي ${left} من ${limit} مهمة كتابة هذا الشهر`,
 };
 
