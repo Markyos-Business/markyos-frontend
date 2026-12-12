@@ -32,5 +32,7 @@ test("the voice is drafted, reviewed in Drafts and accepted into Personality & t
   await page.goto(`/w/${brand.slug}/strategy/tone`);
   await expect(page.getByText("Warm, not casual").first()).toBeVisible();
   await expect(page.getByRole("textbox", { name: "Channel" }).first()).toHaveValue("Instagram");
+  // Key terms land in the term base, its own section since 12 Dec 2026.
+  await page.goto(`/w/${brand.slug}/strategy/terms`);
   await expect(page.getByRole("textbox", { name: "Say" }).first()).toHaveValue("specialty coffee");
 });
