@@ -82,3 +82,17 @@ test("a studio brand keeps Discovery, its templates and the client role, without
   await page.getByRole("button", { name: "Invite people" }).first().click();
   await expect(page.getByRole("dialog").getByRole("radio", { name: "Client: reviews and signs off." })).toBeVisible();
 });
+
+test("the Organisation tab shows no SSO or audit log until Enterprise is sold", async ({ browser }) => {
+  for (const type of ["company", "studio"] as const) {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    const owner = await newStudio("Nour Haddad", { type });
+    await signIn(page, owner);
+    await page.goto("/account?tab=organisation");
+    await expect(page.getByRole("tab", { name: "Organisation", selected: true })).toBeVisible();
+    await expect(page.getByText("Require SSO for this account")).toHaveCount(0);
+    await expect(page.getByText("Audit log", { exact: true })).toHaveCount(0);
+    await context.close();
+  }
+});
