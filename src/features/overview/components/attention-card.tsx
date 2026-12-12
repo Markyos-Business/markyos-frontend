@@ -20,7 +20,7 @@ const ICON: Record<AttentionType, string> = {
  * keeps five). Each row opens the place it's dealt with; nothing else is in
  * the row. Empty is said in one sentence.
  */
-export function AttentionCard({ items, slug, copy, isAr }: { items: AttentionItem[]; slug: string; copy: OverviewCopy; isAr: boolean }) {
+export function AttentionCard({ items, slug, copy, isAr, discovery = true }: { items: AttentionItem[]; slug: string; copy: OverviewCopy; isAr: boolean; discovery?: boolean }) {
   return (
     <DashboardCard title={copy.attention.title}>
       {items.length === 0 ? (
@@ -30,7 +30,7 @@ export function AttentionCard({ items, slug, copy, isAr }: { items: AttentionIte
           {items.map((item, i) => (
             <li key={`${item.type}-${item.ref ?? i}`} className="shadow-rule-t first:shadow-none">
               <Link
-                href={attentionHref(slug, item)}
+                href={attentionHref(slug, item, discovery)}
                 // button-audit-ignore: a row that opens the item, drawn as a list row
                 className="mk-shaped flex min-h-widget-row items-center gap-space-5 rounded-lg px-space-2 py-space-3"
               >

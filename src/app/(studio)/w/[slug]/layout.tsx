@@ -158,7 +158,7 @@ export default function WorkspaceLayout({
       )}
       {/* A failed renewal in its grace, for the owner (billing epic 3.2). */}
       {!focused && <PaymentFailedBanner ws={ws} isAr={isAr} />}
-      {canOpenBrandPage(role, pathname, ws.slug) ? children : <BrandAccessNotice workspace={ws} isAr={isAr} />}
+      {canOpenBrandPage(role, pathname, ws.slug, ws.ownerAccountType) ? children : <BrandAccessNotice workspace={ws} isAr={isAr} />}
     </AppLayout>
     </NabeehPanelProvider>
     </UiStringsProvider>

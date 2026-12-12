@@ -88,7 +88,7 @@ for (const lang of ["en", "ar"] as const) {
   test(`a company brand gets its brand home (${lang})`, async ({ page }) => {
     const owner = await newStudio("Nour Haddad");
     djangoShell(`from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(owner.email)}).update(account_type="company")`);
-    const brand = await newBrand(owner, "Wadi Rum Coffee", { publishable: true });
+    const brand = await newBrand(owner, "Wadi Rum Coffee", { publishable: true, client: false });
     seed(brand, { ...FULL, team: [] });
     setLang(owner, lang);
     await signIn(page, owner);
@@ -199,7 +199,7 @@ test("a block that fails shows its own error and retry; the rest of the page wor
 
 test("company brand home: key terms from Strategy, and voice from saved checks", async ({ page }) => {
   const owner = await newStudio("Nour Haddad");
-  const brand = await newBrand(owner, "Wadi Rum Coffee", { publishable: true });
+  const brand = await newBrand(owner, "Wadi Rum Coffee", { publishable: true, client: false });
   djangoShell(`from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(owner.email)}).update(account_type="company", admin_lang="en")`);
   seed(brand, { ...FULL, team: [] });
   await signIn(page, owner);

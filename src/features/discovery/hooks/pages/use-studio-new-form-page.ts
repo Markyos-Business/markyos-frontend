@@ -16,7 +16,7 @@ export function useStudioNewFormPage() {
   return {
     isAr,
     view: {
-      brands: brands.map((w) => ({ id: w.id, name: w.name })),
+      brands: brands.map((w) => ({ id: w.id, name: w.name, ownerAccountType: w.ownerAccountType })),
       isAr,
       onCreated: (form: DiscoveryForm) => router.push(`/w/${form.workspaceSlug}/forms/${form.id}/edit`),
       onCancel: () => router.push("/forms"),

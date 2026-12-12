@@ -19,7 +19,7 @@ export function useBrandNewFormPage(slug: string) {
     isAr,
     shell: { workspace, section: PAGE_SECTIONS.newForm.en, arSection: PAGE_SECTIONS.newForm.ar },
     view: {
-      brands: brands.map((w) => ({ id: w.id, name: w.name })),
+      brands: brands.map((w) => ({ id: w.id, name: w.name, ownerAccountType: w.ownerAccountType })),
       defaultBrandId: workspace.id,
       isAr,
       onCreated: (form: DiscoveryForm) => router.push(`/w/${form.workspaceSlug}/forms/${form.id}/edit`),

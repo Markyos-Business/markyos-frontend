@@ -58,12 +58,15 @@ export function actionHref(slug: string, action: MainActionKey, siteUrl: string)
   }
 }
 
-/** Where an attention item is dealt with. */
-export function attentionHref(slug: string, item: AttentionItem): string {
+/**
+ * Where an attention item is dealt with. A company brand has no Discovery
+ * (plan limits v5.2), so its answered questionnaire opens on its answers.
+ */
+export function attentionHref(slug: string, item: AttentionItem, discovery = true): string {
   const b = base(slug);
   switch (item.type) {
     case "form_answered":
-      return `${b}/discovery`;
+      return discovery || !item.ref ? (discovery ? `${b}/discovery` : `${b}/forms`) : `${b}/forms/${item.ref}/answers`;
     case "drafts_waiting":
       return `${b}/drafts`;
     case "signoff_pending":

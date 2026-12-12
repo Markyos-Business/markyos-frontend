@@ -15,7 +15,8 @@ type DraftsViewProps = {
   onAccept: (d: Draft) => void;
   onReject: (d: Draft) => void;
   /** Where proposals come from, offered when the queue is empty. */
-  discoveryHref: string;
+  /** Null on a company brand, which has no Discovery. */
+  discoveryHref: string | null;
 };
 
 /** The queue: what's waiting, what's decided, one card each. */
@@ -46,8 +47,12 @@ export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept
           <EmptyState
             icon="inbox"
             title={t("Nothing to review.", "لا شيء للمراجعة.")}
-            description={t("Send a discovery questionnaire, or import a document, and what it proposes lands here.", "أرسل استبيان استكشاف أو استورد مستندًا، وسيصل ما يقترحه إلى هنا.")}
-            action={<Button variant="secondary" href={discoveryHref}>{t("Open Discovery", "فتح الاكتشاف")}</Button>}
+            description={
+              discoveryHref
+                ? t("Send a discovery questionnaire, or import a document, and what it proposes lands here.", "أرسل استبيان استكشاف أو استورد مستندًا، وسيصل ما يقترحه إلى هنا.")
+                : t("Import a document, or use the AI tools, and what they propose lands here.", "استورد مستندًا أو استخدم أدوات الذكاء الاصطناعي، وسيصل ما تقترحه إلى هنا.")
+            }
+            action={discoveryHref ? <Button variant="secondary" href={discoveryHref}>{t("Open Discovery", "فتح الاكتشاف")}</Button> : undefined}
           />
         ) : (
           <EmptyState

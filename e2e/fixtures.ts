@@ -79,7 +79,7 @@ export type Brand = { id: string; slug: string; clientEmail: string };
  * `publishable` adds what the server requires before it publishes (an attached
  * logo and one colour); without it the brand is as bare as a new one.
  */
-export async function newBrand(studio: Studio, name = "Wadi Rum Coffee", { publishable = false } = {}): Promise<Brand> {
+export async function newBrand(studio: Studio, name = "Wadi Rum Coffee", { publishable = false, client = true } = {}): Promise<Brand> {
   const s = stamp();
   const brand = { id: `b-${s}`, slug: `wadi-rum-${s}`, clientEmail: `omar-${s}@example.org` };
   await call("/brands/", {
@@ -94,7 +94,8 @@ export async function newBrand(studio: Studio, name = "Wadi Rum Coffee", { publi
         primaryLocale: "en",
         colors: publishable ? [{ id: "c1", name: "Sand", hex: "#C2A878" }] : [],
         ...(publishable ? { logo: { symbol: { phase: "attached", url: "/media/e2e-mark.svg" } } } : {}),
-        team: [{ id: "omar", name: "Omar Aziz", email: brand.clientEmail, role: "client" }],
+        // A Company brand has no client role, so its brands are made with `client: false`.
+        team: client ? [{ id: "omar", name: "Omar Aziz", email: brand.clientEmail, role: "client" }] : [],
       },
     },
   });
