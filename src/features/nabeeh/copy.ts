@@ -25,6 +25,8 @@ type NabeehCopy = {
   nabeeh: string;
   from: string;
   left: (left: number, limit: number) => string;
+  /** The same, on the trial's smaller limit. */
+  trialLeft: (left: number, limit: number) => string;
   privacy: string;
   noChats: string;
   untitled: string;
@@ -72,6 +74,7 @@ const en: NabeehCopy = {
   nabeeh: "Nabeeh",
   from: "From",
   left: (left, limit) => `${left} of ${limit} Nabeeh answers left this month`,
+  trialLeft: (left, limit) => `${left} of ${limit} Nabeeh answers left on your trial`,
   privacy: "Your chats are private to you and deleted 90 days after the last message. Each message uses one of the month's Nabeeh answers.",
   noChats: "No past chats on this brand yet.",
   untitled: "Chat",
@@ -119,6 +122,7 @@ const ar: NabeehCopy = {
   nabeeh: "نبيه",
   from: "من",
   left: (left, limit) => `بقي ${left} من ${limit} إجابة من نبيه هذا الشهر`,
+  trialLeft: (left, limit) => `بقي ${left} من ${limit} إجابة من نبيه في تجربتك`,
   privacy: "محادثاتك خاصة بك، وتُحذف بعد 90 يوماً من آخر رسالة. كل رسالة تستخدم إجابة واحدة من إجابات نبيه لهذا الشهر.",
   noChats: "لا محادثات سابقة في هذه العلامة بعد.",
   untitled: "محادثة",

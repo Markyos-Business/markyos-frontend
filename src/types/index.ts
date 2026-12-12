@@ -1308,6 +1308,8 @@ export interface Account {
   pendingEmail?: string | null;
   /** False for a Google-only account (server only); absent means it has one. */
   hasPassword?: boolean;
+  /** When the 14-day trial ends (ms), while it runs and nothing is paid (server's word). */
+  trialEndsAt?: number | null;
 }
 
 /** Admin runs the platform; content runs the website's content only. */
