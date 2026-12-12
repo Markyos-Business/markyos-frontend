@@ -140,5 +140,15 @@ const ar: NabeehCopy = {
   fileUnreadable: (name) => `تعذّرت قراءة ${name}. جرّب حفظه من جديد بصيغة PDF أو نص.`,
 };
 
-export const nabeehCopy = (isAr: boolean): NabeehCopy => (isAr ? ar : en);
+/** `company`: a Company brand has no Discovery, so Nabeeh doesn't claim to read it. */
+export const nabeehCopy = (isAr: boolean, company = false): NabeehCopy => {
+  const c = isAr ? ar : en;
+  if (!company) return c;
+  return {
+    ...c,
+    intro: isAr
+      ? "يقرأ نبيه استراتيجية هذه العلامة وهويتها ولوحات الإلهام والأقسام، ويجيب منها ويذكر مصادره."
+      : "Nabeeh reads this brand's strategy, identity, moodboards and departments, answers from them and shows its sources.",
+  };
+};
 export type { NabeehCopy, Starter };

@@ -45,7 +45,7 @@ export function NabeehPanel(props: Props) {
 
 /** One chat: its messages, the welcome and starters when new, and the input. */
 export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "view">) {
-  const c = nabeehCopy(isAr);
+  const c = nabeehCopy(isAr, workspace.ownerAccountType === "company");
   const lang = isAr ? "ar" : "en";
   const page = pageKey(usePathname());
   const [messages, setMessages] = useState<ChatMessage[]>([]);

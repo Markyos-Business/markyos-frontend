@@ -1,5 +1,6 @@
 "use client";
 
+import { accountExperience } from "@/lib/data/accountExperience";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -168,7 +169,7 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
         <div className="flex flex-wrap items-center gap-ctl-row">
           <SearchField
             label={isAr ? "ابحث في الاستبيانات" : "Search questionnaires"}
-            placeholder={isAr ? "ابحث بالاسم أو العميل…" : "Search by name or client…"}
+            placeholder={accountExperience(leadership ? "company" : "studio", isAr ? "ar" : "en").formsSearch}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

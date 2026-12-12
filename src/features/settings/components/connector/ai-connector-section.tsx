@@ -63,7 +63,7 @@ export function AiConnectorSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
   return (
     <Section title={c.title} icon="robot">
       <div className="flex flex-col gap-space-6" data-ai-connector>
-        <p className="max-w-prose text-body text-text-muted">{c.hint}</p>
+        <p className="max-w-prose text-body text-text-muted">{ws.ownerAccountType === "company" ? c.companyHint : c.hint}</p>
 
         {data && !data.available && <AlertBanner tone="info" message={c.paidOnly} />}
 
