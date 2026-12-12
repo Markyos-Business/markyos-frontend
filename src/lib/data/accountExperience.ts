@@ -26,6 +26,13 @@ export function accountCapabilities(type: AccountType) {
     discovery: !company,
     /** The "client" role, and the client's sign-off on the guideline. */
     clientRole: !company,
+    /**
+     * Tone check (with deep check, rewrite and translate), Ask the Brand and
+     * the Leadership alignment questionnaire: a company's only (Notion plan
+     * limits, owner's call 12 Dec 2026). Hidden for builders, and refused by
+     * the server (apps/brands/builder.py).
+     */
+    companyAi: company,
   } as const;
 }
 

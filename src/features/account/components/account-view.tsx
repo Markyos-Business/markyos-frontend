@@ -2,7 +2,7 @@
 
 import { AppFooter, PageHeader, TabPanel, Tabs, useTabIds } from "@/components/ui";
 import { StudioHeader } from "@/features/shell";
-import { ACCOUNT_TABS } from "../constants";
+import { ACCOUNT_TABS, SHOW_ENTERPRISE } from "../constants";
 import { useAccountPage } from "../hooks/use-account-page";
 import { BillingPanel } from "./billing/billing-panel";
 import { AuditLogSection } from "./organisation/audit-log-section";
@@ -35,8 +35,9 @@ export function AccountView() {
           {page.tab === "organisation" && (
             <>
               <UsageSection {...page.usage} />
-              <SsoSection />
-              <AuditLogSection {...page.audit} />
+              {/* Enterprise only, and Enterprise isn't sold yet. */}
+              {SHOW_ENTERPRISE && <SsoSection />}
+              {SHOW_ENTERPRISE && <AuditLogSection {...page.audit} />}
             </>
           )}
         </TabPanel>
