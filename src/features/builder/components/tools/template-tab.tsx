@@ -1,4 +1,5 @@
 import { Icon } from "@/components/ui";
+import { accountExperience } from "@/lib/data/accountExperience";
 import { StudioStylePreviewCard, TemplatePreviewCard } from "@/features/guideline-site";
 import type { GuidelineTemplate, StudioStyle, Workspace } from "@/types";
 import { STUDIO_STYLE_META, STYLE_META, TEMPLATE_SETS, type Template } from "../../templates";
@@ -16,9 +17,7 @@ export function TemplateTab({ ws, isAr, onSelectStyle, onSelectStudioStyle, onAp
   return (
     <div className="flex flex-col gap-2.5">
       <p className="px-1 text-[11.5px] text-text-faint">
-        {isAr
-          ? "قالب موقع الدليل الذي يراه العميل. لكل قالب نظام تصميمه الخاص، والألوان والشعار والخطوط تُقرأ من هذا المشروع في جميعها."
-          : "The template the client's guideline site is built in. Each one is its own design system; colours, logo and type come from this brand in all of them."}
+        {accountExperience(ws.ownerAccountType ?? "studio", isAr ? "ar" : "en").templateHint}
       </p>
 
       {(Object.keys(STYLE_META) as GuidelineTemplate[]).map((kind) => (

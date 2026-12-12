@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
 import { Switch } from "@/components/ui";
+import { accountExperience } from "@/lib/data/accountExperience";
 import type { Workspace } from "@/types";
 import { DepartmentHeader } from "./department-header";
 import { GuidelineContentCard } from "./guideline-content-card";
@@ -17,6 +18,7 @@ export function DepartmentPanel({ ws, viewId }: { ws: Workspace; viewId: string 
   const view = ws.departmentViews.find((d) => d.id === viewId);
   if (!view) return null;
   const isAr = uiLang(ws) === "ar";
+  const words = accountExperience(ws.ownerAccountType ?? "studio", isAr ? "ar" : "en");
   const publishLabel = isAr ? "انشر في موقع الدليل" : "Publish to the guideline site";
 
   return (
@@ -30,13 +32,7 @@ export function DepartmentPanel({ ws, viewId }: { ws: Workspace; viewId: string 
         <div className="min-w-0 flex-1">
           <div className="text-[13px] font-medium">{publishLabel}</div>
           <div className="mt-0.5 text-[12px] text-text-faint">
-            {view.publishToSite
-              ? isAr
-                ? "يظهر هذا القسم للعميل ضمن قسم «الأقسام»."
-                : "This page appears to the client under the Departments section."
-              : isAr
-                ? "داخلي فقط — لا يظهر للعميل."
-                : "Internal only — the client never sees it."}
+            {view.publishToSite ? words.departmentPublished : words.departmentInternal}
           </div>
         </div>
         <Switch label={publishLabel} checked={view.publishToSite} onToggle={() => setDeptPublish(ws.id, view.id, !view.publishToSite)} />

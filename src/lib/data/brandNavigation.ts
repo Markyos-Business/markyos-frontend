@@ -10,14 +10,17 @@ const INTERNAL_BRAND_SECTIONS = new Set(["discovery", "forms", "analysis", "brie
  * analysis don't (plan limits v5.2).
  */
 const BUILDER_SECTIONS = new Set(["discovery", "analysis", "brief"]);
+/** Pages a Company Free brand doesn't have (a plan or the trial brings them). */
+const PAID_SECTIONS = new Set(["moodboard", "nabeeh"]);
 
 /** Shared by the sidebar and workspace shell, including nested and old URLs. */
-export function canOpenBrandPage(role: TeamRole | null, pathname: string, slug: string, ownerType?: AccountType) {
+export function canOpenBrandPage(role: TeamRole | null, pathname: string, slug: string, ownerType?: AccountType, companyFree = false) {
   if (!role) return false;
   const base = `/w/${slug}`;
   if (pathname !== base && !pathname.startsWith(`${base}/`)) return false;
   const section = pathname.slice(base.length).split("/")[1] ?? "";
   if (ownerType && !accountCapabilities(ownerType).discovery && BUILDER_SECTIONS.has(section)) return false;
+  if (companyFree && PAID_SECTIONS.has(section)) return false;
   return role !== "client" || !INTERNAL_BRAND_SECTIONS.has(section);
 }
 

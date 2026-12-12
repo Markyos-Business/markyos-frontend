@@ -53,7 +53,7 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
         {tab === "competitive" && <CompetitiveTab ws={ws} lang={lang} />}
         {tab === "tone" && <ToneTab ws={ws} lang={lang} />}
         {/* Inside the keyed block, so the conversation clears with the section. */}
-        <AssistantPanel ws={ws} section={tab} isAr={isAr} />
+        {!ws.companyFree && <AssistantPanel ws={ws} section={tab} isAr={isAr} />}
       </div>
       <TabSequence current={tab} slug={slug} isAr={isAr} empty={emptyTabs} />
     </div>
