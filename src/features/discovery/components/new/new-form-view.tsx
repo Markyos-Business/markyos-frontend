@@ -11,7 +11,7 @@ import { createForm } from "../../api/discovery.api";
 import { textIn } from "../../utils/question-types";
 import type { DiscoveryForm } from "../../types";
 import { errorText } from "@/lib/api/errorText";
-import { accountCapabilities } from "@/lib/data/accountExperience";
+import { accountCapabilities, accountExperience } from "@/lib/data/accountExperience";
 
 /** A brand the form can go on; its owner's type decides the templates. */
 type Brand = { id: string; name: string; ownerAccountType?: AccountType };
@@ -119,7 +119,7 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
           />
           {languages === "both" && (
             <div className="flex flex-col gap-space-3">
-              <span className="text-caption text-text-muted">{isAr ? "اللغة التي يراها العميل أولًا" : "The client sees first"}</span>
+              <span className="text-caption text-text-muted">{accountExperience(ownerType ?? "studio", isAr ? "ar" : "en").formLanguageFirst}</span>
               <SegmentedToggle
                 label={isAr ? "اللغة الأولى" : "First language"}
                 off={{ label: "العربية" }}

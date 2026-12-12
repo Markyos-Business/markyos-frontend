@@ -5,6 +5,8 @@
 type ConnectorCopy = {
   title: string;
   hint: string;
+  /** A Company brand has no Discovery: no answers or call notes to mention. */
+  companyHint: string;
   paidOnly: string;
   name: string;
   namePlaceholder: string;
@@ -43,6 +45,7 @@ type ConnectorCopy = {
 const en: ConnectorCopy = {
   title: "AI Connector",
   hint: "Let your team's own ChatGPT or Claude read this brand before they write: its strategy, voice and key terms, colours, type and logo. They can only read, and never see drafts, discovery answers or call notes. Reading doesn't use any AI limit.",
+  companyHint: "Let your team's own ChatGPT or Claude read this brand before they write: its strategy, voice and key terms, colours, type and logo. They can only read, and never see drafts or questionnaire answers. Reading doesn't use any AI limit.",
   paidOnly: "The AI Connector is on paid plans.",
   name: "Link name",
   namePlaceholder: "Marketing team's ChatGPT",
@@ -81,6 +84,7 @@ const en: ConnectorCopy = {
 const ar: ConnectorCopy = {
   title: "موصّل الذكاء الاصطناعي",
   hint: "دع ChatGPT أو Claude لدى فريقك يقرأ هذه العلامة قبل أن يكتب: استراتيجيتها، وصوتها ومصطلحاتها، وألوانها وخطوطها وشعارها. يقرأ فقط، ولا يرى المسودات ولا إجابات الاستبيان ولا ملاحظات المكالمات. والقراءة لا تُحسب من أي حدّ.",
+  companyHint: "دع ChatGPT أو Claude لدى فريقك يقرأ هذه العلامة قبل أن يكتب: استراتيجيتها، وصوتها ومصطلحاتها، وألوانها وخطوطها وشعارها. يقرأ فقط، ولا يرى المسودات ولا إجابات الاستبيان. والقراءة لا تُحسب من أي حدّ.",
   paidOnly: "موصّل الذكاء الاصطناعي في الخطط المدفوعة.",
   name: "اسم الرابط",
   namePlaceholder: "ChatGPT فريق التسويق",
