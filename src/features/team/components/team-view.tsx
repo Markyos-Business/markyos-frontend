@@ -4,6 +4,7 @@ import { PAGE_SECTION, ROLE_LABELS, ROLE_TONE } from "../constants";
 import { ApprovalSection } from "./approvals/approval-section";
 import { TeamSection } from "./members/team-section";
 import { SignOffSection } from "./sign-off/sign-off-section";
+import { accountCapabilities } from "@/lib/data/accountExperience";
 
 /** A brand's people, its client sign-off and its approval queue. Saved versions are on Settings → Activity. */
 export function TeamView(view: TeamPageView) {
@@ -15,7 +16,8 @@ export function TeamView(view: TeamPageView) {
             : "Who can change what, and who approved it. You're signed in on this brand as"}{" "}
           <Badge tone={ROLE_TONE[myRole]}>{ROLE_LABELS[myRole][isAr ? "ar" : "en"]}</Badge></>} />
       <TeamSection {...view} />
-      <SignOffSection ws={ws} canGovern={canGovern} isAr={isAr} />
+      {/* Client sign-off is a builder's step; a company brand has none (plan limits v5.2). */}
+      {accountCapabilities(ws.ownerAccountType ?? "studio").clientRole && <SignOffSection ws={ws} canGovern={canGovern} isAr={isAr} />}
       <ApprovalSection ws={ws} canGovern={canGovern} canPropose={canEdit} isAr={isAr} />
       <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>

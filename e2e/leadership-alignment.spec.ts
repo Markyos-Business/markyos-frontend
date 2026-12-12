@@ -46,7 +46,7 @@ test("the studio writes the alignment report and opens each leader's answers fro
   // Alignment reports are a Company feature (pricing v5.2): a company runs its own leadership.
   const studio = await newStudio("Nour Haddad");
   djangoShell(`from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(studio.email)}).update(account_type="company")`);
-  const brand = await newBrand(studio);
+  const brand = await newBrand(studio, "Wadi Rum Coffee", { client: false });
   const form = await leadershipForm(studio, brand.id);
   await leaderAnswers(form, "Nour Haddad", "Grow in Riyadh first");
   await signIn(page, studio);

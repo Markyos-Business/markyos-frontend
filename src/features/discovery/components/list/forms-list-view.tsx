@@ -41,6 +41,8 @@ type FormsListViewProps = {
   brandId?: string;
   newFormHref: string;
   isAr: boolean;
+  /** A company brand's page: its Leadership alignment questionnaires only. */
+  leadership?: boolean;
 };
 
 /** Where a form opens, inside its brand: the builder while it's a draft, the answers once sent. */
@@ -53,7 +55,7 @@ const formHref = (form: FormSummary) => `/w/${form.workspaceSlug}/forms/${form.i
 const STATUS_TABS = ["all", ...STATUS_ORDER] as const;
 type StatusTab = (typeof STATUS_TABS)[number];
 
-export function FormsListView({ brandId, newFormHref, isAr }: FormsListViewProps) {
+export function FormsListView({ brandId, newFormHref, isAr, leadership = false }: FormsListViewProps) {
   const tabIds = useTabIds();
   const [search, setSearch] = useState("");
   // The status tab lives in the URL (`?tab=`), so a link opens on it and Back returns.
@@ -139,11 +141,15 @@ export function FormsListView({ brandId, newFormHref, isAr }: FormsListViewProps
   return (
     <div className="flex flex-col gap-5">
       <PageHeader
-        title={isAr ? "استبيانات الاستكشاف" : "Discovery questionnaires"}
+        title={leadership ? (isAr ? "توافق القيادة" : "Leadership alignment") : isAr ? "استبيانات الاستكشاف" : "Discovery questionnaires"}
         description={
-          isAr
-            ? "استبيانات ثنائية اللغة يجيب عنها العميل بلا حساب، وتصل إجاباتها إلى العلامة."
-            : "Bilingual questionnaires your client answers without an account. Answers land on the brand."
+          leadership
+            ? isAr
+              ? "يجيب قادتك عن الأسئلة نفسها، كلٌّ من رابطه، ويُظهر التقرير أين يتفقون وأين يختلفون."
+              : "Your leaders answer the same questions, each on their own link. The report shows where they agree and where they don't."
+            : isAr
+              ? "استبيانات ثنائية اللغة يجيب عنها العميل بلا حساب، وتصل إجاباتها إلى العلامة."
+              : "Bilingual questionnaires your client answers without an account. Answers land on the brand."
         }
         actions={
           <Button variant="primary" href={newFormHref} icon={<Icon name="plus" size={18} />}>

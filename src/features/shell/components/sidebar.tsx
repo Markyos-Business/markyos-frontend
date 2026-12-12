@@ -3,7 +3,7 @@
 import { memo } from "react";
 import { usePathname } from "next/navigation";
 import { useApp } from "@/contexts/AppContext";
-import type { TeamRole, Workspace } from "@/types";
+import type { AccountType, TeamRole, Workspace } from "@/types";
 import { AppSidebar, type SidebarItem } from "@/components/ui";
 import { AccountMenu } from "@/features/account";
 import { brandInitials, brandMarkSources } from "@/lib/data/brandSetup";
@@ -13,6 +13,7 @@ import { SIDEBAR_RAILS } from "@/lib/sidebarRails";
 import { roleOn } from "@/lib/data/access";
 import { API_ENABLED } from "@/lib/api/client";
 import { canOpenBrandPage, publishedGuidelineHref } from "@/lib/data/brandNavigation";
+import { accountCapabilities } from "@/lib/data/accountExperience";
 
 type Item = { key: string; label: string; arLabel: string; icon: string; path: string; api?: boolean };
 
@@ -76,6 +77,7 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
       // The same set the library lists: uploaded files plus the attached logo files.
       assetCount={workspace.assets.length + Object.values(workspace.logo).filter((slot) => slot?.phase === "attached").length}
       pendingDrafts={workspace.drafts.filter((draft) => draft.status === "pending").length}
+      ownerType={workspace.ownerAccountType}
     />
   );
 }
@@ -94,9 +96,18 @@ type BrandSidebarProps = {
   live: boolean;
   assetCount: number;
   pendingDrafts: number;
+  /** The brand owner's account type: a company brand has no Discovery. */
+  ownerType?: AccountType;
 };
 
-const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id, name, reviewHref, logo, plan, live, assetCount, pendingDrafts }: BrandSidebarProps) {
+/**
+ * A company brand's one questionnaire, in Discovery's place: Leadership
+ * alignment, on its questionnaires page (plan limits v5.2).
+ */
+const LEADERSHIP: Item = { key: "leadership", label: "Leadership alignment", arLabel: "توافق القيادة", icon: "users", path: "forms", api: true };
+
+const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id, name, reviewHref, logo, plan, live, assetCount, pendingDrafts, ownerType }: BrandSidebarProps) {
+  const builder = !ownerType || accountCapabilities(ownerType).discovery;
   const isClient = role === "client";
   const base = `/w/${slug}`;
   const toItem = (item: Item): SidebarItem => ({
@@ -108,7 +119,9 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
       : {}),
   });
   const sections = groups.map(group => ({ key: group.key, label: isAr ? group.arLabel : group.label, hideHeading: !group.heading,
-    items: group.items.filter((item: Item) => (!item.api || API_ENABLED) && canOpenBrandPage(role, `${base}/${item.path}`, slug)).map(toItem),
+    items: group.items
+      .map((item: Item) => (item.key === "discovery" && !builder ? LEADERSHIP : item))
+      .filter((item: Item) => (!item.api || API_ENABLED) && canOpenBrandPage(role, `${base}/${item.path}`, slug, ownerType)).map(toItem),
   })).filter(group => group.items.length > 0);
   // A reviewer's way to the published guideline sits with the work, not in the bottom bar.
   if (reviewHref) sections[0]?.items.push({ key: "review-guideline", label: isAr ? "مراجعة الدليل" : "Review guideline", icon: "eye", href: reviewHref });

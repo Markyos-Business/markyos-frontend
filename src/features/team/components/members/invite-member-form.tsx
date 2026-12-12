@@ -8,6 +8,7 @@ import { Button, useToast } from "@/components/ui";
 import { ChipPicker, InputField } from "@/components/ui";
 import type { TeamRole, Workspace } from "@/types";
 import { ROLES, ROLE_LABELS } from "../../constants";
+import { accountCapabilities } from "@/lib/data/accountExperience";
 
 type InviteMemberFormProps = {
   ws: Workspace;
@@ -60,7 +61,8 @@ export function InviteMemberForm({ ws, isAr, canGovern, editorsFull, editorsFull
       <ChipPicker
         value={inviteRole}
         onChange={setRole}
-        options={ROLES.map((r) => {
+        // A company brand has no client role (plan limits v5.2; the server refuses it too).
+        options={ROLES.filter((r) => r !== "client" || accountCapabilities(ws.ownerAccountType ?? "studio").clientRole).map((r) => {
           const off = r === "editor" && full;
           return { value: r, label: r === "client" ? copy.reviewerLabel : ROLE_LABELS[r][isAr ? "ar" : "en"], disabled: off, title: off ? editorsFullNote : undefined };
         })}

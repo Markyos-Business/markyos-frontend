@@ -2,7 +2,9 @@
 
 import { FormSheet, Tag } from "@/components/ui";
 import { SelectField } from "@/components/ui";
-import { MEMBER_ROLES } from "../../constants";
+import { memberRolesFor } from "../../constants";
+import { useCurrentAccount } from "@/contexts/AppContext";
+import { accountTypeOf } from "@/constants/accountTypes";
 import { usePeopleLang } from "../../hooks/use-people-lang";
 import { usePersonAccess } from "../../hooks/person/use-person-access";
 import type { AccessChoice } from "../../hooks/person/use-person-access";
@@ -13,6 +15,7 @@ type PersonSheetProps = { person: Person; onClose: () => void };
 /** One person's role on each of your brands, changed or removed in one save. */
 export function PersonSheet({ person, onClose }: PersonSheetProps) {
   const { c } = usePeopleLang();
+  const accountType = accountTypeOf(useCurrentAccount());
   const access = usePersonAccess(person, onClose);
   return (
     <FormSheet
@@ -39,7 +42,7 @@ export function PersonSheet({ person, onClose }: PersonSheetProps) {
                 value={choice}
                 onChange={(value) => access.choose(b.workspaceId, value as AccessChoice)}
                 options={[
-                  ...MEMBER_ROLES.map((r) => ({ value: r, label: c.roleHelp[r] })),
+                  ...memberRolesFor(accountType, b.role).map((r) => ({ value: r, label: c.roleHelp[r] })),
                   { value: "remove", label: c.sheet.remove },
                 ]}
               />

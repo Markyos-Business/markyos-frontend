@@ -296,7 +296,7 @@ function BrandHome({ data, slug, isAr, copy, site, onRetry }: OverviewViewProps 
       </div>
       <div className={column}>
         <Block block="attention" data={data} title={copy.attention.title} copy={copy} onRetry={onRetry} show={!!data.attention?.length} className={at(2)}>
-          <AttentionCard items={data.attention ?? []} slug={slug} copy={copy} isAr={isAr} />
+          <AttentionCard items={data.attention ?? []} slug={slug} copy={copy} isAr={isAr} discovery={false} />
         </Block>
         <Block block="people" data={data} title={copy.side.people} copy={copy} onRetry={onRetry} show={!!data.people?.length} className={at(5)}>
           <PeopleCard people={data.people ?? []} title={copy.side.people} copy={copy} />

@@ -14,7 +14,7 @@ async function withPurpose(token: string, brandId: string) {
 
 test("a question gets an answer with where it comes from", async ({ page }) => {
   const company = await newStudio("Omar Aziz", { type: "company" });
-  const brand = await newBrand(company, "Sahara Tea");
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
   await withPurpose(company.token, brand.id);
   await signIn(page, company);
   await page.goto(`/w/${brand.slug}/compliance?tab=ask`);
@@ -28,7 +28,7 @@ test("a question gets an answer with where it comes from", async ({ page }) => {
 
 test("when the brand has no answer it says so", async ({ page }) => {
   const company = await newStudio("Omar Aziz", { type: "company" });
-  const brand = await newBrand(company, "Sahara Tea");
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
   await withPurpose(company.token, brand.id);
   // The stand-in always finds a source; the "no answer" reply is the server's shape.
   await page.route("**/ai/ask/", (route) =>
@@ -45,7 +45,7 @@ test("when the brand has no answer it says so", async ({ page }) => {
 
 test("owners see the questions the brand can't answer and mark them answered", async ({ page }) => {
   const company = await newStudio("Omar Aziz", { type: "company" });
-  const brand = await newBrand(company, "Sahara Tea");
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
   djangoShell(`from apps.ai.models import AskGap; from apps.brands.models import Workspace; AskGap.objects.create(workspace=Workspace.objects.get(pk=${JSON.stringify(brand.id)}), question="Who are our competitors?")`);
   await signIn(page, company);
   await page.goto(`/w/${brand.slug}/compliance?tab=ask`);
@@ -59,7 +59,7 @@ test("owners see the questions the brand can't answer and mark them answered", a
 
 test("a viewer can ask but doesn't see the list", async ({ page }) => {
   const company = await newStudio("Omar Aziz", { type: "company" });
-  const brand = await newBrand(company, "Sahara Tea");
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
   await withPurpose(company.token, brand.id);
   const viewer = await newStudio("Nour Haddad");
   const stored = await call(`/brands/${brand.id}/`, { token: company.token });

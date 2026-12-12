@@ -1,5 +1,6 @@
 "use client";
 
+import { accountCapabilities } from "@/lib/data/accountExperience";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useUrlTab } from "@/hooks/useUrlTab";
 import { useAppActions } from "@/contexts/AppContext";
@@ -167,7 +168,8 @@ export function useDraftsPage(slug: string) {
       shown: tab === "pending" ? pending : decided,
       onAccept: accept,
       onReject: reject,
-      discoveryHref: `/w/${ws.slug}/discovery`,
+      // A company brand has no Discovery (plan limits v5.2).
+      discoveryHref: accountCapabilities(ws.ownerAccountType ?? "studio").discovery ? `/w/${ws.slug}/discovery` : null,
     },
   };
 }

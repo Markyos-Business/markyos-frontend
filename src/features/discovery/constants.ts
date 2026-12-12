@@ -76,6 +76,7 @@ export const OPERATORS_FOR: Record<QuestionType, ConditionOperator[]> = {
 /** The top bar's name for each discovery page. */
 export const PAGE_SECTIONS = {
   forms: { en: "Discovery questionnaires", ar: "استبيانات الاستكشاف" },
+  leadership: { en: "Leadership alignment", ar: "توافق القيادة" },
   newForm: { en: "New questionnaire", ar: "استبيان جديد" },
 } as const;
 

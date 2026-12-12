@@ -16,8 +16,21 @@ export function accountCapabilities(type: AccountType) {
     board: !company,
     /** Who the brand is for: the studio's client, or the company's own team and partners. */
     audience: company ? "team" : "client",
+    /**
+     * Discovery (questionnaires, call notes, the analysis) and the
+     * brand-building templates: a builder's tools (plan limits v5.2). A
+     * company keeps one questionnaire, Leadership alignment, reached from
+     * its own sidebar item. Hidden, not shown locked; the server refuses
+     * them too (apps/brands/builder.py).
+     */
+    discovery: !company,
+    /** The "client" role, and the client's sign-off on the guideline. */
+    clientRole: !company,
   } as const;
 }
+
+/** The questionnaire templates a company brand may start (the server filters too). */
+export const COMPANY_TEMPLATES = ["leadership"] as const;
 
 /** Account wording changes the audience, never the underlying server role. */
 export function accountExperience(type: AccountType, lang: Lang) {

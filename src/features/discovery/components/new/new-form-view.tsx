@@ -5,14 +5,16 @@ import { plural, withUnit } from "@/lib/i18n/plural";
 import { useRef, useState } from "react";
 import { AlertBanner, Button, Icon, PageHeader, Skeleton, showFirstError } from "@/components/ui";
 import { InputField, RadioCardGroup, RadioField, SegmentedToggle, SelectField } from "@/components/ui";
-import type { Lang } from "@/types";
+import type { AccountType, Lang } from "@/types";
 import { useTemplates } from "../../hooks/use-templates";
 import { createForm } from "../../api/discovery.api";
 import { textIn } from "../../utils/question-types";
 import type { DiscoveryForm } from "../../types";
 import { errorText } from "@/lib/api/errorText";
+import { accountCapabilities } from "@/lib/data/accountExperience";
 
-type Brand = { id: string; name: string };
+/** A brand the form can go on; its owner's type decides the templates. */
+type Brand = { id: string; name: string; ownerAccountType?: AccountType };
 
 type NewFormViewProps = {
   /** Brands this account can add a form to. */
@@ -29,9 +31,12 @@ const BLANK = "blank";
 
 /** Name the form, pick the brand, its languages and a starting template. */
 export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel }: NewFormViewProps) {
-  const templates = useTemplates();
   const [name, setName] = useState("");
   const [brandId, setBrandId] = useState(defaultBrandId ?? brands[0]?.id ?? "");
+  const templates = useTemplates(brandId || undefined);
+  // A company brand starts only Leadership alignment: no blank questionnaire either.
+  const ownerType = brands.find((b) => b.id === brandId)?.ownerAccountType;
+  const blankAllowed = !ownerType || accountCapabilities(ownerType).discovery;
   const [languages, setLanguages] = useState<LanguageChoice>("both");
   const [first, setFirst] = useState<Lang>(isAr ? "ar" : "en");
   const [template, setTemplate] = useState<string | null>(null);
@@ -152,12 +157,16 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
                 hint: `${textIn(t.description, lang)} ${plural(lang, t.questionCount, isAr ? { one: "سؤال واحد", two: "سؤالان", few: "{n} أسئلة", many: "{n} سؤالًا", other: "{n} سؤال" } : { one: "{n} question", other: "{n} questions" })} · ${withUnit(t.estimatedMinutes, isAr ? "دقيقة" : "min")}`,
                 icon: "clipboard-list",
               })),
-              {
-                value: BLANK,
-                label: isAr ? "من الصفر" : "Start blank",
-                hint: isAr ? "استبيان فارغ تضيف إليه أسئلة من المكتبة." : "An empty questionnaire you fill from the question library.",
-                icon: "plus",
-              },
+              ...(blankAllowed
+                ? [
+                    {
+                      value: BLANK,
+                      label: isAr ? "من الصفر" : "Start blank",
+                      hint: isAr ? "استبيان فارغ تضيف إليه أسئلة من المكتبة." : "An empty questionnaire you fill from the question library.",
+                      icon: "plus",
+                    },
+                  ]
+                : []),
             ]}
           />
         )}
