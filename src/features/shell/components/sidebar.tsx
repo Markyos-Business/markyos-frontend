@@ -78,6 +78,7 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
       assetCount={workspace.assets.length + Object.values(workspace.logo).filter((slot) => slot?.phase === "attached").length}
       pendingDrafts={workspace.drafts.filter((draft) => draft.status === "pending").length}
       ownerType={workspace.ownerAccountType}
+      companyFree={workspace.companyFree}
     />
   );
 }
@@ -98,6 +99,7 @@ type BrandSidebarProps = {
   pendingDrafts: number;
   /** The brand owner's account type: a company brand has no Discovery. */
   ownerType?: AccountType;
+  companyFree?: boolean;
 };
 
 /**
@@ -106,7 +108,7 @@ type BrandSidebarProps = {
  */
 const LEADERSHIP: Item = { key: "leadership", label: "Leadership alignment", arLabel: "توافق القيادة", icon: "users", path: "forms", api: true };
 
-const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id, name, reviewHref, logo, plan, live, assetCount, pendingDrafts, ownerType }: BrandSidebarProps) {
+const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id, name, reviewHref, logo, plan, live, assetCount, pendingDrafts, ownerType, companyFree }: BrandSidebarProps) {
   const builder = !ownerType || accountCapabilities(ownerType).discovery;
   const isClient = role === "client";
   const base = `/w/${slug}`;
@@ -121,7 +123,7 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
   const sections = groups.map(group => ({ key: group.key, label: isAr ? group.arLabel : group.label, hideHeading: !group.heading,
     items: group.items
       .map((item: Item) => (item.key === "discovery" && !builder ? LEADERSHIP : item))
-      .filter((item: Item) => (!item.api || API_ENABLED) && canOpenBrandPage(role, `${base}/${item.path}`, slug, ownerType)).map(toItem),
+      .filter((item: Item) => (!item.api || API_ENABLED) && canOpenBrandPage(role, `${base}/${item.path}`, slug, ownerType, companyFree)).map(toItem),
   })).filter(group => group.items.length > 0);
   // A reviewer's way to the published guideline sits with the work, not in the bottom bar.
   if (reviewHref) sections[0]?.items.push({ key: "review-guideline", label: isAr ? "مراجعة الدليل" : "Review guideline", icon: "eye", href: reviewHref });

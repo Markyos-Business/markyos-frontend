@@ -161,7 +161,7 @@ export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
         </div>
       )}
     </Section>
-    <VoiceChannelsSection ws={ws} isAr={uiLang(ws) === "ar"} />
+    {!ws.companyFree && <VoiceChannelsSection ws={ws} isAr={uiLang(ws) === "ar"} />}
     <KeyTermsSection ws={ws} isAr={uiLang(ws) === "ar"} />
     <VoiceDraftPanel ws={ws} isAr={uiLang(ws) === "ar"} />
     </>

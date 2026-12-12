@@ -15,14 +15,17 @@ export function ClientAccessSection({ ws, clientLink, isAr }: { ws: Workspace; c
   const { password, passwordEnabled, passwordSet } = ws.clientAccess;
   // Stored only as a hash: once saved it can't be shown again, only replaced.
   const hidden = !password && !!passwordSet;
+  // Company Free: no new password. One set while it was paid keeps working,
+  // and the owner can still switch it off.
+  const locked = !!ws.companyFree;
   return (
     <Section title={copy.accessTitle} icon="lock">
-      <Row
+      {(!locked || passwordEnabled) && <Row
         label={t("Password-protect this guideline", "حماية الدليل بكلمة مرور")}
         hint={t("People enter this password before opening the shared guideline.", "يُدخل من يفتح الدليل المشترك كلمة المرور هذه.")}
         right={<Switch label={t("Password-protect this guideline", "حماية الدليل بكلمة مرور")} checked={passwordEnabled} onToggle={() => toggleClientPassword(ws.id, !passwordEnabled)} />}
-      />
-      {passwordEnabled && (
+      />}
+      {passwordEnabled && !locked && (
         <div className="mk-field-row">
           <InputField
             label={t("Password", "كلمة المرور")}

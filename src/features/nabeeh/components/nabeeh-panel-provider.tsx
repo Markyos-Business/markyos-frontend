@@ -84,7 +84,8 @@ export function NabeehPanelProvider({ workspace, isAr, children }: { workspace: 
   const onPage = /^\/w\/[^/]+\/nabeeh(\/|$)/.test(pathname ?? "");
   const api = { open, openNabeeh, chatId, chatKey, pick, noteChat: setChatId, onPage };
 
-  if (!API_ENABLED || !canEdit(role)) return <>{children}</>;
+  // No Nabeeh on Company Free (a plan or the trial brings it): no button either.
+  if (!API_ENABLED || !canEdit(role) || workspace.companyFree) return <>{children}</>;
 
   return (
     <NabeehPanelContext.Provider value={api}>

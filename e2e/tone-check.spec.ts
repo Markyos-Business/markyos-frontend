@@ -1,4 +1,4 @@
-import { call, expect, newBrand, newStudio, signIn, test } from "./fixtures";
+import { call, expect, newBrand, newStudio, payBrand, signIn, test } from "./fixtures";
 
 /*
  * The quick tone check on the Check page (Brand Brain, companies). The
@@ -7,6 +7,8 @@ import { call, expect, newBrand, newStudio, signIn, test } from "./fixtures";
  */
 
 async function withVoice(token: string, brandId: string) {
+  // The voice per channel comes with a Company plan (Company Free keeps none).
+  payBrand(brandId);
   const stored = await call(`/brands/${brandId}/`, { token });
   const strategy = {
     ...stored.data.strategy,

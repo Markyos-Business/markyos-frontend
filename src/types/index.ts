@@ -1095,6 +1095,12 @@ export interface Workspace {
   demo?: boolean;
   /** The brand owner's account type, from the server; decides the Overview's version. */
   ownerAccountType?: AccountType;
+  /**
+   * A Company brand with no plan and no trial (server-computed): no Nabeeh,
+   * AI Connector, new guide password, moodboard or voice per channel. Hidden,
+   * not locked; the server refuses them too (apps/brands/builder.py).
+   */
+  companyFree?: boolean;
   colors: ColorSwatch[];
   logo: Record<SlotKind, LogoSlot>;
   /** How/when to use the logo, and which colors are its main colors — shown on Visual identity > Logo system. */
