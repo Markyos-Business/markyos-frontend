@@ -7,8 +7,7 @@ import { useAppActions } from "@/contexts/AppContext";
 import { Button, useToast } from "@/components/ui";
 import { ChipPicker, InputField } from "@/components/ui";
 import type { TeamRole, Workspace } from "@/types";
-import { ROLES, ROLE_LABELS } from "../../constants";
-import { accountCapabilities } from "@/lib/data/accountExperience";
+import { ROLE_LABELS, rolesFor } from "../../constants";
 
 type InviteMemberFormProps = {
   ws: Workspace;
@@ -61,12 +60,17 @@ export function InviteMemberForm({ ws, isAr, canGovern, editorsFull, editorsFull
       <ChipPicker
         value={inviteRole}
         onChange={setRole}
-        // A company brand has no client role (plan limits v5.2; the server refuses it too).
-        options={ROLES.filter((r) => r !== "client" || accountCapabilities(ws.ownerAccountType ?? "studio").clientRole).map((r) => {
+        // A company brand has no client but one studio (plan limits; the server refuses the rest too).
+        options={rolesFor(ws).map((r) => {
           const off = r === "editor" && full;
           return { value: r, label: r === "client" ? copy.reviewerLabel : ROLE_LABELS[r][isAr ? "ar" : "en"], disabled: off, title: off ? editorsFullNote : undefined };
         })}
       />
+      {inviteRole === "studio" && (
+        <p className="text-caption text-text-muted">
+          {t("One studio per brand: it works on the brand like an editor and isn't counted as one.", "استوديو واحد لكل علامة: يعمل على العلامة كمحرّر ولا يُحتسب محرّرًا.")}
+        </p>
+      )}
       {full && (
         <div className="flex flex-wrap items-center gap-ctl-row">
           <p className="text-caption text-text-muted">{editorsFullNote}</p>

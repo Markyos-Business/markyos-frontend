@@ -57,3 +57,15 @@ describe("Company-only AI tools", () => {
     expect(complianceTabsFor(true).map((t) => t.key)).toEqual(["colors", "copy", "tone", "ask"]);
   });
 });
+
+describe("The studio role", () => {
+  it("a company gives one studio and no client; a builder the reverse", async () => {
+    const { rolesFor } = await import("@/features/team/constants");
+    const member = (role: "editor" | "studio" | "client") => ({ id: role, name: role, email: `${role}@x.sa`, role });
+    expect(rolesFor({ ownerAccountType: "company", team: [] })).toEqual(["editor", "studio", "viewer"]);
+    expect(rolesFor({ ownerAccountType: "company", team: [member("studio")] })).toEqual(["editor", "viewer"]);
+    // The studio's own row keeps its role on offer.
+    expect(rolesFor({ ownerAccountType: "company", team: [member("studio")] }, "studio")).toContain("studio");
+    expect(rolesFor({ ownerAccountType: "studio", team: [] })).toEqual(["editor", "viewer", "client"]);
+  });
+});

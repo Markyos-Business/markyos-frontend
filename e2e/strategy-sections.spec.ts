@@ -3,7 +3,7 @@ import { djangoShell, expect, newBrand, newStudio, signIn, test } from "./fixtur
 /**
  * Strategy sections (review item 4, 22 Nov 2026): every section has its own
  * address, the back button walks back through them, old `?tab=` links land on
- * the right one, and the ten sections are a list beside the content (a single
+ * the right one, and the eleven sections are a list beside the content (a single
  * row that scrolls below 1024px) instead of tabs wrapping onto two lines.
  */
 test("each Strategy section is its own page, with history and deep links", async ({ page }) => {
@@ -47,9 +47,9 @@ test("each Strategy section is its own page, with history and deep links", async
   await page.waitForURL(`**/strategy/purpose`);
 
   // A wide screen: one vertical list, every section on its own line.
-  await expect(nav.getByRole("link")).toHaveCount(10);
+  await expect(nav.getByRole("link")).toHaveCount(11);
   const tops = await nav.getByRole("link").evaluateAll((links) => links.map((l) => Math.round(l.getBoundingClientRect().top)));
-  expect(new Set(tops).size).toBe(10);
+  expect(new Set(tops).size).toBe(11);
 });
 
 for (const lang of ["en", "ar"] as const) {
@@ -66,7 +66,7 @@ for (const lang of ["en", "ar"] as const) {
     const picker = nav.getByRole("combobox", { name: lang === "en" ? "Strategy sections" : "أقسام الاستراتيجية" });
     await expect(picker).toContainText(lang === "en" ? "10." : "10.");
     await picker.click();
-    await expect(page.getByRole("option")).toHaveCount(10);
+    await expect(page.getByRole("option")).toHaveCount(11);
     await page.getByRole("option").first().click();
     await expect(page).toHaveURL(new RegExp(`/w/${brand.slug}/strategy/purpose`));
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);

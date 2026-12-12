@@ -29,7 +29,7 @@ const en = {
   empty: "empty",
   sharedWithYou: (role: string) => `Shared with you as ${role}`,
   draft: "Draft",
-  roles: { owner: "owner", editor: "editor", viewer: "viewer", client: "client" } as Record<string, string>,
+  roles: { owner: "owner", editor: "editor", studio: "studio", viewer: "viewer", client: "client" } as Record<string, string>,
 };
 
 const ar: typeof en = {
@@ -58,7 +58,7 @@ const ar: typeof en = {
   empty: "فارغة",
   sharedWithYou: (role) => `مشاركة معك بصفة ${role}`,
   draft: "مسودة",
-  roles: { owner: "مالك", editor: "محرّر", viewer: "مشاهد", client: "عميل" },
+  roles: { owner: "مالك", editor: "محرّر", studio: "استوديو", viewer: "مشاهد", client: "عميل" },
 };
 
 export const BRANDS_COPY: Record<Lang, typeof en> = { en, ar };

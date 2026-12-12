@@ -33,6 +33,8 @@ export function accountCapabilities(type: AccountType) {
      * the server (apps/brands/builder.py).
      */
     companyAi: company,
+    /** One collaborating studio per brand, an editor not counted as one (the server allows one). */
+    studioRole: company,
   } as const;
 }
 

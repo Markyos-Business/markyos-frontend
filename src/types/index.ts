@@ -175,6 +175,10 @@ export interface KeyTerm {
   say: string;
   sayAr: string;
   avoid: string;
+  /** "product": a product name, kept as written in both languages. Absent on older rows: a term. */
+  kind?: "term" | "product";
+  /** When to use it, or why. */
+  note?: string;
 }
 
 /**
@@ -511,7 +515,8 @@ export interface DeveloperSettings {
 
 // ---- v4.0 ----
 
-export type TeamRole = "owner" | "editor" | "viewer" | "client";
+/** "studio": a Company brand's one collaborating studio, an editor that isn't counted as one. */
+export type TeamRole = "owner" | "editor" | "studio" | "viewer" | "client";
 
 export interface TeamMember {
   id: string;
