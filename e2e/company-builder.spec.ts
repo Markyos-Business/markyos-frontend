@@ -47,9 +47,14 @@ test("a company brand shows Leadership alignment and none of the builder's tools
   await expect(dialog.getByRole("radio", { name: "Viewer: reads it, changes nothing." })).toBeVisible();
   await expect(dialog.getByRole("radio", { name: /^Client/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Questionnaires" })).toHaveCount(0);
+
+  // Check: Tone check and Ask the Brand are a company's.
+  await page.goto(`/w/${brand.slug}/compliance`);
+  await expect(page.getByRole("tab", { name: "Tone check" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Ask the Brand" })).toBeVisible();
 });
 
-test("a studio brand keeps Discovery, its templates and the client role", async ({ page }) => {
+test("a studio brand keeps Discovery, its templates and the client role, without the company's tools", async ({ page }) => {
   const studio = await newStudio("Layla Haddad");
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
@@ -63,6 +68,15 @@ test("a studio brand keeps Discovery, its templates and the client role", async 
 
   const templates = await call(`/discovery/templates/?brand=${brand.id}`, { token: studio.token });
   expect(templates.map((t: { key: string }) => t.key)).toContain("rebrand");
+  // Leadership alignment is a company's questionnaire.
+  expect(templates.map((t: { key: string }) => t.key)).not.toContain("leadership");
+
+  // Check keeps the local checkers only; a link to Tone check opens the first tab.
+  await page.goto(`/w/${brand.slug}/compliance?tab=tone`);
+  await expect(page.getByRole("tab", { name: "Asset colours" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Copy linter" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Tone check" })).toHaveCount(0);
+  await expect(page.getByRole("tab", { name: "Ask the Brand" })).toHaveCount(0);
 
   await page.goto("/people");
   await page.getByRole("button", { name: "Invite people" }).first().click();

@@ -30,8 +30,9 @@ async function leaderAnswers(form: any, name: string, words: string) {
 }
 
 test("a leader has to give their name before answering", async ({ page }) => {
-  const studio = await newStudio();
-  const brand = await newBrand(studio);
+  // Leadership alignment is a Company's questionnaire.
+  const studio = await newStudio("Nour Haddad", { type: "company" });
+  const brand = await newBrand(studio, "Wadi Rum Coffee", { client: false });
   const form = await leadershipForm(studio, brand.id);
   await page.goto(`/f/${form.publicToken}`);
   await expect(page.getByLabel("Your name")).toBeVisible();
