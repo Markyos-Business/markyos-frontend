@@ -66,7 +66,8 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       <OwnerOnly locked={locked}><WhiteLabelSection ws={ws} typeLabel={typeLabel} isAr={isAr} /></OwnerOnly>
       {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
       {isOwner && !ws.companyFree && <AiConnectorSection ws={ws} isAr={isAr} />}
-      <DesignTokensSection ws={ws} isAr={isAr} canGovern={canGovern} />
+      {/* Design tokens (Figma) come with a paid plan or the trial (Notion plan limits, 12 Dec 2026). */}
+      {ws.billing.plan !== "free" && <DesignTokensSection ws={ws} isAr={isAr} canGovern={canGovern} />}
       <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>
   );

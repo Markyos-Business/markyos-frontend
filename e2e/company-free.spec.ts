@@ -31,6 +31,7 @@ test("a Company Free brand shows none of the paid tools", async ({ page }) => {
   await page.goto(`/w/${brand.slug}/settings`);
   await expect(page.getByRole("heading", { name: "AI Connector" })).toHaveCount(0);
   await expect(page.getByRole("switch", { name: "Password-protect this guideline" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Design tokens" })).toHaveCount(0);
 
   await page.goto(`/w/${brand.slug}/strategy/tone`);
   await expect(page.getByRole("heading", { name: "Voice per channel" })).toHaveCount(0);
@@ -56,6 +57,7 @@ test("a paid Company brand has every paid tool", async ({ page }) => {
   await page.goto(`/w/${brand.slug}/settings`);
   await expect(page.getByRole("heading", { name: "AI Connector" })).toBeVisible();
   await expect(page.getByRole("switch", { name: "Password-protect this guideline" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Design tokens" })).toBeVisible();
 
   await page.goto(`/w/${brand.slug}/strategy/tone`);
   await expect(page.getByRole("heading", { name: "Voice per channel" })).toBeVisible();
