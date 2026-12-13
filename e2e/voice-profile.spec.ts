@@ -1,12 +1,14 @@
-import { djangoShell, expect, newBrand, newStudio, signIn, test } from "./fixtures";
+import { djangoShell, expect, newBrand, newStudio, payBrand, signIn, test } from "./fixtures";
 
 /**
  * The voice drafted with AI (the backend's local stand-in answers): from
  * Personality & tone to Drafts, and back into the brand once accepted.
  */
 test("the voice is drafted, reviewed in Drafts and accepted into Personality & tone", async ({ page }) => {
-  const studio = await newStudio();
-  const brand = await newBrand(studio);
+  // The voice per channel is a paid Company brand's (Plan Limits v5.2).
+  const studio = await newStudio("Nour Haddad", { type: "company" });
+  const brand = await newBrand(studio, "Wadi Rum Coffee", { client: false });
+  payBrand(brand.id);
   // The brand needs some strategy to draft from.
   djangoShell(
     `from apps.brands.models import Workspace; w = Workspace.objects.get(pk=${JSON.stringify(brand.id)}); w.data.setdefault("strategy", {})["purpose"] = "Make specialty coffee a daily ritual for students."; w.save()`
@@ -35,4 +37,16 @@ test("the voice is drafted, reviewed in Drafts and accepted into Personality & t
   // Key terms land in the term base, its own section since 12 Dec 2026.
   await page.goto(`/w/${brand.slug}/strategy/terms`);
   await expect(page.getByRole("textbox", { name: "Say" }).first()).toHaveValue("specialty coffee");
+});
+
+test("a studio brand has no voice per channel, and its draft offers traits and terms only", async ({ page }) => {
+  const studio = await newStudio();
+  const brand = await newBrand(studio);
+  payBrand(brand.id);
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/strategy/tone`);
+  await expect(page.getByRole("button", { name: "Draft the voice" })).toBeVisible();
+  await expect(page.getByText("suggests voice traits and key terms", { exact: false })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Voice per channel" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Add channel" })).toHaveCount(0);
 });

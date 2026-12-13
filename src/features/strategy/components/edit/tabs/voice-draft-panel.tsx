@@ -1,5 +1,6 @@
 "use client";
 
+import { hasVoicePerChannel } from "@/lib/data/accountExperience";
 import { useEffect, useState } from "react";
 import { Button, Icon, Section, useToast } from "@/components/ui";
 import { API_ENABLED } from "@/lib/api/client";
@@ -61,7 +62,7 @@ export function VoiceDraftPanel({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
   const left = leftLine(allowance, isAr);
   return (
     <Section title={c.draftTitle} icon="robot">
-      <p className="text-body text-text-muted">{c.draftHint}</p>
+      <p className="text-body text-text-muted">{hasVoicePerChannel(ws) ? c.draftHint : c.draftHintNoChannels}</p>
       <div className="flex flex-wrap items-center gap-ctl-row">
         <Button variant="secondary" size="sm" onClick={() => void run()} loading={busy} loadingText={c.drafting} icon={<Icon name="robot" size={16} />}>
           {c.draft}
