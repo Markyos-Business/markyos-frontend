@@ -13,6 +13,13 @@ const BUILDER_SECTIONS = new Set(["discovery", "analysis", "brief"]);
 /** Pages a Company Free brand doesn't have (a plan or the trial brings them). */
 const PAID_SECTIONS = new Set(["moodboard", "nabeeh"]);
 
+/**
+ * The moodboard isn't part of the launch: hidden for every account until it
+ * is (owner's call, 13 Dec 2026, before the 21 Dec private beta). Boards stay
+ * stored; set NEXT_PUBLIC_MOODBOARD="1" to show it again.
+ */
+export const SHOW_MOODBOARD = process.env.NEXT_PUBLIC_MOODBOARD === "1";
+
 /** Shared by the sidebar and workspace shell, including nested and old URLs. */
 export function canOpenBrandPage(role: TeamRole | null, pathname: string, slug: string, ownerType?: AccountType, companyFree = false) {
   if (!role) return false;

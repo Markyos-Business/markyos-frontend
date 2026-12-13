@@ -25,7 +25,7 @@ describe("Overview links", () => {
       "/w/wadi/discovery",
       "/w/wadi/discovery?tab=analysis",
       "/w/wadi/strategy/positioning",
-      "/w/wadi/moodboard",
+      "/w/wadi/strategy/positioning-options",
       "/w/wadi/visual-identity",
       "/w/wadi/assets",
       "/w/wadi/builder",
