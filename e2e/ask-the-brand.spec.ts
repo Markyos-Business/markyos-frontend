@@ -73,6 +73,24 @@ test("an open question that isn't a real gap can be deleted, after a confirmatio
   await expect(page.getByText("Question deleted.")).toBeVisible();
 });
 
+test("writing the answer to an open question marks it answered", async ({ page }) => {
+  const company = await newStudio("Omar Aziz", { type: "company" });
+  const brand = await newBrand(company, "Sahara Tea", { client: false });
+  djangoShell(`from apps.ai.models import AskGap; from apps.brands.models import Workspace; AskGap.objects.create(workspace=Workspace.objects.get(pk=${JSON.stringify(brand.id)}), question="Who makes our cups?")`);
+  await signIn(page, company);
+  await page.goto(`/w/${brand.slug}/compliance?tab=ask`);
+  await page.locator("[data-ask-gap]").getByRole("button", { name: /Question actions/ }).click();
+  await page.getByRole("menuitem", { name: "Write answer" }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText("Who makes our cups?");
+  await dialog.getByLabel("Answer").fill("Nile Ceramics in Cairo.");
+  await dialog.getByRole("button", { name: "Save answer" }).click();
+  await expect(page.getByText("Answer saved. The brand answers this now.")).toBeVisible();
+  await expect(page.locator("[data-ask-gap]")).toHaveCount(0);
+  const stored = djangoShell(`from apps.ai.models import AskGap; print(AskGap.objects.get(question="Who makes our cups?").answer)`);
+  expect(stored.trim()).toBe("Nile Ceramics in Cairo.");
+});
+
 test("a viewer can ask but doesn't see the list", async ({ page }) => {
   const company = await newStudio("Omar Aziz", { type: "company" });
   const brand = await newBrand(company, "Sahara Tea", { client: false });
