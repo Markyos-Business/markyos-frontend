@@ -1,3 +1,4 @@
+import { SHOW_MOODBOARD } from "@/lib/data/brandNavigation";
 /**
  * The Nabeeh panel's words. One shape in both languages; copy.test.ts holds
  * them to it.
@@ -58,7 +59,7 @@ const en: NabeehCopy = {
   history: "Past chats",
   back: "Back to the chat",
   greeting: (brand) => `How can I help with ${brand}?`,
-  intro: "Nabeeh reads this brand's discovery, strategy, identity, moodboards and departments, answers from them and shows its sources.",
+  intro: `Nabeeh reads this brand's discovery, strategy, identity${SHOW_MOODBOARD ? ", moodboards" : ""} and departments, answers from them and shows its sources.`,
   starters: [
     { key: "summary", label: "Summarise this brand", prompt: "Summarise this brand in a few lines." },
     { key: "gaps", label: "What's missing from the strategy?", prompt: "What's missing or weak in this brand's strategy?" },
@@ -106,7 +107,7 @@ const ar: NabeehCopy = {
   history: "المحادثات السابقة",
   back: "عودة إلى المحادثة",
   greeting: (brand) => `كيف أساعدك في ${brand}؟`,
-  intro: "يقرأ نبيه اكتشاف هذه العلامة واستراتيجيتها وهويتها ولوحات الإلهام والأقسام، ويجيب منها ويذكر مصادره.",
+  intro: `يقرأ نبيه اكتشاف هذه العلامة واستراتيجيتها وهويتها${SHOW_MOODBOARD ? " ولوحات الإلهام" : ""} والأقسام، ويجيب منها ويذكر مصادره.`,
   starters: [
     { key: "summary", label: "لخّص هذه العلامة", prompt: "لخّص هذه العلامة في بضعة أسطر." },
     { key: "gaps", label: "ما الناقص في الاستراتيجية؟", prompt: "ما الناقص أو الضعيف في استراتيجية هذه العلامة؟" },
@@ -151,8 +152,8 @@ export const nabeehCopy = (isAr: boolean, company = false): NabeehCopy => {
   return {
     ...c,
     intro: isAr
-      ? "يقرأ نبيه استراتيجية هذه العلامة وهويتها ولوحات الإلهام والأقسام، ويجيب منها ويذكر مصادره."
-      : "Nabeeh reads this brand's strategy, identity, moodboards and departments, answers from them and shows its sources.",
+      ? `يقرأ نبيه استراتيجية هذه العلامة وهويتها${SHOW_MOODBOARD ? " ولوحات الإلهام" : ""} والأقسام، ويجيب منها ويذكر مصادره.`
+      : `Nabeeh reads this brand's strategy, identity${SHOW_MOODBOARD ? ", moodboards" : ""} and departments, answers from them and shows its sources.`,
   };
 };
 export type { NabeehCopy, Starter };

@@ -87,7 +87,7 @@ test("writing the answer to an open question marks it answered", async ({ page }
   await dialog.getByRole("button", { name: "Save answer" }).click();
   await expect(page.getByText("Answer saved. The brand answers this now.")).toBeVisible();
   await expect(page.locator("[data-ask-gap]")).toHaveCount(0);
-  const stored = djangoShell(`from apps.ai.models import AskGap; print(AskGap.objects.get(question="Who makes our cups?").answer)`);
+  const stored = djangoShell(`from apps.ai.models import AskGap; print(AskGap.objects.get(workspace_id=${JSON.stringify(brand.id)}, question="Who makes our cups?").answer)`);
   expect(stored.trim()).toBe("Nile Ceramics in Cairo.");
 });
 

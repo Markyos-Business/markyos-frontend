@@ -1,5 +1,9 @@
 import { call, expect, newBrand, newStudio, signIn, test } from "./fixtures";
 
+// The moodboard is hidden until it's part of the launch. Run these against a
+// build made with NEXT_PUBLIC_MOODBOARD="1" and E2E_MOODBOARD=1.
+test.skip(process.env.E2E_MOODBOARD !== "1", "moodboard hidden until launch");
+
 /**
  * A viewer can't change a brand, but can pick moodboard cards: a vote is the
  * voter's own record on the server, not an edit to the brand.

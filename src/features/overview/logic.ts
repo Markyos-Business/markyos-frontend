@@ -1,3 +1,4 @@
+import { SHOW_MOODBOARD } from "@/lib/data/brandNavigation";
 import type { AccountType, PathStepKey } from "@/types";
 import type { AttentionItem, Glance, MainActionKey, OverviewData, OverviewRole, StepState } from "./types";
 
@@ -24,7 +25,8 @@ export function stepHref(slug: string, step: PathStepKey): string {
     case "strategy":
       return `${b}/strategy/positioning`;
     case "direction":
-      return `${b}/moodboard`;
+      // The moodboard while it's hidden: the direction is chosen among the positioning options.
+      return SHOW_MOODBOARD ? `${b}/moodboard` : `${b}/strategy/positioning-options`;
     case "identity":
       return `${b}/visual-identity`;
     case "kit":

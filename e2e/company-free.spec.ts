@@ -52,7 +52,10 @@ test("a paid Company brand has every paid tool", async ({ page }) => {
 
   await page.goto(`/w/${brand.slug}/overview`);
   await expect(page.locator("[data-nabeeh-open]")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Moodboard", exact: true }).first()).toBeVisible();
+  // The moodboard is hidden for every account until launch (moodboard-hidden.spec).
+  if (process.env.E2E_MOODBOARD === "1") {
+    await expect(page.getByRole("link", { name: "Moodboard", exact: true }).first()).toBeVisible();
+  }
 
   await page.goto(`/w/${brand.slug}/settings`);
   await expect(page.getByRole("heading", { name: "AI Connector" })).toBeVisible();

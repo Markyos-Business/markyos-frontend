@@ -50,7 +50,12 @@ export default defineConfig({
     {
       command: "npx next build && npx next start -p 3100",
       cwd: path.resolve(here, ".."),
-      env: { NEXT_PUBLIC_API_URL: API, NEXT_PUBLIC_CUSTOM_DOMAINS: "1" },
+      env: {
+        NEXT_PUBLIC_API_URL: API,
+        NEXT_PUBLIC_CUSTOM_DOMAINS: "1",
+        // Hidden by default, as in production; E2E_MOODBOARD=1 builds it in.
+        NEXT_PUBLIC_MOODBOARD: process.env.E2E_MOODBOARD === "1" ? "1" : "",
+      },
       url: `${BASE}/login`,
       reuseExistingServer: true,
       timeout: 600_000,

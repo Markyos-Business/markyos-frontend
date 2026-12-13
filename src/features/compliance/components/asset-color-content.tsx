@@ -1,5 +1,6 @@
 "use client";
 
+import { colorRoleName, colorUsage } from "@/lib/data/colorRoles";
 import { useRef, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
 import { useToast, Icon, EmptyHint, EmptyState, Button, PageHeader } from "@/components/ui";
@@ -164,6 +165,8 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
                       style={{ background: "var(--success-soft)", color: "var(--success)" }}
                     >
                       {isAr ? `يطابق ${swatch!.name}` : `Matches ${swatch!.name}`}
+                      {/* What the matched colour is for, when the brand wrote it (13 Dec 2026). */}
+                      {[colorRoleName(swatch!.role, isAr), colorUsage(swatch!, isAr)].filter(Boolean).map((part) => ` · ${part}`).join("")}
                     </span>
                   ) : (
                     <span

@@ -3,6 +3,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { call, expect, newBrand, newStudio, signIn, test } from "./fixtures";
 
+// The moodboard is hidden until it's part of the launch. Run these against a
+// build made with NEXT_PUBLIC_MOODBOARD="1" and E2E_MOODBOARD=1.
+test.skip(process.env.E2E_MOODBOARD !== "1", "moodboard hidden until launch");
+
 /**
  * Images dropped from the device onto a moodboard: a drop target while they
  * hover, real uploads with progress, a card per file only once the server has

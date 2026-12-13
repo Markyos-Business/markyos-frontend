@@ -1,5 +1,6 @@
 "use client";
 
+import { colorRoleName, colorUsage } from "@/lib/data/colorRoles";
 import { useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
 import { useToast, Icon, PageHeader, Button, IconButton } from "@/components/ui";
@@ -105,6 +106,12 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                         </span>
                       );
                     })()}
+                    {/* What it's for: its role and usage note, in the reader's language. */}
+                    {(c.role || colorUsage(c, isAr)) && (
+                      <span dir="auto" className="text-caption text-text-muted" data-color-usage>
+                        {[colorRoleName(c.role, isAr), colorUsage(c, isAr)].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
                   </div>
                   <div className="flex items-center gap-ctl-row shrink-0">
                     {c.isPrimary && (
@@ -291,6 +298,9 @@ export function ColorContent({ ws }: { ws: Workspace }) {
             editor.mode === "edit" && editor.color.nameTranslation?.source === editor.color.name ? editor.color.nameTranslation.text : ""
           }
           initialHex={editor.mode === "edit" ? editor.color.hex : "#"}
+          initialRole={editor.mode === "edit" ? (editor.color.role ?? "") : ""}
+          initialUsage={editor.mode === "edit" ? (editor.color.usage ?? "") : ""}
+          initialUsageAr={editor.mode === "edit" ? (editor.color.usageAr ?? "") : ""}
           isPrimary={editor.mode === "edit" && !!editor.color.isPrimary}
           /*
            * Every swatch is deletable. It used to be gated on `locked`, which
