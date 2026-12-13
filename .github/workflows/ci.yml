@@ -100,6 +100,11 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Build
+        # The moodboard is hidden in production until launch (13 Dec 2026),
+        # but its code still ships: the sweeps keep checking it, built with
+        # it switched on. e2e/moodboard-hidden.spec.ts covers the hidden state.
+        env:
+          NEXT_PUBLIC_MOODBOARD: "1"
         run: npm run build
 
       - name: Serve
