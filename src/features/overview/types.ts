@@ -41,7 +41,7 @@ export type Glance = {
   positioning: Bilingual;
   voice: Bilingual[];
   audience: Bilingual & { personas: number };
-  colors: { name: string; hex: string; primary: boolean }[];
+  colors: { name: string; hex: string; primary: boolean; role?: string; usage?: string; usageAr?: string }[];
   logos: { slot: string; url: string }[];
   typefaces: { latin: string; arabic: string };
   keyTerms?: { say: string; sayAr: string; avoid: string }[];
