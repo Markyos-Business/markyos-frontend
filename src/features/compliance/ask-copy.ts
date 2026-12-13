@@ -15,6 +15,12 @@ type AskCopy = {
   from: string;
   notFound: string;
   notFoundBody: string;
+  /** No question added: one like it is already open, or the search didn't reach every section. */
+  notFoundNoGap: string;
+  deleteGap: string;
+  deleteTitle: (question: string) => string;
+  deleteBody: string;
+  deleted: string;
   gaps: string;
   gapsHint: string;
   noGaps: string;
@@ -37,7 +43,12 @@ const en: AskCopy = {
   answer: "Answer",
   from: "From",
   notFound: "Not written down yet",
-  notFoundBody: "The brand doesn't answer this yet. The question was added to the list for whoever looks after the brand.",
+  notFoundBody: "The brand doesn't answer this yet. The question is on the list for whoever looks after the brand.",
+  notFoundNoGap: "The brand doesn't answer this yet.",
+  deleteGap: "Delete",
+  deleteTitle: (q) => `Delete “${q}”?`,
+  deleteBody: "It comes off the list. Use this for a repeat, or a question the brand already answers.",
+  deleted: "Question deleted.",
   gaps: "Questions the brand doesn't answer yet",
   gapsHint: "Asked by the team and not answered by the brand's strategy or identity. Write the answer down, then mark the question answered.",
   noGaps: "No open questions.",
@@ -60,7 +71,12 @@ const ar: AskCopy = {
   answer: "الإجابة",
   from: "المصدر",
   notFound: "لم يُكتب بعد",
-  notFoundBody: "لا تجيب العلامة عن هذا بعد. أُضيف السؤال إلى قائمة من يرعى العلامة.",
+  notFoundBody: "لا تجيب العلامة عن هذا بعد. السؤال في قائمة من يرعى العلامة.",
+  notFoundNoGap: "لا تجيب العلامة عن هذا بعد.",
+  deleteGap: "حذف",
+  deleteTitle: (q) => `حذف «⁨${q}⁩»؟`,
+  deleteBody: "يُزال من القائمة. استخدمه لسؤال مكرر، أو لسؤال تجيب عنه العلامة بالفعل.",
+  deleted: "حُذف السؤال.",
   gaps: "أسئلة لا تجيب عنها العلامة بعد",
   gapsHint: "طرحها الفريق ولم تجب عنها استراتيجية العلامة أو هويتها. اكتب الإجابة، ثم علّم السؤال بأنه أُجيب.",
   noGaps: "لا أسئلة مفتوحة.",
