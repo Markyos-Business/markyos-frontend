@@ -2,6 +2,10 @@ import { readFileSync, readdirSync } from "node:fs";
 import path from "node:path";
 import { API, call, newBrand, newStudio, signIn, test, type Brand, type Studio } from "./fixtures";
 
+// The moodboard is hidden until it's part of the launch. Run these against a
+// build made with NEXT_PUBLIC_MOODBOARD="1" and E2E_MOODBOARD=1.
+test.skip(process.env.E2E_MOODBOARD !== "1", "moodboard hidden until launch");
+
 /**
  * Moodboard benchmark: the same procedure before and after a change.
  *

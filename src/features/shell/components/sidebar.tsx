@@ -12,7 +12,7 @@ import { BrandAvatarArt, BrandSwitcher } from "./brand-switcher";
 import { SIDEBAR_RAILS } from "@/lib/sidebarRails";
 import { roleOn } from "@/lib/data/access";
 import { API_ENABLED } from "@/lib/api/client";
-import { canOpenBrandPage, publishedGuidelineHref } from "@/lib/data/brandNavigation";
+import { canOpenBrandPage, publishedGuidelineHref, SHOW_MOODBOARD } from "@/lib/data/brandNavigation";
 import { accountCapabilities } from "@/lib/data/accountExperience";
 
 type Item = { key: string; label: string; arLabel: string; icon: string; path: string; api?: boolean };
@@ -34,7 +34,8 @@ const groups = [
     // Holds Analysis as a tab (Questionnaire, Call notes, Analysis).
     { key: "discovery", label: "Discovery", arLabel: "الاكتشاف", icon: "clipboard-list", path: "discovery", api: true },
     { key: "strategy", label: "Strategy", arLabel: "الاستراتيجية", icon: "bullseye", path: "strategy" },
-    { key: "moodboard", label: "Moodboard", arLabel: "لوحة الإلهام", icon: "image", path: "moodboard" },
+    // Hidden until the moodboard is part of the launch (SHOW_MOODBOARD).
+    ...(SHOW_MOODBOARD ? [{ key: "moodboard", label: "Moodboard", arLabel: "لوحة الإلهام", icon: "image", path: "moodboard" }] : []),
   ] },
   { key: "build", label: "Build and deliver", arLabel: "ابنِ وسلّم", heading: true, items: [
     { key: "assets", label: "Assets", arLabel: "الأصول", icon: "file-alt", path: "assets" },
