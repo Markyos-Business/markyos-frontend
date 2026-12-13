@@ -1,5 +1,7 @@
 "use client";
 
+import { colorRoleName, colorUsage } from "@/lib/data/colorRoles";
+import type { ColorRole } from "@/types";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BrandMark, CopyButton, DashboardCard, Tag, cellClasses, rowClasses, useTheme } from "@/components/ui";
@@ -118,6 +120,11 @@ export function BrandGlanceCard({
                     <span className="flex flex-col">
                       <span dir="auto" className="bidi-auto text-caption text-text">{color.name}</span>
                       <bdi dir="ltr" className="text-caption tabular-nums text-text-muted">{color.hex.toUpperCase()}</bdi>
+                      {(color.role || colorUsage(color, isAr)) && (
+                        <span dir="auto" className="bidi-auto text-caption text-text-muted" data-color-usage>
+                          {[colorRoleName(color.role as ColorRole, isAr), colorUsage(color, isAr)].filter(Boolean).join(" · ")}
+                        </span>
+                      )}
                     </span>
                     {mode === "home" && (
                       <CopyButton

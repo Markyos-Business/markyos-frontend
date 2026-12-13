@@ -43,6 +43,9 @@ export interface LogoSlot {
   lightFormat?: FileFormat;
 }
 
+/** What a colour is for: a role tag ("" is none). */
+export type ColorRole = "" | "primary" | "background" | "text" | "accent";
+
 export interface ColorSwatch {
   id: string;
   /** As the studio wrote it, in either language. */
@@ -56,6 +59,10 @@ export interface ColorSwatch {
    * translation is stale until it is redone. See lib/data/colorNames.ts.
    */
   nameTranslation?: { lang: Lang; text: string; source: string };
+  /** What it's for (13 Dec 2026): a role tag and a usage note in each language, read by the Overview and Nabeeh. */
+  role?: ColorRole;
+  usage?: string;
+  usageAr?: string;
 }
 
 export interface Typography {
