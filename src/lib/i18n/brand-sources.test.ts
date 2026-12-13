@@ -9,7 +9,8 @@ describe("sourceName", () => {
   it("names list items and Arabic text by their prefix", () => {
     expect(sourceName("S.value.v1", true)).toBe("قيمة جوهرية");
     expect(sourceName("S.value.v1.ar", false)).toBe("Core value (Arabic)");
-    expect(sourceName("S.term.kt-1.ar", true)).toBe("مصطلح (بالعربية)");
+    expect(sourceName("S.term.kt-1.ar", true)).toBe("قاموس المصطلحات (بالعربية)");
+    expect(sourceName("S.competitor.c1", false)).toBe("Competitor");
     expect(sourceName("V.color.c2", true)).toBe("لون");
   });
   it("doesn't take a longer id for a shorter one", () => {

@@ -38,6 +38,15 @@ export function accountCapabilities(type: AccountType) {
   } as const;
 }
 
+/**
+ * The voice per channel: a paid (or trial) Company brand's (Plan Limits v5.2,
+ * section 4). Builders and Company Free don't see it; the server keeps their
+ * stored channels as they are.
+ */
+export function hasVoicePerChannel(ws: { ownerAccountType?: AccountType; companyFree?: boolean }) {
+  return ws.ownerAccountType === "company" && !ws.companyFree;
+}
+
 /** The questionnaire templates a company brand may start (the server filters too). */
 export const COMPANY_TEMPLATES = ["leadership"] as const;
 

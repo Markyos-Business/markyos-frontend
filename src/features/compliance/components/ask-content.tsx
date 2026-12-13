@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, formatDayMonth, PageHeader, SurfaceCard, TextareaField, useToast } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, formatDayMonth, PageHeader, SurfaceCard, TextareaField, useDialog, useToast } from "@/components/ui";
 import { useAppActions, useSession } from "@/contexts/AppContext";
 import { useRequest } from "@/hooks/useRequest";
 import { api } from "@/lib/api/client";
@@ -36,6 +36,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
   const c = askCopy(isAr);
   const role = roleOn(ws, useSession());
   const keeps = role === "owner" || role === "editor" || role === "studio";
+  const { confirm } = useDialog();
   const { showToast } = useToast();
   const [question, setQuestion] = useState("");
   const [busy, setBusy] = useState(false);
@@ -57,6 +58,18 @@ export function AskContent({ ws }: { ws: Workspace }) {
       setError(errorText(err, lang));
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function remove(gap: Gap) {
+    const ok = await confirm({ title: c.deleteTitle(gap.question), body: c.deleteBody, confirmLabel: c.deleteGap, tone: "danger" });
+    if (!ok) return;
+    try {
+      await api(`${brand}/gaps/${gap.id}/`, { method: "DELETE" });
+      gapsRequest.reload();
+      showToast(c.deleted, "success");
+    } catch (err) {
+      showToast(errorText(err, lang), "danger");
     }
   }
 
@@ -98,7 +111,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
         {error && <AlertBanner tone="danger" message={error} />}
       </SurfaceCard>
 
-      {answer && !answer.found && <AlertBanner tone="info" title={c.notFound} message={c.notFoundBody} />}
+      {answer && !answer.found && <AlertBanner tone="info" title={c.notFound} message={answer.gapId ? c.notFoundBody : c.notFoundNoGap} />}
 
       {answer?.found && (
         <SurfaceCard className="flex flex-col gap-space-6" data-ask-answer>
@@ -145,7 +158,10 @@ export function AskContent({ ws }: { ws: Workspace }) {
                     iconOnly
                     size="sm"
                     label={c.gapActions(gap.question)}
-                    items={[{ label: c.markAnswered, icon: "check", tone: "success", onSelect: () => void resolve(gap) }]}
+                    items={[
+                      { label: c.markAnswered, icon: "check", tone: "success", onSelect: () => void resolve(gap) },
+                      { label: c.deleteGap, icon: "trash", tone: "danger", onSelect: () => void remove(gap) },
+                    ]}
                   />
                 </li>
               ))}

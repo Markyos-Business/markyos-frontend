@@ -24,6 +24,8 @@ type TextAnswer = {
   text: string;
   changes: { what: string; why: string }[];
   avoidedWords: string[];
+  /** Each kept word with the brand's own term for it (empty when the term base has none). Absent on an older server. */
+  avoidedTerms?: { word: string; instead: string }[];
   target: "en" | "ar" | null;
   allowance?: Allowance;
 };
@@ -172,7 +174,14 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
             </h3>
             <CopyButton variant="secondary" size="sm" text={answer.text.text} label={c.copy} />
           </div>
-          {answer.text.avoidedWords.length > 0 && <AlertBanner tone="warning" message={c.stillAvoided(answer.text.avoidedWords.join(isAr ? "، " : ", "))} />}
+          {answer.text.avoidedWords.length > 0 && (
+            <AlertBanner
+              tone="warning"
+              message={c.stillAvoided(
+                (answer.text.avoidedTerms?.length ? answer.text.avoidedTerms.map((t) => (t.instead ? c.swap(t.word, t.instead) : t.word)) : answer.text.avoidedWords).join(isAr ? "، " : ", "),
+              )}
+            />
+          )}
           <p dir="auto" className="whitespace-pre-wrap text-body text-text">{answer.text.text}</p>
           {answer.text.changes.length > 0 && (
             <div className="flex flex-col gap-space-4">
