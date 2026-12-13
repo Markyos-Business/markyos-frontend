@@ -57,8 +57,10 @@ describe("limitsFor", () => {
     expect(limits.editorsOn(brand("free"))).toBeNull();
   });
 
-  it("gives a trial brand Free's editors, as the server does", () => {
-    expect(limitsFor(plans(), account()).editorsOn(brand("trial"))).toBe(0);
+  it("gives a trial brand its plan's seats, as the server does (the trial is the full plan)", () => {
+    const limits = limitsFor(plans(), account());
+    expect(limits.editorsOn(brand("trial"))).toBe(limits.editorsOn(brand("subscription")));
+    expect(limits.editorsOn(brand("free"))).toBe(0);
   });
 
   it("counts seats across the account only where the plan covers it", () => {

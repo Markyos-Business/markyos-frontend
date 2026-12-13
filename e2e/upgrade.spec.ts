@@ -41,6 +41,17 @@ test("editors on a brand without a plan point to subscribing it", async ({ page 
   await expect(page.getByRole("dialog", { name: "More editors need a plan" })).toBeVisible();
 });
 
+test("a Studio trial has its plan's editor seats (QA 12 Dec 2026)", async ({ page }) => {
+  const studio = await newStudio("Layla Haddad", { trial: true });
+  const brand = await newBrand(studio, "Sahara Tea");
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/team`);
+  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await expect(page.getByRole("textbox", { name: "Email" })).toBeVisible();
+  await expect(page.getByText(/editor room is used|seats are full|editor seats filled/)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Choose a plan", exact: true })).toHaveCount(0);
+});
+
 test("hiding the badge on a brand without a plan offers the subscription", async ({ page }) => {
   const studio = await newStudio();
   const brand = await newBrand(studio, "Sahara Tea");
