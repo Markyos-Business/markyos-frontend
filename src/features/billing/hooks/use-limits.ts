@@ -18,8 +18,8 @@ const NONE: Limits = { brands: null, editors: null };
  * - `type`: what the account type allows on a paid brand. Plans don't raise it.
  * - `freeBrands`: how many brands without a plan the account may own, or
  *   null when the Free rules don't apply (admins, the staging switch).
- * - `editorsOn(ws)`: editors allowed on that brand: none without a plan (a
- *   trial isn't one). With `seatsAcrossAccount` it is people on all the
+ * - `editorsOn(ws)`: editors allowed on that brand: none without a plan; a
+ *   trial has its plan's seats. With `seatsAcrossAccount` it is people on all the
  *   account's brands together.
  */
 export function limitsFor(plans: Plans | null, account: Account | null, owned: Pick<Workspace, "billing">[] = []) {
@@ -41,7 +41,8 @@ export function limitsFor(plans: Plans | null, account: Account | null, owned: P
     const own = seatsAcrossAccount || type.editors === null ? type.editors : type.editors + (ws.billing?.addons?.editors ?? 0);
     // Company Free takes one editor; builders' free brands none (pricing v5.2).
     const cap = plans?.free.editorsByType?.[accountTypeOf(account)] ?? plans?.free.editors ?? null;
-    if (!free || cap === null || hasPlan(ws.billing)) return own;
+    // The trial is the full plan, seats included (owner's decision, 5 Dec 2026).
+    if (!free || cap === null || hasPlan(ws.billing) || ws.billing?.plan === "trial") return own;
     return own === null ? cap : Math.min(own, cap);
   };
   return { type, freeBrands, editorsOn, seatsAcrossAccount, ready: plans !== null };

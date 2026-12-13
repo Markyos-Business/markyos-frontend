@@ -35,7 +35,7 @@ export function useTeamPage(slug: string) {
   const isSeated = (email: string) => limits.seatsAcrossAccount && Boolean(editorLimit) && seats.has(email.trim().toLowerCase());
   // The account type allows editors, but this brand has no plan (billing epic).
   // A free brand that is full (none, or Company Free's one) needs a plan for more.
-  const editorsNeedPlan = editorsFull && limits.type.editors !== 0 && limits.freeBrands !== null && !hasPlan(ws.billing);
+  const editorsNeedPlan = editorsFull && limits.type.editors !== 0 && limits.freeBrands !== null && !hasPlan(ws.billing) && ws.billing?.plan !== "trial";
   const editorsFullNote = editorsNeedPlan
     ? limits.seatsAcrossAccount
       ? billingCopy(page.isAr).v52.accountReason.editor(ws.name)
