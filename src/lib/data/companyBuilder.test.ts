@@ -69,3 +69,13 @@ describe("The studio role", () => {
     expect(rolesFor({ ownerAccountType: "studio", team: [] })).toEqual(["editor", "viewer", "client"]);
   });
 });
+
+describe("The voice per channel", () => {
+  it("is a paid or trial Company brand's only", async () => {
+    const { hasVoicePerChannel } = await import("./accountExperience");
+    expect(hasVoicePerChannel({ ownerAccountType: "company", companyFree: false })).toBe(true);
+    expect(hasVoicePerChannel({ ownerAccountType: "company", companyFree: true })).toBe(false);
+    expect(hasVoicePerChannel({ ownerAccountType: "studio" })).toBe(false);
+    expect(hasVoicePerChannel({ ownerAccountType: "freelancer" })).toBe(false);
+  });
+});

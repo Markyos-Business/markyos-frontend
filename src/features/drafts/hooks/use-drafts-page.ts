@@ -1,6 +1,6 @@
 "use client";
 
-import { accountCapabilities } from "@/lib/data/accountExperience";
+import { accountCapabilities, hasVoicePerChannel } from "@/lib/data/accountExperience";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useUrlTab } from "@/hooks/useUrlTab";
 import { useAppActions } from "@/contexts/AppContext";
@@ -118,7 +118,10 @@ export function useDraftsPage(slug: string) {
     const terms = newTerms(strategy.keyTerms ?? [], voice.terms);
     if (terms.length) setKeyTerms(ws!.id, [...(strategy.keyTerms ?? []), ...terms.map((t) => ({ ...t, id: uid() }))]);
     setVoiceProfile(ws!.id, {
-      voiceChannels: [...(strategy.voiceChannels ?? []), ...voice.channels.map((ch) => ({ ...ch, id: uid() }))],
+      // Channels join only on a brand that has the voice per channel (a paid Company's).
+      voiceChannels: hasVoicePerChannel(ws!)
+        ? [...(strategy.voiceChannels ?? []), ...voice.channels.map((ch) => ({ ...ch, id: uid() }))]
+        : (strategy.voiceChannels ?? []),
       digits: strategy.digits ?? voice.digits,
     });
   }
