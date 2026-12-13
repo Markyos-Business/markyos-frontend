@@ -18,6 +18,13 @@ type AskCopy = {
   /** No question added: one like it is already open, or the search didn't reach every section. */
   notFoundNoGap: string;
   deleteGap: string;
+  writeAnswer: string;
+  answerTitle: string;
+  answerLabel: string;
+  answerHint: string;
+  answerSave: string;
+  answerEmpty: string;
+  answered: string;
   deleteTitle: (question: string) => string;
   deleteBody: string;
   deleted: string;
@@ -46,11 +53,18 @@ const en: AskCopy = {
   notFoundBody: "The brand doesn't answer this yet. The question is on the list for whoever looks after the brand.",
   notFoundNoGap: "The brand doesn't answer this yet.",
   deleteGap: "Delete",
+  writeAnswer: "Write answer",
+  answerTitle: "Write the answer",
+  answerLabel: "Answer",
+  answerHint: "In the brand's own words. Saved as an answered question that Ask, Nabeeh and the AI Connector cite.",
+  answerSave: "Save answer",
+  answerEmpty: "Write the answer first.",
+  answered: "Answer saved. The brand answers this now.",
   deleteTitle: (q) => `Delete “${q}”?`,
   deleteBody: "It comes off the list. Use this for a repeat, or a question the brand already answers.",
   deleted: "Question deleted.",
   gaps: "Questions the brand doesn't answer yet",
-  gapsHint: "Asked by the team and not answered by the brand's strategy or identity. Write the answer down, then mark the question answered.",
+  gapsHint: "Asked by the team and not answered by the brand's strategy or identity. Write the answer here and Ask, Nabeeh and the AI Connector use it from then on, or mark it answered once the brand covers it elsewhere.",
   noGaps: "No open questions.",
   askedBy: (who, date) => `${who}, ${date}`,
   gapActions: (q) => `Question actions: ${q}`,
@@ -74,11 +88,18 @@ const ar: AskCopy = {
   notFoundBody: "لا تجيب العلامة عن هذا بعد. السؤال في قائمة من يرعى العلامة.",
   notFoundNoGap: "لا تجيب العلامة عن هذا بعد.",
   deleteGap: "حذف",
+  writeAnswer: "اكتب الإجابة",
+  answerTitle: "اكتب الإجابة",
+  answerLabel: "الإجابة",
+  answerHint: "بكلمات العلامة نفسها. تُحفظ سؤالًا مُجابًا يستشهد به «اسأل علامتك» ونبيه وموصّل الذكاء الاصطناعي.",
+  answerSave: "حفظ الإجابة",
+  answerEmpty: "اكتب الإجابة أولًا.",
+  answered: "حُفظت الإجابة. صارت العلامة تجيب عن هذا.",
   deleteTitle: (q) => `حذف «⁨${q}⁩»؟`,
   deleteBody: "يُزال من القائمة. استخدمه لسؤال مكرر، أو لسؤال تجيب عنه العلامة بالفعل.",
   deleted: "حُذف السؤال.",
   gaps: "أسئلة لا تجيب عنها العلامة بعد",
-  gapsHint: "طرحها الفريق ولم تجب عنها استراتيجية العلامة أو هويتها. اكتب الإجابة، ثم علّم السؤال بأنه أُجيب.",
+  gapsHint: "طرحها الفريق ولم تجب عنها استراتيجية العلامة أو هويتها. اكتب الإجابة هنا فيستخدمها «اسأل علامتك» ونبيه وموصّل الذكاء الاصطناعي من بعدها، أو علّم السؤال بأنه أُجيب حين تغطيه العلامة في مكان آخر.",
   noGaps: "لا أسئلة مفتوحة.",
   askedBy: (who, date) => `⁨${who}⁩، ${date}`,
   gapActions: (q) => `إجراءات السؤال: ⁨${q}⁩`,

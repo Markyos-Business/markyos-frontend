@@ -213,7 +213,7 @@ export function CompetitiveTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
         </div>
       )}
 
-      {pasteOpen && <PasteTableModal ws={ws} onClose={() => setPasteOpen(false)} />}
+      {pasteOpen && <PasteTableModal ws={ws} lang={lang} onClose={() => setPasteOpen(false)} />}
     </Section>
   );
 }
@@ -260,13 +260,33 @@ function Cell({
 }
 
 /**
+ * A pasted grid as columns and competitors, written into `lang`: the header
+ * row names the columns, each row's first cell names the competitor.
+ */
+export function pastedTable(header: string[], body: string[][], lang: Lang, makeId: () => string) {
+  const ar = lang === "ar";
+  const columns: CompetitorColumn[] = header.slice(1).map((label) =>
+    ar ? { id: makeId(), label: "", labelAr: label || "عمود" } : { id: makeId(), label: label || "Column" }
+  );
+  const competitors = body.map((row) => {
+    const cells: Record<string, string> = {};
+    columns.forEach((col, i) => {
+      cells[col.id] = row[i + 1] ?? "";
+    });
+    const name = row[0] || "—";
+    return ar ? { name: "", nameAr: name, cells: {}, cellsAr: cells } : { name, cells };
+  });
+  return { columns, competitors };
+}
+
+/**
  * Builds the whole table from a spreadsheet paste.
  *
  * Studios keep this analysis in Sheets or Excel long before it reaches a
  * guideline, and retyping a 6×5 grid cell by cell is the reason it never gets
  * moved. Tab-separated is what both actually put on the clipboard.
  */
-function PasteTableModal({ ws, onClose }: { ws: Workspace; onClose: () => void }) {
+function PasteTableModal({ ws, lang, onClose }: { ws: Workspace; lang: Lang; onClose: () => void }) {
   const { setCompetitorColumns, addCompetitor, removeCompetitor, uiLang } = useAppActions();
   const { showToast } = useToast();
   const [text, setText] = useState("");
@@ -290,16 +310,12 @@ function PasteTableModal({ ws, onClose }: { ws: Workspace; onClose: () => void }
       );
       return;
     }
-    const cols: CompetitorColumn[] = header.slice(1).map((label) => ({ id: uid(), label: label || "Column" }));
+    // Into the language being edited, headers included (audit, 13 Dec 2026):
+    // an Arabic paste fills the Arabic copy, and the English is left to write.
+    const { columns: cols, competitors } = pastedTable(header, body, lang, uid);
     setCompetitorColumns(ws.id, cols);
     if (replace) for (const id of existing.current) removeCompetitor(ws.id, id);
-    for (const row of body) {
-      const cells: Record<string, string> = {};
-      cols.forEach((col, i) => {
-        cells[col.id] = row[i + 1] ?? "";
-      });
-      addCompetitor(ws.id, { name: row[0] || "—", cells });
-    }
+    for (const competitor of competitors) addCompetitor(ws.id, competitor);
     showToast(
       isAr ? `أُضيف ${body.length} منافسًا في ${cols.length} عمودًا.` : `Built ${body.length} rows × ${cols.length} columns.`,
       "success"

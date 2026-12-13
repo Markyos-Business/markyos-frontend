@@ -11,6 +11,7 @@ describe("sourceName", () => {
     expect(sourceName("S.value.v1.ar", false)).toBe("Core value (Arabic)");
     expect(sourceName("S.term.kt-1.ar", true)).toBe("قاموس المصطلحات (بالعربية)");
     expect(sourceName("S.competitor.c1", false)).toBe("Competitor");
+    expect(sourceName("S.answer.a1", true)).toBe("سؤال مُجاب");
     expect(sourceName("V.color.c2", true)).toBe("لون");
   });
   it("doesn't take a longer id for a shorter one", () => {

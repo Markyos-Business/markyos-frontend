@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, formatDayMonth, PageHeader, SurfaceCard, TextareaField, useDialog, useToast } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, formatDayMonth, FormDialog, PageHeader, SurfaceCard, TextareaField, useDialog, useToast } from "@/components/ui";
 import { useAppActions, useSession } from "@/contexts/AppContext";
 import { useRequest } from "@/hooks/useRequest";
 import { api } from "@/lib/api/client";
@@ -59,6 +59,23 @@ export function AskContent({ ws }: { ws: Workspace }) {
     } finally {
       setBusy(false);
     }
+  }
+
+  const [answering, setAnswering] = useState<Gap | null>(null);
+  const [answerText, setAnswerText] = useState("");
+
+  async function saveAnswer() {
+    if (!answering) return;
+    if (!answerText.trim()) return c.answerEmpty;
+    try {
+      await api(`${brand}/gaps/${answering.id}/answer/`, { method: "POST", body: { answer: answerText.trim() } });
+    } catch (err) {
+      return errorText(err, lang);
+    }
+    setAnswering(null);
+    setAnswerText("");
+    gapsRequest.reload();
+    showToast(c.answered, "success");
   }
 
   async function remove(gap: Gap) {
@@ -159,6 +176,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
                     size="sm"
                     label={c.gapActions(gap.question)}
                     items={[
+                      { label: c.writeAnswer, icon: "pen", onSelect: () => { setAnswerText(""); setAnswering(gap); } },
                       { label: c.markAnswered, icon: "check", tone: "success", onSelect: () => void resolve(gap) },
                       { label: c.deleteGap, icon: "trash", tone: "danger", onSelect: () => void remove(gap) },
                     ]}
@@ -168,6 +186,12 @@ export function AskContent({ ws }: { ws: Workspace }) {
             </ul>
           )}
         </SurfaceCard>
+      )}
+
+      {answering && (
+        <FormDialog open title={c.answerTitle} description={answering.question} onClose={() => setAnswering(null)} submitLabel={c.answerSave} onSubmit={saveAnswer}>
+          <TextareaField label={c.answerLabel} hint={c.answerHint} dir="auto" value={answerText} onChange={(e) => setAnswerText(e.target.value)} rows={5} autoFocus />
+        </FormDialog>
       )}
 
       <p className="max-w-prose text-caption text-text-muted">{c.privacy}</p>
