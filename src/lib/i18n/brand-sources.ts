@@ -18,6 +18,7 @@ const NAMES: [prefix: string, en: string, ar: string][] = [
   ["S.objective", "Objective", "هدف"],
   ["S.competitor", "Competitor", "منافس"],
   ["S.option", "Positioning option", "خيار تموضع"],
+  ["S.answer", "Answered question", "سؤال مُجاب"],
   ["S.channel", "Channel register", "مستوى اللغة في القناة"],
   ["V.tagline", "Tagline", "الشعار اللفظي"],
   ["V.color", "Colour", "لون"],
