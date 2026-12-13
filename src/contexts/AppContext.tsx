@@ -486,7 +486,7 @@ interface AppContextValue {
   setStrategyTranslation: (workspaceId: string, patch: Partial<StrategyTranslation>) => void;
   /** Clears one field's "needs review" flag — a human has now read it. */
   markStrategyReviewed: (workspaceId: string, fieldKey: string) => void;
-  addCompetitor: (workspaceId: string, competitor: { name: string; notes?: string; cells?: Record<string, string> }) => void;
+  addCompetitor: (workspaceId: string, competitor: { name: string; notes?: string; cells?: Record<string, string>; nameAr?: string; cellsAr?: Record<string, string> }) => void;
   updateCompetitor: (workspaceId: string, competitorId: string, patch: Partial<Omit<Competitor, "id">>) => void;
   setCompetitorColumns: (workspaceId: string, columns: CompetitorColumn[]) => void;
   /** Renames the brand. The slug is deliberately left alone — see the action. */
@@ -2825,14 +2825,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addCompetitor = useCallback(
-    (workspaceId: string, competitor: { name: string; notes?: string; cells?: Record<string, string> }) => {
+    (workspaceId: string, competitor: { name: string; notes?: string; cells?: Record<string, string>; nameAr?: string; cellsAr?: Record<string, string> }) => {
       mutateWorkspace(workspaceId, (ws) =>
         touchWorkspace(ws, {
           strategy: {
             ...ws.strategy,
             competitors: [
               ...ws.strategy.competitors,
-              { id: uid(), name: competitor.name, notes: competitor.notes ?? "", cells: competitor.cells ?? {} },
+              {
+                id: uid(),
+                name: competitor.name,
+                notes: competitor.notes ?? "",
+                cells: competitor.cells ?? {},
+                ...(competitor.nameAr !== undefined ? { nameAr: competitor.nameAr } : {}),
+                ...(competitor.cellsAr ? { cellsAr: competitor.cellsAr } : {}),
+              },
             ],
           },
         })
