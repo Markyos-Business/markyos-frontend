@@ -19,6 +19,13 @@ const PROPOSAL = {
   keyTerms: [{ say: "", sayAr: "ضيوفنا", avoid: "العملاء", note: "", kind: "term" }],
   unplaced: ["Launch plan"],
   found: 6,
+  missing: ["vision", "uvp", "personas"],
+  notPlaced: [
+    { excerpt: "Market note 4: cafés in Riyadh opened 4 new branches this year.", at: 50 },
+    { excerpt: "We also run barista classes on Fridays for kids.", at: 92 },
+  ],
+  notPlacedCount: 7,
+  dropped: 1,
 };
 const DOC = "Lomont brand platform\n\nWhy we exist\nWe help families in Riyadh slow down over a good cup.\n";
 
@@ -38,6 +45,14 @@ test("a file fills every Strategy section the person ticks", async ({ page }) =>
   await expect(review).toContainText("Half Million");
   await expect(review).toContainText("ضيوفنا");
   await expect(review).toContainText("Launch plan");
+  // What stays empty, what wasn't placed (and where), and what was left out.
+  await expect(dialog.locator("[data-strategy-missing]")).toContainText("Vision, Unique value proposition, Personas");
+  const notPlaced = dialog.locator("[data-strategy-not-placed]");
+  await expect(notPlaced).toContainText("Parts of the file not placed (7)");
+  await expect(notPlaced).toContainText("Middle");
+  await expect(notPlaced).toContainText("barista classes");
+  await expect(notPlaced).toContainText("End");
+  await expect(dialog.locator("[data-strategy-dropped]")).toContainText("1 item(s) were left out");
   // Leave the competitor out.
   await dialog.locator('[data-review-row="competitors.0"] input').uncheck();
   await dialog.getByRole("button", { name: "Add 5 to Strategy" }).click();
