@@ -75,3 +75,21 @@ test("a declined payment says nothing was charged", async ({ page }) => {
   await page.goto(`/w/${brand.slug}/settings?pack=${PACK_ID}`);
   await expect(page.getByText("The payment didn't go through. Nothing was charged.")).toBeVisible();
 });
+
+test("the buy request carries its fields as JSON, not as a string", async ({ page }) => {
+  // 15 Dec 2026: the body was encoded twice and the server refused it.
+  const studio = await newStudio("Layla Haddad");
+  const brand = await newBrand(studio, "Sahara Tea");
+  payAccount(brand.id);
+  await signIn(page, studio);
+  let sent: unknown = null;
+  await page.route("**/billing/packs/start/", (route) => {
+    sent = route.request().postDataJSON();
+    return route.fulfill({ json: { packId: PACK_ID, approvalUrl: `/w/${brand.slug}/settings?pack=cancelled` } });
+  });
+  await page.goto(`/w/${brand.slug}/settings`);
+  await page.locator("[data-packs]").getByRole("button", { name: "Buy the Nabeeh pack" }).click();
+  await page.getByRole("dialog", { name: "Buy the Nabeeh pack?" }).getByRole("button", { name: "Continue to PayPal" }).click();
+  await expect(page.getByText("Payment cancelled. Nothing was charged.")).toBeVisible();
+  expect(sent).toEqual({ brandId: brand.id, kind: "brand_brain" });
+});

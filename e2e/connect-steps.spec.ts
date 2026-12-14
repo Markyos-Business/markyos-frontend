@@ -10,6 +10,8 @@ test("Settings shows separate ChatGPT and Claude steps for both ways in", async 
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings`);
+  // The steps are folded away until asked for (ticket 15 Dec 2026).
+  await page.getByRole("button", { name: "Setup steps for ChatGPT and Claude" }).click();
   const signin = page.locator('[data-connect-steps="signin"]');
   await expect(signin).toContainText("chatgpt.com/plugins");
   await expect(signin).toContainText("Authentication: choose OAuth");
