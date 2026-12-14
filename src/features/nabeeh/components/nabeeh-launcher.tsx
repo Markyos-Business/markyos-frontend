@@ -25,10 +25,10 @@ export function NabeehLauncher({ c, onOpen }: { c: NabeehCopy; onOpen: (from: HT
       aria-keyshortcuts={mac ? "Meta+J" : "Control+J"}
       title={`${c.open} (${keys})`}
       onClick={(e) => onOpen(e.currentTarget)}
-      className="mk-btn fixed bottom-space-8 end-space-8 z-sticky flex h-ctl-lg animate-fade-up items-center gap-space-4 rounded-card bg-surface-1 shadow-edge-pop ps-space-2 pe-space-5 max-sm:bottom-space-6 max-sm:end-space-6 max-sm:w-ctl-lg max-sm:justify-center max-sm:rounded-lg max-sm:px-0 sm:w-72"
+      className="mk-btn fixed bottom-space-8 end-space-8 z-sticky flex h-ctl-lg animate-fade-up items-center gap-space-4 rounded-card bg-surface-1 shadow-edge-pop ps-space-4 pe-space-4 max-sm:bottom-space-6 max-sm:end-space-6 max-sm:w-ctl-lg max-sm:justify-center max-sm:rounded-lg max-sm:px-0 sm:w-72"
       data-nabeeh-open
     >
-      <Avatar variant="nabeeh" size={36} />
+      <Avatar variant="nabeeh" size={28} />
       <span className="flex-1 text-start text-body text-text-muted max-sm:hidden">{c.open}</span>
       <span className="max-sm:hidden" aria-hidden>
         <Kbd>{keys}</Kbd>
