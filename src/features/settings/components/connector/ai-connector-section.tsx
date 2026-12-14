@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ConnectSteps } from "./connect-steps";
 import { ActionsDropdown, AlertBanner, Button, CopyButton, EmptyHint, formatDayMonth, Icon, InputField, Section, useDialog, useToast } from "@/components/ui";
 import { useRequest } from "@/hooks/useRequest";
 import { API_ENABLED } from "@/lib/api/client";
@@ -88,11 +89,7 @@ export function AiConnectorSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
                 <span className="flex flex-wrap gap-ctl-row">
                   <CopyButton variant="secondary" size="sm" text={fresh} label={c.copy} />
                 </span>
-                <span className="flex flex-col gap-space-2 text-caption">
-                  <strong className="font-medium">{c.howTitle}</strong>
-                  <span>{c.howClaude}</span>
-                  <span>{c.howChatgpt}</span>
-                </span>
+                <ConnectSteps isAr={isAr} mode="link" />
               </span>
             }
           />
