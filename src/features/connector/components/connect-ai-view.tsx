@@ -82,7 +82,7 @@ export function ConnectAiView() {
             columns={1}
             value={chosen}
             onChange={setBrand}
-            options={available.map((b) => ({ value: b.id, label: b.name, hint: c.brandHint, icon: "id-badge" }))}
+            options={available.map((b) => ({ value: b.id, label: b.name, hint: b.role ? c.roles[b.role] : c.brandHint, icon: "id-badge" }))}
           />
         ) : (
           <AlertBanner tone="info" message={c.noBrands} />

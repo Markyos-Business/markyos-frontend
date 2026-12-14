@@ -5,7 +5,7 @@ export type ConnectRequest = {
   redirectHost: string;
   /** Returns to a known AI app (claude.ai, chatgpt.com…). */
   verified: boolean;
-  brands: { id: string; name: string; available: boolean }[];
+  brands: { id: string; name: string; available: boolean; role?: "owner" | "editor" | "studio" | "viewer" }[];
 };
 
 /** An AI app's pending sign-in (apps/ai/oauth_views.py). */
