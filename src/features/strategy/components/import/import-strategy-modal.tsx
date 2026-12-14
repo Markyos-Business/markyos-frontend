@@ -1,182 +1,168 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { useToast, Icon, Button, Modal } from "@/components/ui";
-import { Workspace } from "@/types";
-import {
-  extractText,
-  parseStrategyDocument,
-  ParsedListItem,
-  ParsedPersona,
-  ParsedStrategy,
-  ParsedVoiceTrait,
-  SingleStrategyKey,
-} from "@/lib/docParse";
+import { Button, Icon, Modal, useToast } from "@/components/ui";
+import { ApiError } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
+import { extractText, parseStrategyDocument } from "@/lib/docParse";
+import { uid } from "@/lib/utils";
+import type { Workspace } from "@/types";
+import { applyProposal, fromParsed, GROUP_LABEL, readStrategy, rowsOf, type ReviewGroup, type StrategyProposal } from "../../import/proposal";
 
-const SINGLE_LABELS: Record<SingleStrategyKey, string> = {
-  purpose: "Purpose",
-  vision: "Vision",
-  mission: "Mission",
-  targetAudienceSummary: "Target audience",
-  positioningStatement: "Brand positioning",
-  uvp: "Unique value proposition",
-};
+/**
+ * Where the document comes from: a file picked here, a file attached to a
+ * Nabeeh chat (read on the server by its id), or a proposal already read,
+ * such as an AI Connector draft (`onApplied` then records the decision).
+ */
+export type StrategySource =
+  | { kind: "file" }
+  | { kind: "attachment"; attachmentId: string; fileName: string }
+  | { kind: "proposal"; proposal: StrategyProposal; fileName: string; onApplied?: () => void | Promise<void> };
 
-interface SingleRow {
-  key: SingleStrategyKey;
-  label: string;
-  value: string;
-  /** The literal heading in the document this came from. */
-  heading?: string;
-  include: boolean;
-}
+type Step = "pick" | "reading" | "review";
 
-interface ListRow extends ParsedListItem {
-  include: boolean;
-}
-interface PersonaRow extends ParsedPersona {
-  include: boolean;
-}
-interface VoiceRow extends ParsedVoiceTrait {
-  include: boolean;
-}
+const GROUP_ORDER: ReviewGroup[] = ["texts", "coreValues", "personas", "competitors", "objectives", "positioningOptions", "voiceTraits", "keyTerms"];
 
-type Step = "pick" | "parsing" | "review";
+/** Server refusals that mean "read by headings only" rather than "failed". */
+const FALLBACK = new Set(["limit_reached", "not_configured", "disabled", "plan_required", "company_paid"]);
 
-export function ImportStrategyModal({ ws, onClose }: { ws: Workspace; onClose: () => void }) {
-  const { setStrategyText, addCoreValue, addCompetitor, addPersona, addVoiceTrait, uiLang } = useAppActions();
+/**
+ * Fill Strategy from a document (14 Dec 2026). The server's reader places
+ * the document's own words in every Strategy field, in their language; the
+ * person ticks what to add. Without the reader (no plan, limit used) the
+ * browser's heading matcher fills what it recognises, and says so.
+ */
+export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: { ws: Workspace; onClose: () => void; source?: StrategySource }) {
+  const actions = useAppActions();
   const { showToast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
+  const isAr = actions.uiLang(ws) === "ar";
+  const t = (en: string, ar: string) => (isAr ? ar : en);
 
-  const [step, setStep] = useState<Step>("pick");
-  const [fileName, setFileName] = useState("");
+  const [step, setStep] = useState<Step>(source.kind === "file" ? "pick" : source.kind === "attachment" ? "reading" : "review");
+  const [fileName, setFileName] = useState(source.kind === "file" ? "" : source.fileName);
   const [error, setError] = useState<string | null>(null);
-  const [singles, setSingles] = useState<SingleRow[]>([]);
-  const [coreValues, setCoreValues] = useState<ListRow[]>([]);
-  const [competitors, setCompetitors] = useState<ListRow[]>([]);
-  const [personas, setPersonas] = useState<PersonaRow[]>([]);
-  const [voiceTraits, setVoiceTraits] = useState<VoiceRow[]>([]);
-  const [unmatched, setUnmatched] = useState<string[]>([]);
+  const [note, setNote] = useState<string | null>(null);
+  const [proposal, setProposal] = useState<StrategyProposal | null>(source.kind === "proposal" ? source.proposal : null);
+  const rows = useMemo(() => (proposal ? rowsOf(proposal, isAr, ws.strategy) : []), [proposal, isAr, ws.strategy]);
+  const [chosen, setChosen] = useState<Set<string>>(() => new Set(source.kind === "proposal" ? rowsOf(source.proposal, isAr).map((r) => r.id) : []));
+  const [applying, setApplying] = useState(false);
 
-  const isAr = uiLang(ws) === "ar";
-  const nothingDetected =
-    step === "review" &&
-    singles.length === 0 &&
-    coreValues.length === 0 &&
-    competitors.length === 0 &&
-    personas.length === 0 &&
-    voiceTraits.length === 0;
+  const show = (p: StrategyProposal) => {
+    setProposal(p);
+    setChosen(new Set(rowsOf(p, isAr).map((r) => r.id)));
+    setStep("review");
+  };
 
-  const selectedCount =
-    singles.filter((s) => s.include && s.value.trim()).length +
-    coreValues.filter((v) => v.include && v.title.trim()).length +
-    competitors.filter((c) => c.include && c.title.trim()).length +
-    personas.filter((p) => p.include && p.name.trim()).length +
-    voiceTraits.filter((t) => t.include && t.trait.trim()).length;
-
-  function load(parsed: ParsedStrategy) {
-    setSingles(
-      (Object.keys(SINGLE_LABELS) as SingleStrategyKey[])
-        .filter((k) => parsed[k])
-        .map((k) => ({
-          key: k,
-          label: SINGLE_LABELS[k],
-          value: parsed[k] as string,
-          heading: parsed.headings[k],
-          include: true,
-        }))
-    );
-    setCoreValues((parsed.coreValues ?? []).map((v) => ({ ...v, include: true })));
-    setCompetitors((parsed.competitors ?? []).map((c) => ({ ...c, include: true })));
-    setPersonas((parsed.personas ?? []).map((p) => ({ ...p, include: true })));
-    setVoiceTraits((parsed.voiceTraits ?? []).map((t) => ({ ...t, include: true })));
-    setUnmatched(parsed.unmatched);
-  }
+  // A Nabeeh chat's file is read as soon as the dialog opens.
+  const started = useRef(false);
+  useEffect(() => {
+    if (source.kind !== "attachment" || started.current) return;
+    started.current = true;
+    readStrategy(ws.id, { attachmentId: source.attachmentId })
+      .then(({ proposal: p }) => show(p))
+      .catch((e) => {
+        setError(errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
+        setStep("review");
+      });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleFile(file: File) {
     setError(null);
+    setNote(null);
     setFileName(file.name);
-    setStep("parsing");
+    setStep("reading");
+    let text: string;
     try {
-      const text = await extractText(file);
-      load(parseStrategyDocument(text));
-      setStep("review");
+      text = await extractText(file);
     } catch (e) {
+      setError(errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
+      setStep("pick");
+      return;
+    }
+    try {
+      show((await readStrategy(ws.id, { text, name: file.name })).proposal);
+    } catch (e) {
+      const code = e instanceof ApiError ? (e.data as { code?: string } | null)?.code : undefined;
+      if (e instanceof ApiError && (e.status >= 500 || (code && FALLBACK.has(code)) || e.status === 402)) {
+        // Without the reader, the headings it can recognise still fill.
+        setNote(
+          t(
+            "Nabeeh couldn't read this file now, so only sections with recognised headings were found.",
+            "تعذّر على نبيه قراءة الملف الآن، فوُجدت الأقسام ذات العناوين المعروفة فقط.",
+          ),
+        );
+        show(fromParsed(parseStrategyDocument(text)));
+        return;
+      }
       setError(errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
       setStep("pick");
     }
   }
 
-  function apply() {
-    let count = 0;
-    for (const s of singles) {
-      if (s.include && s.value.trim()) {
-        setStrategyText(ws.id, s.key, s.value.trim());
-        count++;
-      }
+  async function apply() {
+    if (!proposal) return;
+    setApplying(true);
+    const added = applyProposal(proposal, chosen, ws.id, ws.strategy, actions, uid);
+    if (added === 0) {
+      setApplying(false);
+      showToast(t("Nothing selected to add.", "لم تحدد شيئًا لإضافته."), "danger");
+      return;
     }
-    for (const v of coreValues) {
-      if (v.include && v.title.trim()) {
-        addCoreValue(ws.id, { title: v.title.trim(), description: v.description.trim() });
-        count++;
-      }
-    }
-    for (const c of competitors) {
-      if (c.include && c.title.trim()) {
-        addCompetitor(ws.id, { name: c.title.trim(), notes: c.description.trim() });
-        count++;
-      }
-    }
-    for (const p of personas) {
-      if (p.include && p.name.trim()) {
-        addPersona(ws.id, { name: p.name.trim(), role: p.role.trim(), description: p.description.trim() });
-        count++;
-      }
-    }
-    for (const t of voiceTraits) {
-      if (t.include && t.trait.trim()) {
-        addVoiceTrait(ws.id, {
-          trait: t.trait.trim(),
-          doExample: t.doExample.trim(),
-          dontExample: t.dontExample.trim(),
-        });
-        count++;
-      }
-    }
-    if (count > 0) {
-      showToast(isAr ? `تم استيراد ${count} من ${fileName}.` : `Imported ${count} item${count === 1 ? "" : "s"} from ${fileName}.`, "success");
-      onClose();
-    } else {
-      showToast(isAr ? "لم تحدد شيئًا لاستيراده." : "Nothing selected to import.", "danger");
-    }
+    if (source.kind === "proposal") await source.onApplied?.();
+    showToast(t(`Added ${added} to Strategy from ${fileName}.`, `أُضيف ${added} إلى الاستراتيجية من ${fileName}.`), "success");
+    onClose();
   }
 
+  const toggle = (id: string, on: boolean) =>
+    setChosen((prev) => {
+      const next = new Set(prev);
+      if (on) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+
+  const selected = rows.filter((r) => chosen.has(r.id)).length;
+  const footer =
+    step === "review" && rows.length > 0 ? (
+      <div className="flex flex-wrap items-center justify-end gap-ctl-row">
+        <Button variant="ghost" onClick={onClose}>
+          {t("Cancel", "إلغاء")}
+        </Button>
+        <Button onClick={apply} loading={applying} disabled={selected === 0}>
+          {t(`Add ${selected} to Strategy`, `أضف ${selected} إلى الاستراتيجية`)}
+        </Button>
+      </div>
+    ) : undefined;
+
   return (
-    <Modal size="md" onClose={onClose} title={isAr ? "استيراد من ملف" : "Import from file"} description={isAr
-                ? "املأ حقول الاستراتيجية من ملف .docx أو .pdf أو .md"
-                : "Fill Strategy fields from a .docx, .pdf, .md or .txt document"}>
+    <Modal
+      size="md"
+      onClose={onClose}
+      title={t("Fill Strategy from a file", "املأ الاستراتيجية من ملف")}
+      description={t(
+        "Nabeeh places the document's own words in the Strategy fields. Review them and choose what to add.",
+        "يضع نبيه كلمات المستند نفسها في حقول الاستراتيجية. راجعها واختر ما تضيفه.",
+      )}
+      footer={footer}
+    >
       {step === "pick" && (
-        <div className="flex flex-col gap-3">
-          <p className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
-            {isAr
-              ? "يبحث ماركيوس عن عناوين مثل الغاية، الرؤية، الرسالة، القيم، الجمهور المستهدف، الشخصيات، تحليل المنافسين، التموضع، عرض القيمة، والنبرة — بالعربية أو الإنجليزية — ويعرض كل تطابق قبل إضافة أي شيء."
-              : "Markyos scans for headings like Purpose, Vision, Mission, Core values, Target audience, Personas, Competitive analysis, Positioning, Unique value proposition and Tone of voice — in Arabic or English — and lets you review every match before anything is added."}
+        <div className="flex flex-col gap-3" data-strategy-import>
+          <p className="text-body text-text-muted">
+            {t(
+              "A .docx, .pdf, .md or .txt file in Arabic, English or both. Reading it uses one Nabeeh message.",
+              "ملف .docx أو .pdf أو .md أو .txt بالعربية أو الإنجليزية أو كلتيهما. قراءته تستخدم رسالة واحدة من نبيه.",
+            )}
           </p>
-          {error && (
-            <div
-              className="rounded-lg px-3.5 py-2.5 text-[12.5px]"
-              style={{ background: "var(--danger-soft)", color: "var(--danger)" }}
-            >
-              {error}
-            </div>
-          )}
+          {error && <p className="rounded-card bg-danger-soft px-space-5 py-space-4 text-body text-danger">{error}</p>}
           <input
             ref={inputRef}
             type="file"
             accept=".docx,.pdf,.md,.txt,text/plain,text/markdown,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
             className="hidden"
+            aria-label={t("Choose a file", "اختر ملفًا")}
             onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = "";
@@ -186,305 +172,76 @@ export function ImportStrategyModal({ ws, onClose }: { ws: Workspace; onClose: (
           <button /* button-audit-ignore: a dashed drop zone for choosing the file */
             type="button"
             onClick={() => inputRef.current?.click()}
-            className="rounded-card border-2 border-dashed flex flex-col items-center justify-center gap-2 py-10 cursor-pointer border-hairline-strong"
-            
+            className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-hairline-strong py-10"
           >
-            <Icon name="file-alt" size={22} style={{ color: "var(--text-faint)" }} />
-            <span className="text-[13px] font-medium">
-              {isAr ? "اختر ملفًا" : "Choose a .docx, .pdf, .md or .txt file"}
-            </span>
+            <Icon name="file-alt" size={22} className="text-text-muted" />
+            <span className="text-body font-medium">{t("Choose a .docx, .pdf, .md or .txt file", "اختر ملفًا")}</span>
           </button>
         </div>
       )}
 
-      {step === "parsing" && (
-        <div className="flex flex-col items-center justify-center gap-3 py-12">
-          <Icon name="circle-notch" size={22} className="animate-spin" style={{ color: "var(--accent-text)" }} />
-          <span className="text-[13px]" style={{ color: "var(--text-muted)" }}>
-            {isAr ? `جارٍ قراءة ${fileName}…` : `Reading ${fileName}…`}
-          </span>
+      {step === "reading" && (
+        <div className="flex flex-col items-center justify-center gap-3 py-12" data-strategy-reading>
+          <Icon name="circle-notch" size={22} className="animate-spin text-accent" />
+          <span className="text-body text-text-muted">{t(`Nabeeh is reading ${fileName}…`, `يقرأ نبيه ${fileName}…`)}</span>
         </div>
       )}
 
       {step === "review" && (
-        <>
-          {nothingDetected ? (
-            <div className="flex flex-col gap-3 py-2">
-              <div
-                className="rounded-lg px-3.5 py-3 text-[12.5px] leading-[1.6]"
-                style={{ background: "var(--surface-2)", color: "var(--text-muted)" }}
-              >
-                {isAr
-                  ? `لم يُعثر على أقسام استراتيجية معروفة في ${fileName}.`
-                  : `No recognizable strategy sections in ${fileName}.`}
-              </div>
-              {unmatched.length > 0 && (
-                <div className="flex flex-col gap-2">
-                  <span className="text-[11.5px]" style={{ color: "var(--text-faint)" }}>
-                    {isAr
-                      ? "العناوين التي وُجدت ولم تُعرف — أعد تسمية أحدها ليطابق حقلًا معروفًا:"
-                      : "Headings it found but didn't recognise — rename one of these to match a known field:"}
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {unmatched.map((h) => (
-                      <span
-                        key={h}
-                        dir="auto"
-                        className="text-caption px-2.5 py-1.5 rounded-md"
-                        style={{ background: "var(--surface-2)", color: "var(--text-secondary)" }}
-                      >
-                        {h}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              <Button variant="secondary" size="sm" onClick={() => setStep("pick")} className="self-start">
-                {isAr ? "جرّب ملفًا آخر" : "Try another file"}
-              </Button>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3 overflow-y-auto pe-1 -me-1">
-              {singles.map((s, i) => (
-                <label
-                  key={s.key}
-                  className="rounded-card p-3.5 flex flex-col gap-2 cursor-pointer"
-                  style={{ background: "var(--surface-2)" }}
-                >
-                  <div className="flex items-center gap-ctl-row">
-                    <input
-                      type="checkbox"
-                      checked={s.include}
-                      onChange={(e) =>
-                        setSingles((prev) => prev.map((r, ri) => (ri === i ? { ...r, include: e.target.checked } : r)))
-                      }
-                    />
-                    <span
-                      className="text-[12px] font-semibold uppercase"
-                      style={{ letterSpacing: ".06em", color: "var(--text-faint)" }}
-                    >
-                      {s.label}
-                    </span>
-                    {s.heading && (
-                      <span
-                        dir="auto"
-                        className="text-[10.5px] truncate"
-                        style={{ color: "var(--text-faint)" }}
-                        title={s.heading}
-                      >
-                        ← “{s.heading}”
-                      </span>
-                    )}
-                  </div>
-                  <textarea
-                    dir="auto"
-                    value={s.value}
-                    rows={Math.min(5, Math.max(2, Math.ceil(s.value.length / 60)))}
-                    onChange={(e) =>
-                      setSingles((prev) => prev.map((r, ri) => (ri === i ? { ...r, value: e.target.value } : r)))
-                    }
-                    className="mk-field mk-field-sm resize-none bidi-auto"
-                  />
-                </label>
-              ))}
-
-              {coreValues.length > 0 && (
-                <Group label={isAr ? "القيم الجوهرية" : "Core values"}>
-                  {coreValues.map((v, i) => (
-                    <ListRowEditor
-                      key={i}
-                      row={v}
-                      titlePlaceholder="Value"
-                      descPlaceholder="What it means in practice"
-                      onChange={(next) => setCoreValues((prev) => prev.map((r, ri) => (ri === i ? next : r)))}
-                    />
-                  ))}
-                </Group>
-              )}
-
-              {competitors.length > 0 && (
-                <Group label={isAr ? "المنافسون" : "Competitors"}>
-                  {competitors.map((c, i) => (
-                    <ListRowEditor
-                      key={i}
-                      row={c}
-                      titlePlaceholder="Competitor name"
-                      descPlaceholder="Notes"
-                      onChange={(next) => setCompetitors((prev) => prev.map((r, ri) => (ri === i ? next : r)))}
-                    />
-                  ))}
-                </Group>
-              )}
-
-              {personas.length > 0 && (
-                <Group label={isAr ? "الشخصيات" : "Personas"}>
-                  {personas.map((p, i) => (
-                    <TripleRowEditor
-                      key={i}
-                      include={p.include}
-                      values={[p.name, p.role, p.description]}
-                      placeholders={["Name", "Role", "Description"]}
-                      onChange={(include, [name, role, description]) =>
-                        setPersonas((prev) =>
-                          prev.map((r, ri) => (ri === i ? { ...r, include, name, role, description } : r))
-                        )
-                      }
-                    />
-                  ))}
-                </Group>
-              )}
-
-              {voiceTraits.length > 0 && (
-                <Group label={isAr ? "الشخصية والنبرة" : "Voice & tone"}>
-                  {voiceTraits.map((t, i) => (
-                    <TripleRowEditor
-                      key={i}
-                      include={t.include}
-                      values={[t.trait, t.doExample, t.dontExample]}
-                      placeholders={["Trait", "Do — write it like this", "Don't — not like this"]}
-                      onChange={(include, [trait, doExample, dontExample]) =>
-                        setVoiceTraits((prev) =>
-                          prev.map((r, ri) => (ri === i ? { ...r, include, trait, doExample, dontExample } : r))
-                        )
-                      }
-                    />
-                  ))}
-                </Group>
-              )}
-
-              {unmatched.length > 0 && (
-                <div className="flex flex-col gap-1.5 pt-1">
-                  <span className="text-caption" style={{ color: "var(--text-faint)" }}>
-                    {isAr
-                      ? `${unmatched.length} عنوانًا آخر في الملف لم يُطابق أي حقل:`
-                      : `${unmatched.length} other heading${unmatched.length === 1 ? "" : "s"} in the file matched no field:`}
-                  </span>
-                  <div className="flex flex-wrap gap-1.5">
-                    {unmatched.map((h) => (
-                      <span
-                        key={h}
-                        dir="auto"
-                        className="text-[10.5px] px-2 py-1 rounded-md"
-                        style={{ background: "var(--surface-2)", color: "var(--text-faint)" }}
-                      >
-                        {h}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
+        <div className="flex flex-col gap-space-5" data-strategy-review>
+          {error && <p className="rounded-card bg-danger-soft px-space-5 py-space-4 text-body text-danger">{error}</p>}
+          {note && <p className="rounded-card bg-surface-2 px-space-5 py-space-4 text-body text-text-muted">{note}</p>}
+          {!error && rows.length === 0 && (
+            <p className="rounded-card bg-surface-2 px-space-5 py-space-4 text-body text-text-muted">
+              {t(`Nothing in ${fileName} fits the Strategy fields.`, `لا شيء في ${fileName} يناسب حقول الاستراتيجية.`)}
+            </p>
           )}
-        </>
-      )}
-
-      {step === "review" && !nothingDetected && (
-        <div className="flex shrink-0 items-center justify-end gap-ctl-row pt-1">
-          <Button variant="secondary" size="md" onClick={onClose}>
-            {isAr ? "إلغاء" : "Cancel"}
-          </Button>
-          <Button variant="primary" size="md" onClick={apply} disabled={selectedCount === 0}>
-            {isAr ? `استيراد ${selectedCount || ""}` : `Import ${selectedCount || ""} ${selectedCount === 1 ? "item" : "items"}`}
-          </Button>
+          {GROUP_ORDER.map((group) => {
+            const inGroup = rows.filter((r) => r.group === group);
+            if (!inGroup.length) return null;
+            return (
+              <section key={group} className="flex flex-col gap-space-3">
+                <h3 className="text-label text-text-muted">{t(GROUP_LABEL[group].en, GROUP_LABEL[group].ar)}</h3>
+                {inGroup.map((r) => (
+                  <label key={r.id} className="flex cursor-pointer items-start gap-ctl-icon rounded-card bg-surface-2 p-space-5" data-review-row={r.id}>
+                    <input type="checkbox" className="mt-1" checked={chosen.has(r.id)} onChange={(e) => toggle(r.id, e.target.checked)} />
+                    <span className="flex min-w-0 flex-col gap-space-1">
+                      <bdi dir="auto" className="text-body font-medium text-text">
+                        {r.label}
+                      </bdi>
+                      {r.preview && (
+                        <bdi dir="auto" className="whitespace-pre-line text-body text-text-muted">
+                          {r.preview}
+                        </bdi>
+                      )}
+                      {r.replaces && chosen.has(r.id) && (
+                        <span className="text-caption text-warning">{t("Replaces the text written there now.", "يستبدل النص المكتوب هناك الآن.")}</span>
+                      )}
+                    </span>
+                  </label>
+                ))}
+              </section>
+            );
+          })}
+          {proposal && proposal.unplaced.length > 0 && (
+            <section className="flex flex-col gap-space-3">
+              <h3 className="text-label text-text-muted">{t("Also in the file, not placed", "في الملف أيضًا ولم يُوضع")}</h3>
+              <div className="flex flex-wrap gap-space-2">
+                {proposal.unplaced.map((u) => (
+                  <bdi key={u} dir="auto" className="rounded-md bg-surface-2 px-space-3 py-space-2 text-caption text-text-muted">
+                    {u}
+                  </bdi>
+                ))}
+              </div>
+            </section>
+          )}
+          {source.kind === "file" && (
+            <Button variant="secondary" size="sm" className="self-start" onClick={() => setStep("pick")}>
+              {t("Choose another file", "اختر ملفًا آخر")}
+            </Button>
+          )}
         </div>
       )}
     </Modal>
-  );
-}
-
-function Group({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="flex flex-col gap-2">
-      <span
-        className="text-[12px] font-semibold uppercase px-0.5"
-        style={{ letterSpacing: ".06em", color: "var(--text-faint)" }}
-      >
-        {label}
-      </span>
-      {children}
-    </div>
-  );
-}
-
-function ListRowEditor({
-  row,
-  titlePlaceholder,
-  descPlaceholder,
-  onChange,
-}: {
-  row: ListRow;
-  titlePlaceholder: string;
-  descPlaceholder: string;
-  onChange: (row: ListRow) => void;
-}) {
-  return (
-    <label className="rounded-card p-3 flex items-start gap-ctl-icon cursor-pointer" style={{ background: "var(--surface-2)" }}>
-      <input
-        type="checkbox"
-        checked={row.include}
-        className="mt-1"
-        onChange={(e) => onChange({ ...row, include: e.target.checked })}
-      />
-      <div className="flex-1 flex flex-col gap-field-stack-compact">
-        <input
-          dir="auto"
-          value={row.title}
-          placeholder={titlePlaceholder}
-          onChange={(e) => onChange({ ...row, title: e.target.value })}
-          className="mk-field mk-field-sm font-medium bidi-auto"
-        />
-        <input
-          dir="auto"
-          value={row.description}
-          placeholder={descPlaceholder}
-          onChange={(e) => onChange({ ...row, description: e.target.value })}
-          className="mk-field mk-field-sm bidi-auto"
-        />
-      </div>
-    </label>
-  );
-}
-
-/** Personas and voice traits are three fields each, not two. */
-function TripleRowEditor({
-  include,
-  values,
-  placeholders,
-  onChange,
-}: {
-  include: boolean;
-  values: [string, string, string];
-  placeholders: [string, string, string];
-  onChange: (include: boolean, values: [string, string, string]) => void;
-}) {
-  return (
-    <label className="rounded-card p-3 flex items-start gap-ctl-icon cursor-pointer" style={{ background: "var(--surface-2)" }}>
-      <input
-        type="checkbox"
-        checked={include}
-        className="mt-1"
-        onChange={(e) => onChange(e.target.checked, values)}
-      />
-      <div className="flex-1 flex flex-col gap-field-stack-compact">
-        {values.map((v, i) => (
-          <input
-            key={i}
-            dir="auto"
-            value={v}
-            placeholder={placeholders[i]}
-            onChange={(e) => {
-              const next = [...values] as [string, string, string];
-              next[i] = e.target.value;
-              onChange(include, next);
-            }}
-            className="mk-field mk-field-sm bidi-auto"
-            style={{
-              color: i === 0 ? "var(--text)" : "var(--text-secondary)",
-              fontWeight: i === 0 ? 500 : 400,
-            }}
-          />
-        ))}
-      </div>
-    </label>
   );
 }

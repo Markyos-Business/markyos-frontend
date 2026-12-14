@@ -7,6 +7,7 @@ import { formatRelative } from "@/lib/utils";
 import { SOURCE_META, STATUS_LABEL, STATUS_TONE } from "../constants";
 import { targetLabel } from "../hooks/use-drafts-page";
 import { voiceDraftOf } from "../utils/voice-draft";
+import { GROUP_LABEL, type StrategyProposal } from "@/features/strategy";
 import { VoiceDraftBody } from "./voice-draft-body";
 
 type DraftCardProps = {
@@ -32,7 +33,7 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
   const origin = p.origin && ORIGIN_NAME[p.origin];
   const summary = origin ? `${isAr ? origin.ar : origin.en} — ${targetLabel(d, isAr)}` : p.summary;
   // Named from the ids when the server sent them; the model's id stays out of the card (UX-D2).
-  const inputs = p.sourceIds ? p.sourceIds.map((id) => sourceName(id, isAr)) : p.inputs;
+  const inputs = (p.sourceIds ? p.sourceIds.map((id) => sourceName(id, isAr)) : p.inputs) ?? [];
   return (
     <article className="mk-surface flex flex-col gap-3 rounded-card bg-surface-1 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -53,7 +54,9 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
               size="sm"
               label={t(`${targetLabel(d, isAr)} draft actions`, `إجراءات مسودة ${targetLabel(d, isAr)}`)}
               items={[
-                { label: t("Accept", "قبول"), icon: "check", tone: "success", onSelect: () => void onAccept(d) },
+                d.targetType === "strategyImport"
+                  ? { label: t("Review and add", "راجع وأضف"), icon: "check", tone: "success", onSelect: () => void onAccept(d) }
+                  : { label: t("Accept", "قبول"), icon: "check", tone: "success", onSelect: () => void onAccept(d) },
                 { label: t("Reject", "رفض"), icon: "times", tone: "danger", onSelect: () => onReject(d) },
               ]}
             />
@@ -65,6 +68,8 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
           summarised or trimmed is a draft nobody can judge. */}
       {voice ? (
         <VoiceDraftBody draft={d} voice={voice} isAr={isAr} />
+      ) : d.targetType === "strategyImport" ? (
+        <StrategyImportBody content={d.content} isAr={isAr} />
       ) : (
         <p dir="auto" className="bidi-auto whitespace-pre-wrap text-[14px] leading-[1.6] text-text-secondary">
           {d.content}
@@ -87,5 +92,32 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
       </div>
 
     </article>
+  );
+}
+
+
+/** An AI Connector's Strategy proposal: what it found, by section (14 Dec 2026). */
+function StrategyImportBody({ content, isAr }: { content: string; isAr: boolean }) {
+  let p: StrategyProposal | null = null;
+  try {
+    p = JSON.parse(content) as StrategyProposal;
+  } catch {
+    p = null;
+  }
+  if (!p) return null;
+  const counts = (Object.keys(GROUP_LABEL) as (keyof typeof GROUP_LABEL)[])
+    .map((g) => [g, g === "texts" ? Object.keys(p!.texts ?? {}).length : ((p as unknown as Record<string, unknown[]>)[g] ?? []).length] as const)
+    .filter(([, n]) => n > 0);
+  return (
+    <div className="flex flex-col gap-space-2 text-body text-text-secondary">
+      {p.fileName && <bdi dir="auto">{isAr ? `من ${p.fileName}` : `From ${p.fileName}`}</bdi>}
+      <ul className="flex flex-wrap gap-space-2">
+        {counts.map(([g, n]) => (
+          <li key={g} className="rounded-md bg-surface-2 px-space-3 py-space-1 text-caption">
+            {isAr ? GROUP_LABEL[g].ar : GROUP_LABEL[g].en}: {n}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

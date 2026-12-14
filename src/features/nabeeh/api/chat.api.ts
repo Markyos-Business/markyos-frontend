@@ -8,7 +8,8 @@ export type ChatSummary = { id: string; title: string; createdAt: string; update
 /** A file attached to the chat: only its text was sent, kept with the chat. */
 export type ChatAttachment = { id: string; name: string; kind: "pdf" | "docx" | "md" | "txt"; chars: number; createdAt: string };
 export type ChatThread = ChatSummary & { messages: ChatMessage[]; attachments: ChatAttachment[] };
-export type ChatSent = { chat: ChatSummary & { attachments: ChatAttachment[] }; message: ChatMessage; allowance: Allowance };
+/** `fillStrategy`: the person asked to put a file into Strategy; the panel offers to review it (14 Dec 2026). */
+export type ChatSent = { chat: ChatSummary & { attachments: ChatAttachment[] }; message: ChatMessage; allowance: Allowance; fillStrategy?: boolean };
 /** A file's name and the text read out of it in the browser. */
 export type ChatFile = { name: string; text: string };
 type SendBody = { message: string; language: "en" | "ar"; page?: NabeehPage | ""; attachments?: ChatFile[] };
