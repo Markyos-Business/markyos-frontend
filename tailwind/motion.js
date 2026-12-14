@@ -135,6 +135,8 @@ export const keyframes = {
   draw: { from: { strokeDashoffset: "1" }, to: { strokeDashoffset: "0" } },
   /** The light crossing a loading skeleton. */
   shimmer: { from: { transform: "translateX(-100%)" }, to: { transform: "translateX(100%)" } },
+  /** One of the three dots while a reply is being written. */
+  typing: { "0%, 100%": { opacity: "0.35" }, "50%": { opacity: "1" } },
 };
 
 export const animation = {
@@ -160,6 +162,8 @@ export const animation = {
   shimmer: "shimmer 1.4s var(--ease-standard) infinite",
   // Work is in progress and hasn't stalled: quicker than `animate-spin`.
   "spin-quick": "spin 720ms linear infinite",
+  // A reply is being written: three dots taking turns (opacity only).
+  typing: "typing 1.2s var(--ease-standard) infinite",
 };
 
 /**

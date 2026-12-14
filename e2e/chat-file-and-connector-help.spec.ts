@@ -15,8 +15,8 @@ test("a chat's file fills Strategy, saved in that brand", async ({ page }) => {
   const brand = await newBrand(studio, "Lomont");
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/nabeeh`);
-  await page.locator("[data-nabeeh-file-input]").setInputFiles({ name: "lomont.md", mimeType: "text/markdown", buffer: Buffer.from(DOC) });
-  await expect(page.getByText("Ready to send")).toBeVisible();
+  await page.locator("[data-chat-composer-file-input]").setInputFiles({ name: "lomont.md", mimeType: "text/markdown", buffer: Buffer.from(DOC) });
+  await expect(page.getByRole("list", { name: "Files to send" }).getByText("lomont.md")).toBeVisible();
   await page.getByLabel("Message Nabeeh").fill("What does this file say?");
   await page.getByLabel("Message Nabeeh").press("Enter");
   // Whatever Nabeeh replied, the chat's file can fill Strategy.
@@ -39,7 +39,7 @@ test.describe("when it can't", () => {
     const brand = await newBrand(studio, "Lomont");
     await signIn(page, studio);
     await page.goto(`/w/${brand.slug}/nabeeh`);
-    await page.locator("[data-nabeeh-file-input]").setInputFiles({ name: "lomont.md", mimeType: "text/markdown", buffer: Buffer.from(DOC) });
+    await page.locator("[data-chat-composer-file-input]").setInputFiles({ name: "lomont.md", mimeType: "text/markdown", buffer: Buffer.from(DOC) });
     await page.getByLabel("Message Nabeeh").fill("Read this");
     await page.getByLabel("Message Nabeeh").press("Enter");
     const kept = page.locator("[data-nabeeh-kept-files]");
