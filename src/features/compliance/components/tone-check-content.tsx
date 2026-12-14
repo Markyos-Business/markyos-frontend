@@ -239,7 +239,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
                       {f.trait && <span className="text-caption text-text-muted">{traitName(f.trait)}</span>}
                     </div>
                     <bdi dir="auto" className="text-body font-medium text-text">{c.quote(f.excerpt)}</bdi>
-                    <p className="text-body text-text-muted">{f.issue || (f.word ? c.avoidedWord(f.word) : "")}</p>
+                    <p className="text-body text-text-muted">{f.kind === "term" && f.word ? c.avoidedWord(f.word) : f.issue}</p>
                     {f.suggestion && (
                       <p className="text-body text-text">
                         <span className="text-text-muted">{c.suggestion} </span>

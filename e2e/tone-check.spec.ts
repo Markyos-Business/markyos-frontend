@@ -41,6 +41,8 @@ test("a company checks writing against its voice and sees what to change", async
   await expect(result.locator('[data-tone-flag="term"]')).toContainText("luxury");
   // With the brand's own word for it, from the term base (audit, 12 Dec 2026).
   await expect(result.locator('[data-tone-flag="term"]')).toContainText("specialty coffee");
+  // Named as the term base's rule, not the model's own reason (QA, 13 Dec 2026).
+  await expect(result.locator('[data-tone-flag="term"]')).toContainText("The term base says not to write");
 });
 
 test("without voice traits the check says what to add first", async ({ page }) => {
