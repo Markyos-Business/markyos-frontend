@@ -44,8 +44,8 @@ type ConnectorCopy = {
 
 const en: ConnectorCopy = {
   title: "AI Connector",
-  hint: "Let your team's own ChatGPT or Claude read this brand before they write: its strategy, voice and key terms, colours, type and logo. They never see drafts, discovery answers or call notes. They can also send a strategy document to fill Strategy: it arrives in Drafts for your team to review, and reading it uses one Nabeeh message. Reading the brand doesn't use any AI limit.",
-  companyHint: "Let your team's own ChatGPT or Claude read this brand before they write: its strategy, voice and key terms, colours, type and logo. They never see drafts or questionnaire answers. They can also send a strategy document to fill Strategy: it arrives in Drafts for your team to review, and reading it uses one Nabeeh message. Reading the brand doesn't use any AI limit.",
+  hint: "Let your team's own ChatGPT or Claude read this brand before they write: its strategy, voice and key terms, colours, type and logo. They never see drafts, discovery answers or call notes. They can also send a strategy document, or propose new text for a Strategy field: it arrives in Drafts, showing what is there now, for an owner or editor to accept. Reading a document uses one Nabeeh message; reading the brand and proposing a field change use no AI limit. Editors and viewers can connect by signing in; a viewer's connection only reads.",
+  companyHint: "Let your team's own ChatGPT or Claude read this brand before they write: its strategy, voice and key terms, colours, type and logo. They never see drafts or questionnaire answers. They can also send a strategy document, or propose new text for a Strategy field: it arrives in Drafts, showing what is there now, for an owner or editor to accept. Reading a document uses one Nabeeh message; reading the brand and proposing a field change use no AI limit. Editors and viewers can connect by signing in; a viewer's connection only reads.",
   paidOnly: "The AI Connector is on paid plans.",
   name: "Link name",
   namePlaceholder: "Marketing team's ChatGPT",
@@ -83,8 +83,8 @@ const en: ConnectorCopy = {
 
 const ar: ConnectorCopy = {
   title: "موصّل الذكاء الاصطناعي",
-  hint: "دع ChatGPT أو Claude لدى فريقك يقرأ هذه العلامة قبل أن يكتب: استراتيجيتها، وصوتها ومصطلحاتها، وألوانها وخطوطها وشعارها. لا يرى المسودات ولا إجابات الاستبيان ولا ملاحظات المكالمات. ويمكنه أيضًا إرسال مستند استراتيجية لملء الاستراتيجية: يصل إلى المسودات ليراجعه فريقك، وقراءته تستخدم رسالة واحدة من نبيه. وقراءة العلامة لا تُحسب من أي حدّ.",
-  companyHint: "دع ChatGPT أو Claude لدى فريقك يقرأ هذه العلامة قبل أن يكتب: استراتيجيتها، وصوتها ومصطلحاتها، وألوانها وخطوطها وشعارها. لا يرى المسودات ولا إجابات الاستبيان. ويمكنه أيضًا إرسال مستند استراتيجية لملء الاستراتيجية: يصل إلى المسودات ليراجعه فريقك، وقراءته تستخدم رسالة واحدة من نبيه. وقراءة العلامة لا تُحسب من أي حدّ.",
+  hint: "دع ChatGPT أو Claude لدى فريقك يقرأ هذه العلامة قبل أن يكتب: استراتيجيتها، وصوتها ومصطلحاتها، وألوانها وخطوطها وشعارها. لا يرى المسودات ولا إجابات الاستبيان ولا ملاحظات المكالمات. ويمكنه أيضًا إرسال مستند استراتيجية أو اقتراح نص جديد لحقل في الاستراتيجية: يصل إلى المسودات مع النص الحالي ليقبله مالك أو محرر. قراءة المستند تستخدم رسالة واحدة من نبيه، وقراءة العلامة واقتراح تغيير حقل لا يُحسبان من أي حدّ. ويستطيع المحررون والمشاهدون الربط بتسجيل الدخول، واتصال المشاهد يقرأ فقط.",
+  companyHint: "دع ChatGPT أو Claude لدى فريقك يقرأ هذه العلامة قبل أن يكتب: استراتيجيتها، وصوتها ومصطلحاتها، وألوانها وخطوطها وشعارها. لا يرى المسودات ولا إجابات الاستبيان. ويمكنه أيضًا إرسال مستند استراتيجية أو اقتراح نص جديد لحقل في الاستراتيجية: يصل إلى المسودات مع النص الحالي ليقبله مالك أو محرر. قراءة المستند تستخدم رسالة واحدة من نبيه، وقراءة العلامة واقتراح تغيير حقل لا يُحسبان من أي حدّ. ويستطيع المحررون والمشاهدون الربط بتسجيل الدخول، واتصال المشاهد يقرأ فقط.",
   paidOnly: "موصّل الذكاء الاصطناعي في الخطط المدفوعة.",
   name: "اسم الرابط",
   namePlaceholder: "ChatGPT فريق التسويق",

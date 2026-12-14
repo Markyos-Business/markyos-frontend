@@ -31,7 +31,11 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
   const voice = voiceDraftOf(d);
   const p = d.provenance;
   const origin = p.origin && ORIGIN_NAME[p.origin];
-  const summary = origin ? `${isAr ? origin.ar : origin.en} — ${targetLabel(d, isAr)}` : p.summary;
+  const summary = origin
+    ? `${isAr ? origin.ar : origin.en} — ${targetLabel(d, isAr)}`
+    : p.via === "ai_connector"
+      ? `${t("AI Connector", "موصّل الذكاء الاصطناعي")}${p.requestedBy ? ` (${p.requestedBy})` : ""} — ${targetLabel(d, isAr)}`
+      : p.summary;
   // Named from the ids when the server sent them; the model's id stays out of the card (UX-D2).
   const inputs = (p.sourceIds ? p.sourceIds.map((id) => sourceName(id, isAr)) : p.inputs) ?? [];
   return (
@@ -70,6 +74,8 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
         <VoiceDraftBody draft={d} voice={voice} isAr={isAr} />
       ) : d.targetType === "strategyImport" ? (
         <StrategyImportBody content={d.content} isAr={isAr} />
+      ) : p.via === "ai_connector" && d.targetType === "strategyField" ? (
+        <FieldChangeBody draft={d} isAr={isAr} />
       ) : (
         <p dir="auto" className="bidi-auto whitespace-pre-wrap text-[14px] leading-[1.6] text-text-secondary">
           {d.content}
@@ -118,6 +124,40 @@ function StrategyImportBody({ content, isAr }: { content: string; isAr: boolean 
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+
+/**
+ * A change an AI tool proposed to one Strategy field (ticket 14 Dec 2026):
+ * what the field said when it was proposed, the new text and the tool's
+ * reason, so the reviewer sees the whole change before accepting it.
+ */
+function FieldChangeBody({ draft: d, isAr }: { draft: Draft; isAr: boolean }) {
+  const t = (en: string, ar: string) => (isAr ? ar : en);
+  const before = d.provenance.before ?? "";
+  return (
+    <div className="flex flex-col gap-space-3" data-field-change>
+      <div className="flex flex-col gap-space-1">
+        <span className="text-caption text-text-muted">{t("Now", "الآن")}</span>
+        <p dir="auto" className="bidi-auto whitespace-pre-wrap text-body text-text-muted">
+          {before || t("Empty", "فارغ")}
+        </p>
+      </div>
+      <div className="flex flex-col gap-space-1">
+        <span className="text-caption text-text-muted">{t("Proposed", "المقترح")}</span>
+        <p dir="auto" className="bidi-auto whitespace-pre-wrap text-body text-text">
+          {d.content}
+        </p>
+      </div>
+      {d.provenance.reason && (
+        <p dir="auto" className="bidi-auto text-caption text-text-muted">
+          {t("Why: ", "السبب: ")}
+          {d.provenance.reason}
+        </p>
+      )}
+      {d.provenance.cancelled && <span className="text-caption text-text-muted">{t("Withdrawn by the AI tool.", "سحبته أداة الذكاء الاصطناعي.")}</span>}
     </div>
   );
 }

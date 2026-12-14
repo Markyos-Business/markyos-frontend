@@ -38,7 +38,7 @@ test("the owner makes a link, an AI tool reads the brand, and revoking stops it"
   const init = await mcp(url, "initialize", { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "e2e" } });
   expect(init.body.result.serverInfo.name).toBe("Markyos");
   const tools = await mcp(url, "tools/list");
-  expect(tools.body.result.tools.map((t: { name: string }) => t.name)).toEqual(["get_brand_overview", "get_voice_and_terms", "get_visual_identity", "fill_strategy"]);
+  expect(tools.body.result.tools.map((t: { name: string }) => t.name)).toEqual(["get_brand_overview", "get_voice_and_terms", "get_visual_identity", "fill_strategy", "propose_strategy_edit", "cancel_strategy_edit"]);
   const read = await mcp(url, "tools/call", { name: "get_brand_overview", arguments: {} });
   expect(read.body.result.structuredContent.brand).toBe("Sahara Tea");
   expect(read.body.result.structuredContent.tagline.en).toBe("Tea for the long road.");

@@ -647,6 +647,11 @@ export interface DraftProvenance {
   origin?: "assistant" | "voice" | "dev";
   /** AI drafts: the brand's sources it cited ("S.purpose"), named by the app. */
   sourceIds?: string[];
+  /** AI Connector proposals (14 Dec 2026): where it came from, what the field said then, and why. */
+  via?: "ai_connector";
+  before?: string;
+  reason?: string;
+  cancelled?: boolean;
 }
 
 /**
