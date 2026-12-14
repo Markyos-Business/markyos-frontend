@@ -155,7 +155,7 @@ test("files attached to a chat are read in the browser, sent and kept", async ({
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/nabeeh`);
-  const input = page.locator("[data-nabeeh-file-input]");
+  const input = page.locator("[data-chat-composer-file-input]");
 
   // A type it can't read is refused before anything is sent.
   await input.setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from("x") });
@@ -166,9 +166,9 @@ test("files attached to a chat are read in the browser, sent and kept", async ({
     { name: "notes.md", mimeType: "text/markdown", buffer: Buffer.from("# Tone\n\nWarm, never loud.") },
   ]);
   const toSend = page.getByRole("list", { name: "Files to send" });
-  await expect(toSend.getByText("Ready to send")).toHaveCount(2);
+  await expect(toSend.getByRole("listitem")).toHaveCount(2);
   await toSend.getByRole("button", { name: /notes\.md/ }).click();
-  await expect(toSend.getByText("Ready to send")).toHaveCount(1);
+  await expect(toSend.getByRole("listitem")).toHaveCount(1);
 
   await page.getByLabel("Message Nabeeh").fill("What does the market report say?");
   await page.getByRole("button", { name: "Send", exact: true }).click();

@@ -18,6 +18,7 @@ export * from "./avatar/avatar-group";
 export * from "./badge";
 export * from "./brand";
 export * from "./brand/asset-thumb";
+export * from "./chat";
 export * from "./brand/brand-mark";
 export * from "./brand/markyos-logo";
 export * from "./button";

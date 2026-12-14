@@ -2,7 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ActionsDropdown, AlertBanner, Avatar, type NabeehState, Badge, Button, EmptyHint, Icon, RichText, Skeleton, TextareaField, UploadList, useDialog, useToast } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Avatar, type NabeehState, Badge, Button, ChatComposer, EmptyHint, Icon, RichText, Skeleton, TypingDots, useDialog, useToast } from "@/components/ui";
 import type { Allowance } from "@/features/briefs";
 import { errorText } from "@/lib/api/errorText";
 import { sourceName } from "@/lib/i18n/brand-sources";
@@ -62,7 +62,6 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
   const [filling, setFilling] = useState<ChatAttachment | null>(null);
   const [files, setFiles] = useState<PendingFile[]>([]);
   const [reading, setReading] = useState(false);
-  const picker = useRef<HTMLInputElement>(null);
   const current = useRef(chatId);
   const end = useRef<HTMLDivElement>(null);
 
@@ -167,9 +166,11 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
             {pending && (
               <>
                 <Turn m={{ id: "pending", role: "user", text: pending, sources: [], createdAt: "" }} c={c} isAr={isAr} />
-                <li className="flex items-center gap-space-3 self-start text-caption text-text-muted" data-nabeeh-thinking>
+                <li className="flex animate-fade-up items-end gap-space-3 self-start" data-nabeeh-thinking>
                   <Avatar variant="nabeeh" size={28} state="thinking" />
-                  {c.thinking}
+                  <span className="flex h-ctl-sm items-center rounded-card rounded-es-sm bg-surface-sunken px-space-5 shadow-edge-soft">
+                    <TypingDots label={c.thinking} />
+                  </span>
                 </li>
               </>
             )}
@@ -197,67 +198,36 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
             />
           </div>
         )}
-        <UploadList
-          label={c.toSend}
-          doneText={c.ready}
-          items={files.map((f) => ({ id: f.id, name: f.name, size: f.size, status: "done" as const }))}
-          onRemove={(id) => setFiles((list) => list.filter((f) => f.id !== id))}
-        />
-        <TextareaField
+        <ChatComposer
           label={c.message}
-          dir="auto"
-          rows={2}
-          maxRows={6}
+          placeholder={c.placeholder}
           maxLength={MAX_MESSAGE}
           value={message}
-          placeholder={c.placeholder}
+          onChange={setMessage}
+          onSend={() => void send(message)}
+          busy={!!pending}
+          sendLabel={c.send}
           autoFocus
-          onChange={(e) => setMessage(e.target.value)}
-          onKeyDown={(e) => {
-            // Enter sends; Shift+Enter adds a line, and so does Enter while an
-            // input method is still composing a word.
-            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
-              e.preventDefault();
-              void send(message);
-            }
+          files={files}
+          filesLabel={c.toSend}
+          onRemoveFile={(id) => setFiles((list) => list.filter((f) => f.id !== id))}
+          removeFileLabel={c.removeFile}
+          countLabel={c.count}
+          attach={{
+            label: reading ? c.reading : c.attach,
+            accept: FILE_ACCEPT,
+            loading: reading,
+            disabled: !!pending || kept.length + files.length >= MAX_FILES,
+            onFiles: (list) => void attach(list),
           }}
-          data-nabeeh-input
+          footer={
+            <>
+              <span>{left ?? c.keys}</span>
+              <span>{c.filesNote}</span>
+            </>
+          }
         />
-        <div className="flex flex-wrap items-center gap-ctl-row">
-          <Button variant="primary" size="sm" loading={!!pending} loadingText={c.thinking} disabled={!message.trim()} onClick={() => void send(message)}>
-            {c.send}
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<Icon name="file-alt" size={16} />}
-            loading={reading}
-            loadingText={c.reading}
-            disabled={!!pending || kept.length + files.length >= MAX_FILES}
-            onClick={() => picker.current?.click()}
-            data-nabeeh-attach
-          >
-            {c.attach}
-          </Button>
-          <input
-            ref={picker}
-            type="file"
-            multiple
-            accept={FILE_ACCEPT}
-            className="sr-only"
-            tabIndex={-1}
-            aria-hidden
-            onChange={(e) => {
-              void attach(e.target.files);
-              e.target.value = "";
-            }}
-            data-nabeeh-file-input
-          />
-          <span className="text-caption text-text-muted">{left ?? c.keys}</span>
-        </div>
-        <p className="text-caption text-text-muted">
-          {c.filesNote} {c.privacy}
-        </p>
+        <p className="text-caption text-text-muted">{c.privacy}</p>
       </div>
       {filling && (
         <ImportStrategyModal ws={workspace} onClose={() => setFilling(null)} source={{ kind: "attachment", attachmentId: filling.id, fileName: filling.name }} />
@@ -312,38 +282,35 @@ function faceState(text: string, live: boolean, typing: boolean): NabeehState {
 
 function Turn({ m, c, isAr, live = false, typing = false }: { m: ChatMessage; c: NabeehCopy; isAr: boolean; live?: boolean; typing?: boolean }) {
   const mine = m.role === "user";
-  return (
-    <li
-      data-turn={m.role}
-      className={`flex max-w-[90%] flex-col gap-space-3 rounded-card p-space-5 ${mine ? "self-end bg-accent-soft" : "self-start bg-surface-sunken"}`}
-    >
-      {mine ? (
+  if (mine) {
+    return (
+      <li data-turn="user" className="flex max-w-[85%] animate-fade-up flex-col self-end rounded-card rounded-ee-sm bg-accent-soft px-space-5 py-space-4">
         <span className="sr-only">{c.you}</span>
-      ) : (
-        <span className="flex items-center gap-space-2 text-caption text-text-muted">
-          <Avatar variant="nabeeh" size={28} state={faceState(m.text, live, typing)} still={!live} />
-          {c.nabeeh}
-        </span>
-      )}
-      {mine ? (
         <p dir="auto" className="whitespace-pre-line text-body text-text">
           {m.text}
         </p>
-      ) : (
-        // Nabeeh writes simple Markdown (headings, lists, bold): shown with
-        // the kit's rich-text typography, sanitized twice (markdown.ts).
+      </li>
+    );
+  }
+  return (
+    <li data-turn={m.role} className="flex max-w-[92%] animate-fade-up items-end gap-space-3 self-start">
+      <Avatar variant="nabeeh" size={28} state={faceState(m.text, live, typing)} still={!live} />
+      <div className="flex min-w-0 flex-col gap-space-3 rounded-card rounded-es-sm bg-surface-sunken px-space-5 py-space-4 shadow-edge-soft">
+        <span className="sr-only">{c.nabeeh}</span>
+        {/* Nabeeh writes simple Markdown (headings, lists, bold): shown with
+            the kit's rich-text typography, sanitized twice (markdown.ts). */}
         <RichText value={markdownToHtml(m.text)} className="text-body text-text" />
-      )}
-      {m.sources.length > 0 && (
-        <div className="flex flex-wrap items-center gap-space-3" data-nabeeh-sources>
-          <span className="text-caption text-text-muted">{c.from}</span>
-          {m.sources.map((s) => (
-            <span key={s.id} title={s.quote}>
-              <Badge tone="neutral">{sourceName(s.id, isAr, s.label)}</Badge>
-            </span>
-          ))}
-        </div>
-      )}
+        {m.sources.length > 0 && (
+          <div className="flex flex-wrap items-center gap-space-3" data-nabeeh-sources>
+            <span className="text-caption text-text-muted">{c.from}</span>
+            {m.sources.map((s) => (
+              <span key={s.id} title={s.quote}>
+                <Badge tone="neutral">{sourceName(s.id, isAr, s.label)}</Badge>
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
     </li>
   );
 }
