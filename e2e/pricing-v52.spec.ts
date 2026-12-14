@@ -119,7 +119,7 @@ test("a yearly plan says a year on the Billing tab", async ({ page }) => {
   await expect(monthly).toHaveCount(await page.locator("[data-addon]").getByText("a month", { exact: false }).count());
 });
 
-test("a trial says so, keeps the badge, and still asks for a plan to add a brand", async ({ page }) => {
+test("a trial says so, hides the badge, and still asks for a plan to add a brand", async ({ page }) => {
   const studio = await newStudio("Layla Haddad", { trial: true });
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
@@ -128,7 +128,10 @@ test("a trial says so, keeps the badge, and still asks for a plan to add a brand
   await expect(page.getByText("Choose a plan to keep them and to add brands and editors.", { exact: false })).toBeVisible();
   await expect(page.getByText("Monthly plan")).toHaveCount(0);
   await page.goto(`/w/${brand.slug}/settings`);
-  await expect(page.getByRole("switch", { name: /Made with Markyos/ })).toBeDisabled();
+  // The trial is the plan, badge included (Notion's reverse trial; ticket 14 Dec 2026).
+  const badge = page.getByRole("switch", { name: /Made with Markyos/ });
+  await expect(badge).toBeEnabled();
+  await expect(badge).toBeChecked();
   await page.goto("/brands");
   await page.getByRole("button", { name: "New brand" }).first().click();
   await expect(page.getByRole("dialog", { name: "Choose a plan" })).toBeVisible();
