@@ -145,6 +145,8 @@ export type Allowance = {
   allowed: boolean;
   /** A smaller trial limit applies (apps/ai/limits.TRIAL_LIMITS). */
   trial?: boolean;
+  /** Uses left in packs, for after the month's limit (pricing v5.2). */
+  packLeft?: number;
 };
 
 /** What a run would use. Pricing v5.1 has no credits: `credits` is 0 and `balance` null. */

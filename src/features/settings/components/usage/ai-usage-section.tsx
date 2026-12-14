@@ -51,7 +51,13 @@ export function AiUsageSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
               <Row
                 key={key}
                 label={name}
-                hint={a.trial ? t("Trial limit", "حدّ التجربة") : undefined}
+                hint={
+                  a.trial
+                    ? t("Trial limit", "حدّ التجربة")
+                    : a.packLeft
+                      ? t(`Then ${a.packLeft} more from packs`, `ثم ${a.packLeft} إضافية من الحزم`)
+                      : undefined
+                }
                 right={
                   <span className="flex w-48 items-center gap-ctl-row">
                     {a.limit !== null && <Progress value={(a.used / Math.max(a.limit, 1)) * 100} label={name} tone={a.left === 0 ? "danger" : "accent"} />}
