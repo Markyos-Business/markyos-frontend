@@ -66,7 +66,7 @@ try {
         invite: await count(ar ? "+ دعوة" : "+ Invite"),
         save: await count(ar ? "حفظ الحالي كإصدار" : "Save current as version"),
         restore: await count(ar ? "استعادة" : "Restore"),
-        import: await count(ar ? "استيراد من ملف" : "Import from file"),
+        import: await count(ar ? "املأ من ملف" : "Fill from a file"),
         edit: await page.getByRole("radio", { name: ar ? "تحرير" : "Edit", exact: true }).count(),
       };
       if (leaf === "team") {
