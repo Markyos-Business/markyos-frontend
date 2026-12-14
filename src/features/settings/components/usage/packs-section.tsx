@@ -2,9 +2,9 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, EmptyHint, formatDate, Row, Section, useDialog, useToast } from "@/components/ui";
+import { Button, EmptyHint, formatDayMonth, Row, Section, Skeleton, useDialog, useToast } from "@/components/ui";
 import { useRequest } from "@/hooks/useRequest";
-import { api, API_ENABLED } from "@/lib/api/client";
+import { api, API_ENABLED, ApiError } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
 import { formatMoney } from "@/lib/i18n/format";
 import type { Workspace } from "@/types";
@@ -14,6 +14,8 @@ type Packs = {
   offered: { kind: PackKind; price: number; adds: Record<string, number>; months: number }[];
   owned: { id: string; kind: PackKind; expiresAt: string; left: Record<string, number> }[];
   canBuy: boolean;
+  /** Why buying is refused, when it is: "trial" or "plan_required". */
+  reason?: string | null;
 };
 
 const getPacks = (brandId: string) => api<Packs>(`/brands/${encodeURIComponent(brandId)}/packs/`);
@@ -22,8 +24,10 @@ const startPack = (brandId: string, kind: PackKind) =>
 const capturePack = (brandId: string, packId: string) =>
   api<{ status: string; packs: Packs }>("/billing/packs/capture/", { method: "POST", body: JSON.stringify({ brandId, packId }) });
 
+// One name in both languages (QA 14 Dec 2026): the app calls the assistant
+// Nabeeh, and "Brand Brain" waits on its trademark check.
 const NAMES: Record<PackKind, { en: string; ar: string }> = {
-  brand_brain: { en: "Brand Brain pack", ar: "حزمة نبيه" },
+  brand_brain: { en: "Nabeeh pack", ar: "حزمة نبيه" },
   mockups: { en: "Mockup pack", ar: "حزمة النماذج" },
 };
 
@@ -34,6 +38,26 @@ const TOOL_NAMES: Record<string, { en: string; ar: string }> = {
   expert: { en: "Nabeeh messages", ar: "رسائل نبيه" },
   mockup: { en: "AI mockups", ar: "نماذج عرض" },
 };
+
+/** The server's refusals in the reader's language (it answers in English only). */
+const REFUSALS: Record<string, { en: string; ar: string }> = {
+  not_paid: { en: "PayPal didn't take this payment. Start the purchase again.", ar: "لم يأخذ PayPal هذا الدفع. ابدأ الشراء من جديد." },
+  mismatch: { en: "This payment doesn't match the pack, so it wasn't added. Contact support.", ar: "هذا الدفع لا يطابق الحزمة، فلم تُضف. تواصل مع الدعم." },
+  amount_mismatch: { en: "The amount paid doesn't match the pack, so it wasn't added. Contact support.", ar: "المبلغ المدفوع لا يطابق الحزمة، فلم تُضف. تواصل مع الدعم." },
+  plan_required: { en: "Packs come with a paid plan.", ar: "تتوفر الحزم مع خطة مدفوعة." },
+  trial: { en: "Packs come once a plan is paid, after the trial.", ar: "تتوفر الحزم بعد دفع الخطة، بعد التجربة." },
+  not_on_plan: { en: "This pack isn't sold on this plan.", ar: "هذه الحزمة غير متاحة في هذه الخطة." },
+  not_configured: { en: "Payments aren't available here right now.", ar: "الدفع غير متاح هنا الآن." },
+  not_found: { en: "This purchase couldn't be found. If you paid, contact support.", ar: "تعذّر العثور على هذا الشراء. إن دفعت، تواصل مع الدعم." },
+  unknown_pack: { en: "This pack isn't sold.", ar: "هذه الحزمة غير متاحة." },
+};
+
+function refusal(error: unknown, isAr: boolean, fallback: { en: string; ar: string }) {
+  const code = error instanceof ApiError ? (error.data as { code?: unknown } | null)?.code : null;
+  const known = typeof code === "string" ? REFUSALS[code] : undefined;
+  if (known) return isAr ? known.ar : known.en;
+  return errorText(error, isAr ? "ar" : "en", fallback);
+}
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -52,6 +76,8 @@ export function PacksSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   const params = useSearchParams();
   const [buying, setBuying] = useState<PackKind | null>(null);
   const returned = params.get("pack");
+  // Back from PayPal with a pack: its capture is under way from the start.
+  const [capturing, setCapturing] = useState(() => Boolean(returned && UUID.test(returned)));
   const handled = useRef(false);
 
   // Back from PayPal: capture once, then drop the query.
@@ -67,23 +93,23 @@ export function PacksSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
     if (!UUID.test(returned)) return clear();
     capturePack(ws.id, returned)
       .then(({ status }) => {
-        showToast(
-          status === "paid"
-            ? t("Pack added. Its uses start after this month's limit.", "أُضيفت الحزمة، وتُستخدم بعد حد هذا الشهر.")
-            : t("PayPal is still processing the payment. The pack is added once it clears.", "ما زال PayPal يعالج الدفع، وتُضاف الحزمة عند اكتماله."),
-          status === "paid" ? "success" : "default",
-        );
+        if (status === "paid") showToast(t("Pack added. Its uses start after this month's limit.", "أُضيفت الحزمة، وتُستخدم بعد حد هذا الشهر."), "success");
+        else if (status === "pending") showToast(t("PayPal is still processing the payment. The pack is added once it clears.", "ما زال PayPal يعالج الدفع، وتُضاف الحزمة عند اكتماله."));
+        else showToast(t("The payment didn't go through. Nothing was charged.", "لم يتم الدفع، ولم يُخصم شيء."), "danger");
         packs.reload();
       })
-      .catch((error) => showToast(errorText(error, isAr ? "ar" : "en", { en: "Couldn't add the pack.", ar: "تعذّرت إضافة الحزمة." }), "danger"))
-      .finally(clear);
+      .catch((error) => showToast(refusal(error, isAr, { en: "Couldn't add the pack.", ar: "تعذّرت إضافة الحزمة." }), "danger"))
+      .finally(() => {
+        setCapturing(false);
+        clear();
+      });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [returned]);
 
   if (!API_ENABLED) return null;
   const data = packs.data;
   const money = (cents: number) => formatMoney(cents / 100, "USD", isAr ? "ar" : "en");
-  const date = (iso: string) => formatDate(new Date(iso), "short", isAr ? "ar" : "en-GB");
+  const date = (iso: string) => formatDayMonth(new Date(iso), isAr ? "ar" : "en", true);
   const line = (adds: Record<string, number>) =>
     Object.entries(adds)
       .map(([tool, n]) => `${n} ${t(TOOL_NAMES[tool]?.en ?? tool, TOOL_NAMES[tool]?.ar ?? tool)}`)
@@ -108,7 +134,7 @@ export function PacksSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
       window.location.assign(approvalUrl);
     } catch (error) {
       setBuying(null);
-      showToast(errorText(error, isAr ? "ar" : "en", { en: "Couldn't start the payment.", ar: "تعذّر بدء الدفع." }), "danger");
+      showToast(refusal(error, isAr, { en: "Couldn't start the payment.", ar: "تعذّر بدء الدفع." }), "danger");
     }
   };
 
@@ -122,7 +148,9 @@ export function PacksSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
       </p>
       {packs.error ? (
         <EmptyHint>{t("Couldn't load packs.", "تعذّر تحميل الحزم.")}</EmptyHint>
-      ) : !data ? null : (
+      ) : !data ? (
+        <Skeleton className="h-ctl-lg w-full rounded-control" />
+      ) : (
         <div className="flex flex-col" data-packs>
           {data.owned.map((p) => (
             <Row
@@ -139,7 +167,14 @@ export function PacksSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
               hint={t(`${line(offer.adds)}, for ${offer.months} months`, `${line(offer.adds)}، لمدة ${offer.months} شهرًا`)}
               right={
                 data.canBuy ? (
-                  <Button variant="secondary" size="sm" loading={buying === offer.kind} disabled={buying !== null} onClick={() => buy(offer)}>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    loading={buying === offer.kind}
+                    disabled={buying !== null || capturing}
+                    aria-label={t(`Buy the ${NAMES[offer.kind].en}`, `شراء ${NAMES[offer.kind].ar}`)}
+                    onClick={() => buy(offer)}
+                  >
                     {t("Buy", "شراء")}
                   </Button>
                 ) : null
@@ -148,7 +183,9 @@ export function PacksSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
           ))}
           {!data.canBuy && (
             <p className="text-caption text-text-muted">
-              {t("Packs come with a paid plan, after the trial.", "تتوفر الحزم مع خطة مدفوعة، بعد التجربة.")}
+              {data.reason === "trial"
+                ? t("Packs come once a plan is paid, after the trial.", "تتوفر الحزم بعد دفع الخطة، بعد التجربة.")
+                : t("Packs come with a paid plan.", "تتوفر الحزم مع خطة مدفوعة.")}
             </p>
           )}
         </div>

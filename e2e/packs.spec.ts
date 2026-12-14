@@ -22,11 +22,11 @@ test("a paid Studio buys a pack and comes back from PayPal", async ({ page }) =>
   );
   await page.goto(`/w/${brand.slug}/settings`);
   const packs = page.locator("[data-packs]");
-  await expect(packs).toContainText("Brand Brain pack");
+  await expect(packs).toContainText("Nabeeh pack");
   await expect(packs).toContainText("100 section drafts · 60 Nabeeh messages, for 12 months");
   await expect(packs).toContainText("Mockup pack");
-  await packs.getByRole("button", { name: "Buy" }).first().click();
-  const dialog = page.getByRole("dialog", { name: "Buy the Brand Brain pack?" });
+  await packs.getByRole("button", { name: "Buy the Nabeeh pack" }).click();
+  const dialog = page.getByRole("dialog", { name: "Buy the Nabeeh pack?" });
   await expect(dialog).toContainText("paid once through PayPal");
   await dialog.getByRole("button", { name: "Continue to PayPal" }).click();
   await expect(page.getByText("Pack added. Its uses start after this month's limit.")).toBeVisible();
@@ -51,8 +51,8 @@ test("a trial can't buy packs", async ({ page }) => {
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings`);
   const packs = page.locator("[data-packs]");
-  await expect(packs).toContainText("Packs come with a paid plan, after the trial.");
-  await expect(packs.getByRole("button", { name: "Buy" })).toHaveCount(0);
+  await expect(packs).toContainText("Packs come once a plan is paid, after the trial.");
+  await expect(packs.getByRole("button", { name: /^Buy/ })).toHaveCount(0);
 });
 
 test("a cancelled payment says nothing was charged", async ({ page }) => {
@@ -62,4 +62,16 @@ test("a cancelled payment says nothing was charged", async ({ page }) => {
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings?pack=cancelled`);
   await expect(page.getByText("Payment cancelled. Nothing was charged.")).toBeVisible();
+});
+
+test("a declined payment says nothing was charged", async ({ page }) => {
+  const studio = await newStudio("Layla Haddad");
+  const brand = await newBrand(studio, "Sahara Tea");
+  payAccount(brand.id);
+  await signIn(page, studio);
+  await page.route("**/billing/packs/capture/", (route) =>
+    route.fulfill({ json: { status: "failed", packs: { offered: [], owned: [], canBuy: true } } }),
+  );
+  await page.goto(`/w/${brand.slug}/settings?pack=${PACK_ID}`);
+  await expect(page.getByText("The payment didn't go through. Nothing was charged.")).toBeVisible();
 });
