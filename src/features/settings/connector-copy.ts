@@ -14,9 +14,6 @@ type ConnectorCopy = {
   created: string;
   copyNow: string;
   copy: string;
-  howTitle: string;
-  howClaude: string;
-  howChatgpt: string;
   noLinks: string;
   lastUsed: (when: string) => string;
   neverUsed: string;
@@ -53,9 +50,6 @@ const en: ConnectorCopy = {
   created: "Link created.",
   copyNow: "Copy this link now: it won't be shown again. Anyone who has it can read this brand, so share it only with your team.",
   copy: "Copy link",
-  howTitle: "Add it to your AI tool",
-  howClaude: "Claude: Settings, then Connectors, then Add custom connector. Paste the link and save.",
-  howChatgpt: "ChatGPT: Settings, then Apps and connectors, then Create. Paste the link as the server address, with no sign-in.",
   noLinks: "No links yet.",
   lastUsed: (when) => `Last read ${when}`,
   neverUsed: "Not used yet",
@@ -67,7 +61,7 @@ const en: ConnectorCopy = {
   revoked: "Link revoked.",
   limit: (max) => `Up to ${max} links a brand. Revoke one to create another.`,
   signInTitle: "Connect by signing in",
-  signInHint: "In Claude or ChatGPT, add a custom connector with this address. It will ask you to sign in to Markyos and choose this brand.",
+  signInHint: "Anyone on this brand's team can add Markyos to their own ChatGPT or Claude with this address: they sign in to Markyos and choose this brand. Follow the steps for your app.",
   address: "Connector address",
   copyAddress: "Copy address",
   appsTitle: "Connected apps",
@@ -92,9 +86,6 @@ const ar: ConnectorCopy = {
   created: "أُنشئ الرابط.",
   copyNow: "انسخ هذا الرابط الآن، فلن يظهر مرة أخرى. من يملكه يستطيع قراءة العلامة، فشاركه مع فريقك فقط.",
   copy: "انسخ الرابط",
-  howTitle: "أضفه إلى أداتك",
-  howClaude: "في Claude: الإعدادات، ثم الموصّلات، ثم إضافة موصّل مخصّص. الصق الرابط واحفظ.",
-  howChatgpt: "في ChatGPT: الإعدادات، ثم التطبيقات والموصّلات، ثم إنشاء. الصق الرابط عنواناً للخادم، دون تسجيل دخول.",
   noLinks: "لا روابط بعد.",
   lastUsed: (when) => `آخر قراءة ${when}`,
   neverUsed: "لم يُستخدم بعد",
@@ -106,7 +97,7 @@ const ar: ConnectorCopy = {
   revoked: "أُلغي الرابط.",
   limit: (max) => `حتى ${max} روابط لكل علامة. ألغِ رابطاً لتنشئ غيره.`,
   signInTitle: "اربط بتسجيل الدخول",
-  signInHint: "في Claude أو ChatGPT، أضف موصّلاً مخصّصاً بهذا العنوان. سيطلب منك تسجيل الدخول إلى ماركيوس واختيار هذه العلامة.",
+  signInHint: "يستطيع أي عضو في فريق هذه العلامة إضافة ماركيوس إلى ChatGPT أو Claude الخاص به بهذا العنوان: يسجّل الدخول إلى ماركيوس ويختار هذه العلامة. اتبع خطوات تطبيقك.",
   address: "عنوان الموصّل",
   copyAddress: "انسخ العنوان",
   appsTitle: "التطبيقات المتصلة",

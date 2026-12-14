@@ -1,6 +1,7 @@
 "use client";
 
 import { ActionsDropdown, CopyButton, EmptyHint, formatDayMonth, useDialog, useToast } from "@/components/ui";
+import { ConnectSteps } from "./connect-steps";
 import { useRequest } from "@/hooks/useRequest";
 import { API_URL } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
@@ -45,6 +46,7 @@ export function ConnectedApps({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
           </code>
           <CopyButton variant="secondary" size="sm" text={address} label={c.copyAddress} />
         </div>
+        <ConnectSteps isAr={isAr} mode="signin" />
       </div>
 
       <div className="flex flex-col gap-space-3">
