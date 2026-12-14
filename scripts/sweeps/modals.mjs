@@ -89,11 +89,11 @@ await escapes("the extract-from-logo reader", click('button:has-text("Pick from 
 
 await page.goto(`${BASE}/w/${SLUG}/strategy`, { waitUntil: "networkidle" });
 await page.waitForTimeout(1200);
-// Import sits in Strategy's More menu with "Fill another language".
+// "Fill from a file" sits in Strategy's More menu with "Fill another language".
 await escapes("the strategy importer", async () => {
   await click('button[aria-label="More"], button:has-text("More")')();
   await page.waitForTimeout(300);
-  await click('[role="menuitem"]:has-text("Import from file")')();
+  await click('[role="menuitem"]:has-text("Fill from a file")')();
 });
 
 await page.goto(`${BASE}/w/${SLUG}/departments`, { waitUntil: "networkidle" });
