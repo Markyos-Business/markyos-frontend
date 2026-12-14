@@ -5,6 +5,7 @@ import type { SettingsView as SettingsViewProps } from "../hooks/use-settings-pa
 import { BillingSection } from "./billing/billing-section";
 import { AiConnectorSection } from "./connector/ai-connector-section";
 import { AiUsageSection } from "./usage/ai-usage-section";
+import { PacksSection } from "./usage/packs-section";
 import { BrandSection } from "./brand/brand-section";
 import { ClientAccessSection } from "./access/client-access-section";
 import { CustomDomainSection } from "./access/custom-domain-section";
@@ -63,6 +64,8 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       {isOwner && SHOW_CUSTOM_DOMAINS && <CustomDomainSection ws={ws} isAr={isAr} />}
       <BillingSection ws={ws} isAr={isAr} isOwner={isOwner} />
       <AiUsageSection ws={ws} isAr={isAr} />
+      {/* Owners buy packs; the server refuses anyone else (pricing v5.2). */}
+      {isOwner && <PacksSection ws={ws} isAr={isAr} />}
       <OwnerOnly locked={locked}><WhiteLabelSection ws={ws} typeLabel={typeLabel} isAr={isAr} /></OwnerOnly>
       {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
       {isOwner && !ws.companyFree && <AiConnectorSection ws={ws} isAr={isAr} />}
