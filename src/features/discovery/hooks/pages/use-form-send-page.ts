@@ -1,6 +1,7 @@
 "use client";
 
 import { useApp } from "@/contexts/AppContext";
+import { hasPlan } from "@/features/billing";
 import { useBrandPage } from "@/contexts/pageGuards";
 import { LOGO_LABELS, PAGE_SECTIONS } from "../../constants";
 import type { LogoChoice } from "../../components/send/theme-send-view";
@@ -28,6 +29,8 @@ export function useFormSendPage(slug: string, formId: string) {
       builderHref: `${base}/edit`,
       isAr,
       accountType: workspace.ownerAccountType ?? "studio",
+      // As the server decides it: a plan or a trial hides it unless the brand gives the credit.
+      badgeHidden: (hasPlan(workspace.billing) || workspace.billing?.plan === "trial") && !workspace.brandingCredit,
     },
   };
 }

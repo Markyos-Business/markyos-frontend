@@ -17,7 +17,17 @@ type Copy = {
   reason: Record<UpgradeReason, { title: string; body: (brand: string, date?: string, freeSite?: string | null) => string; done: string }>;
   price: (amount: string) => string;
   terms: string;
-  includes: { title: string; publish: string; badge: string; editors: string; brands: string };
+  includes: {
+    title: string;
+    publish: string;
+    badge: string;
+    editors: string;
+    brands: string;
+    /** Pricing v5.2 (ticket 14 Dec 2026): the plan's AI limits, the guide password and the custom domain. */
+    ai: (tool: "expert" | "section_copy" | "mockup" | "quick_check" | "ask", n: number) => string;
+    password: string;
+    domain: (account: boolean) => string;
+  };
   /** Pricing v5.2: yearly billing, plans that cover the account, the launch offer and the trial. */
   v52: {
     interval: string;
@@ -274,6 +284,18 @@ const en: Copy = {
     badge: "No Made with Markyos badge",
     editors: "Editors on this brand",
     brands: "Room for another brand without a plan",
+    ai: (tool, n) => {
+      const count = n.toLocaleString("en");
+      return {
+        expert: `Nabeeh: ${count} answers a month`,
+        section_copy: `AI section copy: ${count} a month`,
+        mockup: `AI mockups: ${count} a month`,
+        quick_check: `Tone checks: ${count} a month`,
+        ask: `Ask the Brand: ${count} questions a month`,
+      }[tool];
+    },
+    password: "A password on the guideline site",
+    domain: (account) => (account ? "A custom domain for each brand, until handoff" : "A custom domain for this brand"),
   },
   v52: {
     interval: "Billing",
@@ -546,6 +568,18 @@ const ar: Copy = {
     badge: "بلا شارة «صُنع بماركيوس»",
     editors: "محررون لهذه العلامة",
     brands: "مكان لعلامة أخرى بلا خطة",
+    ai: (tool, n) => {
+      const count = n.toLocaleString("en");
+      return {
+        expert: `نبيه: ${count} إجابة شهريًا`,
+        section_copy: `نصوص الأقسام بالذكاء الاصطناعي: ${count} شهريًا`,
+        mockup: `نماذج العرض بالذكاء الاصطناعي: ${count} شهريًا`,
+        quick_check: `فحص النبرة: ${count} فحص شهريًا`,
+        ask: `اسأل علامتك: ${count} سؤال شهريًا`,
+      }[tool];
+    },
+    password: "كلمة مرور لموقع الدليل",
+    domain: (account) => (account ? "نطاق خاص لكل علامة حتى التسليم" : "نطاق خاص لهذه العلامة"),
   },
   v52: {
     interval: "الفوترة",
