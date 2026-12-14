@@ -50,7 +50,7 @@ export function StrategyActions({ ws, isAr, mode, canEdit, onMode, onImport }: S
         align="end"
         items={[
           { label: isAr ? "تعبئة لغة أخرى" : "Fill another language", icon: "language", onSelect: () => setTranslating(true) },
-          { label: isAr ? "استيراد من ملف" : "Import from file", icon: "upload", onSelect: onImport },
+          { label: isAr ? "املأ من ملف" : "Fill from a file", icon: "upload", onSelect: onImport },
         ]}
       />
       {translating && (

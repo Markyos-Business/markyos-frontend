@@ -1,0 +1,64 @@
+import { describe, expect, it, vi } from "vitest";
+import type { BrandStrategy } from "@/types";
+import { applyProposal, fromParsed, rowsOf, type StrategyProposal } from "./proposal";
+
+const proposal: StrategyProposal = {
+  texts: { purpose: { en: "We help families slow down.", ar: "" }, mission: { en: "", ar: "نحمّص قهوة مختصة." } },
+  coreValues: [{ title: "Care", titleAr: "", description: "Every guest by name.", descriptionAr: "" }],
+  personas: [],
+  competitors: [{ name: "", nameAr: "هاف مليون", notes: "", notesAr: "انتشار واسع" }],
+  objectives: [{ text: "", textAr: "٥٠٠٠ مشترك", kind: "business", priority: "high" }],
+  positioningOptions: [],
+  voiceTraits: [],
+  keyTerms: [
+    { say: "", sayAr: "ضيوفنا", avoid: "العملاء", note: "", kind: "term" },
+    { say: "Lomont", sayAr: "لومنت", avoid: "", note: "", kind: "product" },
+  ],
+  unplaced: ["Launch plan"],
+  found: 7,
+};
+
+const current = { purpose: "Old purpose", keyTerms: [{ id: "k1", say: "Lomont", sayAr: "", avoid: "" }] } as unknown as BrandStrategy;
+
+function actions() {
+  return { setStrategyText: vi.fn(), addToStrategy: vi.fn(), addCoreValue: vi.fn(), setKeyTerms: vi.fn() };
+}
+
+describe("strategy proposal", () => {
+  it("has a row per field language and per item, and says when a text replaces one", () => {
+    const rows = rowsOf(proposal, false, current);
+    expect(rows.map((r) => r.id)).toEqual([
+      "texts.purpose.en",
+      "texts.mission.ar",
+      "coreValues.0",
+      "competitors.0",
+      "objectives.0",
+      "keyTerms.0",
+      "keyTerms.1",
+    ]);
+    expect(rows[0].replaces).toBe(true);
+    expect(rows[1].replaces).toBe(false);
+  });
+
+  it("adds only the chosen rows, Arabic in the Arabic fields, and no duplicate terms", () => {
+    const a = actions();
+    const chosen = new Set(["texts.mission.ar", "competitors.0", "objectives.0", "keyTerms.0", "keyTerms.1"]);
+    const n = applyProposal(proposal, chosen, "b1", current, a, () => "new");
+    expect(a.setStrategyText).toHaveBeenCalledWith("b1", "mission", "نحمّص قهوة مختصة.", "ar");
+    expect(a.addCoreValue).not.toHaveBeenCalled();
+    const added = a.addToStrategy.mock.calls[0][1];
+    expect(added.competitors[0]).toMatchObject({ name: "هاف مليون", nameAr: "هاف مليون", notesAr: "انتشار واسع" });
+    expect(added.objectives[0]).toMatchObject({ text: "٥٠٠٠ مشترك", kind: "business", priority: "high" });
+    // "Lomont" is already a term, so only «ضيوفنا» is added.
+    const terms = a.setKeyTerms.mock.calls[0][1];
+    expect(terms.map((t: { sayAr: string }) => t.sayAr)).toEqual(["", "ضيوفنا"]);
+    expect(n).toBe(4);
+  });
+
+  it("turns the heading matcher's result into a proposal", () => {
+    const p = fromParsed({ purpose: "Why we exist.", coreValues: [{ title: "Care", description: "x" }], headings: {}, unmatched: ["Logo"] });
+    expect(p.texts.purpose).toEqual({ en: "Why we exist.", ar: "" });
+    expect(p.found).toBe(2);
+    expect(p.unplaced).toEqual(["Logo"]);
+  });
+});

@@ -613,7 +613,7 @@ export type DraftSource = "brief" | "ai" | "ingestion" | "palette";
  * later phases write into them and a queue that has to be re-shaped when the
  * second producer arrives is a queue that gets bypassed instead.
  */
-export type DraftTargetType = "strategyField" | "guidelineSection" | "palette" | "copy" | "voiceProfile";
+export type DraftTargetType = "strategyField" | "guidelineSection" | "palette" | "copy" | "voiceProfile" | "strategyImport";
 
 /** A `voiceProfile` draft's content (apps/ai/voice.py), as JSON. */
 export interface VoiceProfileDraft {

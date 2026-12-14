@@ -1,7 +1,8 @@
 "use client";
 
 import { AppFooter, Button, EmptyState, TabPanel, Tabs, useTabIds, PageHeader } from "@/components/ui";
-import type { Draft } from "@/types";
+import { ImportStrategyModal, type StrategyProposal } from "@/features/strategy";
+import type { Draft, Workspace } from "@/types";
 import type { DraftsTab } from "../hooks/use-drafts-page";
 import { DraftCard } from "./draft-card";
 
@@ -17,10 +18,15 @@ type DraftsViewProps = {
   /** Where proposals come from, offered when the queue is empty. */
   /** Null on a company brand, which has no Discovery. */
   discoveryHref: string | null;
+  workspace: Workspace;
+  /** An AI Connector's Strategy proposal being reviewed. */
+  reviewing: { draft: Draft; proposal: StrategyProposal } | null;
+  onReviewClose: () => void;
+  onReviewed: () => Promise<void>;
 };
 
 /** The queue: what's waiting, what's decided, one card each. */
-export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept, onReject, discoveryHref }: DraftsViewProps) {
+export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept, onReject, discoveryHref, workspace, reviewing, onReviewClose, onReviewed }: DraftsViewProps) {
   const tabIds = useTabIds();
   const t = (en: string, ar: string) => (isAr ? ar : en);
   return (
@@ -70,6 +76,13 @@ export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept
       )}
       </TabPanel>
       <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
+      {reviewing && (
+        <ImportStrategyModal
+          ws={workspace}
+          onClose={onReviewClose}
+          source={{ kind: "proposal", proposal: reviewing.proposal, fileName: reviewing.proposal.fileName || (isAr ? "المستند" : "the document"), onApplied: onReviewed }}
+        />
+      )}
     </div>
   );
 }
