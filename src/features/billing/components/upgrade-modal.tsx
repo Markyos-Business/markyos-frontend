@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { SHOW_CUSTOM_DOMAINS } from "@/lib/domains/enabled";
 import { AlertBanner, Badge, Button, formatDayMonth, Icon, Modal, SegmentedControl, Skeleton, useUiStrings } from "@/components/ui";
 import { formatMoney } from "@/lib/i18n/format";
 import { useApp, useSession } from "@/contexts/AppContext";
@@ -92,14 +93,23 @@ export function UpgradeModal({
     onClose();
     onDone?.();
   };
+  // The plan's main AI limits, the guide password and (where the plan has
+  // one) the custom domain, from the server's numbers (ticket 14 Dec 2026).
+  const ai = ws.ownerAccountType ? plans?.ai?.[ws.ownerAccountType] : undefined;
+  const aiTools: ("expert" | "section_copy" | "mockup" | "quick_check" | "ask")[] =
+    ws.ownerAccountType === "company" ? ["quick_check", "ask", "expert"] : ["expert", "section_copy", "mockup"];
+  const aiLines = aiTools.flatMap((tool) => (typeof ai?.[tool] === "number" && ai[tool]! > 0 ? [copy.includes.ai(tool, ai[tool]!)] : []));
+  const domainLine = SHOW_CUSTOM_DOMAINS && ws.ownerAccountType !== "freelancer" ? [copy.includes.domain(account)] : [];
+  const extras = [...aiLines, copy.includes.password, ...domainLine];
   const includes = account
     ? [
         v.includesBrands(limits?.brands ?? null),
         ...(limits?.editors ? [v.includesSeats(limits.editors + 1)] : []),
         copy.includes.publish,
         copy.includes.badge,
+        ...extras,
       ]
-    : [copy.includes.publish, copy.includes.badge, copy.includes.editors, copy.includes.brands];
+    : [copy.includes.publish, copy.includes.badge, copy.includes.editors, copy.includes.brands, ...extras];
 
   return (
     <Modal

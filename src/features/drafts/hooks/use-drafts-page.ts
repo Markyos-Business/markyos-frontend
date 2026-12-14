@@ -9,6 +9,7 @@ import { useDialog, useToast } from "@/components/ui";
 import { API_ENABLED } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
 import { uid } from "@/lib/utils";
+import type { StrategyProposal } from "@/features/strategy";
 import type { Draft, StrategyTextField, VoiceProfileDraft } from "@/types";
 import { newTerms, voiceDraftOf } from "../utils/voice-draft";
 import { decideAiDraft, listAiDrafts } from "../api/drafts.api";
@@ -20,6 +21,7 @@ export type DraftsTab = (typeof DRAFTS_TABS)[number];
 export function targetLabel(d: Draft, isAr = false) {
   if (d.targetType === "strategyField") return (isAr ? AR_FIELD_LABEL : FIELD_LABEL)[d.targetRef] ?? d.targetRef;
   if (d.targetType === "voiceProfile") return isAr ? "ملف الصوت" : "Voice profile";
+  if (d.targetType === "strategyImport") return isAr ? "الاستراتيجية من مستند" : "Strategy from a document";
   return d.targetRef;
 }
 
@@ -38,6 +40,8 @@ export function targetLabel(d: Draft, isAr = false) {
  */
 export function useDraftsPage(slug: string) {
   const { acceptDraft, rejectDraft, setStrategyText, addToStrategy, setKeyTerms, setVoiceProfile } = useAppActions();
+  // An AI Connector's Strategy proposal is reviewed item by item, then accepted.
+  const [reviewing, setReviewing] = useState<{ draft: Draft; proposal: StrategyProposal } | null>(null);
   const { showToast } = useToast();
   const { confirm } = useDialog();
   const page = useBrandPage(slug);
@@ -73,6 +77,14 @@ export function useDraftsPage(slug: string) {
    * statement would be a loss.
    */
   async function accept(d: Draft) {
+    if (d.targetType === "strategyImport") {
+      try {
+        setReviewing({ draft: d, proposal: JSON.parse(d.content) as StrategyProposal });
+      } catch {
+        showToast(page!.isAr ? "تعذّرت قراءة هذه المسودة." : "Couldn't read this draft.", "danger");
+      }
+      return;
+    }
     const current =
       d.targetType === "strategyField"
         ? ((ws!.strategy as unknown as Record<string, string | undefined>)[d.targetRef] ?? "")
@@ -171,6 +183,13 @@ export function useDraftsPage(slug: string) {
       shown: tab === "pending" ? pending : decided,
       onAccept: accept,
       onReject: reject,
+      workspace: ws,
+      reviewing,
+      onReviewClose: () => setReviewing(null),
+      // Adding from the review accepts the draft on the server.
+      onReviewed: async () => {
+        if (reviewing) await decideOnServer(reviewing.draft, "accepted");
+      },
       // A company brand has no Discovery (plan limits v5.2).
       discoveryHref: accountCapabilities(ws.ownerAccountType ?? "studio").discovery ? `/w/${ws.slug}/discovery` : null,
     },

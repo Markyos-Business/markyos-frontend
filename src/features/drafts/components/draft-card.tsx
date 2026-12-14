@@ -7,6 +7,7 @@ import { formatRelative } from "@/lib/utils";
 import { SOURCE_META, STATUS_LABEL, STATUS_TONE } from "../constants";
 import { targetLabel } from "../hooks/use-drafts-page";
 import { voiceDraftOf } from "../utils/voice-draft";
+import { GROUP_LABEL, type StrategyProposal } from "@/features/strategy";
 import { VoiceDraftBody } from "./voice-draft-body";
 
 type DraftCardProps = {
@@ -30,9 +31,13 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
   const voice = voiceDraftOf(d);
   const p = d.provenance;
   const origin = p.origin && ORIGIN_NAME[p.origin];
-  const summary = origin ? `${isAr ? origin.ar : origin.en} — ${targetLabel(d, isAr)}` : p.summary;
+  const summary = origin
+    ? `${isAr ? origin.ar : origin.en} — ${targetLabel(d, isAr)}`
+    : p.via === "ai_connector"
+      ? `${t("AI Connector", "موصّل الذكاء الاصطناعي")}${p.requestedBy ? ` (${p.requestedBy})` : ""} — ${targetLabel(d, isAr)}`
+      : p.summary;
   // Named from the ids when the server sent them; the model's id stays out of the card (UX-D2).
-  const inputs = p.sourceIds ? p.sourceIds.map((id) => sourceName(id, isAr)) : p.inputs;
+  const inputs = (p.sourceIds ? p.sourceIds.map((id) => sourceName(id, isAr)) : p.inputs) ?? [];
   return (
     <article className="mk-surface flex flex-col gap-3 rounded-card bg-surface-1 p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -53,7 +58,9 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
               size="sm"
               label={t(`${targetLabel(d, isAr)} draft actions`, `إجراءات مسودة ${targetLabel(d, isAr)}`)}
               items={[
-                { label: t("Accept", "قبول"), icon: "check", tone: "success", onSelect: () => void onAccept(d) },
+                d.targetType === "strategyImport"
+                  ? { label: t("Review and add", "راجع وأضف"), icon: "check", tone: "success", onSelect: () => void onAccept(d) }
+                  : { label: t("Accept", "قبول"), icon: "check", tone: "success", onSelect: () => void onAccept(d) },
                 { label: t("Reject", "رفض"), icon: "times", tone: "danger", onSelect: () => onReject(d) },
               ]}
             />
@@ -65,6 +72,10 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
           summarised or trimmed is a draft nobody can judge. */}
       {voice ? (
         <VoiceDraftBody draft={d} voice={voice} isAr={isAr} />
+      ) : d.targetType === "strategyImport" ? (
+        <StrategyImportBody content={d.content} isAr={isAr} />
+      ) : p.via === "ai_connector" && d.targetType === "strategyField" ? (
+        <FieldChangeBody draft={d} isAr={isAr} />
       ) : (
         <p dir="auto" className="bidi-auto whitespace-pre-wrap text-[14px] leading-[1.6] text-text-secondary">
           {d.content}
@@ -87,5 +98,66 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
       </div>
 
     </article>
+  );
+}
+
+
+/** An AI Connector's Strategy proposal: what it found, by section (14 Dec 2026). */
+function StrategyImportBody({ content, isAr }: { content: string; isAr: boolean }) {
+  let p: StrategyProposal | null = null;
+  try {
+    p = JSON.parse(content) as StrategyProposal;
+  } catch {
+    p = null;
+  }
+  if (!p) return null;
+  const counts = (Object.keys(GROUP_LABEL) as (keyof typeof GROUP_LABEL)[])
+    .map((g) => [g, g === "texts" ? Object.keys(p!.texts ?? {}).length : ((p as unknown as Record<string, unknown[]>)[g] ?? []).length] as const)
+    .filter(([, n]) => n > 0);
+  return (
+    <div className="flex flex-col gap-space-2 text-body text-text-secondary">
+      {p.fileName && <bdi dir="auto">{isAr ? `من ${p.fileName}` : `From ${p.fileName}`}</bdi>}
+      <ul className="flex flex-wrap gap-space-2">
+        {counts.map(([g, n]) => (
+          <li key={g} className="rounded-md bg-surface-2 px-space-3 py-space-1 text-caption">
+            {isAr ? GROUP_LABEL[g].ar : GROUP_LABEL[g].en}: {n}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+
+/**
+ * A change an AI tool proposed to one Strategy field (ticket 14 Dec 2026):
+ * what the field said when it was proposed, the new text and the tool's
+ * reason, so the reviewer sees the whole change before accepting it.
+ */
+function FieldChangeBody({ draft: d, isAr }: { draft: Draft; isAr: boolean }) {
+  const t = (en: string, ar: string) => (isAr ? ar : en);
+  const before = d.provenance.before ?? "";
+  return (
+    <div className="flex flex-col gap-space-3" data-field-change>
+      <div className="flex flex-col gap-space-1">
+        <span className="text-caption text-text-muted">{t("Now", "الآن")}</span>
+        <p dir="auto" className="bidi-auto whitespace-pre-wrap text-body text-text-muted">
+          {before || t("Empty", "فارغ")}
+        </p>
+      </div>
+      <div className="flex flex-col gap-space-1">
+        <span className="text-caption text-text-muted">{t("Proposed", "المقترح")}</span>
+        <p dir="auto" className="bidi-auto whitespace-pre-wrap text-body text-text">
+          {d.content}
+        </p>
+      </div>
+      {d.provenance.reason && (
+        <p dir="auto" className="bidi-auto text-caption text-text-muted">
+          {t("Why: ", "السبب: ")}
+          {d.provenance.reason}
+        </p>
+      )}
+      {d.provenance.cancelled && <span className="text-caption text-text-muted">{t("Withdrawn by the AI tool.", "سحبته أداة الذكاء الاصطناعي.")}</span>}
+    </div>
   );
 }

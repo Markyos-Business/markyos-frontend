@@ -17,8 +17,10 @@ import type { Workspace } from "@/types";
 export function WhiteLabelSection({ ws, typeLabel, isAr }: { ws: Workspace; typeLabel: string; isAr: boolean }) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const { setBrandingCredit } = useAppActions();
-  // A trial keeps the badge, as the server does.
-  const paid = hasPlan(ws.billing);
+  // The trial is the plan, badge included (Notion's reverse trial; the server
+  // hides it since 12 Dec 2026), so it has the paid switch.
+  const trial = ws.billing?.plan === "trial";
+  const paid = hasPlan(ws.billing) || trial;
   const removed = paid && !ws.brandingCredit;
   const upgrade = useUpgrade();
   // Only the owner can subscribe; others see the locked switch and the hint.
@@ -32,7 +34,12 @@ export function WhiteLabelSection({ ws, typeLabel, isAr }: { ws: Workspace; type
         label={t("Hide the badge", "إخفاء الشارة")}
         hint={
           paid
-            ? removed
+            ? removed && trial
+              ? t(
+                  "Your public pages don't show the “Made with Markyos” badge during the trial. A plan keeps it hidden after the trial.",
+                  "لا تظهر شارة «صُنع بماركيوس» على صفحاتك العامة خلال التجربة. تبقيها الخطة مخفية بعد انتهائها."
+                )
+              : removed
               ? t(
                   `Your public pages don't show the “Made with Markyos” badge. Included in the ${typeLabel} plan; switch off to give Markyos the credit.`,
                   `لا تظهر شارة «صُنع بماركيوس» على صفحاتك العامة. مضمّن في خطة ${typeLabel}؛ أوقفه لتنسب الفضل لماركيوس.`

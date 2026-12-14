@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ActionsDropdown, AlertBanner, Avatar, type NabeehState, Badge, Button, EmptyHint, Icon, RichText, Skeleton, TextareaField, UploadList, useDialog, useToast } from "@/components/ui";
 import type { Allowance } from "@/features/briefs";
 import { errorText } from "@/lib/api/errorText";
 import { sourceName } from "@/lib/i18n/brand-sources";
 import { formatRelative } from "@/lib/utils";
+import { ImportStrategyModal } from "@/features/strategy";
 import type { Workspace } from "@/types";
 import { deleteChat, getChat, listChats, sendChatMessage, type ChatAttachment, type ChatMessage, type ChatSummary } from "../api/chat.api";
 import { nabeehCopy, type NabeehCopy } from "../copy";
@@ -56,6 +57,9 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
   const [allowance, setAllowance] = useState<Allowance | null>(null);
   // Files kept with the chat, and files chosen but not yet sent.
   const [kept, setKept] = useState<ChatAttachment[]>([]);
+  // The reply that offers "Review and add to Strategy", and the dialog it opens.
+  const [fillAfter, setFillAfter] = useState<string | null>(null);
+  const [filling, setFilling] = useState<ChatAttachment | null>(null);
   const [files, setFiles] = useState<PendingFile[]>([]);
   const [reading, setReading] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
@@ -121,6 +125,7 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
       setFiles([]);
       const mine: ChatMessage = { id: `mine-${sent.message.id}`, role: "user", text: body, sources: [], createdAt: sent.message.createdAt };
       setMessages((list) => [...list, mine, sent.message]);
+      setFillAfter(sent.fillStrategy && sent.chat.attachments?.length ? sent.message.id : null);
       setAllowance(sent.allowance);
       if (!current.current) {
         current.current = sent.chat.id;
@@ -147,7 +152,17 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
         {(messages.length > 0 || pending) && (
           <ol className="flex flex-col gap-space-5" aria-live="polite" aria-busy={!!pending}>
             {messages.map((m, i) => (
-              <Turn key={m.id} m={m} c={c} isAr={isAr} live={!pending && i === messages.length - 1} typing={!!message.trim()} />
+              <Fragment key={m.id}>
+                <Turn m={m} c={c} isAr={isAr} live={!pending && i === messages.length - 1} typing={!!message.trim()} />
+                {m.id === fillAfter && kept.length > 0 && (
+                  <li className="flex flex-col gap-space-2 self-start" data-nabeeh-fill-strategy>
+                    <Button variant="secondary" size="sm" icon="file-import" onClick={() => setFilling(kept[kept.length - 1])}>
+                      {c.fillStrategy}
+                    </Button>
+                    <span className="text-caption text-text-muted">{c.fillStrategyHint(kept[kept.length - 1].name)}</span>
+                  </li>
+                )}
+              </Fragment>
             ))}
             {pending && (
               <>
@@ -174,6 +189,12 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
                 <bdi dir="auto">{f.name}</bdi>
               </Badge>
             ))}
+            {/* Always here, whatever Nabeeh replied (ticket 15 Dec 2026). */}
+            <ActionsDropdown
+              size="sm"
+              label={c.fillStrategy}
+              items={kept.map((f) => ({ label: c.fillStrategyFrom(f.name), icon: "file-import", onSelect: () => setFilling(f) }))}
+            />
           </div>
         )}
         <UploadList
@@ -238,6 +259,9 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
           {c.filesNote} {c.privacy}
         </p>
       </div>
+      {filling && (
+        <ImportStrategyModal ws={workspace} onClose={() => setFilling(null)} source={{ kind: "attachment", attachmentId: filling.id, fileName: filling.name }} />
+      )}
     </div>
   );
 }

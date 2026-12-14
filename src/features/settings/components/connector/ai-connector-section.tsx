@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { HelpTip } from "./help-tip";
+import { ConnectSteps } from "./connect-steps";
 import { ActionsDropdown, AlertBanner, Button, CopyButton, EmptyHint, formatDayMonth, Icon, InputField, Section, useDialog, useToast } from "@/components/ui";
 import { useRequest } from "@/hooks/useRequest";
 import { API_ENABLED } from "@/lib/api/client";
@@ -61,7 +63,7 @@ export function AiConnectorSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
 
   const full = data ? data.links.length >= data.max : false;
   return (
-    <Section title={c.title} icon="robot">
+    <Section title={c.title} icon="robot" right={<HelpTip label={c.help.label(c.title)} text={c.help.connector} stepsLabel={c.help.steps} />}>
       <div className="flex flex-col gap-space-6" data-ai-connector>
         <p className="max-w-prose text-body text-text-muted">{ws.ownerAccountType === "company" ? c.companyHint : c.hint}</p>
 
@@ -71,8 +73,16 @@ export function AiConnectorSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
 
         {data?.available && (
           <div className="flex flex-col gap-space-2">
-            <h3 className="text-h5 font-medium text-text">{c.linksTitle}</h3>
+            <div className="flex items-center gap-space-2">
+              <h3 className="text-h5 font-medium text-text">{c.linksTitle}</h3>
+              <HelpTip label={c.help.label(c.linksTitle)} text={c.help.links} stepsLabel={c.help.steps} />
+            </div>
             <p className="text-caption text-text-muted">{c.linksHint}</p>
+            {/* Always visible (ticket 15 Dec 2026): a link is a key. */}
+            <p className="flex items-start gap-space-2 text-caption text-warning" data-links-warning>
+              <Icon name="lock" size={16} className="mt-px shrink-0" />
+              {c.linksWarning}
+            </p>
           </div>
         )}
 
@@ -88,11 +98,7 @@ export function AiConnectorSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
                 <span className="flex flex-wrap gap-ctl-row">
                   <CopyButton variant="secondary" size="sm" text={fresh} label={c.copy} />
                 </span>
-                <span className="flex flex-col gap-space-2 text-caption">
-                  <strong className="font-medium">{c.howTitle}</strong>
-                  <span>{c.howClaude}</span>
-                  <span>{c.howChatgpt}</span>
-                </span>
+                <ConnectSteps isAr={isAr} mode="link" />
               </span>
             }
           />

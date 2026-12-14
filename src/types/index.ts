@@ -613,7 +613,7 @@ export type DraftSource = "brief" | "ai" | "ingestion" | "palette";
  * later phases write into them and a queue that has to be re-shaped when the
  * second producer arrives is a queue that gets bypassed instead.
  */
-export type DraftTargetType = "strategyField" | "guidelineSection" | "palette" | "copy" | "voiceProfile";
+export type DraftTargetType = "strategyField" | "guidelineSection" | "palette" | "copy" | "voiceProfile" | "strategyImport";
 
 /** A `voiceProfile` draft's content (apps/ai/voice.py), as JSON. */
 export interface VoiceProfileDraft {
@@ -647,6 +647,11 @@ export interface DraftProvenance {
   origin?: "assistant" | "voice" | "dev";
   /** AI drafts: the brand's sources it cited ("S.purpose"), named by the app. */
   sourceIds?: string[];
+  /** AI Connector proposals (14 Dec 2026): where it came from, what the field said then, and why. */
+  via?: "ai_connector";
+  before?: string;
+  reason?: string;
+  cancelled?: boolean;
 }
 
 /**
