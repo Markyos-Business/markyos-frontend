@@ -1,6 +1,8 @@
 "use client";
 
 import { ActionsDropdown, CopyButton, EmptyHint, formatDayMonth, useDialog, useToast } from "@/components/ui";
+import { HelpTip } from "./help-tip";
+import { Faq } from "@/components/ui";
 import { ConnectSteps } from "./connect-steps";
 import { useRequest } from "@/hooks/useRequest";
 import { API_URL } from "@/lib/api/client";
@@ -38,7 +40,10 @@ export function ConnectedApps({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   return (
     <div className="flex flex-col gap-space-6" data-connected-apps>
       <div className="flex flex-col gap-space-3">
-        <h3 className="text-h5 font-medium text-text">{c.signInTitle}</h3>
+        <div className="flex items-center gap-space-2">
+          <h3 className="text-h5 font-medium text-text">{c.signInTitle}</h3>
+          <HelpTip label={c.help.label(c.signInTitle)} text={c.help.signIn} stepsLabel={c.help.steps} />
+        </div>
         <p className="max-w-prose text-body text-text-muted">{c.signInHint}</p>
         <div className="flex flex-wrap items-center gap-ctl-row">
           <code dir="ltr" className="break-all rounded-lg bg-surface-sunken px-space-5 py-space-4 text-caption text-text" aria-label={c.address} data-connector-address>
@@ -46,7 +51,9 @@ export function ConnectedApps({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
           </code>
           <CopyButton variant="secondary" size="sm" text={address} label={c.copyAddress} />
         </div>
-        <ConnectSteps isAr={isAr} mode="signin" />
+        <div id="connector-steps" className="scroll-mt-space-10">
+          <Faq defaultOpenIndex={null} items={[{ question: c.help.showSteps, answer: <ConnectSteps isAr={isAr} mode="signin" /> }]} />
+        </div>
       </div>
 
       <div className="flex flex-col gap-space-3">

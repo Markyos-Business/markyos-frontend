@@ -189,6 +189,12 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick }: Omit<Props, "v
                 <bdi dir="auto">{f.name}</bdi>
               </Badge>
             ))}
+            {/* Always here, whatever Nabeeh replied (ticket 15 Dec 2026). */}
+            <ActionsDropdown
+              size="sm"
+              label={c.fillStrategy}
+              items={kept.map((f) => ({ label: c.fillStrategyFrom(f.name), icon: "file-import", onSelect: () => setFilling(f) }))}
+            />
           </div>
         )}
         <UploadList

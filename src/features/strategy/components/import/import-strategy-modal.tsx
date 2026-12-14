@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
 import { Button, Icon, Modal, useToast } from "@/components/ui";
-import { ApiError } from "@/lib/api/client";
+import { api, API_ENABLED, ApiError } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
 import { extractText, parseStrategyDocument } from "@/lib/docParse";
 import { uid } from "@/lib/utils";
@@ -20,7 +20,41 @@ export type StrategySource =
   | { kind: "attachment"; attachmentId: string; fileName: string }
   | { kind: "proposal"; proposal: StrategyProposal; fileName: string; onApplied?: () => void | Promise<void> };
 
-type Step = "pick" | "reading" | "review";
+type Step = "pick" | "reading" | "review" | "saving";
+
+/**
+ * Where a failure happened (ticket 15 Dec 2026): reading the file, the
+ * person's access (role, plan, monthly limit), or saving to the brand.
+ */
+type Stage = "read" | "access" | "save";
+const ACCESS = new Set(["forbidden", "read_only", "company_paid", "plan_required", "limit_reached", "trial"]);
+
+function stageOf(e: unknown): Stage {
+  if (!(e instanceof ApiError)) return "read";
+  const code = (e.data as { code?: string } | null)?.code ?? "";
+  if (e.status === 401 || e.status === 402 || e.status === 403 || ACCESS.has(code)) return "access";
+  return "read";
+}
+
+/** One value the brand must hold once the chosen rows are saved, to check the save on the server. */
+function savedMarker(p: StrategyProposal, chosen: Set<string>): ((s: Record<string, unknown>) => boolean) | null {
+  for (const id of chosen) {
+    const [group, a, b] = id.split(".");
+    if (group === "texts") {
+      const value = p.texts[a as keyof StrategyProposal["texts"]]?.[b as "en" | "ar"];
+      const key = b === "ar" ? `${a}Ar` : a;
+      if (value) return (s) => s[key] === value;
+    }
+  }
+  for (const id of chosen) {
+    const [group, index] = id.split(".");
+    const item = (p as unknown as Record<string, Record<string, string>[]>)[group]?.[Number(index)];
+    if (!item || group === "texts") continue;
+    const name = [item.title, item.titleAr, item.name, item.nameAr, item.text, item.textAr, item.trait, item.traitAr, item.say, item.sayAr].find(Boolean);
+    if (name) return (s) => JSON.stringify(s[group] ?? []).includes(JSON.stringify(name).slice(1, -1));
+  }
+  return null;
+}
 
 const GROUP_ORDER: ReviewGroup[] = ["texts", "coreValues", "personas", "competitors", "objectives", "positioningOptions", "voiceTraits", "keyTerms"];
 
@@ -49,6 +83,9 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
   const [chosen, setChosen] = useState<Set<string>>(() => new Set(source.kind === "proposal" ? rowsOf(source.proposal, isAr).map((r) => r.id) : []));
   const [applying, setApplying] = useState(false);
 
+  const stageLabel = (stage: Stage) =>
+    ({ read: t("Reading the file: ", "قراءة الملف: "), access: t("Access: ", "الصلاحية: "), save: t("Saving: ", "الحفظ: ") })[stage];
+
   const show = (p: StrategyProposal) => {
     setProposal(p);
     setChosen(new Set(rowsOf(p, isAr).map((r) => r.id)));
@@ -63,7 +100,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
     readStrategy(ws.id, { attachmentId: source.attachmentId })
       .then(({ proposal: p }) => show(p))
       .catch((e) => {
-        setError(errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
+        setError(stageLabel(stageOf(e)) + errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
         setStep("review");
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -78,7 +115,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
     try {
       text = await extractText(file);
     } catch (e) {
-      setError(errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
+      setError(stageLabel("read") + errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
       setStep("pick");
       return;
     }
@@ -97,7 +134,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
         show(fromParsed(parseStrategyDocument(text)));
         return;
       }
-      setError(errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
+      setError(stageLabel(stageOf(e)) + errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
       setStep("pick");
     }
   }
@@ -111,8 +148,34 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
       showToast(t("Nothing selected to add.", "لم تحدد شيئًا لإضافته."), "danger");
       return;
     }
+    // Saved on the server, in this brand, before it says so.
+    const marker = savedMarker(proposal, chosen);
+    if (API_ENABLED && marker) {
+      setStep("saving");
+      let saved = false;
+      for (let i = 0; i < 15 && !saved; i++) {
+        await new Promise((r) => setTimeout(r, i === 0 ? 600 : 1000));
+        try {
+          const brand = await api<{ data: { strategy?: Record<string, unknown> } }>(`/brands/${encodeURIComponent(ws.id)}/`);
+          saved = marker(brand.data.strategy ?? {});
+        } catch {
+          // Offline or refused: keep trying for a moment.
+        }
+      }
+      if (!saved) {
+        setApplying(false);
+        setStep("review");
+        setError(
+          `${t("Saving", "الحفظ")}: ${t(
+            `The fields were added here but aren't saved to ${ws.name} yet. Keep this page open while it reconnects, or check that you can still edit this brand.`,
+            `أُضيفت الحقول هنا لكنها لم تُحفظ في ${ws.name} بعد. أبقِ الصفحة مفتوحة حتى يعود الاتصال، أو تأكّد أنك ما زلت تستطيع تعديل هذه العلامة.`,
+          )}`,
+        );
+        return;
+      }
+    }
     if (source.kind === "proposal") await source.onApplied?.();
-    showToast(t(`Added ${added} to Strategy from ${fileName}.`, `أُضيف ${added} إلى الاستراتيجية من ${fileName}.`), "success");
+    showToast(t(`Added ${added} to ${ws.name}'s Strategy from ${fileName}.`, `أُضيف ${added} إلى استراتيجية ${ws.name} من ${fileName}.`), "success");
     onClose();
   }
 
@@ -177,6 +240,13 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
             <Icon name="file-alt" size={22} className="text-text-muted" />
             <span className="text-body font-medium">{t("Choose a .docx, .pdf, .md or .txt file", "اختر ملفًا")}</span>
           </button>
+        </div>
+      )}
+
+      {step === "saving" && (
+        <div className="flex flex-col items-center justify-center gap-3 py-12" data-strategy-saving>
+          <Icon name="circle-notch" size={22} className="animate-spin text-accent" />
+          <span className="text-body text-text-muted">{t(`Saving to ${ws.name}…`, `جارٍ الحفظ في ${ws.name}…`)}</span>
         </div>
       )}
 

@@ -9,6 +9,7 @@ type NabeehCopy = {
   /** Under a reply when the person asked to fill Strategy from a file (14 Dec 2026). */
   fillStrategy: string;
   fillStrategyHint: (file: string) => string;
+  fillStrategyFrom: (file: string) => string;
   title: string;
   open: string;
   close: string;
@@ -55,6 +56,7 @@ type NabeehCopy = {
 const en: NabeehCopy = {
   fillStrategy: "Review and add to Strategy",
   fillStrategyHint: (file) => `Reads ${file} into the Strategy fields for you to review. Uses one message.`,
+  fillStrategyFrom: (file) => `Fill Strategy from ${file}`,
   title: "Nabeeh",
   open: "Ask Nabeeh",
   close: "Close Nabeeh",
@@ -105,6 +107,7 @@ const en: NabeehCopy = {
 const ar: NabeehCopy = {
   fillStrategy: "راجع وأضف إلى الاستراتيجية",
   fillStrategyHint: (file) => `يقرأ ${file} في حقول الاستراتيجية لتراجعها. يستخدم رسالة واحدة.`,
+  fillStrategyFrom: (file) => `املأ الاستراتيجية من ${file}`,
   title: "نبيه",
   open: "اسأل نبيه",
   close: "أغلق نبيه",

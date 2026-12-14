@@ -43,6 +43,12 @@ type PopoverProps = {
   describedBy?: string;
   /** Each time it opens: a picker starting its draft over from the saved value. */
   onOpen?: () => void;
+  /**
+   * Also opens on hover, after the tooltip delay, without taking focus: a
+   * help (?) that can hold a link (ticket 15 Dec 2026). Click, tap and the
+   * keyboard open it as usual, with focus inside.
+   */
+  openOnHover?: boolean;
 };
 
 /**
@@ -72,8 +78,34 @@ function lookClasses(look: PopoverLook): string {
   return `${buttonLook(look.variant, look.size)} ${icon}`;
 }
 
-const Popover = ({ button, look, triggerClassName = "", triggerData, label, align = "end", width = 260, className, trigger = "plain", children, describedBy, onOpen }: PopoverProps) => {
+const HOVER_OPEN_MS = 300; // --delay-tooltip
+const HOVER_CLOSE_MS = 150;
+
+const Popover = ({ button, look, triggerClassName = "", triggerData, label, align = "end", width = 260, className, trigger = "plain", children, describedBy, onOpen, openOnHover = false }: PopoverProps) => {
   const [open, setOpen] = useState(false);
+  // Opened by hover: it doesn't take focus, and leaving closes it.
+  const [byHover, setByHover] = useState(false);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const clearHover = () => {
+    if (hoverTimer.current) clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  };
+  const hoverIn = () => {
+    if (!openOnHover) return;
+    clearHover();
+    if (open) return;
+    hoverTimer.current = setTimeout(() => {
+      setByHover(true);
+      setOpen(true);
+    }, HOVER_OPEN_MS);
+  };
+  const hoverOut = () => {
+    if (!openOnHover) return;
+    clearHover();
+    if (!byHover) return;
+    hoverTimer.current = setTimeout(() => setOpen(false), HOVER_CLOSE_MS);
+  };
+  useEffect(() => clearHover, []);
   const { mounted, closing } = usePresence(open);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
@@ -98,14 +130,14 @@ const Popover = ({ button, look, triggerClassName = "", triggerData, label, alig
   // The panel renders in a portal, at the end of the page, so Tab from the
   // trigger would never reach it. Opening moves focus to its first control.
   useEffect(() => {
-    if (!open) return;
+    if (!open || byHover) return;
     // A panel can name where focus should land (a calendar's chosen day) with
     // `data-autofocus`; otherwise its first control.
     const frame = requestAnimationFrame(() =>
       (contentRef.current?.querySelector<HTMLElement>("[data-autofocus]") ?? contentRef.current?.querySelector<HTMLElement>(FOCUSABLE))?.focus({ preventScroll: true }),
     );
     return () => cancelAnimationFrame(frame);
-  }, [open]);
+  }, [open, byHover]);
 
   // Tabbing off either end of the panel closes it and goes back to the
   // trigger, rather than dropping focus at the end of the page.
@@ -120,7 +152,7 @@ const Popover = ({ button, look, triggerClassName = "", triggerData, label, alig
   }
 
   return (
-    <div className={`relative ${className ?? ""}`}>
+    <div className={`relative ${className ?? ""}`} onMouseEnter={hoverIn} onMouseLeave={hoverOut}>
       <button
         ref={triggerRef}
         type="button"
@@ -130,7 +162,14 @@ const Popover = ({ button, look, triggerClassName = "", triggerData, label, alig
         aria-describedby={describedBy}
         title={label}
         onClick={() => {
+          clearHover();
+          // A click on a panel hover opened keeps it open, now with focus.
+          if (open && byHover) {
+            setByHover(false);
+            return;
+          }
           if (!open) onOpen?.();
+          setByHover(false);
           setOpen(!open);
         }}
         {...triggerData}
@@ -145,7 +184,7 @@ const Popover = ({ button, look, triggerClassName = "", triggerData, label, alig
         // In a portal, above everything: a menu in a table row was painted
         // under the rows after it, and a scrolling table would clip it.
         <DropdownPanel anchor={triggerRef} closing={closing} onOutside={close} width={width} maxHeight={560} align={align} padded={false}>
-          <div ref={contentRef} onKeyDown={onPanelKeyDown} className="min-h-0 overflow-y-auto">
+          <div ref={contentRef} onKeyDown={onPanelKeyDown} onMouseEnter={hoverIn} onMouseLeave={hoverOut} className="min-h-0 overflow-y-auto">
             {children(close)}
           </div>
         </DropdownPanel>
