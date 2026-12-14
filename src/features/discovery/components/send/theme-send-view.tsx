@@ -29,6 +29,8 @@ type ThemeSendViewProps = {
   isAr: boolean;
   /** The brand owner's account: a company asks its own people, not a client. */
   accountType?: AccountType;
+  /** Whether this brand's forms show no "Made with Markyos" badge (a plan or a trial). */
+  badgeHidden?: boolean;
 };
 
 /** Where the client's link lives. */
@@ -48,7 +50,7 @@ const asPublic = (form: DiscoveryForm, logos: LogoChoice[], studioName: string):
 });
 
 /** Theme the client form with the studio's brand, then send the link. */
-export function ThemeSendView({ formId, logos, swatches, studioName, answersHref, builderHref, isAr, accountType = "studio" }: ThemeSendViewProps) {
+export function ThemeSendView({ formId, logos, swatches, studioName, answersHref, builderHref, isAr, accountType = "studio", badgeHidden = false }: ThemeSendViewProps) {
   const words = accountExperience(accountType, isAr ? "ar" : "en");
   const editor = useFormEditor(formId, isAr);
   const { form, run } = editor;
@@ -192,10 +194,14 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
               isAr={isAr}
             />
 
-            {/* Not a switch: the server decides from the brand's plan (free shows it, paid doesn't). */}
+            {/* Not a switch: the server decides from the brand's plan (free shows it; a plan or trial doesn't). */}
             <Row
               label={t("“Made with Markyos” badge", "شارة «صُنع بماركيوس»")}
-              hint={t("Forms from a free brand show a small badge in the corner. Upgrading removes it from every public page.", "تظهر شارة صغيرة في زاوية نماذج العلامات المجانية. الترقية تزيلها من كل الصفحات العامة.")}
+              hint={
+                badgeHidden
+                  ? t("This brand's forms don't show the badge. Its plan or trial hides it.", "لا تظهر الشارة على نماذج هذه العلامة، فخطتها أو تجربتها تخفيها.")
+                  : t("Forms from a free brand show a small badge in the corner. Upgrading removes it from every public page.", "تظهر شارة صغيرة في زاوية نماذج العلامات المجانية. الترقية تزيلها من كل الصفحات العامة.")
+              }
               right={null}
             />
           </Section>

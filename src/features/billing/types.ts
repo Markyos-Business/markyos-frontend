@@ -19,6 +19,8 @@ export type Plans = {
   launchOffer?: { until: string; percentOff: number; months: number; monthly: Partial<Record<AccountType, number>> } | null;
   /** Which PayPal app the server bills through; the button must load the same one (billing epic 4.2). */
   paypal?: { clientId: string | null; env: "sandbox" | "live" };
+  /** Each plan's monthly AI limits by tool (null: not limited); "free" and "company_free" are the plans without one. Absent on an older server. */
+  ai?: Record<string, Record<string, number | null>>;
 };
 
 /** One account type's plan. The fields after `limits` are pricing v5.2's, absent on an older server: a monthly plan per brand. */

@@ -63,6 +63,30 @@ test("hiding the badge on a brand without a plan offers the subscription", async
   await expect(dialog.getByText("With a plan, your brands can hide the Made with Markyos badge. Choose one to switch it off on Sahara Tea.")).toBeVisible();
 });
 
+test("a Studio trial hides the badge with the paid switch (ticket 14 Dec 2026)", async ({ page }) => {
+  const studio = await newStudio("Layla Haddad", { trial: true });
+  const brand = await newBrand(studio, "Sahara Tea");
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/settings`);
+  await expect(page.getByText("Your public pages don't show the “Made with Markyos” badge during the trial.", { exact: false })).toBeVisible();
+  const badge = page.getByRole("switch", { name: "Hide the “Made with Markyos” badge" });
+  await expect(badge).toBeEnabled();
+  await expect(badge).toBeChecked();
+});
+
+test("the Studio plan lists its AI limits, the password and the custom domain (ticket 14 Dec 2026)", async ({ page }) => {
+  const other = await newStudio("Omar Aziz");
+  const first = await newBrand(other, "Nile Bakery");
+  await signIn(page, other);
+  await page.goto(`/w/${first.slug}/settings`);
+  await page.getByRole("button", { name: "Choose a plan", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Nabeeh: 150 answers a month")).toBeVisible();
+  await expect(dialog.getByText("AI mockups: 40 a month")).toBeVisible();
+  await expect(dialog.getByText("A password on the guideline site")).toBeVisible();
+  await expect(dialog.getByText("A custom domain for each brand, until handoff")).toBeVisible();
+});
+
 test("the new-brand form asks for a plan before creating a second free brand", async ({ page }) => {
   const studio = await newStudio();
   await newBrand(studio, "Sahara Tea");
