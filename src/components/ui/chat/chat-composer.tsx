@@ -41,7 +41,7 @@ export interface ChatComposerProps {
   tools?: ReactNode;
   /** "12 of 2000 characters", read out beside the count. */
   countLabel?: (current: number, max: number) => string;
-  /** Under the box: the keys, the allowance, a privacy line. */
+  /** Under the box, centred: the keys, the allowance. */
   footer?: ReactNode;
   autoFocus?: boolean;
   maxRows?: number;
@@ -52,7 +52,7 @@ export interface ChatComposerProps {
  * A chat's message box: the files going with the message as chips, a field
  * that grows with the text, and a tool row (attach, extra tools, the count
  * and send). One box drawn as a card-cornered field: the control ground, a
- * hairline edge, and the accent edge while you type in it.
+ * hairline edge; while you type in it, the accent edge and a soft halo.
  */
 export function ChatComposer({
   value,
@@ -96,7 +96,7 @@ export function ChatComposer({
   return (
     <div className={`flex flex-col gap-space-3 ${className}`}>
       <div
-        className="flex flex-col rounded-card bg-ink-soft shadow-edge transition-shadow duration-fast ease-standard focus-within:shadow-edge-primary"
+        className="flex flex-col rounded-card bg-surface-1 shadow-edge outline outline-4 outline-transparent transition-[box-shadow,outline-color] duration-fast ease-standard focus-within:shadow-edge-primary focus-within:outline-ink-soft"
         onClick={(e) => {
           // A click on the box's empty space puts the caret in the field.
           if (e.target === e.currentTarget) field.current?.focus();
@@ -143,10 +143,10 @@ export function ChatComposer({
               if (canSend) onSend();
             }
           }}
-          className="block w-full resize-none bg-transparent px-space-5 pb-space-1 pt-space-5 text-body text-text outline-none placeholder:text-text-muted" /* ctl-audit-ignore: the composer box draws the field; the textarea inside is bare */
+          className="block w-full resize-none bg-transparent px-space-6 pb-space-3 pt-space-6 text-body text-text outline-none placeholder:text-text-muted" /* ctl-audit-ignore: the composer box draws the field; the textarea inside is bare */
           data-chat-composer-input
         />
-        <div className="flex items-center gap-space-1 px-space-3 pb-space-3">
+        <div className="flex items-center gap-space-1 px-space-4 pb-space-4">
           {attach && (
             <>
               <IconButton
@@ -190,7 +190,7 @@ export function ChatComposer({
           <IconButton
             icon="arrow-up"
             size="sm"
-            variant="primary"
+            variant={canSend || busy ? "primary" : "secondary"}
             label={sendLabel}
             loading={busy}
             disabled={!canSend}
@@ -200,7 +200,7 @@ export function ChatComposer({
           />
         </div>
       </div>
-      {footer && <div className="flex flex-wrap items-center justify-between gap-space-3 text-caption text-text-muted">{footer}</div>}
+      {footer && <div className="flex flex-wrap items-center justify-center gap-x-space-3 gap-y-space-1 text-center text-caption text-text-muted">{footer}</div>}
     </div>
   );
 }

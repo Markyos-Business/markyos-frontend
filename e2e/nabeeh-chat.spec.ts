@@ -186,7 +186,7 @@ test("files attached to a chat are read in the browser, sent and kept", async ({
   await expect(page.locator("[data-nabeeh-kept-files]")).toContainText("market.pdf");
 });
 
-test("Nabeeh's face listens while the person types, and only the newest reply's face is live", async ({ page }) => {
+test("Nabeeh's face listens while the person types; replies are plain bubbles", async ({ page }) => {
   const studio = await newStudio("Omar Aziz");
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
@@ -198,10 +198,8 @@ test("Nabeeh's face listens while the person types, and only the newest reply's 
   await page.getByLabel("Message Nabeeh").press("Enter");
   const reply = page.locator('[data-turn="assistant"]');
   await expect(reply).toHaveCount(1);
-  // Only the newest reply's face is live; it listens again as the person types.
-  await expect(reply.locator("svg.nbh")).not.toHaveAttribute("data-still", /.*/);
-  await page.getByLabel("Message Nabeeh").fill("And");
-  await expect(reply.locator("svg.nbh")).toHaveAttribute("data-state", "listening");
+  // The face lives in the panel's header now, not beside each reply.
+  await expect(reply.locator("svg.nbh")).toHaveCount(0);
 });
 
 test("Nabeeh floats in the bottom corner and Ctrl+J opens and closes it", async ({ page }) => {
@@ -218,6 +216,7 @@ test("Nabeeh floats in the bottom corner and Ctrl+J opens and closes it", async 
   await page.keyboard.press("Control+j");
   const panel = page.getByRole("dialog", { name: "Nabeeh" });
   await expect(panel).toBeVisible();
+  await expect(panel.locator("[data-nabeeh-status]")).toHaveText("Online");
   await expect(launcher).toHaveCount(0);
   await page.keyboard.press("Control+j");
   await expect(panel).toHaveCount(0);
