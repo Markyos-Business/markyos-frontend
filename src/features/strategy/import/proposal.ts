@@ -45,7 +45,7 @@ export type StrategyProposal = {
 export function readStrategy(brandId: string, source: { text: string; name: string } | { attachmentId: string }) {
   return api<{ proposal: StrategyProposal }>(`/brands/${encodeURIComponent(brandId)}/ai/strategy-read/`, {
     method: "POST",
-    body: JSON.stringify(source),
+    body: source,
   });
 }
 

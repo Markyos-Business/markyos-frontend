@@ -20,9 +20,9 @@ type Packs = {
 
 const getPacks = (brandId: string) => api<Packs>(`/brands/${encodeURIComponent(brandId)}/packs/`);
 const startPack = (brandId: string, kind: PackKind) =>
-  api<{ packId: string; approvalUrl: string }>("/billing/packs/start/", { method: "POST", body: JSON.stringify({ brandId, kind }) });
+  api<{ packId: string; approvalUrl: string }>("/billing/packs/start/", { method: "POST", body: { brandId, kind } });
 const capturePack = (brandId: string, packId: string) =>
-  api<{ status: string; packs: Packs }>("/billing/packs/capture/", { method: "POST", body: JSON.stringify({ brandId, packId }) });
+  api<{ status: string; packs: Packs }>("/billing/packs/capture/", { method: "POST", body: { brandId, packId } });
 
 // One name in both languages (QA 14 Dec 2026): the app calls the assistant
 // Nabeeh, and "Brand Brain" waits on its trademark check.
