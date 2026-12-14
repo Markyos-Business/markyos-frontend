@@ -8,7 +8,7 @@ import { errorText } from "@/lib/api/errorText";
 import { extractText, parseStrategyDocument } from "@/lib/docParse";
 import { uid } from "@/lib/utils";
 import type { Workspace } from "@/types";
-import { applyProposal, fromParsed, GROUP_LABEL, readStrategy, rowsOf, type ReviewGroup, type StrategyProposal } from "../../import/proposal";
+import { applyProposal, fieldName, fromParsed, GROUP_LABEL, placeIn, readStrategy, rowsOf, type ReviewGroup, type StrategyProposal } from "../../import/proposal";
 
 /**
  * Where the document comes from: a file picked here, a file attached to a
@@ -223,6 +223,43 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
               </section>
             );
           })}
+          {proposal && (proposal.missing?.length ?? 0) > 0 && rows.length > 0 && (
+            <section className="flex flex-col gap-space-3" data-strategy-missing>
+              <h3 className="text-label text-text-muted">{t("Not in the file, left empty", "غير موجود في الملف، يبقى فارغًا")}</h3>
+              <p className="text-body text-text-muted">{proposal.missing!.map((k) => fieldName(k, isAr)).join(isAr ? "، " : ", ")}</p>
+            </section>
+          )}
+          {proposal && (proposal.notPlaced?.length ?? 0) > 0 && (
+            <section className="flex flex-col gap-space-3" data-strategy-not-placed>
+              <h3 className="text-label text-text-muted">
+                {t(`Parts of the file not placed (${proposal.notPlacedCount ?? proposal.notPlaced!.length})`, `أجزاء من الملف لم تُوضع (${proposal.notPlacedCount ?? proposal.notPlaced!.length})`)}
+              </h3>
+              <p className="text-caption text-text-muted">
+                {t(
+                  "No field took these. Add what matters by hand after saving, or leave it if it isn't strategy.",
+                  "لم يأخذها أي حقل. أضف ما يهمّ يدويًا بعد الحفظ، أو اتركه إن لم يكن من الاستراتيجية.",
+                )}
+              </p>
+              <ul className="flex flex-col gap-space-2">
+                {proposal.notPlaced!.map((n, i) => (
+                  <li key={`${n.at}-${i}`} className="flex items-start gap-space-3 rounded-card bg-surface-2 p-space-4">
+                    <span className="shrink-0 text-caption text-text-muted">{placeIn(n.at, isAr)}</span>
+                    <bdi dir="auto" className="min-w-0 text-body text-text-muted">
+                      {n.excerpt}
+                    </bdi>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {proposal && (proposal.dropped ?? 0) > 0 && (
+            <p className="text-caption text-text-muted" data-strategy-dropped>
+              {t(
+                `${proposal.dropped} item(s) were left out because their text wasn't the file's own words.`,
+                `استُبعد ${proposal.dropped} لأن نصّه لم يكن من كلمات الملف نفسه.`,
+              )}
+            </p>
+          )}
           {proposal && proposal.unplaced.length > 0 && (
             <section className="flex flex-col gap-space-3">
               <h3 className="text-label text-text-muted">{t("Also in the file, not placed", "في الملف أيضًا ولم يُوضع")}</h3>

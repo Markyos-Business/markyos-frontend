@@ -32,6 +32,13 @@ export type StrategyProposal = {
   unplaced: string[];
   found: number;
   fileName?: string;
+  /** Fields the document didn't fill: they stay empty (ticket 14 Dec 2026). */
+  missing?: (StrategyTextField | ReviewGroup)[];
+  /** The document's paragraphs nothing came from, with where they are (0-100). */
+  notPlaced?: { excerpt: string; at: number }[];
+  notPlacedCount?: number;
+  /** Items left out because their text wasn't the document's own words. */
+  dropped?: number;
 };
 
 /** Reads a document on the server: its text (from the browser) or a file attached to a Nabeeh chat. */
@@ -62,6 +69,12 @@ export function fromParsed(p: ParsedStrategy): StrategyProposal {
     found: 0,
   };
   proposal.found = rowsOf(proposal, false).length;
+  proposal.missing = [
+    ...TEXT_FIELDS.filter((f) => !texts[f]),
+    ...(["coreValues", "personas", "competitors", "objectives", "positioningOptions", "voiceTraits", "keyTerms"] as const).filter(
+      (g) => (proposal[g] as unknown[]).length === 0,
+    ),
+  ];
   return proposal;
 }
 
@@ -100,6 +113,19 @@ export const GROUP_LABEL: Record<ReviewGroup, { en: string; ar: string }> = {
 
 const both = (en: string, ar: string) => [en, ar].filter(Boolean).join(" · ");
 
+/** A field or list's name, for "Not in the file". */
+export function fieldName(key: StrategyTextField | ReviewGroup, isAr: boolean): string {
+  const label = (FIELD_LABEL as Record<string, { en: string; ar: string }>)[key] ?? GROUP_LABEL[key as ReviewGroup];
+  return label ? (isAr ? label.ar : label.en) : key;
+}
+
+/** Where in the document a paragraph is. */
+export function placeIn(at: number, isAr: boolean): string {
+  if (at < 34) return isAr ? "البداية" : "Start";
+  if (at < 67) return isAr ? "الوسط" : "Middle";
+  return isAr ? "النهاية" : "End";
+}
+
 /** One checkbox row per field or item, in the order the Strategy page shows them. */
 export function rowsOf(p: StrategyProposal, isAr: boolean, current?: BrandStrategy): ReviewRow[] {
   const t = (x: { en: string; ar: string }) => (isAr ? x.ar : x.en);
@@ -124,7 +150,11 @@ export function rowsOf(p: StrategyProposal, isAr: boolean, current?: BrandStrate
   p.coreValues.forEach((v, i) => rows.push({ id: `coreValues.${i}`, group: "coreValues", label: both(v.title, v.titleAr), preview: both(v.description, v.descriptionAr) }));
   p.personas.forEach((x, i) => rows.push({ id: `personas.${i}`, group: "personas", label: both(x.name, x.nameAr), preview: both(both(x.role, x.roleAr), both(x.description, x.descriptionAr)) }));
   p.competitors.forEach((c, i) => rows.push({ id: `competitors.${i}`, group: "competitors", label: both(c.name, c.nameAr), preview: both(c.notes, c.notesAr) }));
-  p.objectives.forEach((o, i) => rows.push({ id: `objectives.${i}`, group: "objectives", label: both(o.text, o.textAr), preview: `${o.kind} · ${o.priority}` }));
+  const KIND = { business: { en: "Business", ar: "عمل" }, brand: { en: "Brand", ar: "علامة" } };
+  const PRIORITY = { high: { en: "High priority", ar: "أولوية عالية" }, medium: { en: "Medium priority", ar: "أولوية متوسطة" }, low: { en: "Low priority", ar: "أولوية منخفضة" } };
+  p.objectives.forEach((o, i) =>
+    rows.push({ id: `objectives.${i}`, group: "objectives", label: both(o.text, o.textAr), preview: `${t(KIND[o.kind] ?? KIND.business)} · ${t(PRIORITY[o.priority] ?? PRIORITY.medium)}` }),
+  );
   p.positioningOptions.forEach((o, i) => rows.push({ id: `positioningOptions.${i}`, group: "positioningOptions", label: both(o.name, o.nameAr), preview: both(both(o.idea, o.ideaAr), both(o.positioning, o.positioningAr)) }));
   p.voiceTraits.forEach((v, i) => rows.push({ id: `voiceTraits.${i}`, group: "voiceTraits", label: both(v.trait, v.traitAr), preview: both(both(v.doExample, v.doExampleAr), both(v.dontExample, v.dontExampleAr)) }));
   p.keyTerms.forEach((k, i) => rows.push({ id: `keyTerms.${i}`, group: "keyTerms", label: both(k.say, k.sayAr), preview: [k.avoid && (isAr ? `بدل: ${k.avoid}` : `instead of: ${k.avoid}`), k.note].filter(Boolean).join(" · ") }));

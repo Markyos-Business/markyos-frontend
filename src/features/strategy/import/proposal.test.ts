@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BrandStrategy } from "@/types";
-import { applyProposal, fromParsed, rowsOf, type StrategyProposal } from "./proposal";
+import { applyProposal, fieldName, fromParsed, placeIn, rowsOf, type StrategyProposal } from "./proposal";
 
 const proposal: StrategyProposal = {
   texts: { purpose: { en: "We help families slow down.", ar: "" }, mission: { en: "", ar: "نحمّص قهوة مختصة." } },
@@ -60,5 +60,19 @@ describe("strategy proposal", () => {
     expect(p.texts.purpose).toEqual({ en: "Why we exist.", ar: "" });
     expect(p.found).toBe(2);
     expect(p.unplaced).toEqual(["Logo"]);
+  });
+});
+
+describe("review labels", () => {
+  it("names empty fields and where a paragraph sits", () => {
+    expect(fieldName("vision", false)).toBe("Vision");
+    expect(fieldName("keyTerms", true)).toBe("قاموس المصطلحات");
+    expect([placeIn(5, false), placeIn(50, false), placeIn(90, false)]).toEqual(["Start", "Middle", "End"]);
+  });
+
+  it("lists the heading matcher's empty fields too", () => {
+    const p = fromParsed({ purpose: "Why we exist.", headings: {}, unmatched: [] });
+    expect(p.missing).toContain("vision");
+    expect(p.missing).not.toContain("purpose");
   });
 });
