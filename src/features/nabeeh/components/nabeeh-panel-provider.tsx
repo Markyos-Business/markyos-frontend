@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { Drawer, IconButton } from "@/components/ui";
+import { Avatar, Drawer, IconButton } from "@/components/ui";
 import { useSession } from "@/contexts/AppContext";
 import { API_ENABLED } from "@/lib/api/client";
 import { canEdit, roleOn } from "@/lib/data/access";
@@ -59,6 +59,8 @@ export function NabeehPanelProvider({ workspace, isAr, children }: { workspace: 
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<"chat" | "history">("chat");
+  // A reply is on its way: the header says "Thinking" and the face thinks.
+  const [busy, setBusy] = useState(false);
   const [chatId, setChatIdState] = useState<string | null>(() => readChat(workspace.id));
   const setChatId = (id: string | null) => {
     setChatIdState(id);
@@ -113,6 +115,18 @@ export function NabeehPanelProvider({ workspace, isAr, children }: { workspace: 
       <Drawer
         open={open && !onPage}
         title={view === "history" ? c.history : c.title}
+        heading={
+          view === "history" ? undefined : (
+            <span className="flex items-center gap-space-4">
+              <Avatar variant="nabeeh" size={28} state={busy ? "thinking" : "resting"} />
+              {c.title}
+              <span className="flex items-center gap-space-2 text-caption font-normal text-text-muted" data-nabeeh-status>
+                <span aria-hidden className={`size-1.5 rounded-full ${busy ? "animate-typing bg-warning motion-reduce:animate-none" : "bg-success"}`} />
+                {busy ? c.thinking : c.online}
+              </span>
+            </span>
+          )
+        }
         onClose={close}
         closeLabel={c.close}
         actions={
@@ -137,6 +151,7 @@ export function NabeehPanelProvider({ workspace, isAr, children }: { workspace: 
             chatId={chatId}
             onChat={setChatId}
             onPick={pick}
+            onBusy={setBusy}
           />
         )}
       </Drawer>
