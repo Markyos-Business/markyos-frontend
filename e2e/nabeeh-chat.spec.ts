@@ -203,3 +203,23 @@ test("Nabeeh's face listens while the person types, and only the newest reply's 
   await page.getByLabel("Message Nabeeh").fill("And");
   await expect(reply.locator("svg.nbh")).toHaveAttribute("data-state", "listening");
 });
+
+test("Nabeeh floats in the bottom corner and Ctrl+J opens and closes it", async ({ page }) => {
+  const studio = await newStudio("Omar Aziz");
+  const brand = await newBrand(studio, "Sahara Tea");
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/overview`);
+  const launcher = page.getByRole("button", { name: "Ask Nabeeh" });
+  await expect(launcher).toBeVisible();
+  // Not in the top bar any more: fixed to the bottom of the screen.
+  const box = (await launcher.boundingBox())!;
+  expect(box.y).toBeGreaterThan((page.viewportSize()!.height * 2) / 3);
+
+  await page.keyboard.press("Control+j");
+  const panel = page.getByRole("dialog", { name: "Nabeeh" });
+  await expect(panel).toBeVisible();
+  await expect(launcher).toHaveCount(0);
+  await page.keyboard.press("Control+j");
+  await expect(panel).toHaveCount(0);
+  await expect(launcher).toBeVisible();
+});

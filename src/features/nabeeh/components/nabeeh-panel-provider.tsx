@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { Drawer, IconButton } from "@/components/ui";
 import { useSession } from "@/contexts/AppContext";
@@ -8,6 +8,7 @@ import { API_ENABLED } from "@/lib/api/client";
 import { canEdit, roleOn } from "@/lib/data/access";
 import type { Workspace } from "@/types";
 import { nabeehCopy } from "../copy";
+import { NabeehLauncher } from "./nabeeh-launcher";
 import { NabeehPanel } from "./nabeeh-panel";
 
 type NabeehPanelApi = {
@@ -47,7 +48,7 @@ function keepChat(brandId: string, id: string | null) {
 
 /**
  * The Nabeeh panel: a chat about the whole brand on the end side of every
- * brand page, opened from the top bar. Mounted once in the brand layout, so
+ * brand page, opened from the floating launcher or Ctrl+J. Mounted once in the brand layout, so
  * the open chat stays as the person moves between pages. Owners and editors
  * only, where the server is; for anyone else there's no provider and the
  * button hides.
@@ -82,14 +83,33 @@ export function NabeehPanelProvider({ workspace, isAr, children }: { workspace: 
     setView("chat");
   };
   const onPage = /^\/w\/[^/]+\/nabeeh(\/|$)/.test(pathname ?? "");
+  const available = API_ENABLED && canEdit(role) && !workspace.companyFree;
+
+  // Ctrl+J (⌘J on a Mac) opens and closes the panel from anywhere, as in
+  // Notion. By key position (KeyJ), so it works on an Arabic layout too.
+  useEffect(() => {
+    if (!available || onPage) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey || e.code !== "KeyJ") return;
+      e.preventDefault();
+      setOpen((now) => {
+        if (now) returnTo.current?.focus();
+        else returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        return !now;
+      });
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [available, onPage]);
   const api = { open, openNabeeh, chatId, chatKey, pick, noteChat: setChatId, onPage };
 
   // No Nabeeh on Company Free (a plan or the trial brings it): no button either.
-  if (!API_ENABLED || !canEdit(role) || workspace.companyFree) return <>{children}</>;
+  if (!available) return <>{children}</>;
 
   return (
     <NabeehPanelContext.Provider value={api}>
       {children}
+      {!open && !onPage && <NabeehLauncher c={c} onOpen={openNabeeh} />}
       <Drawer
         open={open && !onPage}
         title={view === "history" ? c.history : c.title}
