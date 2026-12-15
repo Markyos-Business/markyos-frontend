@@ -26,6 +26,12 @@ type NabeehCopy = {
   send: string;
   thinking: string;
   keys: string;
+  removeFile: (name: string) => string;
+  /** The hint under the box: the key, then what it does. */
+  keysSend: [string, string];
+  keysLine: [string, string];
+  online: string;
+  count: (current: number, max: number) => string;
   you: string;
   nabeeh: string;
   from: string;
@@ -78,6 +84,11 @@ const en: NabeehCopy = {
   send: "Send",
   thinking: "Thinking…",
   keys: "Enter sends. Shift+Enter adds a line.",
+  removeFile: (name) => `Remove ${name}`,
+  keysSend: ["Enter", "to send"],
+  keysLine: ["Shift + Enter", "for a new line"],
+  online: "Online",
+  count: (current, max) => `${current} of ${max} characters`,
   you: "You",
   nabeeh: "Nabeeh",
   from: "From",
@@ -129,6 +140,11 @@ const ar: NabeehCopy = {
   send: "أرسل",
   thinking: "يفكّر…",
   keys: "Enter للإرسال، وShift+Enter لسطر جديد.",
+  removeFile: (name) => `إزالة ${name}`,
+  keysSend: ["Enter", "للإرسال"],
+  keysLine: ["Shift + Enter", "لسطر جديد"],
+  online: "متصل",
+  count: (current, max) => `${current} من ${max} حرفًا`,
   you: "أنت",
   nabeeh: "نبيه",
   from: "من",

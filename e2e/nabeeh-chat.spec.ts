@@ -155,7 +155,7 @@ test("files attached to a chat are read in the browser, sent and kept", async ({
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/nabeeh`);
-  const input = page.locator("[data-nabeeh-file-input]");
+  const input = page.locator("[data-chat-composer-file-input]");
 
   // A type it can't read is refused before anything is sent.
   await input.setInputFiles({ name: "photo.png", mimeType: "image/png", buffer: Buffer.from("x") });
@@ -166,9 +166,9 @@ test("files attached to a chat are read in the browser, sent and kept", async ({
     { name: "notes.md", mimeType: "text/markdown", buffer: Buffer.from("# Tone\n\nWarm, never loud.") },
   ]);
   const toSend = page.getByRole("list", { name: "Files to send" });
-  await expect(toSend.getByText("Ready to send")).toHaveCount(2);
+  await expect(toSend.getByRole("listitem")).toHaveCount(2);
   await toSend.getByRole("button", { name: /notes\.md/ }).click();
-  await expect(toSend.getByText("Ready to send")).toHaveCount(1);
+  await expect(toSend.getByRole("listitem")).toHaveCount(1);
 
   await page.getByLabel("Message Nabeeh").fill("What does the market report say?");
   await page.getByRole("button", { name: "Send", exact: true }).click();
@@ -186,7 +186,7 @@ test("files attached to a chat are read in the browser, sent and kept", async ({
   await expect(page.locator("[data-nabeeh-kept-files]")).toContainText("market.pdf");
 });
 
-test("Nabeeh's face listens while the person types, and only the newest reply's face is live", async ({ page }) => {
+test("Nabeeh's face listens while the person types; replies are plain bubbles", async ({ page }) => {
   const studio = await newStudio("Omar Aziz");
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
@@ -198,8 +198,27 @@ test("Nabeeh's face listens while the person types, and only the newest reply's 
   await page.getByLabel("Message Nabeeh").press("Enter");
   const reply = page.locator('[data-turn="assistant"]');
   await expect(reply).toHaveCount(1);
-  // Only the newest reply's face is live; it listens again as the person types.
-  await expect(reply.locator("svg.nbh")).not.toHaveAttribute("data-still", /.*/);
-  await page.getByLabel("Message Nabeeh").fill("And");
-  await expect(reply.locator("svg.nbh")).toHaveAttribute("data-state", "listening");
+  // The face lives in the panel's header now, not beside each reply.
+  await expect(reply.locator("svg.nbh")).toHaveCount(0);
+});
+
+test("Nabeeh floats in the bottom corner and Ctrl+J opens and closes it", async ({ page }) => {
+  const studio = await newStudio("Omar Aziz");
+  const brand = await newBrand(studio, "Sahara Tea");
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/overview`);
+  const launcher = page.getByRole("button", { name: "Ask Nabeeh" });
+  await expect(launcher).toBeVisible();
+  // Not in the top bar any more: fixed to the bottom of the screen.
+  const box = (await launcher.boundingBox())!;
+  expect(box.y).toBeGreaterThan((page.viewportSize()!.height * 2) / 3);
+
+  await page.keyboard.press("Control+j");
+  const panel = page.getByRole("dialog", { name: "Nabeeh" });
+  await expect(panel).toBeVisible();
+  await expect(panel.locator("[data-nabeeh-status]")).toHaveText("Online");
+  await expect(launcher).toHaveCount(0);
+  await page.keyboard.press("Control+j");
+  await expect(panel).toHaveCount(0);
+  await expect(launcher).toBeVisible();
 });

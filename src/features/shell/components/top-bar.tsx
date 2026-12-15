@@ -4,7 +4,6 @@ import { HelpButton, type HelpScreen } from "@/features/helpcenter";
 import { Breadcrumb, TabIndicator, tabButtonId } from "@/components/ui";
 import { useTabNavigation } from "@/components/ui";
 import { NotificationBell } from "@/features/notifications";
-import { NabeehButton } from "@/features/nabeeh";
 import { SidebarMenuButton } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
 import type { Workspace } from "@/types";
@@ -42,9 +41,9 @@ export function TopBar({ workspace, section, arSection, right, tabs, tabsRight, 
           { label: workspace.name, href: `/w/${workspace.slug}/overview` },
           { label: isAr && arSection ? arSection : section },
         ]} />
-        {/* Nabeeh, Help and the bell: the same buttons, in the same place, on
-            every brand page. The account sits at the bottom of the brand sidebar. */}
-        <NabeehButton isAr={isAr} />
+        {/* Help and the bell: the same buttons, in the same place, on every
+            brand page. Nabeeh floats in the bottom corner (NabeehLauncher);
+            the account sits at the bottom of the brand sidebar. */}
         <HelpButton screen={help} />
         <NotificationBell isAr={isAr} />
       </div>

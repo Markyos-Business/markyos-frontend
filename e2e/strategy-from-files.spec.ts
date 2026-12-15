@@ -86,8 +86,8 @@ test("Nabeeh offers to fill Strategy from the chat's file", async ({ page }) => 
   await signIn(page, studio);
   await page.route("**/ai/strategy-read/", (route) => route.fulfill({ json: { proposal: PROPOSAL } }));
   await page.goto(`/w/${brand.slug}/nabeeh`);
-  await page.locator("[data-nabeeh-file-input]").setInputFiles({ name: "lomont.md", mimeType: "text/markdown", buffer: Buffer.from(DOC) });
-  await expect(page.getByText("Ready to send")).toBeVisible();
+  await page.locator("[data-chat-composer-file-input]").setInputFiles({ name: "lomont.md", mimeType: "text/markdown", buffer: Buffer.from(DOC) });
+  await expect(page.getByRole("list", { name: "Files to send" }).getByText("lomont.md")).toBeVisible();
   await page.getByLabel("Message Nabeeh").fill("أضف هذا الملف إلى أقسام الاستراتيجية");
   await page.getByLabel("Message Nabeeh").press("Enter");
   const offer = page.locator("[data-nabeeh-fill-strategy]");
