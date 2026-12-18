@@ -9,8 +9,8 @@ import { useDialog, useToast } from "@/components/ui";
 import { API_ENABLED } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
 import { uid } from "@/lib/utils";
-import type { StrategyProposal } from "@/features/strategy";
-import type { Draft, StrategyTextField, VoiceProfileDraft } from "@/types";
+import { strategyFieldOf, type StrategyProposal } from "@/features/strategy";
+import type { Draft, VoiceProfileDraft } from "@/types";
 import { newTerms, voiceDraftOf } from "../utils/voice-draft";
 import { decideAiDraft, listAiDrafts } from "../api/drafts.api";
 import { AR_FIELD_LABEL, FIELD_LABEL, PAGE_SECTION } from "../constants";
@@ -106,11 +106,9 @@ export function useDraftsPage(slug: string) {
       const decided = await decideOnServer(d, "accepted");
       if (!decided) return;
       // The server recorded it; the brand document takes the value here.
-      if (d.targetType === "strategyField") {
-        const ar = d.targetRef.endsWith("Ar");
-        const field = (ar ? d.targetRef.slice(0, -2) : d.targetRef) as StrategyTextField;
-        setStrategyText(ws!.id, field, d.content, ar ? "ar" : "en");
-      }
+      // Only into a field the Strategy has: its sections are fixed.
+      const target = d.targetType === "strategyField" ? strategyFieldOf(d.targetRef) : null;
+      if (target) setStrategyText(ws!.id, target.field, d.content, target.lang);
       const voice = voiceDraftOf(d);
       if (voice) applyVoice(voice);
     } else {
