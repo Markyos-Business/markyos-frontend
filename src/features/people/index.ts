@@ -3,3 +3,4 @@
 
 export { PeopleView } from "./components/people-view";
 export { usePeoplePage } from "./hooks/use-people-page";
+export { PEOPLE_COPY } from "./copy";

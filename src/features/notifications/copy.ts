@@ -1,3 +1,4 @@
+import { PEOPLE_COPY } from "@/features/people";
 import type { NotificationItem } from "./types";
 export function notificationText(item:NotificationItem,isAr:boolean){
   const t=(en:string,ar:string)=>isAr?ar:en;
@@ -17,6 +18,7 @@ export function notificationText(item:NotificationItem,isAr:boolean){
     help_published:t("Your Help article is live","مقالتك في مركز المساعدة منشورة الآن"),
     help_sent_back:t("Changes requested on your Help article","طُلبت تعديلات على مقالتك في مركز المساعدة"),
   };
+  if(item.kind==="brand.added")return addedToBrand(item,isAr);
   return {title:titles[item.kind]??t("Account update","تحديث الحساب"),
     body:item.kind==="welcome"?t("Your account and questionnaire updates appear here.","تظهر تحديثات حسابك واستبياناتك هنا."):item.kind.startsWith("discovery.")?[item.data.form,clientName(item.data.client,isAr)].filter(Boolean).join(" · "):item.kind.startsWith("help_")?[item.data.title,item.data.comment].filter(Boolean).join(" · "):item.data.actor?t(`Updated by ${item.data.actor}`,`تم التحديث بواسطة ${item.data.actor}`):""};
 }
@@ -27,4 +29,15 @@ export function notificationHref(value:string){return /^\/(?![\\/])/.test(value)
 function clientName(name:unknown,isAr:boolean){
   if(typeof name!=="string"||!name)return "";
   return name.toLowerCase()==="client"?(isAr?"العميل":"Client"):name;
+}
+
+/** Someone added you to a brand's team (ticket 18 Dec 2026): its name, your role, who added you. */
+function addedToBrand(item:NotificationItem,isAr:boolean){
+  const brand=typeof item.data.brand==="string"?item.data.brand:"";
+  const roles:Record<string,string>=PEOPLE_COPY[isAr?"ar":"en"].roles;
+  const role=typeof item.data.role==="string"?roles[item.data.role]??"":"";
+  const actor=typeof item.data.actor==="string"?item.data.actor:"";
+  const title=isAr?(brand?`أُضفت إلى \u2068${brand}\u2069`:"أُضفت إلى علامة"):(brand?`You were added to ${brand}`:"You were added to a brand");
+  const by=actor?(isAr?`أضافك \u2068${actor}\u2069`:`Added by ${actor}`):"";
+  return {title,body:[role,by].filter(Boolean).join(" · ")};
 }
