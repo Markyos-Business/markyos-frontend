@@ -3,16 +3,16 @@
 import { useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertBanner, Badge, Button, EmptyState, Icon, SelectField, Skeleton, StatTile, useDialog, useToast, PageHeader } from "@/components/ui";
-import { translateText } from "@/features/strategy";
 import { useCitationJump } from "@/hooks/useCitationJump";
 import { STATUS_META } from "../../constants";
 import { useResponses } from "../../hooks/answers/use-responses";
 import { textIn } from "../../utils/question-types";
 import { reopenForm } from "../../api/discovery.api";
-import type { FormEventType, ResponsesView, UploadedFile } from "../../types";
+import type { FormEventType } from "../../types";
 import { formatDayTime, formatDuration } from "../../utils/format";
 import { AlignmentPanel } from "./alignment-panel";
-import { TYPE_RESULTS } from "./type-results";
+import { AnswerRow } from "./answer-row";
+import { printAnswersHref } from "../../hooks/print/use-print-answers";
 import { errorText } from "@/lib/api/errorText";
 
 type AnswersViewProps = {
@@ -114,8 +114,13 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
               {t("Reopen", "إعادة الفتح")}
             </Button>
           )}
-          {/* The browser's print-to-PDF keeps Arabic shaping and direction intact. */}
-          <Button variant="secondary" size="sm" onClick={() => window.print()} icon={<Icon name="download" size={16} />}>
+          {/* A paper copy of these answers in its own tab, without the app around it. */}
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => window.open(printAnswersHref(formId, data.response?.id), "_blank", "noopener")}
+            icon={<Icon name="download" size={16} />}
+          >
             {t("Export PDF", "تصدير PDF")}
           </Button>
           <Button variant="secondary" size="sm" href={strategyHref} icon={<Icon name="bullseye" size={16} />}>
@@ -236,67 +241,6 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
             ))}
         </div>
       </div>
-    </div>
-  );
-}
-
-type Row = ResponsesView["sections"][number]["questions"][number];
-
-/** One answer: the question, then what was said, in the language it was said in. */
-function AnswerRow({ question, lang, isAr, files }: { question: Row; lang: "en" | "ar"; isAr: boolean; files: Record<string, UploadedFile> }) {
-  const [translation, setTranslation] = useState<string | null>(null);
-  const [translating, setTranslating] = useState(false);
-  const t = (en: string, ar: string) => (isAr ? ar : en);
-  const Result = TYPE_RESULTS[question.type];
-  const answer = question.answer;
-  const foreign = answer && question.type === "text" && answer.answeredLanguage !== lang;
-
-  const translate = async () => {
-    if (translation) return setTranslation(null);
-    setTranslating(true);
-    try {
-      setTranslation(await translateText(String(answer!.value), answer!.answeredLanguage === "ar" ? "ar-en" : "en-ar"));
-    } catch {
-      setTranslation(t("The translation service didn't answer. Try again in a minute.", "لم تستجب خدمة الترجمة. حاول بعد دقيقة."));
-    }
-    setTranslating(false);
-  };
-
-  return (
-    <div
-      id={`q-${question.id}`}
-      className={`flex scroll-mt-space-10 flex-col gap-space-3 px-space-8 py-space-6 shadow-rule-t transition-colors duration-base ease-standard first:shadow-none motion-reduce:transition-none ${question.visible ? "" : "opacity-60"}`}
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-space-3">
-        <h3 className="text-body font-medium text-text-secondary" dir="auto">
-          {textIn(question.title, lang)}
-        </h3>
-        {!question.visible && <span className="text-caption text-text-muted">{t("Hidden by the client's answers", "مخفي بحسب إجابات العميل")}</span>}
-      </div>
-      {answer ? (
-        <>
-          {/* Arabic answers read natively: their own direction and leading. */}
-          <div dir={answer.answeredLanguage === "ar" ? "rtl" : "ltr"} lang={answer.answeredLanguage} className={answer.answeredLanguage === "ar" ? "leading-[1.7]" : ""}>
-            <Result question={question} value={answer.value} lang={lang} files={files} />
-          </div>
-          {foreign && (
-            <div className="flex flex-col gap-space-2 print:hidden">
-              <Button variant="ghost" onClick={() => void translate()} disabled={translating}>
-                <Icon name="language" size={16} />
-                {translating ? t("Translating…", "جارٍ الترجمة…") : translation ? t("Hide translation", "إخفاء الترجمة") : t("Show machine translation", "عرض ترجمة آلية")}
-              </Button>
-              {translation && (
-                <p dir={lang === "ar" ? "rtl" : "ltr"} className="rounded-lg bg-surface-sunken px-space-5 py-space-4 text-body text-text-muted shadow-edge-soft">
-                  <span className="mb-space-1 block text-caption">{t("Machine translation", "ترجمة آلية")}</span>
-                  {translation}
-                </p>
-              )}
-            </div>
-          )}
-        </>
-      ) : (
-        <p className="text-caption text-text-muted">{question.visible ? t("Not answered", "لم يُجَب عنه") : ""}</p>
-      )}
     </div>
   );
 }
