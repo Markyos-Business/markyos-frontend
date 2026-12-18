@@ -15,4 +15,10 @@ describe("notification content",()=>{
   });
   it.each(["https://evil.test","//evil.test","/\\evil.test","javascript:alert(1)","/brands\n"])("rejects unsafe destination %s",value=>expect(notificationHref(value)).toBe("/brands"));
   it("preserves internal destinations and their query parameters",()=>expect(notificationHref("/account?tab=profile")).toBe("/account?tab=profile"));
+  it("names the brand, the role and who added you, in both languages",()=>{
+    const added={...item,kind:"brand.added",data:{brand:"Sahara Tea",role:"editor",actor:"Nour Haddad"},targetUrl:"/w/sahara-tea"};
+    expect(notificationText(added,false)).toEqual({title:"You were added to Sahara Tea",body:"Editor · Added by Nour Haddad"});
+    expect(notificationText(added,true)).toEqual({title:"أُضفت إلى \u2068Sahara Tea\u2069",body:"محرّر · أضافك \u2068Nour Haddad\u2069"});
+    expect(notificationText({...added,data:{role:"viewer"}},false)).toEqual({title:"You were added to a brand",body:"Viewer"});
+  });
 });

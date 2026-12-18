@@ -135,16 +135,22 @@ const written = (value: string | undefined | null): boolean =>
  */
 export function strategyParity(s: BrandStrategy): StrategyParity {
   const out = {} as StrategyParity;
-  const add = (key: StrategySectionKey, en: string | undefined | null, ar: string | undefined | null) => {
-    const row = (out[key] ??= { en: 0, ar: 0 });
+  const keys: StrategySectionKey[] = ["purpose", "vision-mission", "objectives", "core-values", "audience", "competitive", "positioning-options", "positioning", "uvp", "tone"];
+  for (const key of keys) out[key] = { en: 0, ar: 0 };
+  eachPair(s, (key, en, ar) => {
+    const row = out[key];
     const hasEn = written(en);
     const hasAr = written(ar);
     if (hasEn && !hasAr) row.ar++;
     if (hasAr && !hasEn) row.en++;
-  };
-  const keys: StrategySectionKey[] = ["purpose", "vision-mission", "objectives", "core-values", "audience", "competitive", "positioning-options", "positioning", "uvp", "tone"];
-  for (const key of keys) out[key] = { en: 0, ar: 0 };
+  });
+  return out;
+}
 
+type Pair = (key: StrategySectionKey, en: string | undefined | null, ar: string | undefined | null) => void;
+
+/** Every bilingual field of the strategy, as its English and Arabic pair, with its section. */
+function eachPair(s: BrandStrategy, add: Pair): void {
   add("purpose", s.purpose, s.purposeAr);
   add("vision-mission", s.vision, s.visionAr);
   add("vision-mission", s.mission, s.missionAr);
@@ -180,10 +186,36 @@ export function strategyParity(s: BrandStrategy): StrategyParity {
     add("tone", t.doExample, t.doExampleAr);
     add("tone", t.dontExample, t.dontExampleAr);
   }
-  return out;
 }
 
 /** Fields still to write in `lang`, across the whole strategy. */
 export function missingIn(parity: StrategyParity, lang: Lang): number {
   return Object.values(parity).reduce((sum, row) => sum + row[lang], 0);
+}
+
+/**
+ * Which language a shared strategy may be read in, and whether the reader may
+ * switch (ticket 18 Dec 2026: the switch shows only when the other language
+ * exists). A language is complete when every field written in one language is
+ * written in it too. Both complete: the reader switches, starting at
+ * `preferred`. One complete: that one, no switch. Neither (each has fields the
+ * other lacks): the one with fewer gaps, no switch, and the document's own note
+ * says what is shown in the other language. Nothing written yet: the switch
+ * stays, since there is nothing to land on untranslated.
+ */
+export function strategyReading(s: BrandStrategy, preferred: Lang): { lang: Lang; switchable: boolean } {
+  const has = { en: 0, ar: 0 };
+  eachPair(s, (_key, en, ar) => {
+    if (written(en)) has.en++;
+    if (written(ar)) has.ar++;
+  });
+  if (has.en === 0 && has.ar === 0) return { lang: preferred, switchable: true };
+  const parity = strategyParity(s);
+  const gaps = { en: missingIn(parity, "en"), ar: missingIn(parity, "ar") };
+  const complete = (l: Lang) => has[l] > 0 && gaps[l] === 0;
+  if (complete("en") && complete("ar")) return { lang: preferred, switchable: true };
+  if (complete("en")) return { lang: "en", switchable: false };
+  if (complete("ar")) return { lang: "ar", switchable: false };
+  const lang: Lang = gaps.en < gaps.ar ? "en" : gaps.ar < gaps.en ? "ar" : preferred;
+  return { lang, switchable: false };
 }

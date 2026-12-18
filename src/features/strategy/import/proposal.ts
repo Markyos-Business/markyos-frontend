@@ -11,6 +11,17 @@ import type { BrandStrategy, KeyTerm, Objective, StrategyTextField } from "@/typ
 
 export const TEXT_FIELDS: StrategyTextField[] = ["purpose", "mission", "vision", "targetAudienceSummary", "positioningStatement", "uvp"];
 
+/**
+ * Whether a draft's target names a written Strategy field (or its Arabic copy).
+ * The Strategy's sections are fixed (ticket 18 Dec 2026): a draft that names
+ * anything else is never written into the brand.
+ */
+export function strategyFieldOf(ref: string): { field: StrategyTextField; lang: "en" | "ar" } | null {
+  const ar = ref.endsWith("Ar");
+  const field = (ar ? ref.slice(0, -2) : ref) as StrategyTextField;
+  return TEXT_FIELDS.includes(field) ? { field, lang: ar ? "ar" : "en" } : null;
+}
+
 type Pair = { en: string; ar: string };
 export type ProposedValue = { title: string; titleAr: string; description: string; descriptionAr: string };
 export type ProposedPersona = { name: string; nameAr: string; role: string; roleAr: string; description: string; descriptionAr: string };

@@ -305,6 +305,12 @@ interface AppContextValue {
   setBrandDetails: (workspaceId: string, patch: Partial<{ industry: string; tagline: string; taglineAr: string; foundedYear: string }>) => void;
   /** Personality & tone: the brand's key terms, replaced as a list. */
   setKeyTerms: (workspaceId: string, terms: KeyTerm[]) => void;
+  /**
+   * One key term changed, against the brand as it is now, so a save that
+   * lands late can't undo another field's. `fresh` is a row not stored yet:
+   * it joins the list with the change (Glossary, 19 Dec 2026).
+   */
+  saveKeyTerm: (workspaceId: string, id: string, patch: Partial<KeyTerm>, fresh?: KeyTerm) => void;
   /** Personality & tone: the channel registers and the digit style. */
   setVoiceProfile: (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle }) => void;
   /** Overview: skip a project-path step, or take the skip back. */
@@ -1624,6 +1630,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setKeyTerms = useCallback(
     (workspaceId: string, terms: KeyTerm[]) => {
       mutateWorkspace(workspaceId, (ws) => touchWorkspace(ws, { strategy: { ...ws.strategy, keyTerms: terms } }));
+    },
+    [mutateWorkspace, touchWorkspace]
+  );
+
+  const saveKeyTerm = useCallback(
+    (workspaceId: string, id: string, patch: Partial<KeyTerm>, fresh?: KeyTerm) => {
+      mutateWorkspace(workspaceId, (ws) => {
+        const terms = ws.strategy.keyTerms ?? [];
+        const keyTerms = terms.some((t) => t.id === id)
+          ? terms.map((t) => (t.id === id ? { ...t, ...patch } : t))
+          : fresh
+            ? [...terms, { ...fresh, ...patch, id }]
+            : terms;
+        return keyTerms === terms ? ws : touchWorkspace(ws, { strategy: { ...ws.strategy, keyTerms } });
+      });
     },
     [mutateWorkspace, touchWorkspace]
   );
@@ -3805,6 +3826,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setBrandDetails,
       setPathSkip,
       setKeyTerms,
+      saveKeyTerm,
       setVoiceProfile,
       setDirection,
       setHandoff,
@@ -3957,6 +3979,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setBrandDetails,
       setPathSkip,
       setKeyTerms,
+      saveKeyTerm,
       setVoiceProfile,
       setDirection,
       setHandoff,
