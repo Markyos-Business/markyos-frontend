@@ -4,7 +4,7 @@ export { AudienceTab } from "./components/edit/tabs/audience-tab";
 export { CompetitiveTab } from "./components/edit/tabs/competitive-tab";
 export { CoreValuesTab } from "./components/edit/tabs/core-values-tab";
 export { ImportStrategyModal, type StrategySource } from "./components/import/import-strategy-modal";
-export { GROUP_LABEL, type StrategyProposal } from "./import/proposal";
+export { GROUP_LABEL, strategyFieldOf, type StrategyProposal } from "./import/proposal";
 export { SingleTextTab } from "./components/edit/tabs/single-text-tab";
 export { StrategyActions } from "./components/actions/strategy-actions";
 export { StrategyEditView } from "./components/edit/strategy-edit-view";

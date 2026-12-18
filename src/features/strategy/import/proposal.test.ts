@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BrandStrategy } from "@/types";
-import { applyProposal, fieldName, fromParsed, placeIn, rowsOf, type StrategyProposal } from "./proposal";
+import { applyProposal, fieldName, fromParsed, placeIn, rowsOf, strategyFieldOf, type StrategyProposal } from "./proposal";
 
 const proposal: StrategyProposal = {
   texts: { purpose: { en: "We help families slow down.", ar: "" }, mission: { en: "", ar: "نحمّص قهوة مختصة." } },
@@ -74,5 +74,15 @@ describe("review labels", () => {
     const p = fromParsed({ purpose: "Why we exist.", headings: {}, unmatched: [] });
     expect(p.missing).toContain("vision");
     expect(p.missing).not.toContain("purpose");
+  });
+});
+
+describe("strategyFieldOf", () => {
+  it("names only the Strategy's written fields (its sections are fixed)", () => {
+    expect(strategyFieldOf("purpose")).toEqual({ field: "purpose", lang: "en" });
+    expect(strategyFieldOf("uvpAr")).toEqual({ field: "uvp", lang: "ar" });
+    expect(strategyFieldOf("brandStory")).toBeNull();
+    expect(strategyFieldOf("coreValues")).toBeNull();
+    expect(strategyFieldOf("Ar")).toBeNull();
   });
 });
