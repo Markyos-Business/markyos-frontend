@@ -92,6 +92,54 @@ test("the Connector's (?) opens on hover, keyboard and in Arabic, and the link w
   await expect(page.locator("[data-links-warning]")).toContainText("احفظ الروابط سرّاً");
 });
 
+for (const lang of ["en", "ar"] as const) {
+  test(`the Connector's (?) panel fits its text, off the screen's edge and over the Nabeeh button (${lang}, QA 16 Dec 2026)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    const studio = await newStudio("Layla Haddad", { trial: true });
+    const brand = await newBrand(studio, "Sahara Tea");
+    if (lang === "ar") {
+      djangoShell(`from apps.accounts.models import User; User.objects.filter(email=${JSON.stringify(studio.email)}).update(admin_lang="ar")`);
+    }
+    await signIn(page, studio);
+    await page.goto(`/w/${brand.slug}/settings`);
+    const tips = page.locator("[data-help-tip]");
+    await expect(tips).toHaveCount(3);
+    for (let i = 0; i < 3; i++) {
+      const tip = tips.nth(i);
+      await tip.scrollIntoViewIfNeeded();
+      // Corners are probed 12px in, inside the card's rounded edge.
+      // Near the foot of the window too, where it used to squeeze.
+      await page.evaluate((y) => window.scrollBy(0, y), i === 2 ? 200 : 0);
+      await tip.click();
+      const panel = page.locator("[data-help-tip-panel]");
+      await expect(panel).toBeVisible();
+      // Measure once the zoom-in has settled.
+      await panel.evaluate((el) => Promise.all((el.closest("[data-popup-portal]") as HTMLElement).getAnimations({ subtree: true }).map((a) => a.finished)));
+      const box = await panel.evaluate((el) => {
+        const outer = el.closest("[data-popup-portal]") as HTMLElement;
+        const scroller = el.parentElement as HTMLElement;
+        const r = outer.getBoundingClientRect();
+        const atCorner = (x: number, y: number) => outer.contains(document.elementFromPoint(x, y));
+        return {
+          width: r.width,
+          start: r.left,
+          end: window.innerWidth - r.right,
+          top: r.top,
+          bottom: window.innerHeight - r.bottom,
+          scrolls: scroller.scrollHeight > scroller.clientHeight + 1,
+          covered: ![atCorner(r.left + 12, r.bottom - 12), atCorner(r.right - 12, r.bottom - 12), atCorner(r.left + 12, r.top + 12), atCorner(r.right - 12, r.top + 12)].every(Boolean),
+        };
+      });
+      expect(box.width).toBeGreaterThanOrEqual(400);
+      expect(box.scrolls, `inner scroll on tip ${i}: ${JSON.stringify(box)}`).toBe(false);
+      expect(Math.min(box.start, box.end, box.top, box.bottom)).toBeGreaterThanOrEqual(16);
+      expect(box.covered, `covered on tip ${i}: ${JSON.stringify(box)}`).toBe(false);
+      await page.keyboard.press("Escape");
+      await expect(panel).toHaveCount(0);
+    }
+  });
+}
+
 test.describe("on a touch screen", () => {
   test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
   test("a tap opens the (?) and its link", async ({ page }) => {

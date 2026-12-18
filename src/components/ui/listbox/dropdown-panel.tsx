@@ -26,7 +26,9 @@ type DropdownPanelProps = {
 type Place = { top?: number; bottom?: number; left: number; width: number; maxHeight: number; up: boolean; dir: "ltr" | "rtl" };
 
 const GAP = 4;
-const MARGIN = 8;
+// Room kept between a panel and the screen's edge (QA 16 Dec 2026: a help
+// panel sat against it).
+const MARGIN = 16;
 
 /**
  * The floating list under a field: every dropdown in the kit (select, filter,
@@ -50,7 +52,16 @@ const DropdownPanel = ({ anchor, closing = false, onOutside, width, maxHeight: c
       const w = Math.min(width ?? r.width, window.innerWidth - MARGIN * 2);
       const below = window.innerHeight - r.bottom - MARGIN;
       const above = r.top - MARGIN;
-      const up = below < 220 && above > below;
+      // The side the whole panel fits on, or else the roomier one, so a
+      // panel near the foot of the page opens upward rather than scrolling
+      // inside a sliver (QA 16 Dec 2026).
+      // The whole panel's height: its scrolling child's full content plus
+      // the panel's own padding around it.
+      const panel = panelRef.current;
+      const inner = panel?.firstElementChild as HTMLElement | null;
+      const content = panel ? (inner ? panel.offsetHeight - inner.clientHeight + inner.scrollHeight : panel.scrollHeight) : 220;
+      const needed = Math.min(cap, content);
+      const up = below - GAP < needed && above > below;
       const rtl = getComputedStyle(el).direction === "rtl";
       // The start edge is the left in English and the right in Arabic.
       const atStartEdge = (align === "start") !== rtl;
@@ -68,10 +79,13 @@ const DropdownPanel = ({ anchor, closing = false, onOutside, width, maxHeight: c
       });
     };
     measure();
+    // Once drawn, measured again with the panel's real height.
+    const frame = requestAnimationFrame(measure);
     window.addEventListener("resize", measure);
     // Capture, so a scroll in any scrolling ancestor (a drawer) moves it too.
     window.addEventListener("scroll", measure, true);
     return () => {
+      cancelAnimationFrame(frame);
       window.removeEventListener("resize", measure);
       window.removeEventListener("scroll", measure, true);
     };

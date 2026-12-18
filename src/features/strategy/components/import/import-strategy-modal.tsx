@@ -5,9 +5,10 @@ import { useAppActions } from "@/contexts/AppContext";
 import { Button, Icon, Modal, useToast } from "@/components/ui";
 import { api, API_ENABLED, ApiError } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
-import { extractText, parseStrategyDocument } from "@/lib/docParse";
+import { extractDocument, parseStrategyDocument } from "@/lib/docParse";
 import { uid } from "@/lib/utils";
 import type { Workspace } from "@/types";
+import { partlyUnreadable, readFailure, unreadablePdf, UNREADABLE_NOTE, UNREADABLE_STOP } from "../../import/read-errors";
 import { applyProposal, fieldName, fromParsed, GROUP_LABEL, placeIn, readStrategy, rowsOf, type ReviewGroup, type StrategyProposal } from "../../import/proposal";
 
 /**
@@ -100,41 +101,56 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
     readStrategy(ws.id, { attachmentId: source.attachmentId })
       .then(({ proposal: p }) => show(p))
       .catch((e) => {
-        setError(stageLabel(stageOf(e)) + errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
+        const stage = stageOf(e);
+        setError(stageLabel(stage) + (stage === "read" ? readFailure(e, isAr ? "ar" : "en") : errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." })));
         setStep("review");
       });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function handleFile(file: File) {
+    const lang = isAr ? "ar" : "en";
     setError(null);
     setNote(null);
     setFileName(file.name);
     setStep("reading");
     let text: string;
+    let unreadable: number;
     try {
-      text = await extractText(file);
+      ({ text, unreadable } = await extractDocument(file));
     } catch (e) {
-      setError(stageLabel("read") + errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
+      setError(stageLabel("read") + readFailure(e, lang));
       setStep("pick");
       return;
     }
+    if (unreadable > UNREADABLE_STOP) {
+      setError(stageLabel("read") + unreadablePdf(lang));
+      setStep("pick");
+      return;
+    }
+    const partly = unreadable > UNREADABLE_NOTE ? partlyUnreadable(lang) : null;
     try {
+      setNote(partly);
       show((await readStrategy(ws.id, { text, name: file.name })).proposal);
     } catch (e) {
       const code = e instanceof ApiError ? (e.data as { code?: string } | null)?.code : undefined;
       if (e instanceof ApiError && (e.status >= 500 || (code && FALLBACK.has(code)) || e.status === 402)) {
         // Without the reader, the headings it can recognise still fill.
         setNote(
-          t(
-            "Nabeeh couldn't read this file now, so only sections with recognised headings were found.",
-            "تعذّر على نبيه قراءة الملف الآن، فوُجدت الأقسام ذات العناوين المعروفة فقط.",
-          ),
+          [
+            t(
+              "Nabeeh couldn't read this file now, so only sections with recognised headings were found.",
+              "تعذّر على نبيه قراءة الملف الآن، فوُجدت الأقسام ذات العناوين المعروفة فقط.",
+            ),
+            partly,
+          ]
+            .filter(Boolean)
+            .join(" "),
         );
         show(fromParsed(parseStrategyDocument(text)));
         return;
       }
-      setError(stageLabel(stageOf(e)) + errorText(e, isAr ? "ar" : "en", { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." }));
+      setError(stageLabel(stageOf(e)) + (stageOf(e) === "read" ? readFailure(e, lang) : errorText(e, lang, { en: "Couldn't read that file.", ar: "تعذّرت قراءة الملف." })));
       setStep("pick");
     }
   }
@@ -314,7 +330,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
                 {proposal.notPlaced!.map((n, i) => (
                   <li key={`${n.at}-${i}`} className="flex items-start gap-space-3 rounded-card bg-surface-2 p-space-4">
                     <span className="shrink-0 text-caption text-text-muted">{placeIn(n.at, isAr)}</span>
-                    <bdi dir="auto" className="min-w-0 text-body text-text-muted">
+                    <bdi dir="auto" className="min-w-0 whitespace-pre-line text-body text-text-muted">
                       {n.excerpt}
                     </bdi>
                   </li>
