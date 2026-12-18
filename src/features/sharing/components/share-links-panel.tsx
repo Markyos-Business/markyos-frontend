@@ -5,6 +5,7 @@ import { useAppActions } from "@/contexts/AppContext";
 import { useToast, Icon, Button, CopyButton } from "@/components/ui";
 import { ShareScope, Workspace } from "@/types";
 import { formatRelative } from "@/lib/utils";
+import { strategyReading } from "@/features/guideline-site";
 
 /**
  * Read-only links to this brand's thinking.
@@ -89,6 +90,7 @@ export function ShareLinksPanel({
                 ? "رابط للقراءة فقط يعرض الاستراتيجية كاملة — بلا محرر وبلا بقية المنصة."
                 : "A read-only link to the full strategy — no editor, no rest of the app."}
           </div>
+          {scope === "strategy" && <OneLanguageNote ws={ws} isAr={isAr} />}
         </div>
         <Button variant="secondary" size="sm" onClick={handleCreate}>
           {isAr ? "إنشاء رابط" : "Create link"}
@@ -179,6 +181,30 @@ export function ShareLinksPanel({
           )}
         </>
       )}
+    </div>
+  );
+}
+
+/**
+ * The link shows the language switch only when the strategy is complete in
+ * both languages (use-share-page). Says so here, before the link goes out,
+ * so a missing switch on the other side is no surprise.
+ */
+function OneLanguageNote({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
+  const { lang, switchable } = strategyReading(ws.strategy, ws.primaryLocale);
+  if (switchable) return null;
+  const note =
+    lang === "ar"
+      ? isAr
+        ? "يرى من يفتح الرابط العربية فقط حتى تكتمل الإنجليزية."
+        : "Viewers see the Arabic only until the English is complete."
+      : isAr
+        ? "يرى من يفتح الرابط الإنجليزية فقط حتى تكتمل العربية."
+        : "Viewers see the English only until the Arabic is complete.";
+  return (
+    <div className="mt-1 flex items-center gap-1.5 text-[11.5px]" style={{ color: "var(--text-muted)" }} data-share-one-language>
+      <Icon name="language" size={16} />
+      <span>{note}</span>
     </div>
   );
 }

@@ -4,12 +4,18 @@ import { call, djangoShell, expect, newBrand, newStudio, test, type Brand, type 
  * "Made with Markyos" on what a free brand shares: the badge, its invitation
  * and sign-up link, and the page around it in the brand's own language.
  */
-async function sharedStrategy(studio: Studio, brand: Brand) {
+async function sharedStrategy(studio: Studio, brand: Brand, bilingual = false) {
   const token = `share${Date.now()}${Math.random().toString(36).slice(2, 10)}`;
   const stored = await call(`/brands/${brand.id}/`, { token: studio.token });
   const strategy = {
     ...stored.data.strategy,
-    coreValues: [{ id: "v1", title: "", titleAr: "العربية أصل لا ترجمة", description: "", descriptionAr: "نصمم ونكتب بالعربية أولًا." }],
+    // Bilingual when the test switches language: a link offers the switch
+    // only when the strategy is complete in both (share-language.spec).
+    coreValues: [
+      bilingual
+        ? { id: "v1", title: "Arabic is the origin", titleAr: "العربية أصل لا ترجمة", description: "We design and write in Arabic first.", descriptionAr: "نصمم ونكتب بالعربية أولًا." }
+        : { id: "v1", title: "", titleAr: "العربية أصل لا ترجمة", description: "", descriptionAr: "نصمم ونكتب بالعربية أولًا." },
+    ],
   };
   await call(`/brands/${brand.id}/`, {
     method: "PUT",
@@ -25,13 +31,12 @@ async function sharedStrategy(studio: Studio, brand: Brand) {
 test("a free brand's share link carries the badge, in the reader's language", async ({ page }) => {
   const studio = await newStudio();
   const brand = await newBrand(studio, "Wadi Rum Coffee");
-  const token = await sharedStrategy(studio, brand);
+  const token = await sharedStrategy(studio, brand, true);
 
   await page.goto(`/s/${token}`);
   // The brand writes in English, so the page opens in English.
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  // A value written only in Arabic is shown, not left as a blank card.
-  await expect(page.getByText("العربية أصل لا ترجمة")).toBeVisible();
+  await expect(page.getByText("Arabic is the origin")).toBeVisible();
 
   const badge = page.getByRole("button", { name: /Made with Markyos/ });
   await expect(badge).toBeVisible();

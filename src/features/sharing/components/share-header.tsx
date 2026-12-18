@@ -7,7 +7,7 @@ import type { ReadyShare } from "../hooks/use-share-page";
 
 /** The shared page's top bar: whose brand it is, that it's read-only, and the language. */
 export function ShareHeader({ share }: { share: ReadyShare }) {
-  const { ws, isAr, lang, setLang } = share;
+  const { ws, isAr, lang, setLang, canSwitch } = share;
   const mark = brandMarkUrl(ws, { lang: isAr ? "ar" : "en" });
   return (
     <header className="flex h-16 shrink-0 items-center gap-4 px-6 shadow-[inset_0_-1px_0_var(--hairline)] md:px-10">
@@ -21,7 +21,8 @@ export function ShareHeader({ share }: { share: ReadyShare }) {
         </div>
       </div>
       <div className="ms-auto flex shrink-0 items-center gap-3">
-        <LangToggle value={lang} onChange={setLang} />
+        {/* Only when the strategy is written in both languages (use-share-page). */}
+        {canSwitch && <LangToggle value={lang} onChange={setLang} />}
       </div>
     </header>
   );

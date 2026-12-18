@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { usePublicPageLocale } from "@/components/ui";
+import { strategyReading } from "@/features/guideline-site";
 import { useDocumentLang } from "@/contexts/useInterfaceLang";
 import type { Lang } from "@/types";
 import { readLinkLang } from "@/lib/i18n/interfaceLang";
@@ -20,7 +21,13 @@ export function useSharePage(token: string) {
   // follow that one choice. Read after load, so the server pass agrees.
   const [chosen, setLang] = useState<Lang | null>(null);
   const asked = loaded ? readLinkLang() : null;
-  const lang: Lang = chosen ?? asked ?? found?.ws.primaryLocale ?? "en";
+  const wanted: Lang = chosen ?? asked ?? found?.ws.primaryLocale ?? "en";
+  // A strategy link offers the switch only when the strategy is complete in
+  // both languages; otherwise it opens in the one that is, whatever ?lang= or
+  // the brand's main language say. Department links keep the switch: it
+  // changes the page's own language, not a translation of their content.
+  const reading = found && found.link.scope !== "department" ? strategyReading(found.ws.strategy, wanted) : { lang: wanted, switchable: true };
+  const lang: Lang = reading.lang;
   const isAr = lang === "ar";
   useDocumentLang(lang, loaded);
   usePublicPageLocale(lang);
@@ -42,6 +49,8 @@ export function useSharePage(token: string) {
     department,
     lang,
     setLang,
+    /** The other language is complete too, so the reader may switch. */
+    canSwitch: reading.switchable,
     title: department ? department.name : isAr ? "استراتيجية العلامة" : "Brand strategy",
     eyebrow: link.scope === "department" ? (isAr ? "دليل قسم" : "Department guide") : isAr ? "الاستراتيجية" : "Strategy",
   };
