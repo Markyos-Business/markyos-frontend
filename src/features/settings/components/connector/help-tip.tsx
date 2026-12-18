@@ -5,7 +5,8 @@ import { Icon, Popover } from "@/components/ui";
 /**
  * A (?) beside a heading on the AI Connector screen (ticket 15 Dec 2026):
  * what the option does and when to use it, with a link to the setup steps.
- * Opens on hover, keyboard (Enter) and tap; Escape closes it.
+ * Opens on hover, keyboard (Enter) and tap; Escape closes it. Wide enough
+ * for its text without scrolling, kept off the screen's edge (QA 16 Dec 2026).
  */
 export function HelpTip({ label, text, stepsLabel }: { label: string; text: string; stepsLabel: string }) {
   return (
@@ -15,7 +16,7 @@ export function HelpTip({ label, text, stepsLabel }: { label: string; text: stri
       look={{ variant: "ghost", size: "xs", iconOnly: true }}
       button={<Icon name="question-circle" size={16} />}
       align="start"
-      width={300}
+      width={420}
       triggerData={{ "data-help-tip": true }}
     >
       {(close) => (

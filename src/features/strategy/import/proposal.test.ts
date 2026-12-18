@@ -86,3 +86,36 @@ describe("strategyFieldOf", () => {
     expect(strategyFieldOf("Ar")).toBeNull();
   });
 });
+
+describe("review previews (QA 16 Dec 2026)", () => {
+  const read: StrategyProposal = {
+    ...proposal,
+    texts: {},
+    coreValues: [],
+    competitors: [],
+    objectives: [],
+    voiceTraits: [{ trait: "Warm", traitAr: "", doExample: "We'll mix it for you.", doExampleAr: "", dontExample: "Per our policy, no mixing.", dontExampleAr: "" }],
+    keyTerms: [
+      { say: "Al Majlis", sayAr: "", avoid: "Al Majlis", note: "our showroom", kind: "term" },
+      { say: "", sayAr: "ضيوفنا", avoid: "العملاء", note: "", kind: "term" },
+    ],
+  };
+
+  it("shows do and don't on lines of their own", () => {
+    const trait = rowsOf(read, false).find((r) => r.group === "voiceTraits")!;
+    expect(trait.preview).toBe("Do: We'll mix it for you.\nDon't: Per our policy, no mixing.");
+    expect(rowsOf(read, true).find((r) => r.group === "voiceTraits")!.preview).toContain("لا تفعل: Per our policy");
+  });
+
+  it("never shows a term replacing itself", () => {
+    const [self, ar] = rowsOf(read, false).filter((r) => r.group === "keyTerms");
+    expect(self.preview).toBe("our showroom");
+    expect(ar.preview).toBe("Instead of: العملاء");
+  });
+
+  it("keeps long text whole", () => {
+    const long = "We test every colour in Riyadh's light before it ships. ".repeat(12).trim();
+    const row = rowsOf({ ...read, competitors: [{ name: "Hub Art Synergy", nameAr: "", notes: long, notesAr: "" }] }, false).find((r) => r.group === "competitors")!;
+    expect(row.preview).toBe(long);
+  });
+});

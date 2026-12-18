@@ -520,20 +520,55 @@ async function extractTextFromPdf(file: File): Promise<string> {
   return lines.join("\n");
 }
 
-/** Reads a .docx, .pdf, .md or .txt File into plain text, entirely client-side. */
-export async function extractText(file: File): Promise<string> {
+/*
+ * A PDF's text layer can carry characters that aren't text (QA 16 Dec 2026,
+ * an Arabic PDF): NUL (U+0000) for a glyph the PDF gives no letter, other
+ * control characters, and Arabic letters in their shaped "presentation
+ * forms". The API refuses NUL, and shaped letters don't match the same words
+ * typed normally, so the text is cleaned before anything reads it.
+ */
+const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\ufeff]/g;
+const PRESENTATION = /[\ufb50-\ufdff\ufe70-\ufefe]+/g;
+const UNREADABLE = /[\u0000\ufffd]/g;
+
+/** Text with control characters removed and Arabic presentation forms read as letters. */
+export function cleanDocumentText(text: string): string {
+  return text.replace(CONTROL, "").replace(PRESENTATION, (m) => m.normalize("NFKC"));
+}
+
+/** The share (0-1) of a text's characters that had no letter: NUL or the replacement mark. */
+export function unreadableShare(text: string): number {
+  const visible = text.replace(/\s/g, "").length;
+  return visible ? (text.match(UNREADABLE)?.length ?? 0) / visible : 0;
+}
+
+/** Thrown when a file's type isn't one these readers take. */
+export class UnsupportedFileError extends Error {}
+
+/**
+ * Reads a .docx, .pdf, .md or .txt File into clean plain text, entirely
+ * client-side, with how much of it had no readable letter (a PDF whose
+ * fonts carry no text mapping).
+ */
+export async function extractDocument(file: File): Promise<{ text: string; unreadable: number }> {
   const name = file.name.toLowerCase();
+  let raw: string;
   if (name.endsWith(".pdf") || file.type === "application/pdf") {
-    return extractTextFromPdf(file);
-  }
-  if (
+    raw = await extractTextFromPdf(file);
+  } else if (
     name.endsWith(".docx") ||
     file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
   ) {
-    return extractTextFromDocx(file);
+    raw = await extractTextFromDocx(file);
+  } else if (name.endsWith(".txt") || name.endsWith(".md") || file.type.startsWith("text/")) {
+    raw = await file.text();
+  } else {
+    throw new UnsupportedFileError("Unsupported file type — upload a .docx, .pdf, .md or .txt file.");
   }
-  if (name.endsWith(".txt") || name.endsWith(".md") || file.type.startsWith("text/")) {
-    return file.text();
-  }
-  throw new Error("Unsupported file type — upload a .docx, .pdf, .md or .txt file.");
+  return { text: cleanDocumentText(raw).replace(/\ufffd/g, ""), unreadable: unreadableShare(raw) };
+}
+
+/** Reads a .docx, .pdf, .md or .txt File into clean plain text, entirely client-side. */
+export async function extractText(file: File): Promise<string> {
+  return (await extractDocument(file)).text;
 }
