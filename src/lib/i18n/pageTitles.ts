@@ -42,6 +42,8 @@ export function routePageName(pathname: string): Name {
   if (/^\/admin\/cms\/messages\/[^/]+$/.test(path)) return ["Message", "رسالة"];
   if (/^\/help\/preview\/[^/]+$/.test(path)) return ["Help article preview", "معاينة مقالة المساعدة"];
   if (/^\/print\/analysis\/[^/]+$/.test(path)) return ["Analysis report", "تقرير التحليل"];
+  if (/^\/print\/strategy\/[^/]+$/.test(path)) return ["Brand strategy", "استراتيجية العلامة"];
+  if (/^\/print\/answers\/[^/]+$/.test(path)) return ["Questionnaire answers", "إجابات الاستبيان"];
   if (/^\/v\/[^/]+(?:\/p\/[^/]+)?$/.test(path)) return ["Published guideline", "الدليل المنشور"];
   const share = path.match(/^\/([abfs])\/[^/]+$/)?.[1];
   if (share) return ({ a: ["Shared analysis", "تحليل مشترك"], b: ["Shared brief", "ملخص مشترك"], f: ["Questionnaire", "استبيان"], s: ["Shared strategy", "استراتيجية مشتركة"] } as Record<string, Name>)[share];

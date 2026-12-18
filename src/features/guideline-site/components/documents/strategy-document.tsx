@@ -486,7 +486,7 @@ function Chapter({
 }) {
   return (
     <section id={id} className="flex flex-col gap-3.5 scroll-mt-24">
-      <div className="flex items-baseline gap-3">
+      <div className="flex items-baseline gap-3 print:break-after-avoid-page">
         <span
           className="text-[11px] font-semibold shrink-0"
           style={{ fontFamily: "ui-monospace, Menlo, monospace", color: t.accent }}
