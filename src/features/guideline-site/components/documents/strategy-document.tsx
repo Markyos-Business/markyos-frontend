@@ -77,21 +77,23 @@ export function strategyChapters(ws: Workspace): StrategyChapter[] {
   // `.trim()` is not enough now these fields hold markup: an emptied rich
   // editor leaves "<p><br></p>", which is truthy and would report a blank
   // chapter as written.
-  const has = (v: string) => !richIsEmpty(v);
+  // Either language counts: an Arabic-only strategy is written, and the
+  // document reads it in whichever language it has (resolveStrategy).
+  const has = (v: string, ar?: string) => !richIsEmpty(v) || !richIsEmpty(ar ?? "");
   return [
-    { id: "purpose", label: "Purpose", arLabel: "الغاية", filled: has(s.purpose) },
-    { id: "vision", label: "Vision", arLabel: "الرؤية", filled: has(s.vision) },
-    { id: "mission", label: "Mission", arLabel: "الرسالة", filled: has(s.mission) },
+    { id: "purpose", label: "Purpose", arLabel: "الغاية", filled: has(s.purpose, s.purposeAr) },
+    { id: "vision", label: "Vision", arLabel: "الرؤية", filled: has(s.vision, s.visionAr) },
+    { id: "mission", label: "Mission", arLabel: "الرسالة", filled: has(s.mission, s.missionAr) },
     { id: "values", label: "Core values", arLabel: "القيم الجوهرية", filled: s.coreValues.length > 0 },
     {
       id: "audience",
       label: "Audience",
       arLabel: "الجمهور",
-      filled: has(s.targetAudienceSummary) || s.personas.length > 0,
+      filled: has(s.targetAudienceSummary, s.targetAudienceSummaryAr) || s.personas.length > 0,
     },
     { id: "competitive", label: "Competitive analysis", arLabel: "تحليل المنافسين", filled: s.competitors.length > 0 },
-    { id: "positioning", label: "Positioning", arLabel: "التموضع", filled: has(s.positioningStatement) },
-    { id: "uvp", label: "Value proposition", arLabel: "عرض القيمة", filled: has(s.uvp) },
+    { id: "positioning", label: "Positioning", arLabel: "التموضع", filled: has(s.positioningStatement, s.positioningStatementAr) },
+    { id: "uvp", label: "Value proposition", arLabel: "عرض القيمة", filled: has(s.uvp, s.uvpAr) },
     { id: "tone", label: "Personality & tone", arLabel: "الشخصية والنبرة", filled: s.voiceTraits.length > 0 },
   ];
 }
@@ -109,20 +111,20 @@ export function strategyIsEmpty(ws: Workspace): boolean {
  */
 export function strategyNarrativeFilled(ws: Workspace): boolean {
   const s = ws.strategy;
-  const has = (v: string) => !richIsEmpty(v);
+  const has = (v: string, ar?: string) => !richIsEmpty(v) || !richIsEmpty(ar ?? "");
   // Deliberately spelled out rather than derived from strategyChapters: the
   // "audience" chapter counts personas, and on the guideline site personas are
   // their own section and are omitted here — so a brand with personas and
   // nothing else would otherwise be given an empty Strategy section.
   return (
-    has(s.purpose) ||
-    has(s.vision) ||
-    has(s.mission) ||
+    has(s.purpose, s.purposeAr) ||
+    has(s.vision, s.visionAr) ||
+    has(s.mission, s.missionAr) ||
     s.coreValues.length > 0 ||
-    has(s.targetAudienceSummary) ||
+    has(s.targetAudienceSummary, s.targetAudienceSummaryAr) ||
     s.competitors.length > 0 ||
-    has(s.positioningStatement) ||
-    has(s.uvp)
+    has(s.positioningStatement, s.positioningStatementAr) ||
+    has(s.uvp, s.uvpAr)
   );
 }
 
