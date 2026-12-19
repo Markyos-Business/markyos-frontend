@@ -1,0 +1,29 @@
+diff --git a/node_modules/pdfjs-dist/build/pdf.worker.mjs b/node_modules/pdfjs-dist/build/pdf.worker.mjs
+index e33f309..7ed9cdf 100644
+--- a/node_modules/pdfjs-dist/build/pdf.worker.mjs
++++ b/node_modules/pdfjs-dist/build/pdf.worker.mjs
+@@ -32477,6 +32477,15 @@ function createBidiText(str, isLTR, vertical = false) {
+ }
+ const chars = [];
+ const types = [];
++function reverseIfRtl(chars) {
++  // Markyos patch: a ligature glyph (lam-alef, lam-meem) maps to several
++  // letters in reading order; bidi() below reorders right-to-left text one
++  // letter at a time, which would swap them, so flip them first.
++  if (chars.length <= 1 || !/^[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]+$/.test(chars)) {
++    return chars;
++  }
++  return [...chars].reverse().join("");
++}
+ function bidi(str, startLevel = -1, vertical = false) {
+   let isLTR = true;
+   const strLength = str.length;
+@@ -36063,7 +36072,7 @@ class PartialEvaluator {
+       textContentItem.textAdvanceScale = scaleFactor;
+     }
+     function runBidiTransform(textChunk) {
+-      let text = textChunk.str.join("");
++      let text = textChunk.str.map(reverseIfRtl).join("");
+       if (!disableNormalization) {
+         text = normalizeUnicode(text);
+       }
