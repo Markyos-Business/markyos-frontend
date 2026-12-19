@@ -489,8 +489,10 @@ async function extractTextFromDocx(file: File): Promise<string> {
 
 async function extractTextFromPdf(file: File): Promise<string> {
   const pdfjsLib = await import("pdfjs-dist");
+  // The unminified worker: patches/pdfjs-dist+*.patch fixes it so Arabic
+  // ligatures (lam-alef: «لا», «الأول») keep their letters in reading order.
   pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
-    "pdfjs-dist/build/pdf.worker.min.mjs",
+    "pdfjs-dist/build/pdf.worker.mjs",
     import.meta.url
   ).toString();
 
@@ -501,23 +503,112 @@ async function extractTextFromPdf(file: File): Promise<string> {
   for (let pageNum = 1; pageNum <= doc.numPages; pageNum++) {
     const page = await doc.getPage(pageNum);
     const content = await page.getTextContent();
-    let lastY: number | null = null;
-    let currentLine = "";
+    const pieces: PdfPiece[] = [];
     for (const item of content.items) {
       if (!("str" in item)) continue;
-      const y = item.transform[5];
-      if (lastY !== null && Math.abs(y - lastY) > 2) {
-        lines.push(currentLine.trim());
-        currentLine = "";
-      }
-      currentLine += currentLine && !currentLine.endsWith(" ") ? ` ${item.str}` : item.str;
-      lastY = y;
+      pieces.push({ str: item.str, x: item.transform[4], y: item.transform[5], width: item.width, height: item.height });
     }
-    if (currentLine.trim()) lines.push(currentLine.trim());
-    lines.push("");
+    lines.push(...pdfLines(pieces), "");
   }
 
   return lines.join("\n");
+}
+
+/** One run of text on a PDF page, where pdfjs placed it. */
+export interface PdfPiece {
+  str: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+// Harakat, shadda, tanween and Quranic marks: drawn above or below a letter,
+// so a PDF often places them as runs of their own, a little off the line.
+const MARKS_ONLY = /^[\u0610-\u061a\u064b-\u065f\u0670\u06d6-\u06ed]+$/;
+const RTL_LETTER = /[\u0590-\u08ff\ufb1d-\ufdff\ufe70-\ufefc]/g;
+const LTR_LETTER = /[A-Za-z0-9\u00c0-\u024f]/g;
+
+const count = (s: string, re: RegExp) => s.match(re)?.length ?? 0;
+const MIRROR: Record<string, string> = { "(": ")", ")": "(", "[": "]", "]": "[", "{": "}", "}": "{", "<": ">", ">": "<", "«": "»", "»": "«" };
+const MIRRORED = /[()[\]{}<>«»]/g;
+
+/*
+ * A page's runs as lines of text in reading order (16 Dec 2026). A PDF keeps
+ * runs in the order it drew them, left to right, so an Arabic line read that
+ * way comes out backwards (".أنا :افعل"), and a mark drawn above the line
+ * started a line of its own. Here runs are grouped by height, ordered by
+ * where they sit (right to left on an Arabic line, Latin words inside it
+ * kept left to right), marks join the letter under them, and runs that
+ * touch join without a space.
+ */
+export function pdfLines(pieces: PdfPiece[]): string[] {
+  const rows: { y: number; runs: PdfPiece[]; marks: PdfPiece[] }[] = [];
+  let row: (typeof rows)[number] | null = null;
+  for (const piece of pieces) {
+    const text = piece.str.trim();
+    if (!text) continue;
+    const mark = MARKS_ONLY.test(text);
+    const tolerance = Math.max(2, piece.height * 0.4);
+    if (!row || (!mark && Math.abs(piece.y - row.y) > tolerance)) {
+      row = { y: piece.y, runs: [], marks: [] };
+      rows.push(row);
+    }
+    if (mark) row.marks.push({ ...piece, str: text });
+    else row.runs.push(piece);
+  }
+  return rows.map(lineText).filter(Boolean);
+}
+
+function lineText({ runs, marks }: { runs: PdfPiece[]; marks: PdfPiece[] }): string {
+  if (!runs.length) return marks.map((m) => m.str).join("");
+  // The line's direction: the script it starts and ends with when both
+  // edges agree (an Arabic sentence with an English name in its middle),
+  // else whichever has more letters.
+  const all = runs.map((r) => r.str).join("");
+  const script = (p: PdfPiece) => (count(p.str, RTL_LETTER) > count(p.str, LTR_LETTER) ? "rtl" : count(p.str, LTR_LETTER) ? "ltr" : "");
+  const strong = [...runs].filter(script).sort((a, b) => a.x - b.x);
+  const edges = strong.length ? [script(strong[0]), script(strong[strong.length - 1])] : [];
+  const rtl = edges.length && edges[0] === edges[1] ? edges[0] === "rtl" : count(all, RTL_LETTER) > count(all, LTR_LETTER);
+  const pieces = runs.map((r) => ({ ...r }));
+  // A mark belongs to the run it sits over, after that run's letters.
+  for (const m of marks) {
+    // Of the runs under it (their edges can overlap), the one nearest it.
+    const centre = m.x + m.width / 2;
+    const distance = (p: PdfPiece) => Math.abs(p.x + p.width / 2 - centre);
+    const under = pieces.filter((p) => centre >= p.x && centre <= p.x + p.width);
+    const over = (under.length ? under : pieces).reduce((a, b) => (distance(b) < distance(a) ? b : a));
+    over.str = over.str.replace(/\s+$/, "") + m.str;
+  }
+  const ordered = [...pieces].sort((a, b) => (rtl ? b.x + b.width - (a.x + a.width) : a.x - b.x));
+  // Runs in the other direction (an English name on an Arabic line) read
+  // the other way round among themselves.
+  const other = (p: PdfPiece) => (rtl ? count(p.str, LTR_LETTER) > 0 && count(p.str, RTL_LETTER) === 0 : count(p.str, RTL_LETTER) > 0 && count(p.str, LTR_LETTER) === 0);
+  for (let i = 0; i < ordered.length; ) {
+    if (!other(ordered[i])) {
+      i++;
+      continue;
+    }
+    let j = i;
+    while (j + 1 < ordered.length && (other(ordered[j + 1]) || (!count(ordered[j + 1].str, RTL_LETTER) && !count(ordered[j + 1].str, LTR_LETTER) && j + 2 < ordered.length && other(ordered[j + 2])))) j++;
+    ordered.splice(i, j - i + 1, ...ordered.slice(i, j + 1).reverse());
+    i = j + 1;
+  }
+  // A PDF draws an Arabic line's brackets and quotes mirrored («» as »«);
+  // read in order, they face the right way again. Latin runs keep theirs.
+  if (rtl) for (const p of ordered) if (!other(p)) p.str = p.str.replace(MIRRORED, (c) => MIRROR[c]);
+  let line = "";
+  ordered.forEach((p, i) => {
+    if (i > 0) {
+      const prev = ordered[i - 1];
+      // Visual gap between the two runs, whichever way the line reads.
+      const gap = prev.x < p.x ? p.x - (prev.x + prev.width) : prev.x - (p.x + p.width);
+      const touching = gap < Math.max(1, Math.min(prev.height, p.height) * 0.12);
+      if (!touching && !/\s$/.test(line) && !/^\s/.test(p.str)) line += " ";
+    }
+    line += p.str;
+  });
+  return line.replace(/[ \t]+/g, " ").trim();
 }
 
 /*

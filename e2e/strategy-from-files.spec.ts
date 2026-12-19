@@ -164,3 +164,37 @@ test("a PDF's NUL characters never reach the reader, and a failed read says what
   await expect(dialog).toContainText("Save it as .docx, or copy its text into a .md file, and try again.");
 });
 });
+
+test("an Arabic PDF reaches the reader whole and in reading order (16 Dec 2026)", async ({ page }) => {
+  const studio = await newStudio("Layla Haddad");
+  const brand = await newBrand(studio, "Looment");
+  await signIn(page, studio);
+  let sent = "";
+  await page.route("**/ai/strategy-read/", async (route) => {
+    sent = route.request().postData() ?? "";
+    await route.fulfill({ json: { proposal: PROPOSAL } });
+  });
+  await page.goto(`/w/${brand.slug}/strategy`);
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Fill from a file" }).click();
+  const dialog = page.getByRole("dialog", { name: "Fill Strategy from a file" });
+  // Printed from Chromium, as most Arabic PDFs are: «لا» is one glyph.
+  await dialog.locator('input[type="file"]').setInputFiles("e2e/files/strategy-ar.pdf");
+  await expect(dialog.locator("[data-strategy-review]")).toContainText("Purpose (English)");
+  const text: string = JSON.parse(sent).text;
+  for (const word of [
+    "منصة العلامة",
+    "قبل أن يُشحن، ونرافق كل استوديو من أول طلب حتى معرضه الأول.",
+    "لا في المعارض",
+    "ليس لمن: الوكالات الكبيرة",
+    "Hub Art Synergy يبيع ألواناً مستوردة",
+    "دافئ. افعل: سنمزجه لك. لا تفعل: حسب سياستنا، لا نمزج الألوان.",
+    "قل «المجلس» عن صالة العرض",
+    "مورّد ثانٍ في تركيا",
+  ]) {
+    expect(text).toContain(word);
+  }
+  for (const swapped of ["العالمة", "األول", "املعارض", "ملن"]) {
+    expect(text).not.toContain(swapped);
+  }
+});
