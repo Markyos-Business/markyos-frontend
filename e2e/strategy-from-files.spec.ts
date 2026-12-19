@@ -122,3 +122,45 @@ test("an AI Connector proposal is reviewed in Drafts and accepted by adding it",
   await page.getByRole("tab", { name: /Decided/ }).click();
   await expect(page.locator("article").filter({ hasText: "Strategy from a document" })).toContainText("Accepted");
 });
+
+test.describe("a failed read", () => {
+  test.use({ expectedErrors: [[/status of 400/], { scope: "test" }] });
+test("a PDF's NUL characters never reach the reader, and a failed read says what to do (QA 16 Dec 2026)", async ({ page }) => {
+  const studio = await newStudio("Layla Haddad");
+  const brand = await newBrand(studio, "Looment");
+  await signIn(page, studio);
+  let sent = "";
+  await page.route("**/ai/strategy-read/", async (route) => {
+    sent = route.request().postData() ?? "";
+    await route.fulfill({
+      json: {
+        proposal: {
+          ...PROPOSAL,
+          voiceTraits: [{ trait: "Warm", traitAr: "", doExample: "We'll mix it for you.", doExampleAr: "", dontExample: "Per our policy, no mixing.", dontExampleAr: "" }],
+        },
+      },
+    });
+  });
+  await page.goto(`/w/${brand.slug}/strategy`);
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Fill from a file" }).click();
+  const dialog = page.getByRole("dialog", { name: "Fill Strategy from a file" });
+  const withNul = "Looment\u0000 brand platform\n\nWhy we exist\nWe help\u0000 families in Riyadh slow down over a good cup.\n\u0007";
+  await dialog.locator('input[type="file"]').setInputFiles({ name: "looment.txt", mimeType: "text/plain", buffer: Buffer.from(withNul) });
+  const review = dialog.locator("[data-strategy-review]");
+  await expect(review).toContainText("Purpose (English)");
+  expect(sent).not.toContain("\\u0000");
+  expect(JSON.parse(sent).text).toContain("We help families in Riyadh");
+  // Do and don't each on a line of their own.
+  await expect(dialog.locator('[data-review-row="voiceTraits.0"]')).toContainText("Do: We'll mix it for you.");
+  await expect(dialog.locator('[data-review-row="voiceTraits.0"]')).toContainText("Don't: Per our policy, no mixing.");
+
+  // A read the server can't take says why and what to do.
+  await page.unroute("**/ai/strategy-read/");
+  await page.route("**/ai/strategy-read/", (route) => route.fulfill({ status: 400, json: { detail: "There isn't enough text in this file to read.", code: "too_short" } }));
+  await dialog.getByRole("button", { name: "Choose another file" }).click();
+  await dialog.locator('input[type="file"]').setInputFiles({ name: "scan.txt", mimeType: "text/plain", buffer: Buffer.from(withNul) });
+  await expect(dialog).toContainText("There isn't enough text in this file to read.");
+  await expect(dialog).toContainText("Save it as .docx, or copy its text into a .md file, and try again.");
+});
+});

@@ -3,6 +3,7 @@
 import { Button, Icon, PageHeader } from "@/components/ui";
 import { StrategyContents, StrategyDocument, StrategyProgress } from "@/features/guideline-site";
 import type { Lang, Workspace } from "@/types";
+import { printStrategyHref } from "../../hooks/print/use-print-strategy";
 import { WorkingMaterial } from "./working-material";
 
 /** Read mode: the strategy as one document, with its contents and progress beside it. */
@@ -17,7 +18,14 @@ export function StrategyReadView({ ws, isAr, lang }: { ws: Workspace; isAr: bool
         <StrategyContents ws={ws} isAr={isAr} />
         <div className="mt-auto flex flex-col gap-3">
           <StrategyProgress ws={ws} isAr={isAr} />
-          <Button variant="secondary" size="sm" block onClick={() => window.print()} icon={<Icon name="file-alt" size={16} />}>
+          {/* A paper copy in its own tab, in the language being read, without the app around it. */}
+          <Button
+            variant="secondary"
+            size="sm"
+            block
+            onClick={() => window.open(printStrategyHref(ws.slug, lang), "_blank", "noopener")}
+            icon={<Icon name="file-alt" size={16} />}
+          >
             {isAr ? "طباعة / PDF" : "Print / PDF"}
           </Button>
         </div>

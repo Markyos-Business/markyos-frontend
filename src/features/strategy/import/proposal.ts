@@ -123,6 +123,8 @@ export const GROUP_LABEL: Record<ReviewGroup, { en: string; ar: string }> = {
 };
 
 const both = (en: string, ar: string) => [en, ar].filter(Boolean).join(" · ");
+/** Parts of a preview, each on its own line. */
+const lines = (...parts: (string | undefined)[]) => parts.filter(Boolean).join("\n");
 
 /** A field or list's name, for "Not in the file". */
 export function fieldName(key: StrategyTextField | ReviewGroup, isAr: boolean): string {
@@ -158,17 +160,27 @@ export function rowsOf(p: StrategyProposal, isAr: boolean, current?: BrandStrate
       });
     }
   }
-  p.coreValues.forEach((v, i) => rows.push({ id: `coreValues.${i}`, group: "coreValues", label: both(v.title, v.titleAr), preview: both(v.description, v.descriptionAr) }));
-  p.personas.forEach((x, i) => rows.push({ id: `personas.${i}`, group: "personas", label: both(x.name, x.nameAr), preview: both(both(x.role, x.roleAr), both(x.description, x.descriptionAr)) }));
-  p.competitors.forEach((c, i) => rows.push({ id: `competitors.${i}`, group: "competitors", label: both(c.name, c.nameAr), preview: both(c.notes, c.notesAr) }));
+  // Previews show everything that will be saved, whole, one part per line
+  // (QA 16 Dec 2026: do and don't joined by a dot couldn't be told apart).
+  const DO = { en: "Do", ar: "افعل" };
+  const DONT = { en: "Don't", ar: "لا تفعل" };
+  const INSTEAD = { en: "Instead of", ar: "بدلًا من" };
+  const labelled = (label: { en: string; ar: string }, en: string, ar: string) => (en || ar ? `${t(label)}: ${both(en, ar)}` : "");
+  p.coreValues.forEach((v, i) => rows.push({ id: `coreValues.${i}`, group: "coreValues", label: both(v.title, v.titleAr), preview: lines(v.description, v.descriptionAr) }));
+  p.personas.forEach((x, i) => rows.push({ id: `personas.${i}`, group: "personas", label: both(x.name, x.nameAr), preview: lines(both(x.role, x.roleAr), x.description, x.descriptionAr) }));
+  p.competitors.forEach((c, i) => rows.push({ id: `competitors.${i}`, group: "competitors", label: both(c.name, c.nameAr), preview: lines(c.notes, c.notesAr) }));
   const KIND = { business: { en: "Business", ar: "عمل" }, brand: { en: "Brand", ar: "علامة" } };
   const PRIORITY = { high: { en: "High priority", ar: "أولوية عالية" }, medium: { en: "Medium priority", ar: "أولوية متوسطة" }, low: { en: "Low priority", ar: "أولوية منخفضة" } };
   p.objectives.forEach((o, i) =>
     rows.push({ id: `objectives.${i}`, group: "objectives", label: both(o.text, o.textAr), preview: `${t(KIND[o.kind] ?? KIND.business)} · ${t(PRIORITY[o.priority] ?? PRIORITY.medium)}` }),
   );
-  p.positioningOptions.forEach((o, i) => rows.push({ id: `positioningOptions.${i}`, group: "positioningOptions", label: both(o.name, o.nameAr), preview: both(both(o.idea, o.ideaAr), both(o.positioning, o.positioningAr)) }));
-  p.voiceTraits.forEach((v, i) => rows.push({ id: `voiceTraits.${i}`, group: "voiceTraits", label: both(v.trait, v.traitAr), preview: both(both(v.doExample, v.doExampleAr), both(v.dontExample, v.dontExampleAr)) }));
-  p.keyTerms.forEach((k, i) => rows.push({ id: `keyTerms.${i}`, group: "keyTerms", label: both(k.say, k.sayAr), preview: [k.avoid && (isAr ? `بدل: ${k.avoid}` : `instead of: ${k.avoid}`), k.note].filter(Boolean).join(" · ") }));
+  p.positioningOptions.forEach((o, i) => rows.push({ id: `positioningOptions.${i}`, group: "positioningOptions", label: both(o.name, o.nameAr), preview: lines(o.idea, o.ideaAr, o.positioning, o.positioningAr) }));
+  p.voiceTraits.forEach((v, i) =>
+    rows.push({ id: `voiceTraits.${i}`, group: "voiceTraits", label: both(v.trait, v.traitAr), preview: lines(labelled(DO, v.doExample, v.doExampleAr), labelled(DONT, v.dontExample, v.dontExampleAr)) }),
+  );
+  p.keyTerms.forEach((k, i) =>
+    rows.push({ id: `keyTerms.${i}`, group: "keyTerms", label: both(k.say, k.sayAr), preview: lines(k.avoid && ![k.say, k.sayAr].includes(k.avoid) ? labelled(INSTEAD, k.avoid, "") : "", k.note) }),
+  );
   return rows;
 }
 

@@ -1793,4 +1793,31 @@ export const baseStyles = [
       "background": "var(--scrollbar-thumb-hover)",
     },
   },
+  /*
+   * Paper. The /print views are the only pages meant for the print dialog:
+   * A4 with even margins, colours, swatches and logos kept exactly as drawn
+   * (browsers drop backgrounds by default), no heading left alone at the
+   * foot of a page, and no card, figure or table row cut in half.
+   */
+  {
+    "@page": {
+      "size": "A4",
+      "margin": "16mm 14mm",
+    },
+  },
+  {
+    "@media print": {
+      "html, body": {
+        "height": "auto",
+        "print-color-adjust": "exact",
+        "-webkit-print-color-adjust": "exact",
+      },
+      "h1, h2, h3, h4, h5, h6": {
+        "break-after": "avoid-page",
+      },
+      "img, svg, figure, blockquote, tr, .rounded-card": {
+        "break-inside": "avoid-page",
+      },
+    },
+  },
 ];
