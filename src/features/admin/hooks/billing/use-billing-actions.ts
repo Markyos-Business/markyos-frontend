@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { formatDayMonth, useDialog, useToast } from "@/components/ui";
 import { errorText } from "@/lib/api/errorText";
+import { endFreePlan } from "../../api/admin.api";
 import { compPlan, endComp, syncCheckout } from "../../api/admin-billing.api";
 import type { AdminCheckout, AdminCheckoutDetail } from "../../types";
 import { endOfDay } from "../../utils/billing";
@@ -50,21 +51,33 @@ export function useBillingActions(onChanged: (detail?: AdminCheckoutDetail) => v
   }
 
   /** Destructive: the reason is asked in a red confirm. */
-  async function end(checkout: Pick<AdminCheckout, "id" | "brand">) {
-    if (ending) return;
+  async function end(checkout: Pick<AdminCheckout, "id" | "brand" | "scope">, accountWide = checkout.scope === "account") {
     const name = checkout.brand?.name ?? b.table.deletedBrand;
+    await endAfterReason(
+      checkout.id,
+      accountWide ? { title: b.endComp.accountTitle, body: b.endComp.accountBody } : { title: b.endComp.title(name), body: b.endComp.body(name) },
+      (reason) => endComp(checkout.id, reason),
+    );
+  }
+
+  /** Destructive too: a free plan given with an invitation, before it starts. */
+  async function endWaiting(userId: string) {
+    await endAfterReason(userId, { title: b.endComp.accountTitle, body: b.endComp.waitingBody }, (reason) => endFreePlan(userId, reason));
+  }
+
+  async function endAfterReason(id: string, words: { title: string; body: string }, run: (reason: string) => Promise<unknown>) {
+    if (ending) return;
     const reason = await prompt({
-      title: b.endComp.title(name),
-      body: b.endComp.body(name),
+      ...words,
       label: b.endComp.reason,
       confirmLabel: b.endComp.confirm,
       tone: "danger",
       isAr,
     });
     if (!reason) return;
-    setEnding(checkout.id);
+    setEnding(id);
     try {
-      await endComp(checkout.id, reason);
+      await run(reason);
       showToast(b.endComp.done, "success");
       onChanged();
     } catch (err) {
@@ -74,7 +87,7 @@ export function useBillingActions(onChanged: (detail?: AdminCheckoutDetail) => v
     }
   }
 
-  return { syncFor, setSyncFor, compFor, setCompFor, ending, sync, comp, end };
+  return { syncFor, setSyncFor, compFor, setCompFor, ending, sync, comp, end, endWaiting };
 }
 
 export type BillingActions = ReturnType<typeof useBillingActions>;

@@ -22,7 +22,7 @@ export function OverviewTab({ user, sessionCount, onChanged }: OverviewTabProps)
       </StatGrid>
 
       {/* First: what the account can use (4 Dec 2026, admins couldn't find it). */}
-      <UserBrands userId={user.id} />
+      <UserBrands user={user} onChanged={onChanged} />
 
       <ContentCard title={d.details}>
         <KeyValueList

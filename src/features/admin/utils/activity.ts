@@ -17,6 +17,8 @@ const LOOK: Record<AdminActivity["kind"], { icon: string; tone: BadgeTone }> = {
   reactivated: { icon: "user-check", tone: "success" },
   signed_out: { icon: "sign-out-alt", tone: "danger" },
   session_ended: { icon: "sign-out-alt", tone: "danger" },
+  comp_granted: { icon: "star", tone: "accent" },
+  comp_ended: { icon: "times", tone: "warning" },
 };
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -43,6 +45,8 @@ export function describeActivity(item: AdminActivity, c: UsersCopy, lang: "en" |
     reactivated: a.reactivated,
     signed_out: a.signed_out,
     session_ended: a.session_ended(device),
+    comp_granted: a.comp_granted,
+    comp_ended: a.comp_ended,
   }[item.kind];
 
   // Who did it, for an admin's action; where from, for a sign-in.

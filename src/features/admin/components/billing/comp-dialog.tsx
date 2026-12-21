@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { DatePicker, FormDialog, TextareaField } from "@/components/ui";
+import { FormDialog } from "@/components/ui";
 import type { BillingActions } from "../../hooks/billing/use-billing-actions";
 import { useAdminBillingLang } from "../../hooks/shared/use-admin-lang";
-import { compBounds, REASON_MAX, validateComp, type CompErrors } from "../../utils/billing";
+import { validateComp, type CompErrors } from "../../utils/billing";
+import { CompTermsFields } from "./comp-terms-fields";
 
 /**
  * Comp a plan for a brand: an end date (tomorrow to two years out) and a
@@ -16,9 +17,6 @@ export function CompDialog({ actions }: { actions: BillingActions }) {
   const [reason, setReason] = useState("");
   const [expiresOn, setExpiresOn] = useState<string | null>(null);
   const [errors, setErrors] = useState<CompErrors>({});
-  const [now] = useState(() => new Date());
-  const bounds = compBounds(now);
-  const e = b.comp.errors;
 
   const close = () => {
     actions.setCompFor(null);
@@ -45,35 +43,18 @@ export function CompDialog({ actions }: { actions: BillingActions }) {
         close();
       }}
     >
-      <DatePicker
-        label={b.comp.expires}
-        required
-        value={expiresOn}
-        onChange={(value) => {
+      <CompTermsFields
+        expiresOn={expiresOn}
+        reason={reason}
+        errors={errors}
+        onExpiresOn={(value) => {
           setExpiresOn(value);
           setErrors((prev) => ({ ...prev, expiresOn: undefined }));
         }}
-        min={bounds.min}
-        max={bounds.max}
-        hint={b.comp.expiresHint}
-        error={errors.expiresOn ? { required: e.dateRequired, past: e.datePast, tooFar: e.dateTooFar }[errors.expiresOn] : undefined}
-      />
-      <TextareaField
-        label={b.comp.reason}
-        required
-        hint={b.comp.reasonHint}
-        value={reason}
-        onChange={(event) => {
-          setReason(event.target.value);
+        onReason={(value) => {
+          setReason(value);
           setErrors((prev) => ({ ...prev, reason: undefined }));
         }}
-        maxLength={REASON_MAX}
-        showCount
-        rows={3}
-        autoGrow
-        maxRows={6}
-        resizable={false}
-        error={errors.reason ? (errors.reason === "required" ? e.reasonRequired : e.reasonTooLong) : undefined}
       />
     </FormDialog>
   );
