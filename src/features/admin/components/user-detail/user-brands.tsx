@@ -74,6 +74,7 @@ export function UserBrands({ user, onChanged }: { user: AdminUser; onChanged: ()
       {user.freePlan && (
         <AlertBanner
           tone="info"
+          actionPlacement="below"
           message={b.endComp.waiting(c.types[user.accountType ?? "none"], formatDate(user.freePlan.until, lang))}
           action={
             <Button variant="secondary" size="sm" loading={billing.ending === user.id} onClick={() => void billing.endWaiting(user.id)}>

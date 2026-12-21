@@ -185,6 +185,8 @@ export interface AdminCheckout {
   /** An add-on's kind and units (pricing v5.2), else null. */
   addon?: AddOnKind | null;
   quantity?: number | null;
+  /** What it covers: every brand of its account, or this brand alone. */
+  scope?: "account" | "brand";
   /** Our status, lower case, as stored. */
   status: string;
   amount: number | null;

@@ -51,7 +51,7 @@ export function useBillingActions(onChanged: (detail?: AdminCheckoutDetail) => v
   }
 
   /** Destructive: the reason is asked in a red confirm. */
-  async function end(checkout: Pick<AdminCheckout, "id" | "brand">, accountWide = false) {
+  async function end(checkout: Pick<AdminCheckout, "id" | "brand" | "scope">, accountWide = checkout.scope === "account") {
     const name = checkout.brand?.name ?? b.table.deletedBrand;
     await endAfterReason(
       checkout.id,

@@ -69,6 +69,15 @@ test("an admin invites a freelancer with the plan free, and it covers every bran
   await expect(table.getByText("Comped")).toHaveCount(2);
   await expect(page.getByText(/It starts with the first brand they add/)).toHaveCount(0);
 
+  // The billing page's own End comp says so too, though its row names one brand.
+  await page.goto(`/admin/billing?q=${encodeURIComponent(email)}`);
+  await expect(page.getByRole("table").getByText("Comp", { exact: true })).toHaveCount(1);
+  await page.getByRole("table").getByRole("button", { name: /actions$/ }).click();
+  await page.getByRole("menuitem", { name: "End comp" }).click();
+  await expect(page.getByText(/It covers all their brands/)).toBeVisible();
+  await page.getByRole("button", { name: "Cancel" }).last().click();
+  await page.goto(`/admin/users/${id}`);
+
   // Ending it says it is the account's, and takes it from both.
   await table.getByRole("button", { name: "Gift 1 actions" }).click();
   await page.getByRole("menuitem", { name: "End comp" }).click();

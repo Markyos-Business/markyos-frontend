@@ -48,8 +48,9 @@ describe("compRunning", () => {
 });
 
 describe("comp dates", () => {
-  it("runs from tomorrow to two years out", () => {
-    expect(compBounds(NOW)).toEqual({ min: "2026-11-23", max: "2028-11-22" });
+  it("runs from tomorrow to the last day inside the server's 730 days", () => {
+    expect(compBounds(NOW)).toEqual({ min: "2026-11-23", max: "2028-11-20" });
+    expect(endOfDay(compBounds(NOW).max) - NOW.getTime()).toBeLessThanOrEqual(730 * 86_400_000);
   });
 
   it("ends at the end of the chosen day", () => {
@@ -65,12 +66,12 @@ describe("validateComp", () => {
 
   it("refuses today, the past, and over two years", () => {
     expect(validateComp({ reason: "Partner", expiresOn: "2026-11-22" }, NOW)).toEqual({ expiresOn: "past" });
-    expect(validateComp({ reason: "Partner", expiresOn: "2028-11-23" }, NOW)).toEqual({ expiresOn: "tooFar" });
+    expect(validateComp({ reason: "Partner", expiresOn: "2028-11-21" }, NOW)).toEqual({ expiresOn: "tooFar" });
   });
 
-  it("takes tomorrow and exactly two years", () => {
+  it("takes tomorrow and the last day allowed", () => {
     expect(validateComp({ reason: "Partner", expiresOn: "2026-11-23" }, NOW)).toEqual({});
-    expect(validateComp({ reason: "Partner", expiresOn: "2028-11-22" }, NOW)).toEqual({});
+    expect(validateComp({ reason: "Partner", expiresOn: "2028-11-20" }, NOW)).toEqual({});
   });
 
   it("refuses a reason over 500 characters", () => {
