@@ -63,6 +63,8 @@ export interface AdminUser {
   lastLoginAt: string | null;
   brandsOwned: number;
   brandsMember: number;
+  /** A free plan given with the invitation that hasn't started: no brand yet. Absent on an older server. */
+  freePlan?: { until: string } | null;
   /** On the account's own page (GET /admin/users/<id>/) only: what it may have now. */
   limits?: AccountLimits;
 }
@@ -110,6 +112,8 @@ export interface AdminInvite {
   role: AccountRole;
   accountType: AccountType | null;
   language: "en" | "ar" | null;
+  /** The account type's plan at no charge until `expiresAt` (ms). Freelancer and Studio only. */
+  freePlan?: { expiresAt: number; reason: string };
 }
 
 /** A row of `GET /admin/users/<id>/sessions/`: one signed-in browser. */
@@ -138,7 +142,9 @@ export type AdminActivityKind =
   | "deactivated"
   | "reactivated"
   | "signed_out"
-  | "session_ended";
+  | "session_ended"
+  | "comp_granted"
+  | "comp_ended";
 
 export interface AdminActivity {
   id: string;
