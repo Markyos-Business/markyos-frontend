@@ -53,6 +53,11 @@ export function resendInvite(id: string): Promise<void> {
   return api<void>(`/admin/users/${id}/resend-invite/`, { method: "POST" });
 }
 
+/** Takes back a free plan that hasn't started; a started one is ended as a comp. */
+export function endFreePlan(id: string, reason: string): Promise<AdminUser> {
+  return api<AdminUser>(`/admin/users/${id}/free-plan/end/`, { method: "POST", body: { reason: reason.trim() } });
+}
+
 export function bulkUpdate(ids: string[], action: AdminBulkAction, role?: AdminUser["role"]): Promise<AdminBulkResult> {
   return api<AdminBulkResult>("/admin/users/bulk/", { method: "POST", body: { ids, action, role } });
 }

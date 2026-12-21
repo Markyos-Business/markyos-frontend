@@ -1,15 +1,16 @@
 "use client";
 
 import { FormDialog } from "@/components/ui";
-import { InputField, SelectField } from "@/components/ui";
+import { CheckboxField, InputField, SelectField } from "@/components/ui";
 import { ACCOUNT_TYPE_KEYS } from "@/constants/accountTypes";
 import type { AccountRole, AccountType } from "@/types";
 import { useAdminLang } from "../../hooks/shared/use-admin-lang";
+import { CompTermsFields } from "../billing/comp-terms-fields";
 import type { useInviteUsers } from "../../hooks/users/use-invite-users";
 
 type InviteUsersDialogProps = { invite: ReturnType<typeof useInviteUsers> };
 
-/** An email, a role, an account type and a language; the email becomes a waiting account. */
+/** An email, a role, an account type and a language, and for a freelancer or studio its plan for free; the email becomes a waiting account. */
 export function InviteUsersDialog({ invite }: InviteUsersDialogProps) {
   const { c } = useAdminLang();
   const d = c.inviteDialog;
@@ -66,6 +67,23 @@ export function InviteUsersDialog({ invite }: InviteUsersDialogProps) {
             { value: "ar", label: c.locales.ar },
           ]}
         />
+        {invite.canGiveFree && (
+          <CheckboxField
+            label={d.freePlan(c.types[form.accountType || "none"])}
+            description={d.freePlanHint}
+            checked={form.free}
+            onChange={(e) => set("free", e.target.checked)}
+          />
+        )}
+        {invite.canGiveFree && form.free && (
+          <CompTermsFields
+            expiresOn={form.expiresOn}
+            reason={form.reason}
+            errors={invite.freeErrors}
+            onExpiresOn={(value) => set("expiresOn", value)}
+            onReason={(value) => set("reason", value)}
+          />
+        )}
       </div>
     </FormDialog>
   );

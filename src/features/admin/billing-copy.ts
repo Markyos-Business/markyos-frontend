@@ -152,6 +152,12 @@ type Copy = {
   endComp: {
     title: (brand: string) => string;
     body: (brand: string) => string;
+    /** An account-wide free plan: every brand it covers loses it. */
+    accountTitle: string;
+    accountBody: string;
+    /** One given with an invitation that hasn't started yet. */
+    waiting: (type: string, date: string) => string;
+    waitingBody: string;
     reason: string;
     confirm: string;
     done: string;
@@ -374,6 +380,10 @@ const en: Copy = {
   endComp: {
     title: (b) => `End the comp for ${b}?`,
     body: (b) => `${b} loses the plan now and moves to Free. Its guideline site goes offline until it subscribes.`,
+    accountTitle: "End this account's free plan?",
+    accountBody: "It covers all their brands. They lose the plan now and move to Free, and their guideline sites go offline until they subscribe.",
+    waiting: (type, date) => `The ${type} plan is free until ${date}. It starts with the first brand they add.`,
+    waitingBody: "It hasn't started yet. They keep their account, without the free plan.",
     reason: "Reason",
     confirm: "End comp",
     done: "Comp ended.",
@@ -602,6 +612,10 @@ const ar: Copy = {
   endComp: {
     title: (b) => `أتريد إنهاء الخطة المُهداة لـ«${b}»؟`,
     body: (b) => `تفقد «${b}» الخطة الآن وتنتقل إلى الخطة المجانية، ويتوقف موقع دليلها حتى تشترك.`,
+    accountTitle: "أتريد إنهاء الخطة المُهداة لهذا الحساب؟",
+    accountBody: "تشمل الخطة كل علاماته. تفقد العلامات الخطة الآن وتنتقل إلى الخطة المجانية، وتتوقف مواقع أدلتها حتى يشترك.",
+    waiting: (type, date) => `خطة «${type}» مجانية حتى ${date}، وتبدأ مع أول علامة يضيفها.`,
+    waitingBody: "لم تبدأ الخطة بعد. يبقى الحساب كما هو دون الخطة المُهداة.",
     reason: "السبب",
     confirm: "إنهاء الخطة المُهداة",
     done: "أُنهيت الخطة المُهداة.",

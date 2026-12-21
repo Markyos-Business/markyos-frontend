@@ -1,0 +1,106 @@
+import type { Page } from "@playwright/test";
+import { call, djangoShell, expect, newStudio, setupLink, PASSWORD, signInWithCode, test } from "./fixtures";
+import { day } from "./billing-mocks";
+
+/*
+ * An invitation that comes with the Freelancer or Studio plan for free, on
+ * the real backend: given in the invite dialog, waiting on the account, then
+ * the plan of every brand they add.
+ */
+
+async function openInvite(page: Page) {
+  const admin = await newStudio("Abdullah Admin");
+  djangoShell(`from apps.accounts.models import User; u=User.objects.get(email=${JSON.stringify(admin.email)}); u.role=User.Role.ADMIN; u.save()`);
+  await signInWithCode(page, admin, /\/(admin|brands)/);
+  await page.goto("/admin/users");
+  await page.getByRole("button", { name: "Invite user" }).first().click();
+  return { admin, dialog: page.getByRole("dialog", { name: "Invite user" }) };
+}
+
+const inThreeMonths = () => {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth() + 3, now.getDate());
+};
+
+async function choose(page: Page, label: string, option: string) {
+  await page.getByRole("dialog").getByRole("combobox", { name: label }).click();
+  await page.getByRole("option", { name: option }).click();
+}
+
+test("an admin invites a freelancer with the plan free, and it covers every brand", async ({ page }) => {
+  const { dialog, admin } = await openInvite(page);
+  const email = `e2e-gift-${Date.now()}@example.com`;
+  const until = day(inThreeMonths().getTime());
+
+  // Studio and Freelancer only.
+  await choose(page, "Account type", "Company");
+  await expect(dialog.getByRole("checkbox")).toHaveCount(0);
+  await choose(page, "Account type", "Freelancer");
+  await dialog.getByRole("checkbox", { name: /Free Freelancer plan/ }).check();
+
+  await dialog.getByRole("textbox", { name: "Email" }).fill(email);
+  await dialog.getByRole("button", { name: "Send invite" }).click();
+  await expect(dialog.getByText("Enter a reason.")).toBeVisible();
+  await expect(dialog.getByText("Choose an end date.")).toBeVisible();
+
+  const date = dialog.getByRole("textbox", { name: /Ends on/ });
+  await date.fill(until);
+  await date.press("Tab");
+  await dialog.getByRole("textbox", { name: /Reason/ }).fill("Launch partner");
+  await dialog.getByRole("button", { name: "Send invite" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(`Invite sent to ${email}, with the Freelancer plan free until ${until}.`)).toBeVisible();
+
+  // Waiting on the account, until there is a brand.
+  const id = djangoShell(`from apps.accounts.models import User; print(User.objects.get(email=${JSON.stringify(email)}).pk)`).trim().split("\n").at(-1);
+  await page.goto(`/admin/users/${id}`);
+  await expect(page.getByText(`The Freelancer plan is free until ${until}. It starts with the first brand they add.`)).toBeVisible();
+
+  // They join and add two brands: a second one needs a plan.
+  const token = new URLSearchParams(setupLink(email).split("?")[1]).get("token");
+  const { access } = await call("/auth/password-reset/", { method: "POST", body: { token, password: PASSWORD } });
+  for (const n of [1, 2]) {
+    const brandId = `b-gift-${Date.now()}-${n}`;
+    await call("/brands/", { method: "POST", token: access, body: { data: { id: brandId, slug: brandId, name: `Gift ${n}` } } });
+  }
+
+  await page.reload();
+  const table = page.getByRole("table", { name: "Plan and brands" });
+  await expect(table.getByText("Comped")).toHaveCount(2);
+  await expect(page.getByText(/It starts with the first brand they add/)).toHaveCount(0);
+
+  // Ending it says it is the account's, and takes it from both.
+  await table.getByRole("button", { name: "Gift 1 actions" }).click();
+  await page.getByRole("menuitem", { name: "End comp" }).click();
+  const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await expect(confirm.getByText(/It covers all their brands/)).toBeVisible();
+  await confirm.getByRole("textbox").fill("Partnership over");
+  await confirm.getByRole("button", { name: "End comp" }).click();
+  await expect(table.getByText("Comped")).toHaveCount(0);
+  expect(admin.email).not.toBe(email);
+});
+
+test("a free plan that hasn't started can be taken back, in Arabic too", async ({ page }) => {
+  const { dialog } = await openInvite(page);
+  const email = `e2e-gift-${Date.now()}@example.com`;
+  await dialog.getByRole("textbox", { name: "Email" }).fill(email);
+  await dialog.getByRole("checkbox", { name: /Free Studio plan/ }).check();
+  const date = dialog.getByRole("textbox", { name: /Ends on/ });
+  await date.fill(day(inThreeMonths().getTime()));
+  await date.press("Tab");
+  await dialog.getByRole("textbox", { name: /Reason/ }).fill("Mistake");
+  await page.screenshot({ path: "test-results/free-invite-en.png" });
+  await dialog.getByRole("button", { name: "Send invite" }).click();
+  await expect(dialog).toBeHidden();
+
+  djangoShell(`from apps.accounts.models import User; User.objects.filter(role="admin", email__startswith="e2e-").update(admin_lang="ar")`);
+  const id = djangoShell(`from apps.accounts.models import User; print(User.objects.get(email=${JSON.stringify(email)}).pk)`).trim().split("\n").at(-1);
+  await page.goto(`/admin/users/${id}`);
+  await expect(page.getByText(/خطة «استوديو» مجانية حتى/)).toBeVisible();
+  await page.screenshot({ path: "test-results/free-invite-ar.png" });
+  await page.getByRole("button", { name: "إنهاء الخطة المُهداة" }).click();
+  const confirm = page.getByRole("alertdialog").or(page.getByRole("dialog"));
+  await confirm.getByRole("textbox").fill("خطأ");
+  await confirm.getByRole("button", { name: "إنهاء الخطة المُهداة" }).click();
+  await expect(page.getByText(/خطة «استوديو» مجانية حتى/)).toHaveCount(0);
+});

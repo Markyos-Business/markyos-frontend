@@ -109,6 +109,9 @@ const en = {
     emailsRequired: "Enter an email.",
     emailInvalid: (email: string) => `“${email}” isn't a valid email.`,
     sent: (email: string) => `Invite sent to ${email}.`,
+    freePlan: (type: string) => `Free ${type} plan`,
+    freePlanHint: "Counts as a paid plan for all their brands, with no payment. It starts with the first brand they add.",
+    sentFree: (email: string, type: string, date: string) => `Invite sent to ${email}, with the ${type} plan free until ${date}.`,
   },
 
   roleDialog: {
@@ -203,6 +206,8 @@ const en = {
     reactivated: "Reactivated",
     signed_out: "Signed out everywhere",
     session_ended: (device: string) => `Signed out of ${device}`,
+    comp_granted: "Given a free plan",
+    comp_ended: "Free plan ended",
   },
 
   permissions: {
@@ -346,6 +351,9 @@ const ar: UsersCopy = {
     emailsRequired: "أدخل البريد الإلكتروني.",
     emailInvalid: (email) => `«\u2068${email}\u2069» ليس بريدًا إلكترونيًا صحيحًا.`,
     sent: (email) => `تم إرسال الدعوة إلى \u2068${email}\u2069.`,
+    freePlan: (type) => `خطة «${type}» مجانًا`,
+    freePlanHint: "تُعامل كخطة مدفوعة لكل علاماته، دون أي دفع. وتبدأ مع أول علامة يضيفها.",
+    sentFree: (email, type, date) => `تم إرسال الدعوة إلى \u2068${email}\u2069، ومعها خطة «${type}» مجانًا حتى ${date}.`,
   },
 
   roleDialog: {
@@ -440,6 +448,8 @@ const ar: UsersCopy = {
     reactivated: "أُعيد التفعيل",
     signed_out: "سُجّل خروجه من كل الأجهزة",
     session_ended: (device) => `سُجّل خروجه من ${device}`,
+    comp_granted: "أُهدي خطة مجانية",
+    comp_ended: "أُنهيت خطته المُهداة",
   },
 
   permissions: {
