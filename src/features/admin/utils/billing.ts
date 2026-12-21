@@ -60,14 +60,14 @@ export function isoDay(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-/** The longest a comp may run (billing epic 4.3). */
-export const COMP_MAX_YEARS = 2;
+/** The longest a comp may run (billing epic 4.3): the server's 730 days, about two years. */
+export const COMP_MAX_DAYS = 730;
 export const REASON_MAX = 500;
 
-/** The dates a comp may end on: from tomorrow to two years from today. */
+/** The dates a comp may end on: from tomorrow to the last day that ends within the server's limit (a comp lasts through its day). */
 export function compBounds(now: Date): { min: string; max: string } {
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-  const latest = new Date(now.getFullYear() + COMP_MAX_YEARS, now.getMonth(), now.getDate());
+  const latest = new Date(now.getFullYear(), now.getMonth(), now.getDate() + COMP_MAX_DAYS - 1);
   return { min: isoDay(tomorrow), max: isoDay(latest) };
 }
 
