@@ -1067,6 +1067,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (server) setState((prev) => withServerWorkspaces(prev, server));
   }, [repo]);
 
+  /**
+   * Signs `account` in with its brands already loaded: they are fetched
+   * first and land in the same update as the session, so the page the
+   * sign-in moves on to never shows an empty gallery. A failed fetch only
+   * means the brands arrive with the next sync; the sign-in still stands.
+   */
+  const signInWithBrands = useCallback(
+    async (account: Account, remember: boolean) => {
+      let server: Workspace[] | null = null;
+      if (isApiAdapter(repo)) {
+        server = await repo.pullWorkspaces(signedInAs(stateRef.current, account, remember)).catch(() => null);
+      }
+      setState((prev) => {
+        const next = signedInAs(prev, account, remember);
+        return server ? withServerWorkspaces(next, server) : next;
+      });
+    },
+    [repo]
+  );
+
   const findByEmail = useCallback((email: string) => {
     const wanted = normaliseEmail(email);
     return stateRef.current.accounts.find((a) => normaliseEmail(a.email) === wanted);
@@ -1143,10 +1163,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Two-step sign-in: the code is the second step, already emailed.
           if ("requiresSignInCode" in res)
             return { verify: { email: res.email, codeSent: true, remember, purpose: "login" } };
-          const account = res;
-          setState((prev) => signedInAs(prev, account, remember));
-          // Awaited so the gallery the login page goes to already has them.
-          await pullServerWorkspaces();
+          await signInWithBrands(res, remember);
           return {};
         } catch (err) {
           return { error: apiMessage(err, langOf(stateRef.current)), loginFailure: classifyLoginFailure(err) };
@@ -1186,7 +1203,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }));
       return {};
     },
-    [findByEmail, repo, pullServerWorkspaces]
+    [findByEmail, repo, signInWithBrands]
   );
 
   const logout = useCallback(() => {
@@ -1210,14 +1227,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     async (pending: PendingVerification, code: string): Promise<string | null> => {
       try {
         const account = await authApi.verifyEmail(pending.email, code, pending.remember, pending.purpose);
-        setState((prev) => signedInAs(prev, account, pending.remember));
-        await pullServerWorkspaces();
+        await signInWithBrands(account, pending.remember);
         return null;
       } catch (err) {
         return apiMessage(err, langOf(stateRef.current));
       }
     },
-    [pullServerWorkspaces]
+    [signInWithBrands]
   );
 
   const resendVerification = useCallback(async (email: string, purpose: CodePurpose = "register"): Promise<string | null> => {
@@ -1238,14 +1254,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         if (res.kind === "needsAccountType") {
           return { pending: { signupToken: res.signupToken, name: res.name, email: res.email } };
         }
-        setState((prev) => signedInAs(prev, res.account, body.remember ?? true));
-        await pullServerWorkspaces();
+        await signInWithBrands(res.account, body.remember ?? true);
         return {};
       } catch (err) {
         return { error: apiMessage(err, langOf(stateRef.current)) };
       }
     },
-    [pullServerWorkspaces]
+    [signInWithBrands]
   );
 
   /** Resend or cancel a pending email change; both answer with the account. */
