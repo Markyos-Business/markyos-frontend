@@ -113,3 +113,54 @@ test("a free plan that hasn't started can be taken back, in Arabic too", async (
   await confirm.getByRole("button", { name: "إنهاء الخطة المُهداة" }).click();
   await expect(page.getByText(/خطة «استوديو» مجانية حتى/)).toHaveCount(0);
 });
+
+test("an existing studio account gets its plan free on every brand", async ({ page }) => {
+  const admin = await newStudio("Abdullah Admin");
+  djangoShell(`from apps.accounts.models import User; u=User.objects.get(email=${JSON.stringify(admin.email)}); u.role=User.Role.ADMIN; u.save()`);
+  const owner = await newStudio("Sara Studio");
+  const brandId = `b-existing-${Date.now()}`;
+  await call("/brands/", { method: "POST", token: owner.token, body: { data: { id: brandId, slug: brandId, name: "Existing 1" } } });
+  const id = djangoShell(`from apps.accounts.models import User; u=User.objects.get(email=${JSON.stringify(owner.email)}); u.account_type="studio"; u.save(); print(u.pk)`).trim().split("\n").at(-1);
+
+  await signInWithCode(page, admin, /\/(admin|brands)/);
+  await page.goto(`/admin/users/${id}`);
+  const table = page.getByRole("table", { name: "Plan and brands" });
+  await expect(table.getByText("Existing 1")).toBeVisible();
+  await page.getByRole("button", { name: "Give free plan" }).click();
+  const dialog = page.getByRole("dialog", { name: "Give the Studio plan free" });
+  const until = day(inThreeMonths().getTime());
+  const date = dialog.getByRole("textbox", { name: /Ends on/ });
+  await date.fill(until);
+  await date.press("Tab");
+  await dialog.getByRole("textbox", { name: /Reason/ }).fill("Early customer");
+  await dialog.getByRole("button", { name: "Give free plan" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText(`The Studio plan is free until ${until}.`)).toBeVisible();
+  await expect(table.getByText("Comped")).toHaveCount(1);
+  // Given once: the button goes until it is ended.
+  await expect(page.getByRole("button", { name: "Give free plan" })).toHaveCount(0);
+});
+
+test.describe("a refused free plan", () => {
+  test.use({ expectedErrors: [[/status of 400/], { scope: "test" }] });
+
+  test("a free plan for an existing account says why it is refused, in Arabic too", async ({ page }) => {
+    const admin = await newStudio("Abdullah Admin");
+    djangoShell(`from apps.accounts.models import User; u=User.objects.get(email=${JSON.stringify(admin.email)}); u.role=User.Role.ADMIN; u.admin_lang="ar"; u.save()`);
+    const owner = await newStudio("Huda Studio");
+    const id = djangoShell(`from apps.accounts.models import User; u=User.objects.get(email=${JSON.stringify(owner.email)}); u.account_type="studio"; u.save(); print(u.pk)`).trim().split("\n").at(-1);
+    await signInWithCode(page, admin, /\/(admin|brands)/);
+    await page.goto(`/admin/users/${id}`);
+    await page.getByRole("button", { name: "إهداء الخطة مجانًا" }).click();
+    const dialog = page.getByRole("dialog", { name: "إهداء خطة «استوديو» مجانًا" });
+    // Given meanwhile from elsewhere: the server refuses, and says why.
+    djangoShell(`from datetime import timedelta; from django.utils import timezone; from apps.brands.models import PlanGift; PlanGift.objects.create(account_id="${id}", until=timezone.now()+timedelta(days=30))`);
+    const date = dialog.getByRole("textbox", { name: /تنتهي في/ });
+    await date.fill(day(inThreeMonths().getTime()));
+    await date.press("Tab");
+    await dialog.getByRole("textbox", { name: /السبب/ }).fill("عميل مبكر");
+    await dialog.getByRole("button", { name: "إهداء الخطة مجانًا" }).click();
+    await expect(dialog.getByText("لهذا الحساب خطة مجانية بالفعل. أنهِها أولًا.")).toBeVisible();
+    await page.screenshot({ path: "test-results/give-free-plan-refused-ar.png" });
+  });
+});

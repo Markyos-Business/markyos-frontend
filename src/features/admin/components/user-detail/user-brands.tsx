@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertBanner, Badge, Button, ContentCard, DataTable, EmptyState, Tag } from "@/components/ui";
+import { AlertBanner, Badge, Button, ContentCard, DataTable, EmptyState, Icon, Tag } from "@/components/ui";
 import type { DataColumn } from "@/components/ui";
 import { useBillingActions } from "../../hooks/billing/use-billing-actions";
 import { useAdminBillingLang, useAdminLang } from "../../hooks/shared/use-admin-lang";
@@ -40,6 +40,18 @@ export function UserBrands({ user, onChanged }: { user: AdminUser; onChanged: ()
     brands.reload();
     onChanged();
   });
+  // An existing Freelancer or Studio account without an account plan, and
+  // none of its own brands on a comp: its plan free on them (the server
+  // checks it all again). Brands they only work on don't count.
+  const type = user.accountType;
+  const owned = (brands.data ?? []).filter((r) => r.role === "owner");
+  const canGive =
+    (type === "studio" || type === "freelancer") &&
+    user.isActive &&
+    !user.isAdmin &&
+    !user.freePlan &&
+    !!brands.data &&
+    !owned.some((r) => r.plan.viaAccount || r.plan.compId);
   const columns: DataColumn<AdminUserBrand>[] = [
     { key: "name", header: c.detail.brand, cell: (r) => <span dir="auto" className="font-medium text-text">{r.name}</span>, sortValue: (r) => r.name },
     {
@@ -86,11 +98,18 @@ export function UserBrands({ user, onChanged }: { user: AdminUser; onChanged: ()
       <ContentCard
         title={t("Plan and brands", "الخطة والعلامات")}
         flush
+        controls={
+          canGive && type ? (
+            <Button variant="secondary" size="sm" icon={<Icon name="star" size={16} />} onClick={() => billing.setCompFor({ id: user.id, name: user.name, account: c.types[type] })}>
+              {b.comp.account.action}
+            </Button>
+          ) : undefined
+        }
         footer={
           <p className="text-caption text-text-muted" data-plan-help>
             {t(
-              "Comp a plan for a brand this account owns (a free paid plan, with an end date), or end it, from the brand's ⋯. The account type (Freelancer, Studio, Company) is changed with Change account type above.",
-              "أهدِ خطة لعلامة يملكها هذا الحساب (خطة مدفوعة مجانًا حتى تاريخ تختاره)، أو أنهِها، من قائمة ⋯ الخاصة بالعلامة. ويُغيَّر نوع الحساب (مستقل، استوديو، شركة) من «تغيير نوع الحساب» في الأعلى.",
+              "Comp a plan for a brand this account owns (a free paid plan, with an end date), or end it, from the brand's ⋯. Give free plan covers a Freelancer or Studio account's brands, as many as its plan allows. The account type (Freelancer, Studio, Company) is changed with Change account type above.",
+              "أهدِ خطة لعلامة يملكها هذا الحساب (خطة مدفوعة مجانًا حتى تاريخ تختاره)، أو أنهِها، من قائمة ⋯ الخاصة بالعلامة. ويشمل «إهداء الخطة مجانًا» علامات حساب المستقل أو الاستوديو بقدر ما تسمح خطته. ويُغيَّر نوع الحساب (مستقل، استوديو، شركة) من «تغيير نوع الحساب» في الأعلى.",
             )}
           </p>
         }

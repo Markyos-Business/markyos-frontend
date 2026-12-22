@@ -141,6 +141,17 @@ type Copy = {
     submit: string;
     done: (brand: string, date: string) => string;
     failed: string;
+    /** The account type's plan free for an existing account, all its brands. */
+    account: {
+      action: string;
+      title: (type: string) => string;
+      description: string;
+      submit: string;
+      done: (type: string, date: string) => string;
+      failed: string;
+      /** Why the server refused, by its code. */
+      refused: Record<"account_has_plan" | "brand_comp_running" | "comp_exists" | "free_plan_type", string>;
+    };
     errors: {
       reasonRequired: string;
       reasonTooLong: string;
@@ -369,6 +380,20 @@ const en: Copy = {
     submit: "Comp plan",
     done: (b, d) => `${b} is comped until ${d}.`,
     failed: "Couldn't comp the plan. Try again.",
+    account: {
+      action: "Give free plan",
+      title: (t) => `Give the ${t} plan free`,
+      description: "Counts as a paid plan for as many of their brands as the plan allows, oldest first, with no payment, until the end of the chosen day. It starts now, or with the first brand they add.",
+      submit: "Give free plan",
+      done: (t, d) => `The ${t} plan is free until ${d}.`,
+      failed: "Couldn't give the free plan. Try again.",
+      refused: {
+        account_has_plan: "This account has a plan of its own. Cancel it and let its paid time end first.",
+        brand_comp_running: "One of this account's brands has a comp of its own. End it first.",
+        comp_exists: "This account already has a free plan. End it first.",
+        free_plan_type: "A free plan is for active Freelancer and Studio accounts.",
+      },
+    },
     errors: {
       reasonRequired: "Enter a reason.",
       reasonTooLong: "Keep the reason under 500 characters.",
@@ -601,6 +626,20 @@ const ar: Copy = {
     submit: "إهداء الخطة",
     done: (b, d) => `أُهديت «${b}» خطة حتى ${d}.`,
     failed: "تعذّر إهداء الخطة. حاول مرة أخرى.",
+    account: {
+      action: "إهداء الخطة مجانًا",
+      title: (t) => `إهداء خطة «${t}» مجانًا`,
+      description: "تُعامل كخطة مدفوعة لعلاماته بقدر ما تسمح الخطة، الأقدم أولًا، دون أي دفع، حتى نهاية اليوم المختار. وتبدأ الآن، أو مع أول علامة يضيفها.",
+      submit: "إهداء الخطة مجانًا",
+      done: (t, d) => `خطة «${t}» مجانية حتى ${d}.`,
+      failed: "تعذّر إهداء الخطة مجانًا. حاول مرة أخرى.",
+      refused: {
+        account_has_plan: "لهذا الحساب خطة خاصة به. ألغِها وانتظر انتهاء مدتها المدفوعة أولًا.",
+        brand_comp_running: "لإحدى علامات هذا الحساب خطة مُهداة خاصة بها. أنهِها أولًا.",
+        comp_exists: "لهذا الحساب خطة مجانية بالفعل. أنهِها أولًا.",
+        free_plan_type: "الخطة المجانية لحسابات المستقلين والاستوديوهات النشطة فقط.",
+      },
+    },
     errors: {
       reasonRequired: "اكتب سببًا.",
       reasonTooLong: "اجعل السبب أقل من 500 حرف.",

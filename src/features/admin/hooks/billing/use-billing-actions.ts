@@ -2,15 +2,20 @@
 
 import { useState } from "react";
 import { formatDayMonth, useDialog, useToast } from "@/components/ui";
+import { ApiError } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
-import { endFreePlan } from "../../api/admin.api";
+import { endFreePlan, givePlan } from "../../api/admin.api";
 import { compPlan, endComp, syncCheckout } from "../../api/admin-billing.api";
 import type { AdminCheckout, AdminCheckoutDetail } from "../../types";
 import { endOfDay } from "../../utils/billing";
 import { useAdminBillingLang } from "../shared/use-admin-lang";
 
-/** A brand an admin can comp: from a checkout, or from an account's brand list. */
-export type CompTarget = { id: string; name: string };
+/**
+ * What an admin can comp: a brand (from a checkout, or an account's brand
+ * list), or with `account` (its type's name) a whole Freelancer or Studio
+ * account, whose `id` is then the account's.
+ */
+export type CompTarget = { id: string; name: string; account?: string };
 
 /**
  * What an admin does to billing: sync a checkout from PayPal, comp a brand,
@@ -41,11 +46,19 @@ export function useBillingActions(onChanged: (detail?: AdminCheckoutDetail) => v
   /** From the comp dialog. `expiresOn` is the day chosen; the comp lasts through it. */
   async function comp(target: CompTarget, reason: string, expiresOn: string): Promise<string | void> {
     try {
-      await compPlan({ brandId: target.id, reason, expiresAt: endOfDay(expiresOn) });
+      if (target.account) await givePlan(target.id, reason, endOfDay(expiresOn));
+      else await compPlan({ brandId: target.id, reason, expiresAt: endOfDay(expiresOn) });
       const [y, m, d] = expiresOn.split("-").map(Number);
-      showToast(b.comp.done(target.name, formatDayMonth(new Date(y, m - 1, d), lang, true)), "success");
+      const date = formatDayMonth(new Date(y, m - 1, d), lang, true);
+      showToast(target.account ? b.comp.account.done(target.account, date) : b.comp.done(target.name, date), "success");
       onChanged();
     } catch (err) {
+      if (target.account) {
+        const code = err instanceof ApiError ? (err.data as { code?: string } | null)?.code : undefined;
+        const refused = b.comp.account.refused;
+        if (code && code in refused) return refused[code as keyof typeof refused];
+        return fail(err, { en: "Couldn't give the free plan. Try again.", ar: b.comp.account.failed });
+      }
       return fail(err, { en: "Couldn't comp the plan. Try again.", ar: "تعذّر إهداء الخطة. حاول مرة أخرى." });
     }
   }
