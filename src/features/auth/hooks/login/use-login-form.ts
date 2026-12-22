@@ -2,12 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { EMAIL_RE } from "../../constants";
 import type { LoginFailure, PendingVerification } from "../../types";
 import { classifyLoginFailure, loginFailureMessage } from "../../utils/login-failure";
+import { validateLogin, type LoginValidation } from "../../utils/login-validation";
+import { rememberResetEmail } from "../../utils/reset-email";
 import { useAuthLang } from "../shared/use-auth-lang";
-
-type LoginValidation = { email?: "required" | "invalid"; password?: boolean };
 
 /** The login form's fields, its checks, and the sign-in itself. */
 export function useLoginForm() {
@@ -27,10 +26,7 @@ export function useLoginForm() {
     e.preventDefault();
     if (busy) return;
 
-    const field: LoginValidation = {};
-    if (!email.trim()) field.email = "required";
-    else if (!EMAIL_RE.test(email.trim())) field.email = "invalid";
-    if (!password) field.password = true;
+    const field = validateLogin(email, password);
     setValidation(field);
     setFailure(null);
     if (Object.keys(field).length > 0) return;
@@ -47,13 +43,19 @@ export function useLoginForm() {
     }
   }
 
-  const resetHref = `/reset${email.trim() ? `?email=${encodeURIComponent(email.trim())}` : ""}`;
+  // Correcting a field means the last refusal no longer describes it.
+  function edit<T>(set: (value: T) => void) {
+    return (value: T) => {
+      set(value);
+      setFailure(null);
+    };
+  }
 
   return {
     email,
-    setEmail,
+    setEmail: edit(setEmail),
     password,
-    setPassword,
+    setPassword: edit(setPassword),
     remember,
     setRemember,
     errors: {
@@ -63,7 +65,8 @@ export function useLoginForm() {
     },
     busy,
     submit,
-    resetHref,
+    /** "Forgot password": the reset page starts with this email filled in. */
+    toReset: () => rememberResetEmail(email),
     pending,
     clearPending: () => setPending(null),
   };

@@ -1,5 +1,14 @@
 import type { NextConfig } from "next";
 
+// Without an API URL the app runs browser-only: accounts and brands live in
+// that one browser. Production and staging must never ship that by mistake
+// (review, 23 Dec 2026), so their builds stop instead. Local builds, branch
+// previews and the browser sweeps are untouched.
+const shipping = process.env.VERCEL_ENV === "production" || process.env.VERCEL_GIT_COMMIT_REF === "release/staging-v1";
+if (shipping && !process.env.NEXT_PUBLIC_API_URL?.trim()) {
+  throw new Error("NEXT_PUBLIC_API_URL is not set: production and staging builds need the API.");
+}
+
 const nextConfig: NextConfig = {
   // Optional isolated output for gallery checks alongside a running app.
   distDir: process.env.NEXT_BUILD_DIR ?? ".next",
