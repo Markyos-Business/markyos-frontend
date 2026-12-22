@@ -53,6 +53,11 @@ export function resendInvite(id: string): Promise<void> {
   return api<void>(`/admin/users/${id}/resend-invite/`, { method: "POST" });
 }
 
+/** The account type's plan free for an existing Freelancer or Studio account, on all its brands. */
+export function givePlan(id: string, reason: string, expiresAt: number): Promise<AdminUser> {
+  return api<AdminUser>(`/admin/users/${id}/free-plan/`, { method: "POST", body: { reason: reason.trim(), expiresAt } });
+}
+
 /** Takes back a free plan that hasn't started; a started one is ended as a comp. */
 export function endFreePlan(id: string, reason: string): Promise<AdminUser> {
   return api<AdminUser>(`/admin/users/${id}/free-plan/end/`, { method: "POST", body: { reason: reason.trim() } });

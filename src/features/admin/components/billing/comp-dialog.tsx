@@ -8,7 +8,8 @@ import { validateComp, type CompErrors } from "../../utils/billing";
 import { CompTermsFields } from "./comp-terms-fields";
 
 /**
- * Comp a plan for a brand: an end date (tomorrow to two years out) and a
+ * Comp a plan for a brand, or give a Freelancer or Studio account its plan
+ * free on all its brands: an end date (tomorrow to two years out) and a
  * reason, both required. The server checks both again and makes the plan.
  */
 export function CompDialog({ actions }: { actions: BillingActions }) {
@@ -28,9 +29,9 @@ export function CompDialog({ actions }: { actions: BillingActions }) {
   return (
     <FormDialog
       open={!!target}
-      title={target ? b.comp.title(target.name) : b.actions.comp}
-      description={b.comp.description}
-      submitLabel={b.comp.submit}
+      title={target?.account ? b.comp.account.title(target.account) : target ? b.comp.title(target.name) : b.actions.comp}
+      description={target?.account ? b.comp.account.description : b.comp.description}
+      submitLabel={target?.account ? b.comp.account.submit : b.comp.submit}
       errorMessage={b.comp.failed}
       onClose={close}
       onSubmit={async () => {
