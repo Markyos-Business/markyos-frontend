@@ -7,6 +7,7 @@ import { useToast } from "@/components/ui";
 import { API_ENABLED } from "@/lib/api/client";
 import { EMAIL_RE } from "../../constants";
 import type { ResetStep } from "../../types";
+import { takeResetEmail } from "../../utils/reset-email";
 import { safeNextPath } from "../../utils/safe-next";
 import { scorePassword } from "../../utils/password";
 import { useAuthLang } from "../shared/use-auth-lang";
@@ -43,7 +44,8 @@ export function useResetPassword() {
   const next = safeNextPath(requested);
   const invited = setup && next?.startsWith("/w/") === true;
   const [step, setStep] = useState<ResetStep>(linkToken ? "confirm" : "request");
-  const [email, setEmail] = useState(search.get("email") ?? "");
+  // From the login form (handed over in memory, not the address bar), or an older `?email=` link.
+  const [email, setEmail] = useState(() => search.get("email") || takeResetEmail());
   const [issued, setIssued] = useState<string | null>(null);
   const [token, setToken] = useState(linkToken ?? "");
   const [password, setPassword] = useState("");

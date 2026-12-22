@@ -6,7 +6,7 @@ import { useAuthLang } from "../../hooks/shared/use-auth-lang";
 
 /** The "OR" rule between the Google button and the form. */
 const OrRule = ({ label }: { label: string }) => (
-  <div className="flex items-center gap-3 text-caption text-text-faint">
+  <div className="flex items-center gap-space-4 text-caption text-text-faint">
     <span className="h-px flex-1 bg-hairline" />
     {label}
     <span className="h-px flex-1 bg-hairline" />
@@ -18,7 +18,7 @@ const OrRule = ({ label }: { label: string }) => (
  * the quickest way in, offered first — so the rule sits under it, before the
  * form.
  */
-export function SocialSignIn({ google }: { google: GoogleSignInState }) {
+export function SocialSignIn({ google, disabled = false }: { google: GoogleSignInState; /** Another sign-in is running. */ disabled?: boolean }) {
   const { c } = useAuthLang();
   if (!google.enabled) return null;
   return (
@@ -28,9 +28,9 @@ export function SocialSignIn({ google }: { google: GoogleSignInState }) {
         type="button"
         variant="secondary"
         className="w-full"
-        disabled={google.busy}
+        disabled={google.busy || disabled}
         onClick={google.start}
-        icon={<Icon name="google" size={17} />}
+        icon={<Icon name="google" size={18} />}
       >
         {google.busy ? c.google.waiting : c.google.start}
       </Button>

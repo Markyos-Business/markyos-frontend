@@ -38,7 +38,8 @@ export function LoginForm() {
       }
     >
       <div className="flex flex-col gap-field-stack">
-        <SocialSignIn google={google} />
+        {/* One sign-in at a time: each way in waits while the other runs. */}
+        <SocialSignIn google={google} disabled={form.busy} />
         <form onSubmit={form.submit} className="flex flex-col gap-field-stack" noValidate>
           <AlertBanner message={form.errors.form} />
 
@@ -63,17 +64,17 @@ export function LoginForm() {
             autoComplete="current-password"
           />
 
-          <Button variant="ghost" href={form.resetHref} className="h-auto self-end px-0 text-caption font-medium">
+          <Button variant="ghost" href="/reset" onClick={form.toReset} className="h-auto self-end px-0 text-caption font-medium">
             {c.login.forgot}
           </Button>
 
           <CheckboxField label={c.login.stay} checked={form.remember} onChange={(e) => form.setRemember(e.target.checked)} />
-          <p className="-mt-2 text-[11.5px] leading-normal text-text-faint">
+          <p className="-mt-space-3 text-ui-xs text-text-faint">
             {form.remember ? c.login.stayOn : c.login.stayOff}
           </p>
 
-          <Button type="submit" variant="primary" className="mt-1 w-full" disabled={form.busy}>
-            {form.busy ? c.login.checking : c.login.submit}
+          <Button type="submit" variant="primary" className="mt-space-1 w-full" loading={form.busy} loadingText={c.login.checking} disabled={google.busy}>
+            {c.login.submit}
           </Button>
 
         </form>

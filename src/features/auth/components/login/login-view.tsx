@@ -23,9 +23,8 @@ export function LoginView() {
     if (hydrated && state.session) router.replace(next || home);
   }, [hydrated, state.session, router, next, home]);
 
-  // The form mounts only after hydration. That lets it read the lockout
-  // straight from `sessionStorage` in a `useState` initialiser: there is no
-  // server pass for that first value to disagree with.
+  // Nothing until the stored session has been read: a signed-in person would
+  // otherwise see the form flash before being sent on.
   if (!hydrated || state.session) return null;
   return <LoginForm />;
 }

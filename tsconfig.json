@@ -42,7 +42,9 @@
     ".next-tabs/types/**/*.ts",
     ".next-tabs/dev/types/**/*.ts",
     ".next-tabs-build/types/**/*.ts",
-    ".next-tabs-build/dev/types/**/*.ts"
+    ".next-tabs-build/dev/types/**/*.ts",
+    ".next-guard/types/**/*.ts",
+    ".next-guard/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"
