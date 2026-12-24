@@ -1,4 +1,4 @@
-import { BrandStrategy, CoreValue, Lang, Persona, StrategyTextField, VoiceTrait } from "@/types";
+import { BrandStrategy, CoreValue, CustomSection, Lang, Persona, StrategyTextField, VoiceTrait } from "@/types";
 
 /**
  * Reading the strategy in one of its two languages.
@@ -55,6 +55,17 @@ export function traitIn(t: VoiceTrait, lang: Lang, fallback = true) {
   };
 }
 
+/** The brand's own sections, in order; none on a brand from before they existed. */
+export function customSectionsOf(s: BrandStrategy): CustomSection[] {
+  return Array.isArray(s.customSections) ? s.customSections : [];
+}
+
+/** A custom section's name and text in one language. */
+export function customIn(c: CustomSection, lang: Lang, fallback = true) {
+  const f = fallback ? read : edit;
+  return { title: f(c.title, c.titleAr, lang), body: f(c.body, c.bodyAr, lang) };
+}
+
 /** The field suffix for the language being written — "" or "Ar". */
 export function suffix(lang: Lang): "" | "Ar" {
   return lang === "ar" ? "Ar" : "";
@@ -85,6 +96,7 @@ export function resolveStrategy(s: BrandStrategy, lang: Lang): BrandStrategy {
     coreValues: s.coreValues.map((v) => ({ ...v, ...valueIn(v, lang) })),
     personas: s.personas.map((p) => ({ ...p, ...personaIn(p, lang) })),
     voiceTraits: s.voiceTraits.map((t) => ({ ...t, ...traitIn(t, lang) })),
+    customSections: customSectionsOf(s).map((c) => ({ ...c, ...customIn(c, lang) })),
     competitorColumns: s.competitorColumns.map((c) => ({ ...c, label: read(c.label, c.labelAr, lang) })),
     competitors: s.competitors.map((c) => ({
       ...c,
@@ -115,9 +127,13 @@ export type StrategySectionKey =
   | "uvp"
   | "tone";
 
+/** A section the brand added itself, by its id. */
+export type CustomSectionKey = `custom-${string}`;
+export const customSectionKey = (id: string): CustomSectionKey => `custom-${id}`;
+
 /** How many fields of a section are written in one language and still missing in each. */
 export type SectionParity = { en: number; ar: number };
-export type StrategyParity = Record<StrategySectionKey, SectionParity>;
+export type StrategyParity = Record<StrategySectionKey, SectionParity> & Partial<Record<CustomSectionKey, SectionParity>>;
 
 /** Written: text left once tags and spaces are gone (the narrative fields are rich text). */
 const written = (value: string | undefined | null): boolean =>
@@ -137,8 +153,10 @@ export function strategyParity(s: BrandStrategy): StrategyParity {
   const out = {} as StrategyParity;
   const keys: StrategySectionKey[] = ["purpose", "vision-mission", "objectives", "core-values", "audience", "competitive", "positioning-options", "positioning", "uvp", "tone"];
   for (const key of keys) out[key] = { en: 0, ar: 0 };
+  for (const c of customSectionsOf(s)) out[customSectionKey(c.id)] = { en: 0, ar: 0 };
   eachPair(s, (key, en, ar) => {
     const row = out[key];
+    if (!row) return;
     const hasEn = written(en);
     const hasAr = written(ar);
     if (hasEn && !hasAr) row.ar++;
@@ -147,7 +165,7 @@ export function strategyParity(s: BrandStrategy): StrategyParity {
   return out;
 }
 
-type Pair = (key: StrategySectionKey, en: string | undefined | null, ar: string | undefined | null) => void;
+type Pair = (key: StrategySectionKey | CustomSectionKey, en: string | undefined | null, ar: string | undefined | null) => void;
 
 /** Every bilingual field of the strategy, as its English and Arabic pair, with its section. */
 function eachPair(s: BrandStrategy, add: Pair): void {
@@ -186,11 +204,15 @@ function eachPair(s: BrandStrategy, add: Pair): void {
     add("tone", t.doExample, t.doExampleAr);
     add("tone", t.dontExample, t.dontExampleAr);
   }
+  for (const c of customSectionsOf(s)) {
+    add(customSectionKey(c.id), c.title, c.titleAr);
+    add(customSectionKey(c.id), c.body, c.bodyAr);
+  }
 }
 
 /** Fields still to write in `lang`, across the whole strategy. */
 export function missingIn(parity: StrategyParity, lang: Lang): number {
-  return Object.values(parity).reduce((sum, row) => sum + row[lang], 0);
+  return Object.values(parity).reduce((sum, row) => sum + (row?.[lang] ?? 0), 0);
 }
 
 /**

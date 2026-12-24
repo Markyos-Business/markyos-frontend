@@ -1,12 +1,12 @@
 "use client";
 
 import { AlertBanner, Button, PageHeader } from "@/components/ui";
-import { SINGLE_TEXT_TABS, STRATEGY_TABS, strategySectionHref } from "../../constants";
+import { SINGLE_TEXT_TABS, strategySections, strategySectionHref } from "../../constants";
 import type { StrategyPageState } from "../../hooks/use-strategy-page";
-import { AssistantPanel } from "./assistant-panel";
 import { AudienceTab } from "./tabs/audience-tab";
 import { CompetitiveTab } from "./tabs/competitive-tab";
 import { CoreValuesTab } from "./tabs/core-values-tab";
+import { CustomSectionTab } from "./tabs/custom-section-tab";
 import { ObjectivesTab } from "./tabs/objectives-tab";
 import { PositioningOptionsTab } from "./tabs/positioning-options-tab";
 import { SingleTextTab } from "./tabs/single-text-tab";
@@ -22,15 +22,17 @@ import { VisionMissionTab } from "./tabs/vision-mission-tab";
 export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite }: StrategyPageState["edit"]) {
   const c = strategyCopy(isAr).sections;
   // Every section's fields written only in the other language, for the summary above the section.
-  const gaps = STRATEGY_TABS.filter((t) => toWrite[t.key] > 0);
+  const sections = strategySections(ws.strategy);
+  const gaps = sections.filter((t) => (toWrite[t.key] ?? 0) > 0);
   const totalToWrite = gaps.reduce((sum, t) => sum + toWrite[t.key], 0);
   const firstGap = gaps.find((t) => t.key !== tab);
   const single = tab === "purpose" || tab === "positioning" || tab === "uvp" ? SINGLE_TEXT_TABS[tab] : null;
+  const custom = sections.find((t) => t.key === tab)?.custom;
   return (
     // The section list beside the section (a row above it under 1024px), in one scroll.
     <div className="flex min-h-0 flex-1 overflow-auto px-7 py-6.5">
     <div className="grid w-full max-w-[1100px] grid-cols-1 content-start gap-space-8 lg:grid-cols-[240px_minmax(0,820px)]">
-    <StrategySectionNav slug={slug} current={tab} empty={emptyTabs} toWrite={toWrite} lang={lang} isAr={isAr} />
+    <StrategySectionNav wsId={ws.id} slug={slug} sections={sections} current={tab} empty={emptyTabs} toWrite={toWrite} lang={lang} isAr={isAr} />
     <div className="flex min-w-0 flex-col gap-5">
       {/* The page's own heading: without it the screen announced itself as an
           unlabelled region containing eight unlabelled boxes. */}
@@ -54,10 +56,9 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
         {tab === "competitive" && <CompetitiveTab ws={ws} lang={lang} />}
         {tab === "tone" && <ToneTab ws={ws} lang={lang} />}
         {tab === "terms" && <KeyTermsSection ws={ws} isAr={isAr} />}
-        {/* Inside the keyed block, so the conversation clears with the section. */}
-        {!ws.companyFree && <AssistantPanel ws={ws} section={tab} isAr={isAr} />}
+        {custom && <CustomSectionTab ws={ws} lang={lang} section={custom} />}
       </div>
-      <TabSequence current={tab} slug={slug} isAr={isAr} empty={emptyTabs} />
+      <TabSequence current={tab} sections={sections} slug={slug} isAr={isAr} empty={emptyTabs} />
     </div>
     </div>
     </div>

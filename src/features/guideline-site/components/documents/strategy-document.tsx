@@ -2,7 +2,7 @@
 
 import { ReactNode } from "react";
 import { Icon, RichText, richIsEmpty } from "@/components/ui";
-import { missingIn, resolveStrategy, strategyParity } from "../../utils/strategy-lang";
+import { customIn, customSectionKey, customSectionsOf, missingIn, resolveStrategy, strategyParity } from "../../utils/strategy-lang";
 import { withSwatchNamesIn } from "@/lib/data/colorNames";
 import { BrandStrategy, Lang, Workspace } from "@/types";
 
@@ -95,6 +95,13 @@ export function strategyChapters(ws: Workspace): StrategyChapter[] {
     { id: "positioning", label: "Positioning", arLabel: "التموضع", filled: has(s.positioningStatement, s.positioningStatementAr) },
     { id: "uvp", label: "Value proposition", arLabel: "عرض القيمة", filled: has(s.uvp, s.uvpAr) },
     { id: "tone", label: "Personality & tone", arLabel: "الشخصية والنبرة", filled: s.voiceTraits.length > 0 },
+    // The brand's own sections, after the built-in ones, under their own names.
+    ...customSectionsOf(s).map((c) => ({
+      id: customSectionKey(c.id),
+      label: customIn(c, "en").title,
+      arLabel: customIn(c, "ar").title,
+      filled: has(c.body, c.bodyAr),
+    })),
   ];
 }
 
@@ -124,7 +131,8 @@ export function strategyNarrativeFilled(ws: Workspace): boolean {
     has(s.targetAudienceSummary, s.targetAudienceSummaryAr) ||
     s.competitors.length > 0 ||
     has(s.positioningStatement, s.positioningStatementAr) ||
-    has(s.uvp, s.uvpAr)
+    has(s.uvp, s.uvpAr) ||
+    customSectionsOf(s).some((c) => has(c.body, c.bodyAr))
   );
 }
 
@@ -340,6 +348,16 @@ export function StrategyDocument({
         </Chapter>
       )}
 
+      {customSectionsOf(s).map(
+        (c) =>
+          !omit(customSectionKey(c.id)) &&
+          has(c.body) && (
+            <Chapter key={c.id} id={`${idPrefix}${customSectionKey(c.id)}`} n={num()} title={<bdi>{c.title}</bdi>} t={t}>
+              <Prose text={c.body} color={t.muted} />
+            </Chapter>
+          )
+      )}
+
       {showMissing && missing.length > 0 && (
         <div className="rounded-card p-5 flex flex-col gap-2.5" style={{ background: t.surface1, boxShadow: t.cardEdge }}>
           <span className="text-[12px] font-semibold" style={{ color: t.text }}>
@@ -480,7 +498,7 @@ function Chapter({
 }: {
   id: string;
   n: string;
-  title: string;
+  title: ReactNode;
   t: Tokens;
   children: ReactNode;
 }) {

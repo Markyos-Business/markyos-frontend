@@ -26,6 +26,7 @@ import {
   ColorSwatch,
   ComplianceCheck,
   CoreValue,
+  CustomSection,
   Competitor,
   CompetitorColumn,
   DepartmentViewItem,
@@ -112,6 +113,7 @@ import type {
 import { createApiAdapter, isApiAdapter } from "@/lib/data/adapters/apiAdapter";
 import { DEFAULT_LANG, readGuestLang, resolveLang } from "@/lib/i18n/interfaceLang";
 import { errorText } from "@/lib/api/errorText";
+import { customSectionsOf } from "@/features/guideline-site/utils/strategy-lang";
 
 /** How many edits back undo reaches. Entries share structure, so the cost of a
  *  deep history is an array per step, not a copy of every brand. */
@@ -478,6 +480,12 @@ interface AppContextValue {
   addPositioningOption: (workspaceId: string, option: Omit<PositioningOption, "id">) => void;
   updatePositioningOption: (workspaceId: string, optionId: string, patch: Partial<Omit<PositioningOption, "id">>) => void;
   removePositioningOption: (workspaceId: string, optionId: string) => void;
+  /** A section the brand names itself, after the others (ticket 24 Dec 2026). Returns its id. */
+  addCustomSection: (workspaceId: string, section: Omit<CustomSection, "id">) => string;
+  updateCustomSection: (workspaceId: string, sectionId: string, patch: Partial<Omit<CustomSection, "id">>) => void;
+  /** One place up (-1) or down (1) among the brand's own sections. */
+  moveCustomSection: (workspaceId: string, sectionId: string, by: -1 | 1) => void;
+  removeCustomSection: (workspaceId: string, sectionId: string) => void;
   /** Make a route the brand's positioning statement, in the language being edited. */
   choosePositioningOption: (workspaceId: string, optionId: string, lang: Lang) => void;
   /** Several strategy entries at once, from a brief analysis: one save, one undo step. */
@@ -2707,6 +2715,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       changeStrategyList(workspaceId, "objectives", (list) => list.filter((o) => o.id !== objectiveId)),
     [changeStrategyList]
   );
+  /** The brand's own sections, changed by `change`, with the content of every other section left alone. */
+  const changeCustomSections = useCallback(
+    (workspaceId: string, change: (list: CustomSection[]) => CustomSection[]) => {
+      mutateWorkspace(workspaceId, (ws) =>
+        touchWorkspace(ws, { strategy: { ...ws.strategy, customSections: change(customSectionsOf(ws.strategy)) } })
+      );
+    },
+    [mutateWorkspace, touchWorkspace]
+  );
+  const addCustomSection = useCallback(
+    (workspaceId: string, section: Omit<CustomSection, "id">) => {
+      const id = uid();
+      changeCustomSections(workspaceId, (list) => [...list, { ...section, id }]);
+      return id;
+    },
+    [changeCustomSections]
+  );
+  const updateCustomSection = useCallback(
+    (workspaceId: string, sectionId: string, patch: Partial<Omit<CustomSection, "id">>) =>
+      changeCustomSections(workspaceId, (list) => list.map((c) => (c.id === sectionId ? { ...c, ...patch } : c))),
+    [changeCustomSections]
+  );
+  const moveCustomSection = useCallback(
+    (workspaceId: string, sectionId: string, by: -1 | 1) =>
+      changeCustomSections(workspaceId, (list) => {
+        const at = list.findIndex((c) => c.id === sectionId);
+        const to = at + by;
+        if (at < 0 || to < 0 || to >= list.length) return list;
+        const next = [...list];
+        [next[at], next[to]] = [next[to], next[at]];
+        return next;
+      }),
+    [changeCustomSections]
+  );
+  const removeCustomSection = useCallback(
+    (workspaceId: string, sectionId: string) =>
+      changeCustomSections(workspaceId, (list) => list.filter((c) => c.id !== sectionId)),
+    [changeCustomSections]
+  );
   const addPositioningOption = useCallback(
     (workspaceId: string, option: Omit<PositioningOption, "id">) =>
       changeStrategyList(workspaceId, "positioningOptions", (list) => [...list, { ...option, id: uid() }]),
@@ -3909,6 +3956,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addPositioningOption,
       updatePositioningOption,
       removePositioningOption,
+      addCustomSection,
+      updateCustomSection,
+      moveCustomSection,
+      removeCustomSection,
       choosePositioningOption,
       addToStrategy,
       removeFromStrategy,
@@ -4062,6 +4113,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       addPositioningOption,
       updatePositioningOption,
       removePositioningOption,
+      addCustomSection,
+      updateCustomSection,
+      moveCustomSection,
+      removeCustomSection,
       choosePositioningOption,
       addToStrategy,
       removeFromStrategy,

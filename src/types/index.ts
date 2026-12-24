@@ -299,6 +299,15 @@ export interface PositioningOption {
  * an earlier version or by the file importer are still valid and are wrapped
  * into paragraphs at render time, so nothing needed migrating.
  */
+/** A Strategy section the brand named itself: a name and rich text, in both languages. */
+export interface CustomSection {
+  id: string;
+  title: string;
+  titleAr?: string;
+  body: string;
+  bodyAr?: string;
+}
+
 export interface BrandStrategy {
   purpose: string;
   mission: string;
@@ -323,6 +332,11 @@ export interface BrandStrategy {
   voiceChannels?: VoiceChannel[];
   /** Personality & tone: the digits the brand writes in Arabic. */
   digits?: DigitStyle;
+  /**
+   * Sections the brand added itself (ticket 24 Dec 2026), after the built-in
+   * ones and in this order. Older brands have none.
+   */
+  customSections?: CustomSection[];
   /** The Arabic copy of each narrative field. See the note on Persona. */
   purposeAr?: string;
   missionAr?: string;
@@ -644,7 +658,8 @@ export interface DraftProvenance {
   /** AI drafts in the brand's voice: words the brand avoids that it used, and where. */
   termFlags?: { path: string; words: string[] }[];
   /** AI drafts: which tool wrote it, so the app names it in the reader's language. */
-  origin?: "assistant" | "voice" | "dev";
+  /** "assistant": the Strategy assistant card, removed 24 Dec 2026; its drafts keep the name. */
+  origin?: "assistant" | "nabeeh" | "voice" | "dev";
   /** AI drafts: the brand's sources it cited ("S.purpose"), named by the app. */
   sourceIds?: string[];
   /** AI Connector proposals (14 Dec 2026): where it came from, what the field said then, and why. */

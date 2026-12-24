@@ -21,6 +21,7 @@ type DraftCardProps = {
 /** AI tools name themselves here, not in the server's English summary (UX-D1). */
 const ORIGIN_NAME = {
   assistant: { en: "Strategy assistant", ar: "المساعد الاستراتيجي" },
+  nabeeh: { en: "Nabeeh", ar: "نبيه" },
   voice: { en: "Voice draft", ar: "مسودة الصوت" },
   dev: { en: "Developer check", ar: "فحص المطوّر" },
 } as const;

@@ -1,3 +1,6 @@
+import type { BrandStrategy, CustomSection } from "@/types";
+import { customIn, customSectionKey, customSectionsOf, type CustomSectionKey } from "@/features/guideline-site";
+
 export type StrategyTab =
   | "purpose"
   | "vision-mission"
@@ -76,9 +79,28 @@ export const OBJECTIVE_KINDS = [
 ] as const;
 
 
-/** A section key from a URL, checked. */
+/** A built-in section key from a URL, checked. */
 export const isStrategyTab = (value: string | undefined | null): value is StrategyTab =>
   !!value && STRATEGY_TABS.some((t) => t.key === value);
 
+/** Any section's key: a built-in one, or `custom-<id>` for one the brand added (ticket 24 Dec 2026). */
+export type SectionKey = StrategyTab | CustomSectionKey;
+
+/** One entry of the sections list, in order. `custom` is set for the brand's own. */
+export type StrategySection = { key: SectionKey; label: string; arLabel: string; custom?: CustomSection };
+
+/** Every section in order: the built-in ones, then the brand's own under their names. */
+export function strategySections(s: BrandStrategy): StrategySection[] {
+  return [
+    ...STRATEGY_TABS,
+    ...customSectionsOf(s).map((c) => ({
+      key: customSectionKey(c.id),
+      label: customIn(c, "en").title,
+      arLabel: customIn(c, "ar").title,
+      custom: c,
+    })),
+  ];
+}
+
 /** A section's own address (review item 4: every section is a route). */
-export const strategySectionHref = (slug: string, tab: StrategyTab) => `/w/${slug}/strategy/${tab}`;
+export const strategySectionHref = (slug: string, key: SectionKey) => `/w/${slug}/strategy/${key}`;
