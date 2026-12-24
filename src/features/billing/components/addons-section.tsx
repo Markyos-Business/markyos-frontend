@@ -147,7 +147,7 @@ function AddOnRow({
       {(addon.actions.buy || addon.actions.change || addon.actions.cancel) && (
         <div className="flex flex-wrap gap-ctl-row">
           {addon.actions.buy && (
-            <Button size="sm" variant="secondary" icon="plus" onClick={onAdd}>
+            <Button size="sm" variant="secondary" icon={<Icon name="plus" size={16} />} onClick={onAdd}>
               {c.add}
             </Button>
           )}

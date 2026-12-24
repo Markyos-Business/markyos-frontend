@@ -10,6 +10,9 @@ type NabeehCopy = {
   fillStrategy: string;
   fillStrategyHint: (file: string) => string;
   fillStrategyFrom: (file: string) => string;
+  /** Under a reply that wrote a Strategy field into Drafts (24 Dec 2026). */
+  wroteField: (field: string) => string;
+  openDrafts: string;
   title: string;
   open: string;
   close: string;
@@ -63,6 +66,8 @@ const en: NabeehCopy = {
   fillStrategy: "Review and add to Strategy",
   fillStrategyHint: (file) => `Reads ${file} into the Strategy fields for you to review. Uses one message.`,
   fillStrategyFrom: (file) => `Fill Strategy from ${file}`,
+  wroteField: (field) => `${field} is waiting in Drafts. The Strategy changes only when you accept it.`,
+  openDrafts: "Open Drafts",
   title: "Nabeeh",
   open: "Ask Nabeeh",
   close: "Close Nabeeh",
@@ -119,6 +124,8 @@ const ar: NabeehCopy = {
   fillStrategy: "راجع وأضف إلى الاستراتيجية",
   fillStrategyHint: (file) => `يقرأ ${file} في حقول الاستراتيجية لتراجعها. يستخدم رسالة واحدة.`,
   fillStrategyFrom: (file) => `املأ الاستراتيجية من ${file}`,
+  wroteField: (field) => `${field} بانتظارك في المسودات. لا تتغير الاستراتيجية إلا عند قبولها.`,
+  openDrafts: "افتح المسودات",
   title: "نبيه",
   open: "اسأل نبيه",
   close: "أغلق نبيه",

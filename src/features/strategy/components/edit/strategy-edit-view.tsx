@@ -1,9 +1,8 @@
 "use client";
 
 import { AlertBanner, Button, PageHeader } from "@/components/ui";
-import { SINGLE_TEXT_TABS, isStrategyTab, strategySections, strategySectionHref } from "../../constants";
+import { SINGLE_TEXT_TABS, strategySections, strategySectionHref } from "../../constants";
 import type { StrategyPageState } from "../../hooks/use-strategy-page";
-import { AssistantPanel } from "./assistant-panel";
 import { AudienceTab } from "./tabs/audience-tab";
 import { CompetitiveTab } from "./tabs/competitive-tab";
 import { CoreValuesTab } from "./tabs/core-values-tab";
@@ -58,9 +57,6 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
         {tab === "tone" && <ToneTab ws={ws} lang={lang} />}
         {tab === "terms" && <KeyTermsSection ws={ws} isAr={isAr} />}
         {custom && <CustomSectionTab ws={ws} lang={lang} section={custom} />}
-        {/* Inside the keyed block, so the conversation clears with the section.
-            The brand's own sections have no assistant yet (AI writes come later). */}
-        {!ws.companyFree && isStrategyTab(tab) && <AssistantPanel ws={ws} section={tab} isAr={isAr} />}
       </div>
       <TabSequence current={tab} sections={sections} slug={slug} isAr={isAr} empty={emptyTabs} />
     </div>
