@@ -7,6 +7,7 @@ import type { Allowance } from "@/features/briefs";
 import { errorText } from "@/lib/api/errorText";
 import { sourceName } from "@/lib/i18n/brand-sources";
 import { formatRelative } from "@/lib/utils";
+import { AR_FIELD_LABEL, FIELD_LABEL } from "@/features/drafts";
 import { ImportStrategyModal } from "@/features/strategy";
 import type { Workspace } from "@/types";
 import { deleteChat, getChat, listChats, sendChatMessage, type ChatAttachment, type ChatMessage, type ChatSummary } from "../api/chat.api";
@@ -61,6 +62,8 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick, onBusy }: Omit<P
   const [kept, setKept] = useState<ChatAttachment[]>([]);
   // The reply that offers "Review and add to Strategy", and the dialog it opens.
   const [fillAfter, setFillAfter] = useState<string | null>(null);
+  // The reply that wrote a Strategy field into Drafts, and which field: noted once, under it.
+  const [wrote, setWrote] = useState<{ after: string; ref: string } | null>(null);
   const [filling, setFilling] = useState<ChatAttachment | null>(null);
   const [files, setFiles] = useState<PendingFile[]>([]);
   const [reading, setReading] = useState(false);
@@ -133,6 +136,7 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick, onBusy }: Omit<P
       const mine: ChatMessage = { id: `mine-${sent.message.id}`, role: "user", text: body, sources: [], createdAt: sent.message.createdAt };
       setMessages((list) => [...list, mine, sent.message]);
       setFillAfter(sent.fillStrategy && sent.chat.attachments?.length ? sent.message.id : null);
+      setWrote(sent.proposal ? { after: sent.message.id, ref: sent.proposal.field + (sent.proposal.language === "ar" ? "Ar" : "") } : null);
       setAllowance(sent.allowance);
       if (!current.current) {
         current.current = sent.chat.id;
@@ -161,9 +165,17 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick, onBusy }: Omit<P
             {messages.map((m) => (
               <Fragment key={m.id}>
                 <Turn m={m} c={c} isAr={isAr} />
+                {m.id === wrote?.after && (
+                  <li className="flex flex-col gap-space-2 self-start" data-nabeeh-wrote-field>
+                    <span className="text-caption text-text-muted">{c.wroteField((isAr ? AR_FIELD_LABEL : FIELD_LABEL)[wrote.ref] ?? wrote.ref)}</span>
+                    <Button variant="secondary" size="sm" icon={<Icon name="inbox" size={16} />} href={`/w/${workspace.slug}/drafts`} className="self-start">
+                      {c.openDrafts}
+                    </Button>
+                  </li>
+                )}
                 {m.id === fillAfter && kept.length > 0 && (
                   <li className="flex flex-col gap-space-2 self-start" data-nabeeh-fill-strategy>
-                    <Button variant="secondary" size="sm" icon="file-import" onClick={() => setFilling(kept[kept.length - 1])}>
+                    <Button variant="secondary" size="sm" icon={<Icon name="file-import" size={16} />} onClick={() => setFilling(kept[kept.length - 1])}>
                       {c.fillStrategy}
                     </Button>
                     <span className="text-caption text-text-muted">{c.fillStrategyHint(kept[kept.length - 1].name)}</span>

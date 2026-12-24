@@ -658,7 +658,8 @@ export interface DraftProvenance {
   /** AI drafts in the brand's voice: words the brand avoids that it used, and where. */
   termFlags?: { path: string; words: string[] }[];
   /** AI drafts: which tool wrote it, so the app names it in the reader's language. */
-  origin?: "assistant" | "voice" | "dev";
+  /** "assistant": the Strategy assistant card, removed 24 Dec 2026; its drafts keep the name. */
+  origin?: "assistant" | "nabeeh" | "voice" | "dev";
   /** AI drafts: the brand's sources it cited ("S.purpose"), named by the app. */
   sourceIds?: string[];
   /** AI Connector proposals (14 Dec 2026): where it came from, what the field said then, and why. */
