@@ -1,22 +1,22 @@
 "use client";
 
 import { Button, Icon } from "@/components/ui";
-import { STRATEGY_TABS, strategySectionHref, type StrategyTab } from "../../constants";
+import { strategySectionHref, type SectionKey, type StrategySection } from "../../constants";
 import { strategyCopy } from "../../copy";
 
 /** Previous and next are links to the sections' own addresses (review item 4). */
-type TabSequenceProps = { current: StrategyTab; slug: string; isAr: boolean; empty: Record<StrategyTab, boolean> };
+type TabSequenceProps = { current: SectionKey; sections: StrategySection[]; slug: string; isAr: boolean; empty: Record<SectionKey, boolean> };
 
 /**
  * Where you are in the strategy, and what comes next. A brand strategy is
  * written in an order, so the foot of each section says where it sits and
  * offers the next one, and whether that one is still empty.
  */
-export function TabSequence({ current, slug, isAr, empty }: TabSequenceProps) {
-  const i = STRATEGY_TABS.findIndex((t) => t.key === current);
+export function TabSequence({ current, sections, slug, isAr, empty }: TabSequenceProps) {
+  const i = sections.findIndex((t) => t.key === current);
   if (i < 0) return null;
-  const prev = i > 0 ? STRATEGY_TABS[i - 1] : null;
-  const next = i < STRATEGY_TABS.length - 1 ? STRATEGY_TABS[i + 1] : null;
+  const prev = i > 0 ? sections[i - 1] : null;
+  const next = i < sections.length - 1 ? sections[i + 1] : null;
   const name = (t: { label: string; arLabel: string }) => (isAr ? t.arLabel : t.label);
 
   // The chevrons point the way the reader is going, which in Arabic is the
@@ -36,7 +36,7 @@ export function TabSequence({ current, slug, isAr, empty }: TabSequenceProps) {
         <span />
       )}
 
-      <span className="mx-auto text-[11.5px] tabular-nums text-text-faint">{isAr ? `${i + 1} من ${STRATEGY_TABS.length}` : `${i + 1} of ${STRATEGY_TABS.length}`}</span>
+      <span className="mx-auto text-[11.5px] tabular-nums text-text-faint">{isAr ? `${i + 1} من ${sections.length}` : `${i + 1} of ${sections.length}`}</span>
 
       {next ? (
         <Button variant="secondary" size="sm" href={strategySectionHref(slug, next.key)}>

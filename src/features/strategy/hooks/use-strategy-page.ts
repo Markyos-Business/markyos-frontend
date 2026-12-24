@@ -5,8 +5,9 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/contexts/AppContext";
 import { useBrandPage } from "@/contexts/pageGuards";
 import { capabilitiesOn } from "@/lib/data/access";
-import { strategyParity } from "@/features/guideline-site";
-import { isStrategyTab, PAGE_SECTION, strategySectionHref, type StrategyMode, type StrategyTab } from "../constants";
+import { richIsEmpty } from "@/components/ui";
+import { customSectionKey, customSectionsOf, strategyParity } from "@/features/guideline-site";
+import { isStrategyTab, PAGE_SECTION, strategySectionHref, type SectionKey, type StrategyMode } from "../constants";
 
 /**
  * The strategy page: the section being edited, edit or read mode, and which
@@ -18,12 +19,20 @@ export function useStrategyPage(slug: string, section: string) {
   const { uiLang, state } = useApp();
   const page = useBrandPage(slug);
   const router = useRouter();
-  const valid = isStrategyTab(section);
-  const tab: StrategyTab = valid ? section : "purpose";
-  // An unknown section in the address lands on the first one.
+  // A custom section's address is valid while the brand has that section; it
+  // can only be judged once the brand has loaded.
+  const custom = page ? customSectionsOf(page.workspace.strategy) : [];
+  const valid = isStrategyTab(section) || custom.some((c) => customSectionKey(c.id) === section);
+  const tab: SectionKey = valid ? (section as SectionKey) : "purpose";
+  const loaded = !!page;
+  // An unknown section in the address lands on the first one. A custom section
+  // that is gone (just deleted, or an old link) lands on the nearest one left:
+  // the last of the brand's own, or Term base.
+  const last = custom.at(-1);
+  const fallback: SectionKey = section.startsWith("custom-") ? (last ? customSectionKey(last.id) : "terms") : "purpose";
   useEffect(() => {
-    if (!valid) router.replace(strategySectionHref(slug, "purpose"));
-  }, [valid, router, slug]);
+    if (loaded && !valid) router.replace(strategySectionHref(slug, fallback));
+  }, [loaded, valid, router, slug, fallback]);
   const [requestedMode, setMode] = useState<StrategyMode>("edit");
   const [importOpen, setImportOpen] = useState(false);
   if (!page) return null;
@@ -46,7 +55,7 @@ export function useStrategyPage(slug: string, section: string) {
    */
   const s = ws.strategy;
   const text = (en: string, ar: string | undefined) => (lang === "ar" ? (ar ?? "") : en).trim();
-  const emptyTabs: Record<StrategyTab, boolean> = {
+  const emptyTabs: Record<SectionKey, boolean> = {
     purpose: !text(s.purpose, s.purposeAr),
     "vision-mission": !text(s.vision, s.visionAr) && !text(s.mission, s.missionAr),
     objectives: s.objectives.length === 0,
@@ -58,6 +67,7 @@ export function useStrategyPage(slug: string, section: string) {
     uvp: !text(s.uvp, s.uvpAr),
     tone: s.voiceTraits.length === 0,
     terms: (s.keyTerms ?? []).length === 0,
+    ...Object.fromEntries(custom.map((c) => [customSectionKey(c.id), richIsEmpty(lang === "ar" ? (c.bodyAr ?? "") : c.body)])),
   };
 
   /**
@@ -66,7 +76,7 @@ export function useStrategyPage(slug: string, section: string) {
    * strategy written in English read as finished while you edited the Arabic.
    */
   const parity = strategyParity(s);
-  const toWrite = { terms: 0, ...Object.fromEntries(Object.entries(parity).map(([key, row]) => [key, row[lang]])) } as Record<StrategyTab, number>;
+  const toWrite = { terms: 0, ...Object.fromEntries(Object.entries(parity).map(([key, row]) => [key, row?.[lang] ?? 0])) } as Record<SectionKey, number>;
 
   return {
     ws,

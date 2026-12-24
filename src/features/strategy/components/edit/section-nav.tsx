@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef } from "react";
-import { Badge, SelectInput } from "@/components/ui";
+import { useRef, useState } from "react";
+import { Badge, Button, Icon, SelectInput } from "@/components/ui";
 import type { Lang } from "@/types";
-import { STRATEGY_TABS, strategySectionHref, type StrategyTab } from "../../constants";
+import { strategySectionHref, type SectionKey, type StrategySection } from "../../constants";
 import { strategyCopy } from "../../copy";
+import { AddSectionDialog } from "./add-section-dialog";
 
 /**
  * The Strategy sections (review item 4): ten sections are too many for a row
@@ -20,18 +21,23 @@ import { strategyCopy } from "../../copy";
  * the ends, Tab leaves the list.
  */
 export function StrategySectionNav({
+  wsId,
   slug,
+  sections,
   current,
   empty,
   toWrite,
   lang,
   isAr,
 }: {
+  wsId: string;
   slug: string;
-  current: StrategyTab;
-  empty: Record<StrategyTab, boolean>;
+  /** Every section in order, the brand's own after the built-in ones. */
+  sections: StrategySection[];
+  current: SectionKey;
+  empty: Record<SectionKey, boolean>;
   /** Fields written only in the other language, per section, in the language being edited. */
-  toWrite: Record<StrategyTab, number>;
+  toWrite: Record<SectionKey, number>;
   /** The language being edited. */
   lang: Lang;
   isAr: boolean;
@@ -39,9 +45,12 @@ export function StrategySectionNav({
   const c = strategyCopy(isAr).sections;
   const list = useRef<HTMLOListElement>(null);
   const router = useRouter();
-  const options = STRATEGY_TABS.map((t, i) => {
-    const name = `${i + 1}. ${isAr ? t.arLabel : t.label}`;
-    const note = toWrite[t.key] > 0 ? c.toWrite(toWrite[t.key], c.language[lang]) : empty[t.key] ? c.empty : "";
+  const [adding, setAdding] = useState(false);
+  const custom = strategyCopy(isAr).custom;
+  const label = (t: StrategySection) => (isAr ? t.arLabel : t.label) || custom.unnamed;
+  const options = sections.map((t, i) => {
+    const name = `${i + 1}. ${label(t)}`;
+    const note = (toWrite[t.key] ?? 0) > 0 ? c.toWrite(toWrite[t.key], c.language[lang]) : empty[t.key] ? c.empty : "";
     return { value: t.key, label: note ? `${name} · ${note}` : name };
   });
 
@@ -69,14 +78,14 @@ export function StrategySectionNav({
         aria-label={c.nav}
         value={current}
         options={options}
-        onChange={(key) => router.push(strategySectionHref(slug, key as StrategyTab))}
+        onChange={(key) => router.push(strategySectionHref(slug, key as SectionKey))}
       />
       <ol
         ref={list}
         onKeyDown={onKeyDown}
         className="mk-no-hover hidden flex-col gap-space-1 lg:flex"
       >
-        {STRATEGY_TABS.map((t, i) => {
+        {sections.map((t, i) => {
           const on = t.key === current;
           return (
             <li key={t.key} className="shrink-0">
@@ -90,8 +99,8 @@ export function StrategySectionNav({
               >
                 <span aria-hidden className="w-5 shrink-0 text-caption tabular-nums text-text-faint">{i + 1}</span>
                 {/* Wrapped, never cut ("Target audience & perso…"). */}
-                <span dir="auto" className="bidi-auto min-w-0 flex-1">{isAr ? t.arLabel : t.label}</span>
-                {toWrite[t.key] > 0 && (
+                <span dir="auto" className="bidi-auto min-w-0 flex-1">{label(t)}</span>
+                {(toWrite[t.key] ?? 0) > 0 && (
                   // A count, not a dot: the dot says "nothing here", this says
                   // "written in the other language, not yet in this one" — so
                   // it wins over the dot, which would call that section empty.
@@ -99,7 +108,7 @@ export function StrategySectionNav({
                     <Badge tone="warning" size="sm">{toWrite[t.key]}</Badge>
                   </span>
                 )}
-                {empty[t.key] && toWrite[t.key] === 0 && (
+                {empty[t.key] && !toWrite[t.key] && (
                   <span
                     role="img"
                     aria-label={c.empty}
@@ -112,6 +121,11 @@ export function StrategySectionNav({
           );
         })}
       </ol>
+      {/* Outside the list: it adds a section rather than going to one. */}
+      <Button variant="ghost" size="sm" icon={<Icon name="plus" size={16} />} className="mt-space-3" onClick={() => setAdding(true)}>
+        {custom.add}
+      </Button>
+      {adding && <AddSectionDialog wsId={wsId} slug={slug} lang={lang} isAr={isAr} onClose={() => setAdding(false)} />}
     </nav>
   );
 }

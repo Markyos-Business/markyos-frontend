@@ -299,6 +299,15 @@ export interface PositioningOption {
  * an earlier version or by the file importer are still valid and are wrapped
  * into paragraphs at render time, so nothing needed migrating.
  */
+/** A Strategy section the brand named itself: a name and rich text, in both languages. */
+export interface CustomSection {
+  id: string;
+  title: string;
+  titleAr?: string;
+  body: string;
+  bodyAr?: string;
+}
+
 export interface BrandStrategy {
   purpose: string;
   mission: string;
@@ -323,6 +332,11 @@ export interface BrandStrategy {
   voiceChannels?: VoiceChannel[];
   /** Personality & tone: the digits the brand writes in Arabic. */
   digits?: DigitStyle;
+  /**
+   * Sections the brand added itself (ticket 24 Dec 2026), after the built-in
+   * ones and in this order. Older brands have none.
+   */
+  customSections?: CustomSection[];
   /** The Arabic copy of each narrative field. See the note on Persona. */
   purposeAr?: string;
   missionAr?: string;
