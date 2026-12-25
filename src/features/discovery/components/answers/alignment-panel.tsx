@@ -11,10 +11,11 @@ import type { AlignmentReport, AlignmentStatus, AlignmentView } from "../../type
 /** While a report is being written, read it again this often. */
 const POLL_MS = 4000;
 
-const STATUS: Record<AlignmentStatus, { en: string; ar: string; tone: "success" | "warning" | "danger" }> = {
-  agree: { en: "Agree", ar: "متفقون", tone: "success" },
-  partly: { en: "Partly agree", ar: "متفقون جزئيًا", tone: "warning" },
-  disagree: { en: "Disagree", ar: "مختلفون", tone: "danger" },
+const STATUS: Record<AlignmentStatus, { en: string; ar: string; tone: "success" | "warning" | "danger"; card: string }> = {
+  // Stitch e3: agreement is a plain card; a split is tinted so it reads first.
+  agree: { en: "Agree", ar: "متفقون", tone: "success", card: "border-hairline bg-surface-0" },
+  partly: { en: "Partly agree", ar: "متفقون جزئيًا", tone: "warning", card: "border-warning bg-warning-soft" },
+  disagree: { en: "Disagree", ar: "مختلفون", tone: "danger", card: "border-danger bg-danger-soft" },
 };
 
 /**
@@ -78,10 +79,10 @@ export function AlignmentPanel({ formId, isAr, answersHref }: { formId: string; 
   };
 
   return (
-    <section className="mk-surface flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-8" aria-labelledby="alignment-title" data-alignment>
-      <div className="flex flex-wrap items-start justify-between gap-space-4">
+    <section className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-6" aria-labelledby="alignment-title" data-alignment>
+      <div className="flex flex-wrap items-start justify-between gap-space-4 pb-space-5 shadow-rule-b">
         <div className="flex min-w-0 flex-col gap-space-2">
-          <h2 id="alignment-title" className="text-h4 font-medium text-text">
+          <h2 id="alignment-title" className="text-h4 font-bold text-text">
             {t("Leadership alignment", "توافق القيادة")}
           </h2>
           <p className="text-body text-text-muted">
@@ -141,18 +142,18 @@ function Report({ report, isAr, answersHref }: { report: AlignmentReport; isAr: 
   return (
     <div className="flex flex-col gap-space-8">
       <p dir="auto" className="text-body text-text">{content.summary}</p>
-      <ol className="flex flex-col gap-space-6">
+      <ol className="flex flex-col gap-space-3">
         {content.themes.map((theme, i) => (
-          <li key={i} className="flex flex-col gap-space-4 rounded-card bg-surface-2 p-space-6" data-theme-status={theme.status}>
-            <div className="flex flex-wrap items-center gap-space-3">
-              <h3 dir="auto" className="text-h5 font-medium text-text">{theme.title}</h3>
+          <li key={i} className={`flex flex-col gap-space-4 rounded-card border p-space-5 ${STATUS[theme.status].card}`} data-theme-status={theme.status}>
+            <div className="flex flex-wrap items-center justify-between gap-space-3">
+              <h3 dir="auto" className="text-body font-semibold text-text">{theme.title}</h3>
               <Badge tone={STATUS[theme.status].tone}>{STATUS[theme.status][lang]}</Badge>
             </div>
             <p dir="auto" className="text-body text-text-muted">{theme.summary}</p>
             <ul className="flex flex-col gap-space-4">
               {theme.positions.map((p, j) => (
                 <li key={j} className="flex flex-col gap-space-2">
-                  <span className="text-body font-medium text-text"><bdi>{p.leader}</bdi></span>
+                  <span className="text-body font-semibold text-text"><bdi>{p.leader}</bdi></span>
                   <span dir="auto" className="text-body text-text">{p.stance}</span>
                   {p.citations.map((c, k) => {
                     const href = hrefOf(c.sourceId);
@@ -186,7 +187,7 @@ function Report({ report, isAr, answersHref }: { report: AlignmentReport; isAr: 
       </ol>
       {content.decisions.length > 0 && (
         <div className="flex flex-col gap-space-3">
-          <h3 className="text-h5 font-medium text-text">{t("What to decide", "ما الذي يجب حسمه")}</h3>
+          <h3 className="text-h5 font-bold text-text">{t("What to decide", "ما الذي يجب حسمه")}</h3>
           <ol className="flex list-decimal flex-col gap-space-3 ps-space-6">
             {content.decisions.map((d, i) => (
               <li key={i} className="text-body text-text">

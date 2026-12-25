@@ -14,10 +14,10 @@ export function RelevantLinksCard({ ws, view, isAr }: RelevantLinksCardProps) {
   const { removeDeptItem } = useAppActions();
   const [adding, setAdding] = useState(false);
   return (
-    <div className="mk-surface flex flex-col gap-3.5 rounded-card bg-surface-1 p-5">
+    <div className="flex flex-col gap-space-4 rounded-card border border-hairline bg-surface-0 p-space-6">
       <div className="flex items-center justify-between">
-        <span className="text-[15px] font-semibold">{isAr ? "روابط ذات صلة" : "Relevant links"}</span>
-        <Button variant="ghost" onClick={() => setAdding((v) => !v)} className="text-[12px] font-semibold">
+        <span className="text-h5 font-bold">{isAr ? "روابط ذات صلة" : "Relevant links"}</span>
+        <Button variant="ghost" onClick={() => setAdding((v) => !v)} size="sm">
           {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}
         </Button>
       </div>

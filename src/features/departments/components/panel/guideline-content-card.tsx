@@ -26,9 +26,9 @@ export function GuidelineContentCard({ ws, view, isAr }: GuidelineContentCardPro
   }
 
   return (
-    <div className="mk-surface flex flex-col gap-3.5 rounded-card bg-surface-1 p-5">
+    <div className="flex flex-col gap-space-4 rounded-card border border-hairline bg-surface-0 p-space-6">
       <div className="flex items-center justify-between">
-        <span className="text-[15px] font-semibold">{isAr ? "محتوى الدليل" : "Guideline content"}</span>
+        <span className="text-h5 font-bold">{isAr ? "محتوى الدليل" : "Guideline content"}</span>
         <input
           ref={fileInputRef}
           type="file"
@@ -39,14 +39,14 @@ export function GuidelineContentCard({ ws, view, isAr }: GuidelineContentCardPro
             e.target.value = "";
           }}
         />
-        <Button variant="ghost" onClick={() => fileInputRef.current?.click()} className="text-[12px] font-semibold">
+        <Button variant="ghost" onClick={() => fileInputRef.current?.click()} size="sm">
           {isAr ? "ارفع ملف الدليل" : "Upload guideline file"}
         </Button>
       </div>
       {guidelineFile && (
         <div className="flex items-center gap-ctl-row rounded-lg bg-surface-2 px-3 py-2.5">
           <Icon name="file-alt" size={14} className="text-text-faint" />
-          <span className="flex-1 truncate text-[12px]">{guidelineFile.fileName}</span>
+          <span className="flex-1 truncate text-caption">{guidelineFile.fileName}</span>
           <span className="font-mono text-caption text-text-faint">{formatBytes(guidelineFile.sizeKB)}</span>
           <IconButton
             icon="times"
