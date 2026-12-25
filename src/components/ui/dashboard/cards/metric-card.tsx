@@ -2,7 +2,6 @@
 
 import type { ReactNode } from "react";
 import { cx as clsx } from "../shared/styles";
-import { card } from "../shared/styles";
 import MetricDelta, { type MetricDeltaProps } from "../shared/metric-delta";
 import IconTile, { type IconTileTone } from "../shared/icon-tile";
 import Sparkline from "../charts/sparkline";
@@ -37,7 +36,7 @@ export interface MetricCardProps extends Omit<WidgetStateProps, "emptyMessage"> 
 export default function MetricCard({ label, value, delta, caption, variant = "default", icon, iconTone = "brand", bars, barsLabel, action, state = "ready", errorMessage, onRetry, className }: MetricCardProps) {
   const hi = variant === "highlighted";
   return (
-    <section aria-busy={state === "loading" || undefined} className={clsx(hi ? "rounded-card border border-transparent bg-accent" : card, "flex min-w-0 flex-col gap-3 p-4 md:p-5", className)}>
+    <section aria-busy={state === "loading" || undefined} className={clsx(hi ? "rounded-card border border-transparent bg-accent" : "rounded-card border border-hairline bg-canvas text-text", "flex min-w-0 flex-col gap-space-3 p-space-5", className)}>
       {state !== "ready" ? (
         <WidgetStateView state={state} skeleton="stat" errorMessage={errorMessage} onRetry={onRetry} />
       ) : (
@@ -50,7 +49,7 @@ export default function MetricCard({ label, value, delta, caption, variant = "de
             {action}
           </div>
           <div className="flex flex-wrap items-end gap-x-3 gap-y-1">
-            <p className={clsx("tabular-nums text-h2 font-medium", hi ? "text-accent-ink" : "text-text")}>{value}</p>
+            <p className={clsx("tabular-nums text-h2 font-bold", hi ? "text-accent-ink" : "text-text")}>{value}</p>
             {delta && <MetricDelta {...delta} onBrand={hi} className="mb-1" />}
           </div>
           {variant === "bars" && bars && bars.length > 0 && <Sparkline values={bars} variant="bars" label={barsLabel ?? `${label}, recent trend`} className="h-10 w-full" />}
