@@ -28,10 +28,10 @@ export function DepartmentPanel({ ws, viewId }: { ws: Workspace; viewId: string 
       {/* Whether this page reaches the client-facing site. A department page is
           often internal, so publishing is a decision rather than a default
           consequence of writing one. */}
-      <div className="mk-surface flex items-center gap-4 rounded-card bg-surface-1 px-5 py-4">
+      <div className="flex items-center gap-space-5 rounded-card border border-hairline bg-surface-0 px-space-6 py-space-5">
         <div className="min-w-0 flex-1">
-          <div className="text-[13px] font-medium">{publishLabel}</div>
-          <div className="mt-0.5 text-[12px] text-text-faint">
+          <div className="text-body font-semibold">{publishLabel}</div>
+          <div className="mt-space-1 text-caption text-text-muted">
             {view.publishToSite ? words.departmentPublished : words.departmentInternal}
           </div>
         </div>
