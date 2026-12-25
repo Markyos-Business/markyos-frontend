@@ -99,7 +99,7 @@ function AdminFrame({ children }: { children: ReactNode }) {
         />
       }
     >
-      <PageContainer>{children}</PageContainer>
+      <PageContainer spaced>{children}</PageContainer>
     </AppLayout>
     </UiStringsProvider>
   );
