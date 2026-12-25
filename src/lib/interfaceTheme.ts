@@ -12,4 +12,6 @@ export const THEME_STORAGE_KEY = "markyos:theme";
  * Kept in sync with ThemeProvider's `applyTheme` — both read the same key and stamp the
  * same attribute.
  */
-export const THEME_INIT_SCRIPT = `(function(){try{var c=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||"system";var d=c==="dark"||(c==="system"&&!window.matchMedia("(prefers-color-scheme: light)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","dark");}})();`;
+// Light until someone picks dark (Stitch design, 25 Dec 2026); "system"
+// follows the device.
+export const THEME_INIT_SCRIPT = `(function(){try{var c=localStorage.getItem(${JSON.stringify(THEME_STORAGE_KEY)})||"light";var d=c==="dark"||(c==="system"&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.setAttribute("data-theme",d?"dark":"light");}catch(e){document.documentElement.setAttribute("data-theme","light");}})();`;
