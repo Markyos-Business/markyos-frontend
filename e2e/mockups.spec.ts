@@ -54,8 +54,10 @@ test("the brand's identity is drawn on every template and downloads as a PNG", a
   // The front of the card is the brand's primary colour, not a placeholder.
   await expect.poll(() => topPixel("card-front")(page)).toBe("#0b3d2e");
 
-  const card = page.locator('[data-mockup="card-front"]');
-  const [download] = await Promise.all([page.waitForEvent("download"), card.getByRole("button", { name: "Download PNG" }).click()]);
+  // The first template is chosen: the side panel shows it large and downloads it.
+  const panel = page.locator('[data-mockup-panel="card-front"]');
+  await expect(panel.getByRole("img", { name: "Business card, front" })).toBeVisible();
+  const [download] = await Promise.all([page.waitForEvent("download"), panel.getByRole("button", { name: "Download PNG" }).click()]);
   expect(download.suggestedFilename()).toBe(`${brand.slug}-card-front-en.png`);
   await expect(page.getByText("Business card, front downloaded.")).toBeVisible();
 });
@@ -67,7 +69,9 @@ test("the Arabic mockups use the Arabic lockup and download as their own files",
   await expect(page.locator("[data-mockup]")).toHaveCount(5);
   await page.getByRole("radio", { name: "Arabic" }).click();
   await expect(page.getByLabel("Post headline")).toHaveValue("شاي للطريق الطويل.");
-  const post = page.locator('[data-mockup="post"]');
+  await page.locator('[data-mockup="post"]').click();
+  await expect(page.locator('[data-mockup="post"]')).toHaveAttribute("aria-pressed", "true");
+  const post = page.locator('[data-mockup-panel="post"]');
   const [download] = await Promise.all([page.waitForEvent("download"), post.getByRole("button", { name: "Download PNG" }).click()]);
   expect(download.suggestedFilename()).toBe(`${brand.slug}-post-ar.png`);
 });
@@ -83,6 +87,18 @@ test("sample details change the drawing without saving anything", async ({ page 
   await expect.poll(() => back.evaluate((c: HTMLCanvasElement) => c.toDataURL())).not.toBe(before);
   const stored = await call(`/brands/${brand.id}/`, { token: studio.token });
   expect(JSON.stringify(stored.data)).not.toContain("Layla Haddad");
+});
+
+test("the gallery filters templates by kind", async ({ page }) => {
+  const { studio, brand } = await brandWithIdentity();
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/mockups`);
+  await expect(page.locator("[data-mockup]")).toHaveCount(5);
+  await page.getByRole("tab", { name: "Print (3)" }).click();
+  await expect(page.locator("[data-mockup]")).toHaveCount(3);
+  await page.getByRole("tab", { name: "Social (1)" }).click();
+  await expect(page.locator("[data-mockup]")).toHaveCount(1);
+  await expect(page.locator('[data-mockup="post"]')).toBeVisible();
 });
 
 test("a brand with no logo is sent to add one", async ({ page }) => {
