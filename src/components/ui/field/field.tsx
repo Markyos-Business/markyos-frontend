@@ -88,7 +88,8 @@ type FieldProps = FieldState & {
 const fieldClasses = (size: FieldSize = "md") => (size === "sm" ? "mk-field w-full mk-field-sm" : "mk-field w-full");
 
 /** A field's title: 12px, muted, weight 400, at the value's inset. */
-const labelClasses = "cursor-pointer px-space-5 text-caption text-text-muted";
+// Flush with the box and in the text colour (Stitch, 25 Dec 2026): the underline-era inset is gone.
+const labelClasses = "cursor-pointer text-caption font-medium text-text";
 
 /** The note's tone, in order of precedence. */
 function noteOf({ error, warning, success, hint, locked, lockedReason }: FieldState) {
@@ -200,7 +201,7 @@ const Field = ({
   );
 
   const labelRow = (label || labelRight) && (
-    <div className="flex min-h-5 items-center justify-between gap-space-3 pe-space-5">
+    <div className="flex min-h-5 items-center justify-between gap-space-3">
       {label && (
         <span className="flex items-center gap-space-2">
           <label id={`${id}-label`} htmlFor={id} className={labelClasses}>
@@ -228,7 +229,7 @@ const Field = ({
   // Always in the page, so a live region exists before there is anything to
   // say; empty, it takes no room.
   const noteRow = (
-    <div className={`flex items-start justify-between gap-space-4 px-space-5 text-caption ${note || count ? "" : "sr-only"}`}>
+    <div className={`flex items-start justify-between gap-space-4 text-caption ${note || count ? "" : "sr-only"}`}>
       <span id={noteId} aria-live={error ? "assertive" : "polite"} className={note ? NOTE_INK[note.tone] : ""}>
         {note?.text}
       </span>

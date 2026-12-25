@@ -25,11 +25,17 @@ export function AuthShell({
   subtitle,
   children,
   footer,
+  step,
+  wide,
 }: {
   title: string;
   subtitle?: ReactNode;
   children: ReactNode;
   footer?: ReactNode;
+  /** Beside the language switch, e.g. "Step 1 of 2". */
+  step?: ReactNode;
+  /** No card, for wide content such as the account-type cards. */
+  wide?: boolean;
 }) {
   const { lang, setLang, c, settled } = useAuthLang();
   useDocumentLang(lang, settled);
@@ -38,12 +44,14 @@ export function AuthShell({
       title={title}
       subtitle={subtitle}
       footer={footer}
+      step={step}
+      wide={wide}
       // Arabic first; the switch is here because these are the screens
       // someone sees before they have an account to keep a choice on.
       corner={<LangToggle value={lang} onChange={setLang} label={c.langSwitch} scope="chrome" />}
       brand={
         <Link href="/" aria-label={c.home}>
-          <MarkyosLogo variant="lockup" className="w-[190px] max-w-full" isAr={lang === "ar"} />
+          <MarkyosLogo variant="lockup" className="h-7 w-auto" isAr={lang === "ar"} />
         </Link>
       }
     >

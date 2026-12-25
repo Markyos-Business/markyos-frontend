@@ -23,6 +23,9 @@ export function SignupForm({ form }: { form: SignupFormState }) {
   const details = form.step === "details";
   return (
     <AuthShell
+      // Step one lays the account types side by side with no card (Stitch a2); step two is the card (a3).
+      wide={!details}
+      step={c.signup.step(details ? 2 : 1)}
       title={details ? c.signup.detailsTitle : c.signup.createTitle}
       subtitle={
         details
@@ -41,7 +44,8 @@ export function SignupForm({ form }: { form: SignupFormState }) {
         </>
       }
     >
-      {details ? <SignupDetailsStep form={form} /> : <SignupTypeStep form={form} google={google} />}
+      {/* Google sits on the details step, above the form (Stitch a3): the type is chosen by then. */}
+      {details ? <SignupDetailsStep form={form} google={google} /> : <SignupTypeStep form={form} />}
     </AuthShell>
   );
 }

@@ -11,7 +11,7 @@ import { useUiStrings } from "../ui-strings";
 /**
  * Four variants, one job each (review, 22 Nov 2026; docs/MARKYOS_COMPONENTS.md):
  * - primary: the one main action of an area, in the accent.
- * - secondary: every other action, a filled control with a hairline edge.
+ * - secondary: every other action, a white control with a hairline edge.
  * - ghost: quiet actions (toolbars, icon buttons, "Add…" inside a list),
  *   transparent until hovered.
  * - danger: destructive, after confirmation.
@@ -60,7 +60,8 @@ const sizes: Record<ButtonSize, string> = {
 };
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-accent text-accent-ink",
-  secondary: "bg-ink-soft text-text shadow-edge",
+  // White with a hairline (Stitch, 25 Dec 2026), like the Google button on sign-in.
+  secondary: "bg-surface-0 text-text shadow-edge",
   ghost: "bg-transparent text-text",
   danger: "bg-danger-fill text-danger-ink",
 };
