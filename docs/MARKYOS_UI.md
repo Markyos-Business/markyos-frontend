@@ -359,6 +359,8 @@ Common names include `tachometer-alt`, `briefcase`, `folder-open`, `images`, `se
 
 ## 5. App shell layout
 
+> **Stitch shell (c0, 25 Dec 2026) — wins over the older diagram below.** The sidebar sits on the canvas with no edge: 240px open, 64px as a rail. On top, the Markyos lockup (links to Brands) and the collapse control (`la-sidebar`, `[`); then the brand in a white box with a hairline (24px tile: letters on the accent, or the brand's logo), its plan, and the switcher. Rows are 36px with a 20px icon and the label; the page you're on is a white row with a hairline; counts sit at the row's end. Group headings are small and muted. Team and Settings are rows pinned to the bottom over a rule. The page is a framed card beside it (8px in, hairline, `rounded-frame`); on a phone it fills the screen and the sidebar is a drawer. The top bar is 56px at the top of the frame with a hairline under it: the breadcrumb at the start; help, the bell and the account chip (avatar + first name, a pill) at the end. Nabeeh's launcher is a white pill with a hairline in the bottom corner (end side). No hover tint in the chrome still applies.
+
 ```
 ┌──────┬───────────────────────────────────────────────────────────────┐
 │ Rail │ TopBar (84px, transparent over #000)  title · search ⌘K · acts │

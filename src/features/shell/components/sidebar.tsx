@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useApp } from "@/contexts/AppContext";
 import type { AccountType, TeamRole, Workspace } from "@/types";
 import { AppSidebar, type SidebarItem } from "@/components/ui";
-import { AccountMenu } from "@/features/account";
 import { brandInitials, brandMarkSources } from "@/lib/data/brandSetup";
 import { isLive } from "@/lib/data/publication";
 import { BrandAvatarArt, BrandSwitcher } from "./brand-switcher";
@@ -129,17 +128,16 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
   // A reviewer's way to the published guideline sits with the work, not in the bottom bar.
   if (reviewHref) sections[0]?.items.push({ key: "review-guideline", label: isAr ? "مراجعة الدليل" : "Review guideline", icon: "eye", href: reviewHref });
   return <AppSidebar label={isClient ? (isAr ? "مراجعة العلامة" : "Brand review") : (isAr ? "تنقل العلامة" : "Brand")}
-    title={name} titleHref="/brands" storageKey={SIDEBAR_RAILS.studio} isAr={isAr}
+    title={name} titleHref={`${base}/overview`} storageKey={SIDEBAR_RAILS.studio} isAr={isAr}
     collapseLabels={isAr ? {collapse:"طيّ القائمة",expand:"توسيع القائمة"} : {collapse:"Collapse sidebar",expand:"Expand sidebar"}}
     rootProps={{"data-studio-nav":""}} sections={sections} headings
     avatar={logo ? <BrandAvatarArt sources={logo} /> : brandInitials(name)}
     subtitle={isClient ? (isAr ? "مراجعة" : "Review") : plan === "paid" ? (isAr ? "خطة مدفوعة" : "Paid plan") : plan === "trial" ? (isAr ? "تجربة" : "Trial") : (isAr ? "خطة مجانية" : "Free plan")}
     switcher={<BrandSwitcher currentId={id} isAr={isAr} />}
-    account={(collapsed) => <AccountMenu variant="row" compact={collapsed} isAr={isAr} />}
     footerSlot={isClient && !reviewHref ? <p className="px-space-2 text-caption text-text-muted">{isAr ? "اطلب من مالك العلامة رابط الدليل للمراجعة." : "Ask the brand owner for a guideline review link."}</p> : undefined}
-    // Visited now and then, so icons beside the person rather than rows beside the work.
-    // Help and notifications live in the top bar, the one place on every page.
-    footerIcons={[
+    // Pinned to the bottom (Stitch shell). The account, help and notifications
+    // live in the top bar, the one place on every page.
+    footer={[
       toItem({key:"team",label:"Team",arLabel:"الفريق",icon:"users",path:"team"}),
       toItem({key:"settings",label:"Settings",arLabel:"الإعدادات",icon:"cog",path:"settings"}),
     ]} />;

@@ -239,11 +239,11 @@ const config = {
         tag: "36px",
         "status-tag": "28px",
         badge: "24px",
-        rail: "84px", // nav rail width
-        sidebar: "300px", // nav sidebar width, open
+        rail: "64px", // nav rail width (Stitch shell)
+        sidebar: "240px", // nav sidebar width, open (Stitch shell)
         "rail-item": "64px",
         "rail-item-box": "48px",
-        topbar: "84px",
+        topbar: "56px", // Stitch shell
         "widget-row": "72px",
         // Form controls (UX-CON-001): inputs, selects and buttons share these,
         // so a row of them lines up. `h-ctl-md` is 44px on a touch screen.

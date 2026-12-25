@@ -49,7 +49,10 @@ export function AppLayout({
             opens as a drawer from the top bar's menu button instead, so the
             page gets the whole screen. */}
         {hasSidebar && <div className="hidden md:flex">{sidebar}</div>}
-        <div ref={paneRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
+        {/* Beside a sidebar the page is a framed card on the canvas (Stitch
+            shell c0): 8px in from the edges, a hairline and the frame corner.
+            On a phone it fills the screen. */}
+        <div ref={paneRef} className={`flex min-h-0 min-w-0 flex-1 flex-col ${hasSidebar ? "md:my-space-3 md:me-space-3 md:overflow-hidden md:rounded-frame md:border md:border-hairline md:bg-surface-0" : ""}`}>
           <BetaNotice />
           <TrialBar />
           {topbar}
