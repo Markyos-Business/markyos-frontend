@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Badge, Dashboard, DashboardCard } from "@/components/ui";
-import { AssetThumb } from "@/components/ui";
+import { AssetThumb, Badge, Progress } from "@/components/ui";
 import { TeamRole, Workspace } from "@/types";
 import { formatRelative } from "@/lib/utils";
 import type { Lang } from "@/types/lang";
@@ -10,10 +9,11 @@ import { brandInitials, brandSetup } from "@/lib/data/brandSetup";
 import { isShared } from "@/lib/data/publication";
 import { BRANDS_COPY } from "../../copy";
 
-/** First letter up; Arabic has no case, so it passes through. */
-const capitalise = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
-
 /**
+ * A brand in the gallery (Stitch b1): its mark on a small tile and its state
+ * at the top, the name, when it was edited and your role, then how far its
+ * setup has come.
+ *
  * `role` is the viewer's own role on the brand. Anything but owner means it
  * came to them through someone else's team, and the card says so — otherwise
  * a brand they can only look at sits in the gallery like one they run.
@@ -33,31 +33,41 @@ export function WorkspaceCard({
   const complete = setup.filter(step => step.done).length;
   const symbol = workspace.logo.symbol;
   const hasSymbol = symbol.phase === "attached" && symbol.url;
+  const shared = isShared(workspace);
 
   const t = (en: string, ar: string) => lang === "ar" ? ar : en;
   return (
-    <Link href={`/w/${workspace.slug}/overview`} aria-label={t(`Open ${workspace.name}`, `فتح \u2068${workspace.name}\u2069`)} className="mk-card block h-full rounded-card">
-      <DashboardCard
-        title={<span dir="auto">{workspace.name}</span>}
-        subtitle={c.edited(formatRelative(workspace.updatedAt, undefined, lang))}
-        actions={<Badge tone={isShared(workspace) ? "success" : "neutral"}>{isShared(workspace) ? c.shared : c.draft}</Badge>}
-        className="h-full"
-        footer={<Dashboard.CardFooterStats items={[
-          // A client gets no working document, so a setup count would be made
-          // up; what they can act on is whether the guideline is out.
-          role === "client"
-            ? { label: t("Guideline", "الدليل"), value: workspace.published ? t("Ready to review", "جاهز للمراجعة") : t("Not published yet", "لم يُنشر بعد") }
-            : { label: t("Brand setup", "إعداد العلامة"), value: t(`${complete} of ${setup.length} done`, `${complete} من ${setup.length} مكتمل`) },
-          // A value stands alone, so it takes a capital; the lowercase word is
-          // for the "shared with you as …" sentence below.
-          { label: t("Your role", "دورك"), value: capitalise(c.roles[role ?? ""] ?? "—") },
-        ]} />}
-      >
-        <div className="mk-surface grid h-33 place-items-center overflow-hidden rounded-widget bg-surface-2">
-          {hasSymbol ? <AssetThumb src={symbol.url} alt="" ground="--surface-2" style={{ height: 44, width: "auto" }} /> : <span className="text-h1 font-medium text-text-muted">{brandInitials(workspace.name)}</span>}
-        </div>
-        {role && role !== "owner" && <p className="mt-space-3 text-caption text-text-muted">{c.sharedWithYou(c.roles[role] ?? role)}</p>}
-      </DashboardCard>
+    <Link href={`/w/${workspace.slug}/overview`} aria-label={t(`Open ${workspace.name}`, `فتح \u2068${workspace.name}\u2069`)}
+      className="mk-card flex h-full flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+      <div className="flex items-start justify-between gap-space-4">
+        <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-control border border-hairline bg-surface-2">
+          {hasSymbol ? <AssetThumb src={symbol.url} alt="" ground="--surface-2" style={{ height: 28, width: "auto" }} /> : <span className="text-body font-semibold text-text">{brandInitials(workspace.name)}</span>}
+        </span>
+        <Badge tone={shared ? "success" : "neutral"}>{shared ? c.shared : c.draft}</Badge>
+      </div>
+      <div className="flex min-w-0 flex-col gap-space-1">
+        <span dir="auto" className="truncate text-h5 font-bold text-text [text-align:match-parent]">{workspace.name}</span>
+        <span className="text-caption text-text-muted">
+          {c.edited(formatRelative(workspace.updatedAt, undefined, lang))} · {c.roles[role ?? ""] ?? "—"}
+        </span>
+        {role && role !== "owner" && <span className="text-caption text-text-muted">{c.sharedWithYou(c.roles[role] ?? role)}</span>}
+      </div>
+      <div className="mt-auto flex flex-col gap-space-3">
+        {/* A client gets no working document, so a setup count would be made
+            up; what they can act on is whether the guideline is out. */}
+        {role === "client" ? (
+          <span className="text-caption text-text-muted">{workspace.published ? t("Guideline ready to review", "الدليل جاهز للمراجعة") : t("Guideline not published yet", "لم يُنشر الدليل بعد")}</span>
+        ) : (
+          <>
+            <span className="flex items-center justify-between text-caption">
+              <span className="text-text-muted">{c.setupProgress}</span>
+              <span className="font-semibold text-text">{t(`${complete} of ${setup.length}`, `${complete} من ${setup.length}`)}</span>
+            </span>
+            {/* Wrapped: the bar is flex-1, which flattens it to 0 in a column. */}
+            <div className="flex"><Progress value={(complete / setup.length) * 100} size="md" tone={complete === setup.length ? "success" : "accent"} label={c.setupProgress} /></div>
+          </>
+        )}
+      </div>
     </Link>
   );
 }

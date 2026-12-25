@@ -26,7 +26,7 @@ export function BoardCard({ ws, stageIndex, onDragStart, onDragEnd, onMove }: Bo
       draggable
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
-      className="mk-surface flex cursor-grab flex-col gap-2 rounded-card bg-surface-2 p-3 active:cursor-grabbing"
+      className="mk-surface flex cursor-grab flex-col gap-2 rounded-card border border-hairline bg-surface-0 p-3 active:cursor-grabbing"
     >
       {/* The avatar is inside the link, not beside it: the name alone was a
           19px target, and the mark and the name are one identity, so they

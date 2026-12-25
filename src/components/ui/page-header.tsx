@@ -30,7 +30,7 @@ const PageHeader = ({ headingLevel = 1, title, description, breadcrumb, eyebrow,
     <div className="min-w-0 sm:min-w-64 sm:flex-1">
       {breadcrumb && <div className="mb-space-1 text-caption text-text-muted">{breadcrumb}</div>}
       {eyebrow && <div className="mb-space-1 text-caption font-medium text-text-muted">{eyebrow}</div>}
-      <Heading className="text-h1 font-medium text-text"><bdi>{title}</bdi></Heading>
+      <Heading className="text-h1 font-bold text-text"><bdi>{title}</bdi></Heading>
       {description && <div className="max-w-[70ch] text-body text-text-muted">{description}</div>}
     </div>
     {(actions || secondaryActions) && (

@@ -5,9 +5,10 @@ import { AppFooter } from "@/components/ui";
 import { useInterfaceLang } from "@/contexts/useInterfaceLang";
 import { API_ENABLED } from "@/lib/api/client";
 
-type PageWidth = "default" | "wide";
+type PageWidth = "narrow" | "default" | "wide";
 
 const widths: Record<PageWidth, string> = {
+  narrow: "max-w-4xl",
   default: "max-w-[1240px]",
   wide: "max-w-[1440px]",
 };

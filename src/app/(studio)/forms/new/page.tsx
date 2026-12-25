@@ -9,9 +9,9 @@ export default function StudioNewFormPage() {
   const page = useStudioNewFormPage();
   if (!page) return null;
   return (
-    <div dir={page.isAr ? "rtl" : "ltr"} className="flex h-screen flex-col">
+    <div dir={page.isAr ? "rtl" : "ltr"} className="flex h-screen flex-col bg-surface-0">
       <StudioHeader isAr={page.isAr} end={<AccountMenu isAr={page.isAr} />} />
-      <PageContainer spaced offline={<NeedsServer isAr={page.isAr} />}>
+      <PageContainer spaced width="narrow" offline={<NeedsServer isAr={page.isAr} />}>
         <NewFormView {...page.view} />
       </PageContainer>
     </div>

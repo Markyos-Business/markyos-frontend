@@ -52,7 +52,10 @@
 .mk-family-tab, .mk-tabs-close { transition: color 120ms, background-color 120ms; }
 .mk-family-tab:hover:not([aria-disabled="true"]) { background: var(--ink-soft); color: var(--text); }
 .mk-family-tab[aria-selected="true"] { color: var(--accent-text); }
-.mk-tabs-family:is([data-family-variant="segmented"], [data-family-variant="text"], [data-family-variant="pill"]) .mk-family-tab[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-on-soft); }
+.mk-tabs-family:is([data-family-variant="segmented"], [data-family-variant="text"]) .mk-family-tab[aria-selected="true"] { background: var(--accent-soft); color: var(--accent-on-soft); }
+/* Stitch filter pills (b4, b6): grey filled chips, the chosen one solid accent. */
+.mk-tabs-family[data-family-variant="pill"] .mk-family-tab { min-height: 2rem; padding-inline: 0.875rem; border-radius: 9999px; background: var(--surface-2); color: var(--text); }
+.mk-tabs-family[data-family-variant="pill"] .mk-family-tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 .mk-tabs-family[data-family-variant="icon"] .mk-family-tab[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 .mk-tabs-family[data-family-variant="boxed"] .mk-family-tab[aria-selected="true"] { background: var(--surface-1); box-shadow: inset 0 0 0 1px var(--hairline-strong); }
 .mk-tabs-family[data-family-variant="boxed"] .mk-family-tabpanel { box-shadow: inset 0 0 0 1px var(--hairline-strong); border-start-start-radius: 0; }

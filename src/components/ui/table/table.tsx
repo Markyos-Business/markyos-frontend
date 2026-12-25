@@ -68,7 +68,7 @@ const Table = ({ columns, label, footer, children }: TableProps) => {
                     key={c.key}
                     scope="col"
                     // The spec's column header: 12px muted on the raised fill.
-                    className={`bg-surface-2 px-space-6 py-space-4 text-start text-caption font-normal text-text-muted ${c.className ?? ""}`}
+                    className={`bg-canvas px-space-6 py-space-4 text-start text-caption font-medium text-text ${c.className ?? ""}`}
                   >
                     {c.label}
                   </th>

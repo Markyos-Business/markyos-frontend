@@ -12,6 +12,7 @@ import { accountTypeOf } from "@/constants/accountTypes";
 import { accountNavigation } from "@/lib/data/accountNavigation";
 import { API_ENABLED } from "@/lib/api/client";
 import { AccountMenu } from "@/features/account";
+import { NotificationBell } from "@/features/notifications";
 import { MarkyosLogo } from "@/components/ui";
 
 /** The same location and way back on every account-level page. */
@@ -24,14 +25,16 @@ export function AccountHeader({ search }: { search?: ReactNode }) {
   const pathname = usePathname();
   const { state, myWorkspaces } = useApp();
   const links = accountNavigation(accountTypeOf(account), API_ENABLED, isReviewerOnly(myWorkspaces, state.session));
-  return <><header className="mk-no-hover flex min-h-topbar shrink-0 flex-wrap items-center gap-space-4 px-space-6 py-space-4 sm:px-space-10">
-    <Link /* button-audit-ignore: the wordmark linking home */ href="/brands" aria-label={isAr ? "العلامات" : "Brands"} className="mk-tap mk-shaped shrink-0 rounded-lg"><MarkyosLogo variant="wordmark" className="h-3.5" isAr={isAr} /></Link>
-    <nav aria-label={isAr ? "تنقل الحساب" : "Account navigation"} className="hidden min-w-0 flex-1 flex-wrap items-center gap-space-4 md:flex">
+  // A white bar with a hairline (Stitch b1): the lockup, the account's pages
+  // as tabs (the current one a grey fill), then the bell and the account chip.
+  return <><header className="mk-no-hover flex min-h-16 shrink-0 flex-wrap items-center gap-space-6 bg-surface-0 px-space-6 py-space-3 shadow-rule-b sm:px-space-10">
+    <Link /* button-audit-ignore: the lockup linking home */ href="/brands" aria-label={isAr ? "العلامات" : "Brands"} className="mk-tap mk-shaped shrink-0 rounded-control"><MarkyosLogo variant="lockup" className="h-6" isAr={isAr} /></Link>
+    <nav aria-label={isAr ? "تنقل الحساب" : "Account navigation"} className="hidden min-w-0 flex-1 flex-wrap items-center gap-space-2 md:flex">
       {links.map(link => <Link /* button-audit-ignore: a link in the account navigation */ key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}
-        className={`mk-tap text-body ${pathname === link.href ? "font-medium text-accent-text" : "text-text-muted"}`}>{isAr ? link.arLabel : link.label}</Link>)}
+        className={`mk-tap flex h-ctl-md items-center rounded-control px-space-5 text-body ${pathname === link.href || pathname?.startsWith(`${link.href}/`) ? "bg-surface-2 font-semibold text-text" : "text-text-muted"}`}>{isAr ? link.arLabel : link.label}</Link>)}
     </nav>
     {/* Shrinks on a phone instead of pushing the bell and avatar to a second row (it did in Arabic). */}
     {search && <div className="ms-auto min-w-0 max-w-48 flex-1 sm:w-48 sm:flex-none">{search}</div>}
-    <div className={search ? "" : "ms-auto"}><AccountMenu phoneLinks={links} /></div>
+    <div className={`flex items-center gap-space-3 ${search ? "" : "ms-auto"}`}><NotificationBell isAr={isAr} /><AccountMenu variant="chip" isAr={isAr} phoneLinks={links} /></div>
   </header><BetaNotice /><TrialBar /></>;
 }

@@ -18,7 +18,7 @@ export function AccountView() {
   const { t, isAr } = useAccountLang();
   if (!page) return null;
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col bg-surface-0">
       <StudioHeader isAr={isAr} />
 
       <main className="flex-1 px-space-6 sm:px-space-10 pt-space-8 pb-space-10 flex flex-col gap-5 max-w-190 w-full mx-auto">
@@ -27,7 +27,7 @@ export function AccountView() {
           description={t("Your details and sign-in, what this account is paying for, and the organisation-wide controls.", "بياناتك وتسجيل دخولك، وما يدفعه هذا الحساب، وإعدادات المؤسسة.")}
         />
 
-        <Tabs {...tabIds} label={t("Account", "الحساب")} tabs={ACCOUNT_TABS.map(({ key, icon, label, arLabel }) => ({ key, icon, label: isAr ? arLabel : label }))} active={page.tab} onChange={page.onTab} />
+        <Tabs {...tabIds} variant="underline" className="shadow-rule-b" label={t("Account", "الحساب")} tabs={ACCOUNT_TABS.map(({ key, icon, label, arLabel }) => ({ key, icon, label: isAr ? arLabel : label }))} active={page.tab} onChange={page.onTab} />
 
         <TabPanel key={page.tab} id={tabIds.panelId} tabsId={tabIds.id} active={page.tab} className="flex flex-col gap-5">
           {page.tab === "profile" && <ProfilePanel />}

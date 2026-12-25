@@ -12,14 +12,14 @@ export function BoardView({ board }: { board: BoardState }) {
   const { isAr } = useInterfaceLang();
   const t = (en: string, ar: string) => (isAr ? ar : en);
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5 px-5 py-7 sm:px-10">
+    <div className="mx-auto flex min-h-0 w-full max-w-[1240px] flex-1 flex-col gap-5 px-space-6 pt-space-8 pb-space-8 sm:px-space-10">
       <PageHeader title={t("Brand board", "لوحة العلامات")} description={t(
             "Every brand you own, by stage. Drag a card or use its arrows to move it.",
             "كل علامة تملكها حسب مرحلتها. اسحب البطاقة أو استخدم أسهمها لنقلها."
           )} />
 
       {empty ? (
-        <p className="text-[13.5px] text-text-faint">
+        <p className="text-body text-text-muted">
           {t("No brands yet.", "لا توجد علامات بعد.")}{" "}
           <Link href="/brands/new" className="text-accent-text">
             {t("Start one", "ابدأ واحدة")}
