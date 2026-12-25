@@ -7,7 +7,7 @@ import { Badge, Icon, IconButton } from "@/components/ui";
 import { useLocalPref } from "@/hooks/useLocalPref";
 import { useNarrowViewport } from "@/hooks/useNarrowViewport";
 import { useSidebarPlacement } from "./sidebar-drawer";
-import { BetaTag, MARKYOS_BETA, MarkyosLogo } from "../brand/markyos-logo";
+import { MarkyosLogo } from "../brand/markyos-logo";
 import { SIDEBAR_RAILS, type SidebarRail } from "@/lib/sidebarRails";
 
 export interface SidebarItem {
@@ -37,12 +37,14 @@ export interface SidebarSection {
 }
 
 /*
- * The nav (MARKYOS_UI.md §5): 300px open, 84px as a rail. On top, the brand
- * (mark, name, plan); then 36px rows, each icon on a 28px tile, in groups that
- * either carry a small heading (`headings`) or are split by a rule; at the
- * bottom, the person and a few icon links (notifications, team, settings, help).
+ * The nav (Stitch shell c0, 25 Dec 2026): 240px open, 64px as a rail, on the
+ * canvas itself with no edge. On top the Markyos wordmark and the collapse
+ * control, then the brand in a white box with its switcher; then 36px rows
+ * (a 20px icon and the label; the page you're on is a white row with a
+ * hairline), in groups that carry a small heading (`headings`) or are split
+ * by a rule; at the bottom, rows such as Team and Settings.
  */
-const OPEN = "w-sidebar px-space-4";
+const OPEN = "w-sidebar px-space-3";
 const RAIL = "w-rail px-space-3";
 
 /**
@@ -179,22 +181,20 @@ export function AppSidebar({
         // approvals" becomes an unexplained dot.
         title={badge !== undefined ? `${name} — ${badge}` : status ? `${name} — ${status.label}` : name}
         aria-label={collapsed ? (status ? `${name}, ${status.label}` : name) : undefined}
-        className={`relative flex h-9 shrink-0 items-center rounded-lg transition-colors ${
-          collapsed ? "mx-auto w-10 justify-center" : `gap-space-4 px-space-3 ${extra ? "pe-11" : ""}`
-        } ${active ? "bg-ink-soft text-text" : "text-text-muted"}`}
+        className={`relative flex h-9 shrink-0 items-center rounded-control border transition-colors ${
+          collapsed ? "mx-auto w-10 justify-center" : `gap-space-5 px-space-5 ${extra ? "pe-11" : ""}`
+        } ${active ? "border-hairline bg-surface-0 text-text" : "border-transparent text-text-muted"}`}
       >
-        {/* The tile: the accent when this is the page, a quiet fill otherwise. No hover tint: the rail is `mk-no-hover`. */}
-        <span className={`grid size-7 shrink-0 place-items-center rounded-lg ${active ? "bg-accent text-accent-ink" : "bg-surface-2"}`}>
-          <Icon name={item.icon} size={16} />
-        </span>
+        {/* No hover tint: the rail is `mk-no-hover`. */}
+        <Icon name={item.icon} size={20} className="shrink-0" />
         {!collapsed && (
           <>
             {/* Slide in as the rail opens; on collapse they're gone at once, before the width finishes. */}
-            {/* The count sits right after its label, not across the row at the far edge. */}
             <span className={`min-w-0 truncate text-body font-medium ${opened ? "animate-label-in" : ""}`}>{name}</span>
+            {/* The count sits at the row's end (Stitch shell). */}
             {badge !== undefined && (
-              <span className={opened ? "animate-label-in" : undefined}>
-                <Badge tone={active ? "accent" : "neutral"}>{badge}</Badge>
+              <span className={`ms-auto ${opened ? "animate-label-in" : ""}`}>
+                <Badge tone="neutral">{badge}</Badge>
               </span>
             )}
             {status && (
@@ -220,7 +220,7 @@ export function AppSidebar({
           rel="noopener noreferrer"
           aria-label={external.label}
           title={external.label}
-          className="absolute end-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-lg text-text-muted"
+          className="absolute end-1 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-control text-text-muted"
         >
           <Icon name="external-link-alt" size={16} />
         </a>
@@ -237,9 +237,9 @@ export function AppSidebar({
         aria-current={item.active ? "page" : undefined}
         aria-label={item.badge !== undefined ? `${item.label} — ${item.badge}` : item.label}
         title={item.label}
-        className={`relative grid size-9 shrink-0 place-items-center rounded-lg ${item.active ? "bg-ink-soft text-text" : "text-text-muted"}`}
+        className={`relative grid size-9 shrink-0 place-items-center rounded-control border ${item.active ? "border-hairline bg-surface-0 text-text" : "border-transparent text-text-muted"}`}
       >
-        <Icon name={item.icon} size={18} />
+        <Icon name={item.icon} size={20} />
         {item.badge !== undefined && <span aria-hidden className="absolute end-1 top-1 size-2 rounded-full bg-accent shadow-ring-status" />}
       </Link>
     );
@@ -248,7 +248,7 @@ export function AppSidebar({
   /** Between groups: a rule, or with `headings` the group's name (the rail has no room for words, so it keeps the rule). */
   const rule = <div aria-hidden className="mx-space-3 my-space-3 h-px shrink-0 bg-hairline-strong" />;
   const heading = (text: string) => (
-    <div aria-hidden className="truncate px-space-3 pb-space-2 pt-space-5 text-caption text-text-muted">{text}</div>
+    <div aria-hidden className="truncate px-space-5 pb-space-2 pt-space-6 text-caption font-medium text-text-faint">{text}</div>
   );
 
   return (
@@ -259,27 +259,35 @@ export function AppSidebar({
       // ready. In the phone drawer it fills the drawer, which draws its own edge.
       data-rail={inDrawer ? undefined : rail}
       data-ready={ready && !inDrawer ? "" : undefined}
-      // The 1px separator on the inline-end side is the hairline at 10%.
+      // On the canvas with no edge of its own (Stitch shell): the page beside
+      // it is a framed card, which draws the separation.
       className={`mk-no-hover flex shrink-0 flex-col overflow-hidden ${
-        inDrawer
-          ? "h-full w-sidebar max-w-full px-space-4"
-          : `bg-sidebar shadow-[inset_-1px_0_0_var(--hairline-strong)] rtl:shadow-[inset_1px_0_0_var(--hairline-strong)] ${collapsed ? RAIL : OPEN}`
+        inDrawer ? "h-full w-sidebar max-w-full px-space-3" : `bg-sidebar ${collapsed ? RAIL : OPEN}`
       }`}
     >
-      {/* Who this is: the brand's mark, its name and plan, a way to another brand, and the collapse control. */}
-      <div className={`flex shrink-0 items-center gap-space-3 py-space-6 ${collapsed ? "flex-col" : "px-space-2"}`}>
-        {/* The link takes the tile's 8px corner (mk-shaped), so its press and focus tint is
-            one rounded shape with the tile, not a square block behind it (review, 22 Nov 2026). */}
-        <Link href={titleHref} title={collapsed ? title : undefined} className={`mk-tap mk-shaped min-w-0 gap-space-4 rounded-lg ${collapsed ? "justify-center" : "flex-1"}`}>
-          <span className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-2 text-body font-medium text-text">
-            {avatar ?? <MarkyosLogo variant="mark" className="h-[22px]" isAr={isAr} hideBeta />}
+      {/* Markyos and the collapse control. */}
+      <div className={`flex shrink-0 items-center gap-space-3 pb-space-5 pt-space-6 ${collapsed ? "flex-col" : "justify-between ps-space-3"}`}>
+        <Link href="/brands" className="mk-tap mk-shaped rounded-control">
+          <MarkyosLogo variant={collapsed ? "mark" : "lockup"} className="h-6" isAr={isAr} hideBeta={collapsed} />
+        </Link>
+        {/* No expand control while the viewport is what's forcing the rail — a button that does nothing is worse than none. */}
+        {!inDrawer && !(collapsed && narrow) && (
+          <CollapseButton collapsed={collapsed} labels={collapseLabels} onClick={() => toggle(!collapsed)} />
+        )}
+      </div>
+
+      {/* Who this is: the brand (or area) in a white box, its plan, and a way to another brand. */}
+      <div className={`flex shrink-0 items-center gap-space-3 rounded-control border border-hairline bg-surface-0 ${collapsed ? "mx-auto justify-center p-space-1" : "px-space-3 py-space-3"}`}>
+        <Link href={titleHref} title={collapsed ? title : undefined} className={`mk-tap mk-shaped min-w-0 gap-space-4 rounded-md ${collapsed ? "justify-center" : "flex-1"}`}>
+          {/* Letters on the accent; a brand's own logo on a quiet tile. */}
+          <span className={`grid size-6 shrink-0 place-items-center overflow-hidden rounded-sm text-caption font-semibold ${avatar === undefined || typeof avatar === "string" ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
+            {avatar ?? title.slice(0, 1)}
           </span>
           {!collapsed && (
             <span className="flex min-w-0 flex-1 flex-col">
               {/* The name sets its own direction, so a Latin name in an Arabic sidebar is cut at its end. */}
               <span className="flex min-w-0 items-center gap-space-3">
-                <span dir="auto" className="truncate text-body font-medium text-text [text-align:match-parent]">{title}</span>
-                {MARKYOS_BETA && !avatar && <BetaTag isAr={isAr} />}
+                <span dir="auto" className="truncate text-body font-semibold text-text [text-align:match-parent]">{title}</span>
                 {titleBadge}
               </span>
               {subtitle && <span className="truncate text-caption text-text-muted">{subtitle}</span>}
@@ -287,30 +295,27 @@ export function AppSidebar({
           )}
         </Link>
         {!collapsed && switcher && <span className="shrink-0">{switcher}</span>}
-        {/* No expand control while the viewport is what's forcing the rail — a button that does nothing is worse than none. */}
-        {!inDrawer && !(collapsed && narrow) && (
-          <CollapseButton collapsed={collapsed} labels={collapseLabels} onClick={() => toggle(!collapsed)} />
-        )}
       </div>
 
-      {card && !collapsed && <div className="shrink-0 pb-space-6">{card}</div>}
+      {card && !collapsed && <div className="shrink-0 pt-space-5">{card}</div>}
 
       {/* The bottom fade says the list goes on when it runs under the bar. */}
-      <div ref={listRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-space-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">
+      <div ref={listRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-space-6 pt-space-5 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">
         {sections.map((section, i) => (
           <div key={section.key} role="group" aria-label={section.label} className="flex flex-col gap-space-1">
             {headings && !collapsed ? section.label && !section.hideHeading && heading(section.label) : i > 0 && rule}
             {section.items.map((item) => renderItem(item))}
           </div>
         ))}
-        {footer.length > 0 && (
-          <div className="flex flex-col gap-space-1">
-            {rule}
-            {footer.map((item) => renderItem(item))}
-          </div>
-        )}
         {footerSlot && !collapsed && <div className="pt-space-4">{footerSlot}</div>}
       </div>
+
+      {/* Pinned to the bottom over a rule (Stitch shell): Team, Settings. */}
+      {footer.length > 0 && (
+        <div className="flex shrink-0 flex-col gap-space-1 py-space-5 shadow-rule-t">
+          {footer.map((item) => renderItem(item))}
+        </div>
+      )}
 
       {/* The person and help, on their own bar at the bottom. */}
       {(account || help || footerIcons.length > 0) && (
@@ -320,8 +325,8 @@ export function AppSidebar({
           {help?.onOpen && <IconButton icon="question-circle" size="md" label={help.label} onClick={help.onOpen} />}
           {help && !help.onOpen && (
             <a href={help.href} target="_blank" rel="noopener noreferrer" aria-label={help.label} title={help.label}
-              className="grid size-9 shrink-0 place-items-center rounded-lg text-text-muted">
-              <Icon name="question-circle" size={18} />
+              className="grid size-9 shrink-0 place-items-center rounded-control text-text-muted">
+              <Icon name="question-circle" size={20} />
             </a>
           )}
         </div>
@@ -350,9 +355,9 @@ function CollapseButton({
       aria-label={label}
       aria-expanded={!collapsed}
       title={`${label} — [`}
-      className="grid size-ctl-xs shrink-0 place-items-center rounded-md text-text-muted transition-colors"
+      className="grid size-ctl-xs shrink-0 place-items-center rounded-control text-text-faint transition-colors"
     >
-      <Icon name="angle-double-left" size={16} className={`transition-[rotate] duration-base ${collapsed ? "rotate-180" : ""}`} />
+      <Icon name="sidebar" size={20} />
     </button>
   );
 }

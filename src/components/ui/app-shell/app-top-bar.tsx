@@ -2,7 +2,8 @@ import type { ReactNode } from "react";
 import { SidebarMenuButton } from "./sidebar-drawer";
 
 /**
- * The spec's TopBar (MARKYOS_UI.md §5): 84px and transparent over the canvas,
+ * The top bar (Stitch shell, 25 Dec 2026): 56px with a hairline under it, at
+ * the top of the page's frame,
  * where you are on the start side (an optional breadcrumb over the title),
  * 22px actions and the avatar on the end. No hover tint (`mk-no-hover`).
  */
@@ -22,12 +23,12 @@ export function AppTopBar({
   right?: ReactNode;
 }) {
   return (
-    <header className="mk-no-hover flex h-topbar shrink-0 items-center justify-between gap-space-5 px-space-6 sm:px-space-10">
+    <header className="mk-no-hover flex min-h-topbar shrink-0 items-center justify-between gap-space-5 px-space-6 py-space-3 shadow-rule-b sm:px-space-8">
       <div className="flex min-w-0 items-center gap-space-3">
         <SidebarMenuButton />
         <div className="min-w-0">
           {breadcrumb && <div className="truncate text-caption text-text-muted">{breadcrumb}</div>}
-          <div className="truncate text-h4 font-medium text-text">{title}</div>
+          <div className="truncate text-body font-semibold text-text">{title}</div>
           {subtitle && <div className="truncate text-caption text-text-muted">{subtitle}</div>}
         </div>
       </div>

@@ -4,6 +4,7 @@ import { HelpButton, type HelpScreen } from "@/features/helpcenter";
 import { Breadcrumb, TabIndicator, tabButtonId } from "@/components/ui";
 import { useTabNavigation } from "@/components/ui";
 import { NotificationBell } from "@/features/notifications";
+import { AccountMenu } from "@/features/account";
 import { SidebarMenuButton } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
 import type { Workspace } from "@/types";
@@ -32,8 +33,9 @@ export function TopBar({ workspace, section, arSection, right, tabs, tabsRight, 
   return (
     // One banner for the breadcrumb, the page actions and the section tabs, so
     // none of them sits outside a landmark.
-    <header className="flex shrink-0 flex-col">
-      <div className="mk-no-hover flex min-h-topbar items-center gap-ctl-row px-space-6 py-space-4 sm:px-space-10">
+    // A hairline under the whole header (Stitch shell): the top bar sits at the top of the page's frame.
+    <header className="flex shrink-0 flex-col shadow-rule-b">
+      <div className="mk-no-hover flex min-h-topbar items-center gap-ctl-row px-space-6 py-space-3 sm:px-space-8">
         <SidebarMenuButton />
         {/* Every brand page starts where the brands are, so the way back is always the first step. */}
         <Breadcrumb className="flex-1" label={isAr ? "مسار الصفحة" : "Breadcrumb"} items={[
@@ -46,9 +48,11 @@ export function TopBar({ workspace, section, arSection, right, tabs, tabsRight, 
             the account sits at the bottom of the brand sidebar. */}
         <HelpButton screen={help} />
         <NotificationBell isAr={isAr} />
+        {/* The account, as a chip at the end (Stitch shell). */}
+        <AccountMenu variant="chip" isAr={isAr} />
       </div>
-      {right && <div className="flex flex-wrap items-center gap-ctl-row px-space-6 pb-space-5 *:flex-wrap sm:px-space-10">{right}</div>}
-      {!!tabs?.length && <div className="flex flex-wrap items-start gap-ctl-row px-space-6 pb-space-5 shadow-rule-b sm:px-space-10">
+      {right && <div className="flex flex-wrap items-center gap-ctl-row px-space-6 pb-space-5 *:flex-wrap sm:px-space-8">{right}</div>}
+      {!!tabs?.length && <div className="flex flex-wrap items-start gap-ctl-row px-space-6 pb-space-5 sm:px-space-8">
         {/* Wraps at every width: a sideways-scrolling row hid the later tabs
             (Visual identity has eight) off the edge on phones and tablets. */}
         <div ref={row} id={tabsId} role="tablist" aria-label={isAr && arSection ? arSection : section} aria-orientation="horizontal" className="mk-tabs mk-no-hover flex min-w-0 flex-1 flex-wrap items-center gap-ctl-row">

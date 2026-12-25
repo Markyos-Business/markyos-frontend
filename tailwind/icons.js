@@ -673,6 +673,12 @@ export const iconStyles = [
       "--i": "url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 -960 960 960\" fill=\"%23000\"><path d=\"M480-120 320-280l42-42 88 87v-490l-88 87-42-42 160-160 160 160-43 43-87-88v490l88-87 42 42-160 160Z\"/></svg>')",
     },
   },
+  /* The sidebar's collapse control (Stitch shell, 25 Dec 2026): Material Symbols dock_to_left. */
+  {
+    ".la-sidebar": {
+      "--i": "url('data:image/svg+xml;utf8,<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 -960 960 960\" fill=\"%23000\"><path d=\"M180-120q-24.75 0-42.37-17.63Q120-155.25 120-180v-600q0-24.75 17.63-42.38Q155.25-840 180-840h600q24.75 0 42.38 17.62Q840-804.75 840-780v600q0 24.75-17.62 42.37Q804.75-120 780-120H180Zm453-60h147v-600H633v600Zm-60 0v-600H180v600h393Zm60 0h147-147Z\"/></svg>')",
+    },
+  },
   /*
    * Directional glyphs mirror in right-to-left text (spec §4, §8): "back" is
    * an arrow to the reading start, so it points left in English and right in
@@ -682,7 +688,7 @@ export const iconStyles = [
    * English direction; never swap names by language.
    */
   {
-    ":is(.la-angle-left, .la-angle-right, .la-angle-double-left, .la-angle-double-right, .la-arrow-left, .la-arrow-right, .la-sign-out-alt, .la-undo):dir(rtl)": {
+    ":is(.la-angle-left, .la-angle-right, .la-angle-double-left, .la-angle-double-right, .la-arrow-left, .la-arrow-right, .la-sign-out-alt, .la-undo, .la-sidebar):dir(rtl)": {
       "transform": "scaleX(-1)",
     },
   },
