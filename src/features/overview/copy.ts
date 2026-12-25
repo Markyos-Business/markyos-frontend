@@ -15,7 +15,7 @@ type Copy = {
   stage: Record<PathStepKey | "complete", string>;
   steps: Record<PathStepKey, string>;
   stepState: { done: string; in_progress: string; skipped: string; not_started: string };
-  path: { label: string; current: string; skip: string; unskip: string; open: string; stepActions: (step: string) => string };
+  path: { label: string; current: string; skip: string; unskip: string; open: string; stepActions: (step: string) => string; stageOf: (n: number, total: number) => string };
   action: Record<MainActionKey, string>;
   handoff: { title: string; body: string; confirm: string; done: string };
   header: { share: string; invite: string; openHub: string; published: string; notPublished: string; noTagline: string };
@@ -80,6 +80,7 @@ const en: Copy = {
   },
   stepState: { done: "Done", in_progress: "In progress", skipped: "Skipped", not_started: "Not started" },
   path: {
+    stageOf: (n, total) => `Stage ${n} of ${total}`,
     label: "Project path",
     current: "Current step",
     skip: "Skip this step",
@@ -217,6 +218,7 @@ const ar: Copy = {
   },
   stepState: { done: "مكتملة", in_progress: "قيد العمل", skipped: "تم تخطيها", not_started: "لم تبدأ" },
   path: {
+    stageOf: (n, total) => `المرحلة ${n} من ${total}`,
     label: "مسار المشروع",
     current: "الخطوة الحالية",
     skip: "تخطي هذه الخطوة",

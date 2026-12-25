@@ -7,7 +7,7 @@ import { DepartmentPanel } from "./panel/department-panel";
 /** The open department, edited or read — or, before there is one, how to add the first. */
 export function DepartmentsView({ ws, isAr, active, mode, onAdd }: DepartmentsPageState["view"]) {
   return (
-    <div className="flex min-h-0 max-w-[820px] flex-1 flex-col gap-5 overflow-auto px-7 py-6.5">
+    <div className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-5 overflow-auto px-space-8 py-space-8">
       {!active ? (
         <>
           <PageHeader title={isAr ? PAGE_SECTION.ar : PAGE_SECTION.en} description={isAr

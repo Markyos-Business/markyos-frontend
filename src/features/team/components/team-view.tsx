@@ -10,15 +10,18 @@ import { accountCapabilities } from "@/lib/data/accountExperience";
 export function TeamView(view: TeamPageView) {
   const { ws, isAr, myRole, canGovern, canEdit } = view;
   return (
-    <div className="flex min-h-0 max-w-[820px] flex-1 flex-col gap-6 overflow-auto px-7 py-6.5">
+    <div className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-6 overflow-auto px-space-8 py-space-8">
       <PageHeader title={isAr ? PAGE_SECTION.ar : PAGE_SECTION.en} description={<>{isAr
             ? "من يستطيع تغيير ماذا، ومن اعتمده. دورك في هذه العلامة:"
             : "Who can change what, and who approved it. You're signed in on this brand as"}{" "}
           <Badge tone={ROLE_TONE[myRole]}>{ROLE_LABELS[myRole][isAr ? "ar" : "en"]}</Badge></>} />
       <TeamSection {...view} />
       {/* Client sign-off is a builder's step; a company brand has none (plan limits v5.2). */}
-      {accountCapabilities(ws.ownerAccountType ?? "studio").clientRole && <SignOffSection ws={ws} canGovern={canGovern} isAr={isAr} />}
-      <ApprovalSection ws={ws} canGovern={canGovern} canPropose={canEdit} isAr={isAr} />
+      {/* Sign-off and approvals side by side from 1024px (Stitch c25). */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+        {accountCapabilities(ws.ownerAccountType ?? "studio").clientRole && <SignOffSection ws={ws} canGovern={canGovern} isAr={isAr} />}
+        <ApprovalSection ws={ws} canGovern={canGovern} canPropose={canEdit} isAr={isAr} />
+      </div>
       <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>
   );

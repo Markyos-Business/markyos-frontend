@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { ActionsDropdown, Icon } from "@/components/ui";
 import type { PathStepKey } from "@/types";
 import type { OverviewCopy } from "../copy";
@@ -30,6 +31,7 @@ export function PathRail({
   copy,
   canEdit,
   onSkip,
+  action,
 }: {
   steps: OverviewStep[];
   stage: PathStepKey | null | undefined;
@@ -37,10 +39,21 @@ export function PathRail({
   copy: OverviewCopy;
   canEdit: boolean;
   onSkip: (step: PathStepKey, skipped: boolean) => void;
+  /** The page's main action, beside the current stage (Stitch c1). */
+  action?: ReactNode;
 }) {
+  const at = stage ? steps.findIndex(step => step.key === stage) : -1;
   return (
-    <nav aria-label={copy.path.label} className="mk-surface rounded-card bg-surface-1 p-space-5">
-      <ol className="flex flex-col gap-space-2 md:grid md:grid-cols-4 xl:flex xl:flex-row xl:gap-space-1">
+    <section className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+      <div className="flex flex-col gap-space-5 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 flex-col gap-space-2">
+          {at >= 0 && <span className="text-caption tabular-nums text-text-faint">{copy.path.stageOf(at + 1, steps.length)}</span>}
+          <h2 className="text-h4 font-bold text-text">{copy.stage[stage ?? "complete"]}</h2>
+        </div>
+        {action && <div className="flex shrink-0 flex-wrap items-center gap-ctl-row">{action}</div>}
+      </div>
+    <nav aria-label={copy.path.label} className="pt-space-6 shadow-rule-t">
+      <ol className="grid grid-cols-1 gap-space-3 md:grid-cols-4">
         {steps.map((step, i) => {
           const current = step.key === stage;
           const label = copy.steps[step.key];
@@ -51,8 +64,8 @@ export function PathRail({
                 href={stepHref(slug, step.key)}
                 aria-current={current ? "step" : undefined}
                 // button-audit-ignore: a step of the project path, drawn as a path stop
-                className={`mk-shaped flex min-h-ctl-md min-w-0 flex-1 items-center overflow-hidden gap-space-3 rounded-lg px-space-3 py-space-2 xl:flex-col xl:items-start xl:gap-space-1 ${
-                  current ? "bg-accent-soft shadow-edge" : ""
+                className={`mk-shaped flex min-h-ctl-md min-w-0 flex-1 items-center overflow-hidden gap-space-3 rounded-control px-space-4 py-space-3 ${
+                  current ? "border border-text bg-surface-0" : step.state === "done" ? "bg-canvas" : ""
                 }`}
               >
                 <span className="flex items-center gap-space-2">
@@ -87,5 +100,6 @@ export function PathRail({
         })}
       </ol>
     </nav>
+    </section>
   );
 }

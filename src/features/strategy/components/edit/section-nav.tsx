@@ -72,7 +72,8 @@ export function StrategySectionNav({
   }
 
   return (
-    <nav aria-label={c.nav} className="min-w-0 lg:sticky lg:top-0 lg:self-start">
+    <nav aria-label={c.nav} className="min-w-0 lg:sticky lg:top-0 lg:self-start lg:rounded-card lg:border lg:border-hairline lg:bg-canvas lg:p-space-3">
+      <span aria-hidden className="hidden px-space-4 pb-space-3 pt-space-2 text-caption font-medium text-text-muted lg:block">{c.nav} ({sections.length})</span>
       <SelectInput
         className="lg:hidden"
         aria-label={c.nav}
@@ -93,8 +94,8 @@ export function StrategySectionNav({
                 href={strategySectionHref(slug, t.key)}
                 aria-current={on ? "page" : undefined}
                 // button-audit-ignore: a link in the sections list, drawn as a nav item
-                className={`flex min-h-ctl-md items-center gap-space-3 rounded-lg px-space-4 py-space-2 text-body ${
-                  on ? "bg-surface-2 font-medium text-text shadow-edge" : "text-text-muted"
+                className={`flex min-h-ctl-md items-center gap-space-3 rounded-control border px-space-4 py-space-2 text-body ${
+                  on ? "border-hairline bg-surface-0 font-semibold text-text" : "border-transparent text-text-muted"
                 }`}
               >
                 <span aria-hidden className="w-5 shrink-0 text-caption tabular-nums text-text-faint">{i + 1}</span>
@@ -122,9 +123,11 @@ export function StrategySectionNav({
         })}
       </ol>
       {/* Outside the list: it adds a section rather than going to one. */}
-      <Button variant="ghost" size="sm" icon={<Icon name="plus" size={16} />} className="mt-space-3" onClick={() => setAdding(true)}>
-        {custom.add}
-      </Button>
+      <div className="mt-space-3 lg:pt-space-3 lg:shadow-rule-t">
+        <Button variant="ghost" size="sm" icon={<Icon name="plus" size={16} />} className="lg:w-full" onClick={() => setAdding(true)}>
+          {custom.add}
+        </Button>
+      </div>
       {adding && <AddSectionDialog wsId={wsId} slug={slug} lang={lang} isAr={isAr} onClose={() => setAdding(false)} />}
     </nav>
   );

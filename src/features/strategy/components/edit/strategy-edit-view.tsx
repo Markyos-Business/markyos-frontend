@@ -30,8 +30,8 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
   const custom = sections.find((t) => t.key === tab)?.custom;
   return (
     // The section list beside the section (a row above it under 1024px), in one scroll.
-    <div className="flex min-h-0 flex-1 overflow-auto px-7 py-6.5">
-    <div className="grid w-full max-w-[1100px] grid-cols-1 content-start gap-space-8 lg:grid-cols-[240px_minmax(0,820px)]">
+    <div className="flex min-h-0 flex-1 overflow-auto px-space-8 py-space-8">
+    <div className="grid w-full max-w-[1100px] grid-cols-1 content-start gap-space-8 lg:grid-cols-[260px_minmax(0,820px)]">
     <StrategySectionNav wsId={ws.id} slug={slug} sections={sections} current={tab} empty={emptyTabs} toWrite={toWrite} lang={lang} isAr={isAr} />
     <div className="flex min-w-0 flex-col gap-5">
       {/* The page's own heading: without it the screen announced itself as an

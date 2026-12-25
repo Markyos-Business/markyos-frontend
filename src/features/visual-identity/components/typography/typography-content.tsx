@@ -191,7 +191,7 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
   }
 
   return (
-    <div className="flex-1 min-h-0 px-7 py-6.5 flex flex-col gap-5 overflow-auto">
+    <div className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto">
       {/* A plain <style>, not styled-jsx.
           `<style jsx global>{`${css}`}</style>` with a *fully dynamic* body
           compiles to nothing here, so the @font-face rules never reached the

@@ -24,7 +24,7 @@ export function MoodboardProjectsView({ ws, isAr, boards, picking, onPicking, on
   const empty = boards.length === 0;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto px-7 py-6.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto px-space-8 py-space-8">
       <div className="flex flex-wrap items-start justify-between gap-ctl-row">
         <MoodboardIntro isAr={isAr} compact={false} hidden={false} />
         {!empty && (

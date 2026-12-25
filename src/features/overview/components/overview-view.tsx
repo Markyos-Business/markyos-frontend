@@ -73,7 +73,7 @@ export function OverviewView(props: OverviewViewProps) {
 /** The page's scroll area, in the dashboard kit's language (its cards' own words). */
 const Frame = ({ isAr, children }: { isAr: boolean; children: ReactNode }) => (
   <DashboardProvider lang={isAr ? "ar" : "en"}>
-    <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-7 py-6.5">{children}</div>
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto px-space-8 py-space-8">{children}</div>
   </DashboardProvider>
 );
 
@@ -162,7 +162,7 @@ function ProjectOverview({ data, slug, isAr, copy, site, onSkip, onHandOff, onRe
         canEdit ? (
           <>
             <SharePopover data={data} slug={slug} site={site} copy={copy} isAr={isAr} />
-            <MainAction data={data} slug={slug} site={site} copy={copy} onHandOff={onHandOff} />
+            {!data.steps && <MainAction data={data} slug={slug} site={site} copy={copy} onHandOff={onHandOff} />}
           </>
         ) : data.site.live ? (
           <OpenSite href={site} label={copy.action.open_guide} />
@@ -188,7 +188,8 @@ function ProjectOverview({ data, slug, isAr, copy, site, onSkip, onHandOff, onRe
       <div className={`${wide} ${at(1)}`}>{header}</div>
       {data.steps && (
         <div className={`${wide} ${at(3)}`}>
-          <PathRail steps={data.steps} stage={stage} slug={slug} copy={copy} canEdit={canEdit} onSkip={onSkip} />
+          <PathRail steps={data.steps} stage={stage} slug={slug} copy={copy} canEdit={canEdit} onSkip={onSkip}
+            action={canEdit ? <MainAction data={data} slug={slug} site={site} copy={copy} onHandOff={onHandOff} /> : undefined} />
         </div>
       )}
       {/* A brand with nothing started shows the header, the path and the main action: no empty widgets. */}

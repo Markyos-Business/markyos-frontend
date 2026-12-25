@@ -52,14 +52,14 @@ export function TopBar({ workspace, section, arSection, right, tabs, tabsRight, 
         <AccountMenu variant="chip" isAr={isAr} />
       </div>
       {right && <div className="flex flex-wrap items-center gap-ctl-row px-space-6 pb-space-5 *:flex-wrap sm:px-space-8">{right}</div>}
-      {!!tabs?.length && <div className="flex flex-wrap items-start gap-ctl-row px-space-6 pb-space-5 sm:px-space-8">
+      {!!tabs?.length && <div className="flex flex-wrap items-center gap-ctl-row px-space-6 sm:px-space-8">
         {/* Wraps at every width: a sideways-scrolling row hid the later tabs
             (Visual identity has eight) off the edge on phones and tablets. */}
-        <div ref={row} id={tabsId} role="tablist" aria-label={isAr && arSection ? arSection : section} aria-orientation="horizontal" className="mk-tabs mk-no-hover flex min-w-0 flex-1 flex-wrap items-center gap-ctl-row">
+        <div ref={row} id={tabsId} role="tablist" aria-label={isAr && arSection ? arSection : section} aria-orientation="horizontal" className="mk-tabs mk-no-hover flex min-w-0 flex-1 flex-wrap items-end gap-space-6">
           {tabs.map(tab => <button /* button-audit-ignore: a tab in the page's tablist */ key={tab.key} type="button" role="tab" id={tabButtonId(tabsId, tab.key)}
             aria-selected={tab.active} aria-controls={panelId} data-tab-key={tab.key} {...tabProps(tab.key)} onClick={tab.onSelect}
-            className={`relative isolate flex h-control-sm shrink-0 cursor-pointer items-center gap-space-3 whitespace-nowrap rounded-lg px-space-4 text-body font-medium transition-colors ${tab.active ? "text-text" : "text-text-muted"}`}>
-            {tab.active && <TabIndicator />}
+            className={`relative isolate flex h-ctl-lg shrink-0 cursor-pointer items-center gap-space-3 whitespace-nowrap px-space-1 text-body transition-colors ${tab.active ? "font-semibold text-text" : "font-medium text-text-muted"}`}>
+            {tab.active && <TabIndicator variant="underline" />}
             {isAr ? tab.arLabel : tab.label}
             {tab.empty && <span role="img" aria-label={isAr ? "لا يوجد محتوى بعد" : "Nothing here yet"} title={isAr ? "لا يوجد محتوى بعد" : "Nothing here yet"} className="size-1.5 shrink-0 rounded-full shadow-[inset_0_0_0_1.5px_var(--text-faint)]" />}
           </button>)}
