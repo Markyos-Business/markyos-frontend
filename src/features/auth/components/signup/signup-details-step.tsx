@@ -1,27 +1,31 @@
 "use client";
 
-import { AlertBanner, Button } from "@/components/ui";
+import { AlertBanner, Button, Icon } from "@/components/ui";
 import { InputField } from "@/components/ui";
 import { ACCOUNT_TYPES } from "@/constants/accountTypes";
 import { API_ENABLED } from "@/lib/api/client";
 import type { SignupFormState } from "../../hooks/signup/use-signup-form";
 import { PasswordField } from "../shared/password-field";
+import { SocialSignIn } from "../shared/social-sign-in";
+import type { GoogleSignInState } from "../../hooks/shared/use-google-sign-in";
 import { useAuthLang } from "../../hooks/shared/use-auth-lang";
 
 /** Step two: name and email; local-only signup also asks for a password. */
-export function SignupDetailsStep({ form }: { form: SignupFormState }) {
+export function SignupDetailsStep({ form, google }: { form: SignupFormState; google: GoogleSignInState }) {
   const { lang, c } = useAuthLang();
   const type = form.accountType ? ACCOUNT_TYPES[form.accountType] : null;
   return (
     <form onSubmit={form.submit} className="flex flex-col gap-field-stack" noValidate>
       {type && (
-        <p className="flex items-center justify-between gap-ctl-row px-space-4 text-caption text-text-muted">
-          <span className="font-medium text-text">{c.signup.typeLine(lang === "ar" ? type.arLabel : type.label)}</span>
-          <Button type="button" variant="ghost" onClick={form.toType} className="text-caption">
+        // The chosen account type in a grey strip with Change (Stitch a3).
+        <p className="flex items-center justify-between gap-ctl-row rounded-control border border-hairline bg-surface-2 ps-space-5 pe-space-2 text-body">
+          <span className="flex items-center gap-space-3 font-medium text-text"><Icon name={type.icon} size={18} />{c.signup.typeLine(lang === "ar" ? type.arLabel : type.label)}</span>
+          <Button type="button" variant="ghost" size="sm" onClick={form.toType}>
             {c.signup.change}
           </Button>
         </p>
       )}
+      <SocialSignIn google={google} />
       <AlertBanner message={form.errors.form} />
 
       <InputField

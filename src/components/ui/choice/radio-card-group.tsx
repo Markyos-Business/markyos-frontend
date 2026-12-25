@@ -48,31 +48,55 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
       >
         {options.map(({ value: optionValue, label: name, hint, icon }) => {
           const active = value === optionValue;
-          const fill = active ? "bg-accent-soft shadow-edge-accent" : `bg-surface-2 ${error ? "shadow-edge-danger" : "shadow-edge"}`;
+          // White cards with a hairline; the chosen one takes the accent edge and ring (Stitch a2, 25 Dec 2026).
+          const edge = active ? "border-accent shadow-[0_0_0_1px_var(--accent)]" : error ? "border-danger" : "border-hairline";
+          const tile = <span className="grid size-11 shrink-0 place-items-center rounded-control bg-surface-2 text-text"><Icon name={icon} size={20} /></span>;
+          const dot = (
+            <span aria-hidden className={`grid size-5 shrink-0 place-items-center rounded-full border ${active ? "border-accent" : "border-text-faint"}`}>
+              {active && <span className="size-2.5 rounded-full bg-accent" />}
+            </span>
+          );
+          const stacked = !compact && columns > 1;
           return (
             <button
               key={optionValue}
               type="button"
               {...radioProps({ value: optionValue })}
               onClick={() => onChange(optionValue)}
-              className={`rounded-lg transition-[background-color,box-shadow] ${fill} ${
+              className={`rounded-card border bg-surface-0 transition-[border-color,box-shadow] ${edge} ${
                 compact
                   ? "flex flex-col items-center gap-space-2 px-space-3 py-space-5 text-center"
-                  : "flex items-start gap-space-4 px-space-6 py-space-5 text-start"
+                  : stacked
+                    ? "flex flex-col gap-space-5 p-space-8 text-start"
+                    : "flex items-center gap-space-5 px-space-6 py-space-5 text-start"
               }`}
             >
-              <Icon name={icon} size={compact ? 22 : 18} className={`shrink-0 ${active ? "text-accent-on-soft" : "text-text-muted"}`} />
               {compact ? (
-                <span className={`text-body font-medium ${active ? "text-accent-on-soft" : "text-text"}`}>
-                  {name}
-                  {/* The tile shows no hint, so screen readers still hear what it means. */}
-                  <span className="sr-only">. {hint}</span>
-                </span>
+                <>
+                  <Icon name={icon} size={24} className={`shrink-0 ${active ? "text-text" : "text-text-muted"}`} />
+                  <span className="text-body font-semibold text-text">
+                    {name}
+                    {/* The tile shows no hint, so screen readers still hear what it means. */}
+                    <span className="sr-only">. {hint}</span>
+                  </span>
+                </>
+              ) : stacked ? (
+                <>
+                  <span className="flex items-start justify-between gap-space-5">{tile}{dot}</span>
+                  <span className="flex flex-col gap-space-2">
+                    <span className="block text-h5 font-bold text-text">{name}</span>
+                    <span className="block text-body text-text-muted">{hint}</span>
+                  </span>
+                </>
               ) : (
-                <span>
-                  <span className={`block text-body font-medium ${active ? "text-accent-on-soft" : "text-text"}`}>{name}</span>
-                  <span className="block text-caption text-text-muted">{hint}</span>
-                </span>
+                <>
+                  {tile}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-semibold text-text">{name}</span>
+                    <span className="block text-caption text-text-muted">{hint}</span>
+                  </span>
+                  {dot}
+                </>
               )}
             </button>
           );

@@ -62,11 +62,13 @@ export function LoginForm() {
             onChange={(e) => form.setPassword(e.target.value)}
             error={form.errors.password}
             autoComplete="current-password"
+            // Beside the label, at its end (Stitch a1).
+            labelRight={
+              <Button variant="ghost" href="/reset" onClick={form.toReset} className="h-auto px-0 text-caption font-medium">
+                {c.login.forgot}
+              </Button>
+            }
           />
-
-          <Button variant="ghost" href="/reset" onClick={form.toReset} className="h-auto self-end px-0 text-caption font-medium">
-            {c.login.forgot}
-          </Button>
 
           <CheckboxField label={c.login.stay} checked={form.remember} onChange={(e) => form.setRemember(e.target.checked)} />
           <p className="-mt-space-3 text-ui-xs text-text-faint">

@@ -4,39 +4,63 @@ type AuthLayoutProps = {
   /** The page's one heading: "Sign in", "Check your email". */
   title: string;
   subtitle?: ReactNode;
-  /** Above the card: the logo, usually a link home. */
+  /** In the top bar at the start: the logo, usually a link home. */
   brand?: ReactNode;
-  /** Pinned to the top end corner: the language switch. */
+  /** In the top bar at the end: the language switch. */
   corner?: ReactNode;
+  /** Beside the corner, e.g. "Step 1 of 2". */
+  step?: ReactNode;
   /** Under the card: "New to Markyos? Create an account". */
   footer?: ReactNode;
+  /** No card: a centred heading over wide content, e.g. account-type cards side by side. */
+  wide?: boolean;
   /** Fill the screen (a real page). False to sit inside another layout (a gallery, a preview). Default true. */
   fill?: boolean;
   children: ReactNode;
 };
 
 /**
- * The signed-out screens' frame: login, sign-up, forgot password, a code
- * check. A centred 440px card with the page's `<h1>` and a line under it,
- * the logo above, links below, and the language switch in the corner,
- * because these screens come before there's an account to keep a choice on.
+ * The signed-out screens' frame (Stitch a1–a4, 25 Dec 2026): login, sign-up,
+ * forgot password, a code check. A top bar with the logo at the start and the
+ * language switch at the end; a centred 448px white card with a hairline,
+ * holding the page's `<h1>` and a line under it; links below. `wide` drops
+ * the card for a centred heading over wider content.
  * `<main>` and a real `<h1>`: these are the pages someone reaches with no
  * session, so their structure matters most.
  */
-const AuthLayout = ({ title, subtitle, brand, corner, footer, fill = true, children }: AuthLayoutProps) => (
-  <main className={`relative flex flex-col items-center justify-center gap-space-9 px-5 py-10 sm:px-8 ${fill ? "min-h-screen" : ""}`}>
-    {corner && <div className={`${fill ? "fixed" : "absolute"} inset-e-5 top-5 z-sticky rounded-lg bg-canvas p-space-1 sm:inset-e-8`}>{corner}</div>}
-    {brand}
-    <div className="mk-surface flex w-full max-w-[440px] flex-col gap-field-stack rounded-card bg-surface-1 p-space-8 sm:p-space-10">
-      <div className="flex flex-col gap-space-2">
-        <h1 className="font-display text-h3 font-medium">{title}</h1>
-        {subtitle && <p className="text-body text-text-muted">{subtitle}</p>}
-      </div>
-      {children}
+const AuthLayout = ({ title, subtitle, brand, corner, step, footer, wide = false, fill = true, children }: AuthLayoutProps) => {
+  const heading = (
+    <div className={`flex flex-col gap-space-2 ${wide ? "items-center text-center" : ""}`}>
+      <h1 className={`font-bold ${wide ? "text-h2" : "text-h3"}`}>{title}</h1>
+      {subtitle && <p className="text-body text-text-muted">{subtitle}</p>}
     </div>
-    {footer && <div className="flex flex-wrap items-baseline justify-center gap-ctl-row text-body text-text-muted">{footer}</div>}
-  </main>
-);
+  );
+  return (
+    <main className={`relative flex flex-col items-center px-5 sm:px-8 ${fill ? "min-h-screen" : ""}`}>
+      <div className="flex w-full max-w-6xl items-center justify-between gap-space-5 py-space-8">
+        <div className="min-w-0">{brand}</div>
+        <div className="flex shrink-0 items-center gap-space-6">
+          {step && <span className="text-caption font-medium text-text-muted">{step}</span>}
+          {corner}
+        </div>
+      </div>
+      <div className="flex w-full flex-1 flex-col items-center justify-center gap-space-8 pb-space-11 pt-space-6">
+        {wide ? (
+          <div className="flex w-full max-w-4xl flex-col gap-space-10">
+            {heading}
+            {children}
+          </div>
+        ) : (
+          <div className="flex w-full max-w-md flex-col gap-field-stack rounded-card border border-hairline bg-surface-0 p-space-8 sm:p-space-10">
+            {heading}
+            {children}
+          </div>
+        )}
+        {footer && <div className="flex flex-wrap items-baseline justify-center gap-ctl-row text-body text-text-muted">{footer}</div>}
+      </div>
+    </main>
+  );
+};
 
 export { AuthLayout };
 export type { AuthLayoutProps };
