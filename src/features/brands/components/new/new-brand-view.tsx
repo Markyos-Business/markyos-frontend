@@ -15,11 +15,11 @@ export function NewBrandView({ mode, onMode, onLogout, scratch, importer }: NewB
   const { isAr } = useInterfaceLang();
   const t = (en: string, ar: string) => (isAr ? ar : en);
   return (
-    <div className="flex min-h-screen flex-col">
-      <div className="flex h-16 shrink-0 items-center justify-between px-6">
+    <div className="flex min-h-screen flex-col bg-surface-0">
+      <div className="flex h-14 shrink-0 items-center justify-between px-space-8 shadow-rule-b">
         {/* A way back that isn't logging out. */}
         <div className="flex items-center gap-ctl-row">
-          <MarkyosLogo variant="mark" className="h-5" isAr={isAr} />
+          <MarkyosLogo variant="lockup" className="h-6" isAr={isAr} />
           <Button href="/brands" variant="ghost" size="sm" icon={<Icon name="arrow-left" size={16} />}>
             {t("All brands", "كل العلامات")}
           </Button>
@@ -31,8 +31,9 @@ export function NewBrandView({ mode, onMode, onLogout, scratch, importer }: NewB
 
       <div className="mx-auto flex w-full max-w-[680px] flex-1 flex-col justify-center px-6 sm:px-[72px] py-10">
         <Tabs {...tabIds}
+          variant="underline"
           label={t("How to start", "طريقة البدء")}
-          className="mb-space-10 max-w-full self-start"
+          className="mb-space-10 w-full shadow-rule-b"
           tabs={START_TABS.map((tab) => ({ key: tab.key, label: isAr ? tab.arLabel : tab.label }))}
           active={mode}
           onChange={onMode}

@@ -28,7 +28,7 @@ export default function DashboardHeader({ title, hideTitle = false, subtitle, pr
   return (
     <header className={clsx("flex flex-col gap-4 md:flex-row md:items-end md:justify-between", className)}>
       <div className="min-w-0">
-        {!hideTitle && <Heading className="text-h2 text-text sm:text-h1">{title}</Heading>}
+        {!hideTitle && <Heading className="text-h3 font-bold text-text sm:text-h2">{title}</Heading>}
         {subtitle && <p className="mt-1 text-body text-text-muted">{subtitle}</p>}
       </div>
       {(primaryAction || secondaryActions) && (

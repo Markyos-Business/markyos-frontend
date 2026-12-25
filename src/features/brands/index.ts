@@ -1,7 +1,7 @@
 // Public API of the brands feature. Code outside features/brands/
 // imports from "@/features/brands", never from a file inside it.
 export { BrandLimitView } from "./components/new/brand-limit-view";
-export { BrandsHeader } from "./components/list/brands-header";
+export { BrandsHeader, BrandsSearch } from "./components/list/brands-header";
 export { BrandsView } from "./components/list/brands-view";
 export { BrandsWelcome } from "./components/list/brands-welcome";
 export { NewBrandView } from "./components/new/new-brand-view";

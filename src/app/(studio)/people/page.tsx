@@ -10,7 +10,7 @@ export default function StudioPeoplePage() {
   const page = usePeoplePage();
   if (!page.ready) return null;
   return (
-    <div dir={page.isAr ? "rtl" : "ltr"} className="flex h-screen flex-col">
+    <div dir={page.isAr ? "rtl" : "ltr"} className="flex h-screen flex-col bg-surface-0">
       <StudioHeader isAr={page.isAr} end={<AccountMenu isAr={page.isAr} />} />
       <PageContainer spaced>
         <PeopleView page={page} />

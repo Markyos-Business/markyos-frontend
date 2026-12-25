@@ -161,6 +161,7 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
 
       <div className="flex flex-wrap items-center justify-between gap-ctl-row">
         <Tabs {...tabIds}
+          variant="pill"
           label={isAr ? "حسب الحالة" : "By status"}
           tabs={(["", ...STATUS_ORDER] as (FormStatus | "")[]).map((status) => ({ key: status || "all", label: tab(status) }))}
           active={query.status || "all"}
