@@ -1,6 +1,12 @@
 /**
  * Markyos design tokens, as CSS custom properties.
  *
+ * Since 25 Dec 2026 the values follow the designer's Stitch system
+ * (stitch_complete_system_interface_design/markyos_design_system.md):
+ * monochrome ink chrome (near-black #111318 actions in light, white in
+ * dark), white sheets on a #F7F7F8 rail, #E5E7EB hairlines, light by
+ * default. The names below are kept so the app repaints without edits.
+ *
  * The values come from docs/MARKYOS_UI.md (the Markyos Design System export),
  * which is the source of truth: its dark values are the dark theme here, and
  * the light theme is derived from them role for role. The existing names
@@ -31,7 +37,7 @@ export const darkTokens = {
   "--font-sans": "var(--font-inter), \"Inter\", var(--font-plex-arabic), system-ui, sans-serif",
   "--font-brand": "var(--font-bricolage), var(--font-plex-arabic), \"Inter\", var(--font-inter), sans-serif",
   "--font-arabic": "var(--font-plex-arabic), var(--font-inter), sans-serif",
-  "--font-mono": "ui-monospace, Menlo, monospace",
+  "--font-mono": "var(--font-plex-mono), ui-monospace, Menlo, monospace",
   /*
    * Body and caption sizes as variables, so Arabic can take its own: Plex
    * Arabic at Inter's 14/12px reads a size smaller and its marks collide at
@@ -39,7 +45,7 @@ export const darkTokens = {
    */
   "--fs-body": "0.875rem",
   "--lh-body": "1.3125rem",
-  "--fs-caption": "0.75rem",
+  "--fs-caption": "0.8125rem",
   "--lh-caption": "1.125rem",
   /* Inter's alternate glyphs the spec asks for. Arabic faces ignore them. */
   "--font-features": "\"cv01\", \"cv05\", \"cv09\", \"cv11\"",
@@ -51,23 +57,23 @@ export const darkTokens = {
    * Near black, a fill step is a small ratio (#111 on #000 is 1.1:1), so a
    * card is found by its edge, `--hairline-strong`, not by its fill.
    */
-  "--canvas": "#000000",
+  "--canvas": "#141414",
   "--surface-0": "#111111",
-  "--surface-1": "#111111",
-  "--surface-2": "#1a1a1a",
-  "--surface-3": "#242424",
+  "--surface-1": "#191919",
+  "--surface-2": "#202020",
+  "--surface-3": "#262626",
   /* The unread or highlighted row (spec `--off-white`). */
-  "--surface-highlight": "#161616",
-  "--sidebar": "#000000",
+  "--surface-highlight": "#1c1c1c",
+  "--sidebar": "#191919",
   /* Widget rows and sunken areas: white at 4% over whatever is underneath. */
-  "--surface-sunken": "rgba(255, 255, 255, 0.04)",
-  "--accent": "#0099ff",
+  "--surface-sunken": "rgba(255, 255, 255, 0.03)",
+  "--accent": "#ffffff",
   /* Pressed, and where the glow falls off to. */
-  "--accent-deep": "#0055ff",
-  "--accent-soft": "rgba(0, 153, 255, 0.14)",
+  "--accent-deep": "#e4e4e7",
+  "--accent-soft": "rgba(255, 255, 255, 0.08)",
   "--indigo": "#c5b3ff",
   "--indigo-soft": "rgba(138, 88, 255, 0.16)",
-  "--accent-ring": "rgba(0, 153, 255, 0.18)",
+  "--accent-ring": "rgba(255, 255, 255, 0.2)",
   /*
    * The accent, as *text on its own tint*.
    *
@@ -84,7 +90,7 @@ export const darkTokens = {
    * for exactly the reason `--accent-ink` has one: which ink is legible
    * depends on what is underneath it.
    */
-  "--accent-on-soft": "#85caff",
+  "--accent-on-soft": "#f4f4f5",
   /*
    * The accent, as text.
    *
@@ -105,7 +111,7 @@ export const darkTokens = {
    * themeCssVars() and blockStyleCss(), exactly as `--accent` is — a studio's
    * blue stays the studio's blue.
    */
-  "--accent-text": "#5cb9ff",
+  "--accent-text": "#f4f4f5",
   /*
    * The text ramp.
    *
@@ -137,12 +143,12 @@ export const darkTokens = {
    * spec's (no blue cast), each lifted just enough to hold the floors above on
    * `--surface-3`: white 60% is 6.3:1 there, under the 7:1 small-type bar.
    */
-  "--text": "#ffffff",
-  "--text-secondary": "#dbdbdb",
-  "--text-muted": "#c4c4c4",
-  "--text-faint": "#afafaf",
+  "--text": "#f4f4f5",
+  "--text-secondary": "#d4d4d8",
+  "--text-muted": "#a1a1aa",
+  "--text-faint": "#8e8e96",
   /* Placeholders and disabled labels only: never anything that must be read. */
-  "--text-disabled": "rgba(255, 255, 255, 0.4)",
+  "--text-disabled": "rgba(244, 244, 245, 0.4)",
   /*
    * Status (spec §2.3): green, yellow and red for status only, cyan for info.
    * The spec's red, #FF0066, is 4:1 as small text on a raised fill, so the
@@ -172,8 +178,8 @@ export const darkTokens = {
      is white (about 11:1). Light leaves both unset (below) and keeps the card
      surface and the accent. Plain values, not aliases: an alias would freeze
      the root's colours inside a deeper theme (the builder's brand canvas). */
-  "--segment-on": "rgba(255, 255, 255, 0.12)",
-  "--segment-on-text": "#ffffff",
+  "--segment-on": "rgba(255, 255, 255, 0.1)",
+  "--segment-on-text": "#f4f4f5",
   /*
    * The ink to put ON a filled accent/status surface.
    *
@@ -188,7 +194,7 @@ export const darkTokens = {
    * of text, on the label of the primary button. Pure black (2026-11-25): the
    * small (12px) button label needs 7:1, and #0b0b0d made 6.56:1; black is 7.0:1.
    */
-  "--accent-ink": "#000000",
+  "--accent-ink": "#111111",
   "--status-ink": "#0b0b0d",
   /*
    * Ink for something drawn on `--danger`, kept separate from `--status-ink`
@@ -215,9 +221,9 @@ export const darkTokens = {
    * `--line-strong` is the spec's `--border-strong`: the resting underline of
    * an input, the one real border in the system.
    */
-  "--hairline": "rgba(255, 255, 255, 0.05)",
-  "--hairline-strong": "rgba(255, 255, 255, 0.12)",
-  "--line-strong": "rgba(255, 255, 255, 0.2)",
+  "--hairline": "#2c2c2c",
+  "--hairline-strong": "#2c2c2c",
+  "--line-strong": "#8c8c8c",
   /*
    * Form controls (UX-CON-001): one set for every input, select, textarea,
    * combobox, date picker and button, so controls in one row share a height,
@@ -231,18 +237,18 @@ export const darkTokens = {
    * `contrast-audit.mjs` holds it at 3:1 on every surface. `--line-strong`
    * itself is unchanged for the rules that are not control edges.
    */
-  "--control-radius": "8px",
+  "--control-radius": "6px",
   "--control-border-width": "1px",
   "--control-border-width-focus": "2px",
-  "--control-border": "rgba(255, 255, 255, 0.4)",
-  "--control-border-hover": "rgba(255, 255, 255, 0.56)",
+  "--control-border": "#2c2c2c",
+  "--control-border-hover": "#3a3a3a",
   "--control-border-focus": "var(--accent)",
   "--control-border-error": "var(--danger)",
   "--control-border-success": "var(--success)",
   "--control-border-warning": "var(--warning)",
-  "--control-bg": "var(--ink-soft)",
-  "--control-bg-hover": "color-mix(in srgb, var(--ink-soft), var(--text) 6%)",
-  "--control-bg-disabled": "rgba(255, 255, 255, 0.04)",
+  "--control-bg": "#111111",
+  "--control-bg-hover": "#161616",
+  "--control-bg-disabled": "rgba(255, 255, 255, 0.03)",
   // One height per size for inputs, selects and buttons alike. `sm` and
   // `md` grow to 44px on a touch screen (tailwind/base.js); the dense `xs`
   // button keeps 28px with a 44px hit area around it.
@@ -277,7 +283,7 @@ export const darkTokens = {
    * literal `rgba(0,153,255,.5)`, which froze the old accent into the markup —
    * so the light theme drew its selection rings in the dark theme's blue.
    */
-  "--accent-edge": "rgba(0, 153, 255, 0.55)",
+  "--accent-edge": "rgba(255, 255, 255, 0.4)",
   /*
    * The edge on a colour chip.
    *
@@ -304,8 +310,8 @@ export const darkTokens = {
    * a fixed white: a white pill reads as the primary action on the dark
    * theme and disappears against the light one.
    */
-  "--solid": "#ffffff",
-  "--solid-ink": "#090909",
+  "--solid": "#f4f4f5",
+  "--solid-ink": "#111111",
   /*
    * The scrollbar thumb, with a value of its own.
    *
@@ -316,7 +322,7 @@ export const darkTokens = {
    * ground it is drawn on, which is WCAG 1.4.11's floor for a control that
    * carries meaning. `scripts/contrast-audit.mjs` holds it there.
    */
-  "--scrollbar-thumb": "#6e6e75",
+  "--scrollbar-thumb": "#717179",
   "--scrollbar-thumb-hover": "#8c8c95",
   /*
    * Elevation.
@@ -334,14 +340,14 @@ export const darkTokens = {
   "--shadow-raised": "0 20px 40px rgba(0, 0, 0, 0.6)",
   "--shadow-pop": "0 20px 40px rgba(0, 0, 0, 0.6)",
   "--shadow-modal": "0 20px 40px rgba(0, 0, 0, 0.6)",
-  "--shadow-soft": "0 0 0 1px rgba(255, 255, 255, 0.08)",
+  "--shadow-soft": "0 0 0 1px #2c2c2c",
   /*
    * Light, for active, focus and highlight only, on about 2% of a layout.
    * `--glow-line` is a `filter` for chart lines, not a shadow.
    */
-  "--glow-primary": "0 0 6px #0099ff, 0 0 24px rgba(0, 153, 255, 0.6), 0 0 64px rgba(0, 85, 255, 0.4)",
-  "--glow-soft": "0 0 18px rgba(0, 153, 255, 0.35)",
-  "--glow-line": "drop-shadow(0 0 6px rgba(0, 153, 255, 0.8)) drop-shadow(0 0 18px rgba(0, 85, 255, 0.5))",
+  "--glow-primary": "0 0 0 1px rgba(255, 255, 255, 0.5)",
+  "--glow-soft": "0 0 0 3px rgba(255, 255, 255, 0.12)",
+  "--glow-line": "none",
   // Motion tokens live in tailwind/motion.js (the same in both themes).
   /*
    * Hover and press (spec §1.6): one scrim over the resting fill, the same
@@ -371,7 +377,7 @@ export const darkTokens = {
 export const specAliases = {
   "--brand-black": "#000000",
   "--brand-white": "#ffffff",
-  "--brand-blue": "#0099ff",
+  "--brand-blue": "#0099ff",  /* Nabeeh's accent only (Stitch, 25 Dec 2026) */
   "--brand-blue-deep": "#0055ff",
   "--primary": "var(--accent)",
   "--primary-deep": "var(--accent-deep)",
@@ -414,52 +420,52 @@ export const specAliases = {
 export const lightTokens = {
   /* White page and white cards, told apart by the #e5e5e5 hairline. Neutral
    * greys throughout: blue is kept for actions, focus and data. */
-  "--canvas": "#ffffff",
+  "--canvas": "#f7f7f8",
   "--surface-0": "#ffffff",
   "--surface-1": "#ffffff",
-  "--surface-2": "#f5f5f5",
-  "--surface-3": "#ededed",
-  "--surface-highlight": "#fafafa",
+  "--surface-2": "#efeff1",
+  "--surface-3": "#e6e7ea",
+  "--surface-highlight": "#f7f7f8",
   /* The sidebar sits a shade off the white page, so the two read apart. */
-  "--sidebar": "#fafafa",
-  "--surface-sunken": "rgba(10, 10, 10, 0.03)",
+  "--sidebar": "#f7f7f8",
+  "--surface-sunken": "rgba(17, 19, 24, 0.03)",
   /* The deep brand blue. 5.2:1 on #f5f5f5 and 4.8:1 on its own #e6eeff tint,
    * so it can label a selected chip as well as fill a button. */
-  "--accent": "#0055ff",
-  "--accent-deep": "#0044cc",
-  "--accent-soft": "#e6eeff",
-  "--indigo": "#4c28c0",
-  "--indigo-soft": "#f0ebff",
-  "--accent-ring": "rgba(0, 85, 255, 0.22)",
+  "--accent": "#111318",
+  "--accent-deep": "#272932",
+  "--accent-soft": "#efeff1",
+  "--indigo": "#6b38e8",
+  "--indigo-soft": "#f1ecff",
+  "--accent-ring": "rgba(17, 19, 24, 0.18)",
   /* Same job as the dark theme's, solved the other way: on light the tint
    * darkens its ground, so the ink has to go deeper rather than brighter. */
-  "--accent-on-soft": "#0055ff",
+  "--accent-on-soft": "#111318",
   /* The text accent, mirrored — deeper rather than brighter. */
-  "--accent-text": "#0055ff",
+  "--accent-text": "#111318",
   /* The same 7 / 9.5 / 12 / 15 ramp as the dark theme, mirrored. */
-  "--text": "#0a0a0a",
-  "--text-secondary": "#171717",
-  "--text-muted": "#6b6b6b",
-  "--text-faint": "#6b6b6b",
-  "--text-disabled": "rgba(10, 10, 10, 0.4)",
+  "--text": "#111318",
+  "--text-secondary": "#272932",
+  "--text-muted": "#4b505b",
+  "--text-faint": "#5a606d",
+  "--text-disabled": "rgba(17, 19, 24, 0.4)",
   /* Status inks are the text shades: #009966 and #d08700 fall under 4.5:1 as
    * text on grey, so text uses these deeper tones and the brighter ones are
    * left to charts. */
-  "--success": "#007a52",
-  "--warning": "#8a5c00",
-  "--attention": "#7a3400",
-  "--danger": "#c80009",
-  "--danger-fill": "#e7000b",
+  "--success": "#007533",
+  "--warning": "#8a5b00",
+  "--attention": "#972500",
+  "--danger": "#c8004b",
+  "--danger-fill": "#ba1a1a",
   /* The spec's cyan, deepened the same way, to 7:1 on `--surface-3`. */
-  "--info": "#004a5f",
+  "--info": "#006699",
   /* Each a tint of this theme's status colour, so the badge text keeps its
    * contrast; the dark theme's tints are too pale behind these inks. */
-  "--success-soft": "#e6f5ef",
-  "--warning-soft": "#fbf3e6",
-  "--danger-soft": "#fdecec",
-  "--attention-soft": "rgba(122, 52, 0, 0.07)",
-  "--info-soft": "rgba(0, 74, 95, 0.08)",
-  "--ink-soft": "rgba(10, 10, 10, 0.06)",
+  "--success-soft": "#e6f9ee",
+  "--warning-soft": "#fff6db",
+  "--danger-soft": "#ffe8f0",
+  "--attention-soft": "#ffe1d9",
+  "--info-soft": "#e5f7ff",
+  "--ink-soft": "rgba(17, 19, 24, 0.06)",
   /* Unset in light: pill-segments falls back to --surface-0 and the accent. */
   "--segment-on": "initial",
   "--segment-on-text": "initial",
@@ -471,14 +477,14 @@ export const lightTokens = {
   deeper here than the ratio alone suggests, because a white card on a #eeeef2
   canvas has nothing else separating it: on the dark theme the fill step does
   a little of the work, and on this one it does almost none. */
-  "--hairline": "#e5e5e5",
-  "--hairline-strong": "rgba(10, 10, 10, 0.106)",
-  "--line-strong": "rgba(10, 10, 10, 0.32)",
+  "--hairline": "#e5e7eb",
+  "--hairline-strong": "#e5e7eb",
+  "--line-strong": "#5a606d",
   // 50% ink: 3.7:1 on a white card (32% was 2.15:1). See the dark block.
-  "--control-border": "rgba(10, 10, 10, 0.5)",
-  "--control-border-hover": "rgba(10, 10, 10, 0.64)",
-  "--control-bg-disabled": "rgba(10, 10, 10, 0.03)",
-  "--accent-edge": "rgba(0, 85, 255, 0.55)",
+  "--control-border": "#e5e7eb",
+  "--control-border-hover": "#d1d5db",
+  "--control-bg-disabled": "rgba(17, 19, 24, 0.03)",
+  "--accent-edge": "rgba(17, 19, 24, 0.4)",
   /* Chip edge and scrim are intentionally identical to the dark theme's — see
    * the note there; both are about the content, not the interface. */
   "--chip-edge": "rgba(130, 130, 138, 0.5)",
@@ -493,22 +499,24 @@ export const lightTokens = {
   like a bruise and wide enough to read as height rather than as an edge. */
   "--shadow-pop": "0 8px 24px rgba(10, 10, 10, 0.12), 0 2px 6px rgba(10, 10, 10, 0.06)",
   "--shadow-modal": "0 20px 50px rgba(10, 10, 10, 0.18), 0 4px 12px rgba(10, 10, 10, 0.08)",
-  "--shadow-soft": "0 0 0 1px #e5e5e5",
+  "--shadow-soft": "0 0 0 1px #e5e7eb",
   "--shadow-raised": "0 8px 24px rgba(10, 10, 10, 0.12), 0 2px 6px rgba(10, 10, 10, 0.06)",
   /* Glow does not read on a light ground, so the same roles are a tighter
   halo in the deeper accent. */
-  "--glow-primary": "0 0 0 1px rgba(0, 85, 255, 0.5), 0 0 16px rgba(0, 85, 255, 0.3)",
-  "--glow-soft": "0 0 12px rgba(0, 85, 255, 0.28)",
-  "--glow-line": "drop-shadow(0 0 4px rgba(0, 85, 255, 0.4))",
+  "--glow-primary": "0 0 0 1px rgba(17, 19, 24, 0.5)",
+  "--glow-soft": "0 0 0 3px rgba(17, 19, 24, 0.12)",
+  "--glow-line": "none",
   /* A black scrim at the dark theme's 35% turns a white button grey; this is
   the same darkening, at the strength a light ground needs. */
-  "--hover-scrim": "rgba(0, 0, 0, 0.1)",
+  "--hover-scrim": "rgba(17, 19, 24, 0.06)",
   "--track": "#bdbdbd",
   /* Settle rather than lift: on a light ground a control gets darker when
   pointed at, and `brightness` above 1 on a white control does nothing. */
   "--hover-shift": "brightness(0.95)",
-  "--solid": "#0a0a0a",
+  "--solid": "#111318",
   "--solid-ink": "#ffffff",
   "--chrome-mark-invert": "none",
   "color-scheme": "light",
+  "--control-bg": "#ffffff",
+  "--control-bg-hover": "#fafafa",
 };

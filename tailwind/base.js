@@ -20,6 +20,8 @@ export const baseStyles = [
       "background": "var(--canvas)",
       "color": "var(--text)",
       "font-family": "var(--font-sans)",
+      // Body text is 500 (Stitch design, 25 Dec 2026).
+      "font-weight": "500",
       "-webkit-font-smoothing": "antialiased",
       /* Inter's alternate glyph set, as the design system specifies. Arabic
        * faces simply ignore features they don't ship. */
@@ -1331,16 +1333,13 @@ export const baseStyles = [
     ".mk-field": {
       "display": "block",
       "border": "0",
-      // Form-control tokens (UX-CON-001, MARKYOS_UI §2.6): the underline is
-      // the only border, the control corner sits on the top edge, and every
-      // field, select and button of a size shares one height.
-      "border-bottom": "var(--control-border-width) solid var(--control-border)",
-      "border-start-start-radius": "var(--control-radius)",
-      "border-start-end-radius": "var(--control-radius)",
-      "border-end-start-radius": "0",
-      "border-end-end-radius": "0",
+      // Form-control tokens (MARKYOS_UI §2.6): a boxed field (Stitch design,
+      // 25 Dec 2026), a 1px border on every side, the control corner all
+      // round, and every field, select and button of a size shares a height.
+      "border": "var(--control-border-width) solid var(--control-border)",
+      "border-radius": "var(--control-radius)",
       "background": "var(--control-bg)",
-      // 9 + 21 + 9 + the underline = 40; the min-height takes it to 44 on a
+      // 9 + 21 + 9 + the borders = 40; the min-height takes it to 44 on a
       // touch screen. Labels and notes take the same inset as the value.
       "min-height": "var(--control-height-md)",
       "padding-block": "var(--control-padding-y-md)",
@@ -1362,7 +1361,7 @@ export const baseStyles = [
     "@media (hover: hover) and (pointer: fine)": {
       ".mk-field:hover:not(:disabled):not(:has(:disabled)):not([data-readonly]):not(:focus):not(:focus-within):not([aria-expanded=\"true\"])": {
         "background-color": "var(--control-bg-hover)",
-        "border-bottom-color": "var(--control-border-hover)",
+        "border-color": "var(--control-border-hover)",
       },
     },
   },
@@ -1426,27 +1425,27 @@ export const baseStyles = [
     },
   },
   {
-    // Focus is the underline at 2px: the second pixel is an inset shadow, so
-    // the field doesn't move. It is the field's focus indicator (the ring is
-    // switched off below), 4.9:1 against the field in both themes.
+    // Focus: the border takes the accent and a soft ring sits outside it,
+    // so the field doesn't move. It is the field's focus indicator (the
+    // outline is switched off below).
     ".mk-field:focus, .mk-field:focus-within, .mk-field[aria-expanded=\"true\"]": {
-      "border-bottom-color": "var(--control-border-focus)",
-      "box-shadow": "inset 0 calc(-1 * (var(--control-border-width-focus) - var(--control-border-width))) 0 var(--control-border-focus)",
+      "border-color": "var(--control-border-focus)",
+      "box-shadow": "0 0 0 3px var(--accent-ring)",
     },
   },
   {
     ".mk-field[aria-invalid=\"true\"], .mk-field:has([aria-invalid=\"true\"]), .mk-field[data-state=\"error\"]": {
-      "border-bottom-color": "var(--control-border-error)",
+      "border-color": "var(--control-border-error)",
     },
   },
   {
     ".mk-field[data-state=\"success\"]": {
-      "border-bottom-color": "var(--control-border-success)",
+      "border-color": "var(--control-border-success)",
     },
   },
   {
     ".mk-field[data-state=\"warning\"]": {
-      "border-bottom-color": "var(--control-border-warning)",
+      "border-color": "var(--control-border-warning)",
     },
   },
   {
@@ -1478,24 +1477,24 @@ export const baseStyles = [
     // without a pointer, so the states can be compared side by side.
     ".mk-field[data-preview=\"hover\"]": {
       "background-color": "var(--control-bg-hover)",
-      "border-bottom-color": "var(--control-border-hover)",
+      "border-color": "var(--control-border-hover)",
     },
     ".mk-field[data-preview=\"focus\"]": {
-      "border-bottom-color": "var(--control-border-focus)",
-      "box-shadow": "inset 0 calc(-1 * (var(--control-border-width-focus) - var(--control-border-width))) 0 var(--control-border-focus)",
+      "border-color": "var(--control-border-focus)",
+      "box-shadow": "0 0 0 3px var(--accent-ring)",
     },
   },
   {
     // A filter that is narrowing the list says so with the accent: its tint
-    // and an accent underline, the field shape otherwise unchanged.
+    // and an accent border, the field shape otherwise unchanged.
     "[data-filter-control][data-active] .mk-field, .mk-field[data-filter-control][data-active]": {
       "background": "var(--accent-soft)",
-      "border-bottom-color": "var(--control-border-focus)",
+      "border-color": "var(--control-border-focus)",
     },
   },
   {
     ".mk-field[data-readonly]": {
-      "border-bottom-style": "dashed",
+      "border-style": "dashed",
       "color": "var(--text-muted)",
     },
   },
@@ -1551,10 +1550,10 @@ export const baseStyles = [
   {
     // A Form in view mode (or locked): its fieldset is disabled, so nothing
     // can change, but each field reads as its value, not as a greyed-out
-    // control: no ground, no underline, the normal ink.
+    // control: no ground, no border, the normal ink.
     "[data-form-view] .mk-field, [data-form-view] .mk-field:disabled, [data-form-view] .mk-field:has(:disabled)": {
       "background": "transparent",
-      "border-bottom-color": "transparent",
+      "border-color": "transparent",
       "box-shadow": "none",
       "color": "var(--text)",
       "cursor": "default",
@@ -1569,17 +1568,19 @@ export const baseStyles = [
     "[data-form-view] .mk-field ::placeholder": { "color": "transparent" },
   },
   {
-    // A field shows focus on its underline, so the field and what you type into
-    // keep no ring. Buttons inside one (the rich-text toolbar, a reveal or clear
+    // A field shows focus on its border and ring, so the field and what you
+    // type into keep no outline. Buttons inside one (the rich-text toolbar, a reveal or clear
     // icon) are separate controls and keep the standard ring (WCAG 2.4.7).
     ":is(input, textarea, select, div, label, button).mk-field:focus-visible, .mk-field :focus-visible:not(button, [role=\"button\"])": {
       "outline": "none !important",
+    },
+    ".mk-field :focus-visible:not(button, [role=\"button\"])": {
       "border-radius": "0 !important",
     },
   },
   {
     // The compact field (size="sm"): inspectors, dense panels and rows. The
-    // same underline, a shorter block and a 12.5px value.
+    // same box, a shorter block and a 12.5px value.
     ".mk-field.mk-field-sm": {
       // 5 + 20 + 5 + the underline = 31; the min-height makes it 32.
       "min-height": "var(--control-height-sm)",

@@ -49,70 +49,70 @@ const config = {
       colors: {
         // Surfaces (spec §2.3): black canvas, #111 cards, #1A1A1A raised
         // fills, #242424 above that.
-        canvas: "var(--canvas, light-dark(#ffffff, #000000))",
-        sidebar: "var(--sidebar, light-dark(#fafafa, #000000))",
+        canvas: "var(--canvas, light-dark(#f7f7f8, #141414))",
+        sidebar: "var(--sidebar, light-dark(#f7f7f8, #191919))",
         "surface-0": "var(--surface-0, light-dark(#ffffff, #111111))",
-        "surface-1": "var(--surface-1, light-dark(#ffffff, #111111))",
-        "surface-2": "var(--surface-2, light-dark(#f5f5f5, #1a1a1a))",
-        "surface-3": "var(--surface-3, light-dark(#ededed, #242424))",
+        "surface-1": "var(--surface-1, light-dark(#ffffff, #191919))",
+        "surface-2": "var(--surface-2, light-dark(#efeff1, #202020))",
+        "surface-3": "var(--surface-3, light-dark(#e6e7ea, #262626))",
         // The unread or highlighted row, and widget rows / sunken areas.
-        "surface-highlight": "var(--surface-highlight, light-dark(#fafafa, #161616))",
-        "surface-sunken": "var(--surface-sunken, light-dark(rgba(10, 10, 10, 0.03), rgba(255, 255, 255, 0.04)))",
+        "surface-highlight": "var(--surface-highlight, light-dark(#f7f7f8, #1c1c1c))",
+        "surface-sunken": "var(--surface-sunken, light-dark(rgba(17, 19, 24, 0.03), rgba(255, 255, 255, 0.03)))",
 
         // The one accent, #0099FF, and its deep step for pressed states.
-        accent: "var(--accent, light-dark(#0055ff, #0099ff))",
-        "accent-deep": "var(--accent-deep, light-dark(#0044cc, #0055ff))",
-        "accent-soft": "var(--accent-soft, light-dark(#e6eeff, rgba(0, 153, 255, 0.14)))",
+        accent: "var(--accent, light-dark(#111318, #ffffff))",
+        "accent-deep": "var(--accent-deep, light-dark(#272932, #e4e4e7))",
+        "accent-soft": "var(--accent-soft, light-dark(#efeff1, rgba(255, 255, 255, 0.08)))",
         // Accent as text on a surface: lifted on dark, deeper on light, so
         // links and small labels keep their contrast.
-        "accent-text": "var(--accent-text, light-dark(#0055ff, #5cb9ff))",
+        "accent-text": "var(--accent-text, light-dark(#111318, #f4f4f5))",
         // Text and icons on an `accent-soft` fill.
-        "accent-on-soft": "var(--accent-on-soft, light-dark(#0055ff, #85caff))",
+        "accent-on-soft": "var(--accent-on-soft, light-dark(#111318, #f4f4f5))",
         // Text on a solid `accent` fill, and the accent's focus ring and edge.
-        "accent-ink": "var(--accent-ink, light-dark(#ffffff, #000000))",
-        "accent-ring": "var(--accent-ring, light-dark(rgba(0, 85, 255, 0.22), rgba(0, 153, 255, 0.18)))",
-        "accent-edge": "var(--accent-edge, light-dark(rgba(0, 85, 255, 0.55), rgba(0, 153, 255, 0.55)))",
+        "accent-ink": "var(--accent-ink, light-dark(#ffffff, #111111))",
+        "accent-ring": "var(--accent-ring, light-dark(rgba(17, 19, 24, 0.18), rgba(255, 255, 255, 0.2)))",
+        "accent-edge": "var(--accent-edge, light-dark(rgba(17, 19, 24, 0.4), rgba(255, 255, 255, 0.4)))",
 
         // The inverted pill: the opposite of the ground in either theme.
-        solid: "var(--solid, light-dark(#0a0a0a, #ffffff))",
-        "solid-ink": "var(--solid-ink, light-dark(#ffffff, #090909))",
+        solid: "var(--solid, light-dark(#111318, #f4f4f5))",
+        "solid-ink": "var(--solid-ink, light-dark(#ffffff, #111111))",
 
         // Borders are drawn as inset rings in these, not 1px borders. The one
         // real border, an input's underline, rests in `line-strong`.
-        hairline: "var(--hairline, light-dark(#e5e5e5, rgba(255, 255, 255, 0.05)))",
-        "hairline-strong": "var(--hairline-strong, light-dark(rgba(10, 10, 10, 0.106), rgba(255, 255, 255, 0.12)))",
-        "line-strong": "var(--line-strong, light-dark(rgba(10, 10, 10, 0.32), rgba(255, 255, 255, 0.2)))",
+        hairline: "var(--hairline, light-dark(#e5e7eb, #2c2c2c))",
+        "hairline-strong": "var(--hairline-strong, light-dark(#e5e7eb, #2c2c2c))",
+        "line-strong": "var(--line-strong, light-dark(#5a606d, #8c8c8c))",
         "chip-edge": "var(--chip-edge, rgba(130, 130, 138, 0.5))",
 
         // Hierarchy by lightness, never by hue: heading, body, muted, faint,
         // and `text-disabled` for placeholders and disabled labels only.
-        text: "var(--text, light-dark(#0a0a0a, #ffffff))",
-        "text-secondary": "var(--text-secondary, light-dark(#171717, #dbdbdb))",
-        "text-muted": "var(--text-muted, light-dark(#6b6b6b, #c4c4c4))",
-        "text-faint": "var(--text-faint, light-dark(#6b6b6b, #afafaf))",
-        "text-disabled": "var(--text-disabled, light-dark(rgba(10, 10, 10, 0.4), rgba(255, 255, 255, 0.4)))",
+        text: "var(--text, light-dark(#111318, #f4f4f5))",
+        "text-secondary": "var(--text-secondary, light-dark(#272932, #d4d4d8))",
+        "text-muted": "var(--text-muted, light-dark(#4b505b, #a1a1aa))",
+        "text-faint": "var(--text-faint, light-dark(#5a606d, #8e8e96))",
+        "text-disabled": "var(--text-disabled, light-dark(rgba(17, 19, 24, 0.4), rgba(244, 244, 245, 0.4)))",
 
         // Status, for status only. `danger` is the text tone; `danger-fill`
         // is the spec's red for dots, bars and solid badges.
-        success: "var(--success, light-dark(#007a52, #00de68))",
-        warning: "var(--warning, light-dark(#8a5c00, #ffbb00))",
-        attention: "var(--attention, light-dark(#7a3400, #ffb37a))",
-        danger: "var(--danger, light-dark(#c80009, #ff8fb4))",
-        "danger-fill": "var(--danger-fill, light-dark(#e7000b, #ff0066))",
-        info: "var(--info, light-dark(#004a5f, #00ccff))",
+        success: "var(--success, light-dark(#007533, #00de68))",
+        warning: "var(--warning, light-dark(#8a5b00, #ffbb00))",
+        attention: "var(--attention, light-dark(#972500, #ffb37a))",
+        danger: "var(--danger, light-dark(#c8004b, #ff8fb4))",
+        "danger-fill": "var(--danger-fill, light-dark(#ba1a1a, #ff0066))",
+        info: "var(--info, light-dark(#006699, #00ccff))",
         // The tint rule: each soft fill is its own hue at about 14%.
-        "success-soft": "var(--success-soft, light-dark(#e6f5ef, rgba(0, 222, 104, 0.14)))",
-        "warning-soft": "var(--warning-soft, light-dark(#fbf3e6, rgba(255, 187, 0, 0.14)))",
-        "danger-soft": "var(--danger-soft, light-dark(#fdecec, rgba(255, 0, 102, 0.14)))",
-        "info-soft": "var(--info-soft, light-dark(rgba(0, 74, 95, 0.08), rgba(0, 204, 255, 0.14)))",
+        "success-soft": "var(--success-soft, light-dark(#e6f9ee, rgba(0, 222, 104, 0.14)))",
+        "warning-soft": "var(--warning-soft, light-dark(#fff6db, rgba(255, 187, 0, 0.14)))",
+        "danger-soft": "var(--danger-soft, light-dark(#ffe8f0, rgba(255, 0, 102, 0.14)))",
+        "info-soft": "var(--info-soft, light-dark(#e5f7ff, rgba(0, 204, 255, 0.14)))",
         // Indigo as a tag tone (Tag `indigo`): the ink and its 14% tint. The
         // fixed secondary indigo below stays for charts.
-        indigo: "var(--indigo, light-dark(#4c28c0, #c5b3ff))",
-        "indigo-soft": "var(--indigo-soft, light-dark(#f0ebff, rgba(138, 88, 255, 0.16)))",
-        "attention-soft": "var(--attention-soft, light-dark(rgba(122, 52, 0, 0.07), rgba(255, 179, 122, 0.12)))",
+        indigo: "var(--indigo, light-dark(#6b38e8, #c5b3ff))",
+        "indigo-soft": "var(--indigo-soft, light-dark(#f1ecff, rgba(138, 88, 255, 0.16)))",
+        "attention-soft": "var(--attention-soft, light-dark(#ffe1d9, rgba(255, 179, 122, 0.12)))",
         // A neutral soft fill (the outline button, a progress track) and a
         // switch's off track.
-        "ink-soft": "var(--ink-soft, light-dark(rgba(10, 10, 10, 0.06), rgba(255, 255, 255, 0.1)))",
+        "ink-soft": "var(--ink-soft, light-dark(rgba(17, 19, 24, 0.06), rgba(255, 255, 255, 0.1)))",
         track: "var(--track, light-dark(#bdbdbd, #333333))",
         // Text on a solid status or danger fill.
         "status-ink": "var(--status-ink, light-dark(#ffffff, #0b0b0d))",
@@ -218,26 +218,18 @@ const config = {
         // SORT:, PREV, NEXT, VIEW ALL. Never type copy in caps.
         overline: ["0.75rem", { lineHeight: "1", fontWeight: "500" }],
       },
-      fontWeight: {
-        // The heaviest weight in the product UI is 500 (spec §1.9). These two
-        // are pinned to it so a stray `font-semibold` or `font-bold` can't
-        // render heavier than the design allows; write `font-medium`.
-        semibold: "500",
-        bold: "500",
-      },
       spacing: {
-        // The design system's measured spacing (spec §2.4). Not a 4/8 grid:
-        // don't round these. Tailwind's numeric scale is still there for
-        // everything else.
+        // The Stitch design's 4/8 grid (spec §2.4, 25 Dec 2026). The names
+        // stay so every screen moves with them; each step snaps to the grid.
         "space-1": "4px",
-        "space-2": "5px",
+        "space-2": "4px",
         "space-3": "8px",
-        "space-4": "10px",
-        "space-5": "14px",
-        "space-6": "18px",
-        "space-7": "19px",
-        "space-8": "25px",
-        "space-9": "26px",
+        "space-4": "8px",
+        "space-5": "12px",
+        "space-6": "16px",
+        "space-7": "16px",
+        "space-8": "24px",
+        "space-9": "24px",
         "space-10": "32px",
         "space-11": "40px",
         // Fixed component metrics (spec §1.12), for h-, w-, size- and min-h-.
@@ -278,17 +270,17 @@ const config = {
         "form-section": "var(--form-section-gap)",
       },
       borderRadius: {
-        // Radius encodes size class (spec §2.5), so every corner is one of
-        // these names: sm 4px (checkbox, chip, tiny marks), md 6px (status
-        // tag, pagination), lg 8px (buttons, tags, fields, icon tiles), card
-        // 15px (every card, panel, dialog, menu and the rows and tiles inside
-        // them), full (pills, dots). Tailwind's xl / 2xl / 3xl and arbitrary
+        // Radius encodes size class (spec §2.5, Stitch 25 Dec 2026): sm 4px
+        // (checkbox, tiny marks), md 6px (controls), lg 8px (tags, icon
+        // tiles), card 8px (cards, panels, menus and the rows inside them),
+        // frame 12px (dialogs, large frames), full (chips, pills, dots). Tailwind's xl / 2xl / 3xl and arbitrary
         // values are refused by scripts/radius-audit.mjs.
         spark: "10px", // spark counter
         switch: "12px",
         badge: "12px", // the oval count badge
-        card: "15px", // cards, counters
-        widget: "15px", // widget rows
+        card: "8px", // cards, panels, menus
+        widget: "8px", // widget rows
+        frame: "12px", // dialogs, large frames
         feature: "25px", // marketing feature cards
         control: "var(--control-radius)", // every form control (UX-CON-001)
       },
@@ -389,7 +381,8 @@ const config = {
     // shared hover rules in tailwind/base.js add `(pointer: fine)` themselves.
     plugin(({ addBase }) => {
       addBase(iconStyles);
-      addBase({ ":root": { ...darkTokens, ...specAliases, ...motionTokens, ...nabeehTokens }, ':root[data-theme="light"]': lightTokens });
+      // Light is the default (Stitch design, 25 Dec 2026); dark overrides it.
+      addBase({ ":root": { ...darkTokens, ...specAliases, ...motionTokens, ...nabeehTokens, ...lightTokens }, ':root[data-theme="dark"]': darkTokens });
       // One element in a fixed theme whatever the page's (the Made with
       // Markyos badge's light or dark version). The aliases are restated so
       // they resolve against the scoped values, not the page's.

@@ -1,10 +1,13 @@
-# Markyos UI Template — rules for Claude Code
+# Markyos UI — rules for Claude Code
 
-> Put this file at your repo root as `MARKYOS_UI.md` and reference it from `CLAUDE.md`
-> (`See @MARKYOS_UI.md for all UI work.`), or copy it into `.claude/skills/markyos-design/SKILL.md`.
-> Source: *Markyos Design System — complete export, 20 Oct 2026*.
-> **The token values below are the source of truth.** They follow the Oct 2026 dark art direction.
-> Older readme prose that mentions `#5E81F4`, `#F5F5FA` or Lato describes the original light kit, so don't use those values.
+> **Design source (since 25 Dec 2026): the designer's Stitch export**, `stitch_complete_system_interface_design/` in the workspace
+> (63 screens plus `markyos_design_system.md`). It replaces the Oct 2026 dark/blue direction for the whole app.
+> **The live token values are in `tailwind/tokens.js`**; this file states the rules. Where an older section below still
+> describes the dark/blue kit (blue accent, underline fields, 500 maximum weight, measured spacing, Line Awesome), the
+> Stitch rules in §1 and the tables marked *Stitch* win.
+> The comps set the **look**. Built behaviour stays: where a comp shows a feature we don't have or removed (the Strategy
+> "talk with Nabeeh" box, a credits label on AI buttons, voice tone sliders, a compliance %), keep the product as built.
+> The comps are Arabic only: English mirrors them. The logo is always the real Markyos mark.
 
 ---
 
@@ -25,24 +28,25 @@ Bricolage Grotesque is the **brand** face (wordmark, marketing display). Never u
 
 ---
 
-## 1. Hard rules (read before writing any UI)
+## 1. Hard rules (read before writing any UI) — *Stitch, 25 Dec 2026*
 
-1. **Use tokens, never raw hexes.** Every colour, size, radius and duration comes from a CSS variable in §2.
-2. **One accent:** `--primary` `#0099FF`. Status colours are for status only; secondaries are for charts only.
-3. **Flat surfaces.** Black canvas `#000`, panels `#111`, raised fills `#1A1A1A`. Use no gradients in chrome, no textures, no photography in chrome.
-4. **Draw borders as inset box-shadows** (`box-shadow: inset 0 0 0 1px …`), not `border`. The only real border is the input underline.
-5. **Depth comes from light, not shadow.** Glow (`--glow-*`) is used for active, focus and highlight only, on about 2% of a layout. `--shadow-raised` is for menus and overlays only.
-6. **Hover and press use one treatment for everything:** a `--ink-35` scrim over the resting fill (`.mk-btn::after`). There is no lift, no scale and no darker hex. **Exception:** the app sidebar, the top bar and table grids (`.mk-no-hover`) show no hover tint at all; focus and press still do.
-7. **Focus** is `outline: 2px solid var(--primary); outline-offset: 2px`.
-8. **Motion is calm and fast** (§13): 100 / 150 / 200 / 280ms on three curves (standard, ease-out entering, ease-in leaving; exits ~30% quicker). Pages, cards, overlays and the sidebar animate, using only `transform` and `opacity` (plus collapsible grid rows and the desktop sidebar width). No bounce, spring overshoot or parallax, and nothing over 300ms except a chart drawing itself once.
-9. **The maximum weight is 500** in product UI (`--weight-bold: 500`). Hierarchy comes from size and white opacity, not from bold.
-10. **Icons come only from Line Awesome 1.3.0.** There are no SVG icons, PNG icons, emoji or Unicode symbols as icons. Sizes are **16 / 18 / 22** only.
-11. **Spacing is not a 4/8 grid.** Use the measured scale in §2.4, and don't round to 8.
-12. **Component heights are fixed:** button 46, tab and pagination cell 40, input block 72, tag 36, status tag 28, badge 24, rail 84 wide, rail item 64, top bar 84, widget row 72.
-13. **Radius encodes size class.** Pick it by component, not by taste (§2.5).
-14. **Author in LTR and mirror with `dir="rtl"`.** Use logical CSS properties (`margin-inline-start`, `padding-inline`, `inset-inline-end`). Never let layout depend on string length.
-15. **Never use emoji.** Not in UI, empty states or notifications.
-16. **Don't use blur or frosted panels in product UI.** Don't put text over imagery. A label sits on an opaque card beside the image.
+1. **Use tokens, never raw hexes.** Every colour, size, radius and duration comes from `tailwind/tokens.js` through the Tailwind names.
+2. **Light is the default theme**; dark is a full theme of its own. Both must work. The pre-paint script and `ThemeProvider` start on light; "System" follows the device.
+3. **Neutral ink accent.** The accent is near-black ink `#111318` in light (white `#FFFFFF` on `#111` ink in dark). Colour is for status only (approved green, review violet, expiring amber, rejected red, info blue) and for Nabeeh (`#0099FF → #0055FF`, its own tokens).
+4. **Surfaces:** a `#F7F7F8` canvas and rail with white cards, `#EFEFF1` / `#E6E7EA` fills inside a card, and `#E5E7EB` hairlines. Dark: canvas `#141414`, stage `#111`, rail `#191919`, raised `#202020`, hairline `#2C2C2C`.
+5. **Real 1px borders** (`border-hairline`) on cards and controls. Shadows only on menus, popovers and dialogs.
+6. **Fields are boxed:** a 1px `--control-border` box with the 6px control corner on a white (`--control-bg`) ground. Focus: accent border plus a 3px `--accent-ring`. Error, success and warning colour the border. Read-only is a dashed border.
+7. **Type:** IBM Plex Sans Arabic for Arabic, Inter for Latin, IBM Plex Mono for code and keys. **Body is 500, labels and headings 600–700.** The smallest text is 13px.
+8. **Spacing is a 4/8 grid.** The `space-*` names stay and snap to it (4, 4, 8, 8, 12, 16, 16, 24, 24, 32, 40).
+9. **Radius:** 6px controls (`rounded-control`, `rounded-md`), 8px cards, panels and menus (`rounded-card`, `rounded-lg`), 12px dialogs and large frames (`rounded-frame`), full for chips and status pills.
+10. **Focus** is visible on every control: the field's ring, or `outline: 2px solid var(--accent); outline-offset: 2px` elsewhere.
+11. **Motion** stays as §13 (100 / 150 / 200 / 280ms; the design's 120 / 240 / 160 are within it).
+12. **Icons:** Material Symbols Outlined in look (drawn as masks in `tailwind/icons.js`, names kept). Sizes 16 / 18 / 20 / 24.
+13. **Author in LTR and mirror with `dir="rtl"`.** Logical properties only. Never let layout depend on string length.
+14. **No emoji**, no text over imagery, no blur or glass in product UI.
+15. **Kit components only** (`src/components/ui/registry.ts`); extend with a prop, never copy. One Button. No buttons in table rows (one ⋯ menu). Destructive actions confirm.
+
+**Field border contrast (decided by the owner, 25 Dec 2026):** the designer's control border `#E5E7EB` stays as drawn, although it is about 1.2:1 against white, under WCAG 1.4.11's advised 3:1. The contrast audit reports it as WARN, not a failure; the label and the box identify each field. Don't darken it.
 
 ---
 
@@ -287,7 +291,7 @@ The rule of thumb: a surface on the page (card, panel, dialog, menu) and the row
 Tailwind's `xl`/`2xl`/`3xl` and arbitrary `rounded-[…]` values are refused by `scripts/radius-audit.mjs` (in `npm run check`). The guideline-site templates are exempt: they follow the client brand's own `--g-radius-*` theme.
 
 
-### 2.6 Form controls (decided 2026-11-21, UX-CON-001)
+### 2.6 Form controls (decided 2026-11-21, UX-CON-001; boxed and 6px since the Stitch design, 25 Dec 2026)
 
 Every input, select, textarea, combobox, date picker and button reads one token set from `tailwind/tokens.js`. Controls of the same size share a height, a corner and a focus treatment, so a search field, a sort select and a button in one row line up.
 
@@ -312,7 +316,7 @@ Every input, select, textarea, combobox, date picker and button reads one token 
 | `--field-stack-gap` / `-compact` (fields in a form; dense panels) | 18 / 8px | same | `gap-field-stack`, `gap-field-stack-compact` |
 | `--form-column-gap` / `--form-section-gap` | 25 / 25px | same | `gap-x-form-col`, `gap-form-section` |
 
-- **Fields** (text, email, password, number, search, textarea, select, combobox, date) keep §6.5's shape: the `--control-bg` ground and a `--control-border` underline, with `--control-radius` on the top corners only. State is the underline: hover, focus (2px accent), error, success, warning; read-only is dashed.
+- **Fields** (text, email, password, number, search, textarea, select, combobox, date) are boxed (*Stitch, 25 Dec 2026*): the `--control-bg` ground, a 1px `--control-border` on every side and the 6px `--control-radius` all round. State is the border: hover, focus (accent border + 3px `--accent-ring`), error, success, warning; read-only is dashed. This replaces the underline shape of §6.5.
 - **Fields you edit in place are fields** (decided 2026-11-22): click-to-edit text (`EditableField`), the rich-text editor (`RichTextEditor`, `RichTextField`), auto-growing textareas and grid-cell editors all take `.mk-field` (`mk-field-sm` in dense grids), in their read state too, so anything you can type into has the field's ground, top corners and underline. The only typing surfaces drawn otherwise are canvas and document content: the builder canvas, moodboard notes and the Overview document.
 - **Buttons** keep their variant fills and take `--control-radius` and the same heights (`xs` is the dense in-row size, buttons only). No button is round except the floating action button. They show focus with the ring (§1.7); fields show it on the underline. Focus never changes a control's corners.
 - **Toolbar selects** (`SortControl`, `FilterSelectField`) are fields too, not boxes; an active filter takes the accent tint and an accent underline.

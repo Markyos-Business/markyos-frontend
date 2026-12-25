@@ -7,9 +7,9 @@ import { djangoShell, expect, newBrand, newStudio, signIn, test } from "./fixtur
  * open, in both languages and both themes:
  *
  * - everything you can type into or choose from is drawn as the kit field:
- *   the reference field's ground and underline, 8px top corners, square
- *   bottom corners, at a control height;
- * - every kit button has the 8px control corner on all four sides (none is
+ *   the reference field's ground and 1px box border with the 6px control
+ *   corner all round (Stitch design, 25 Dec 2026), at a control height;
+ * - every kit button has the 6px control corner on all four sides (none is
  *   round; a joined ButtonGroup squares the corners where buttons meet) and a
  *   control height.
  *
@@ -59,10 +59,12 @@ async function check(page: Page, where: string): Promise<Problem[]> {
       if (shell.querySelector("[aria-invalid=true]")) continue;
       const cs = getComputedStyle(shell);
       const [tl, tr, br, bl] = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius];
-      if (tl !== "8px" || tr !== "8px" || br !== "0px" || bl !== "0px") problems.push(`${name(shell)} corners ${tl} ${tr} ${br} ${bl}`);
+      if ([tl, tr, br, bl].some((c) => c !== "6px")) problems.push(`${name(shell)} corners ${tl} ${tr} ${br} ${bl}`);
       if (cs.backgroundColor !== refBg) problems.push(`${name(shell)} ground ${cs.backgroundColor} ≠ ${refBg}`);
-      if (cs.borderBottomWidth !== "1px" || cs.borderBottomColor !== refLine) problems.push(`${name(shell)} underline ${cs.borderBottomWidth} ${cs.borderBottomColor} ≠ 1px ${refLine}`);
-      if (cs.borderTopWidth !== "0px") problems.push(`${name(shell)} has a box border`);
+      for (const side of ["Top", "Right", "Bottom", "Left"] as const) {
+        const w = cs[`border${side}Width`], c = cs[`border${side}Color`];
+        if (w !== "1px" || c !== refLine) problems.push(`${name(shell)} ${side.toLowerCase()} border ${w} ${c} ≠ 1px ${refLine}`);
+      }
       const h = Math.round(shell.getBoundingClientRect().height);
       if (h < 31) problems.push(`${name(shell)} is ${h}px, under a control height`);
     }
@@ -73,7 +75,7 @@ async function check(page: Page, where: string): Promise<Problem[]> {
       const corners = new Set([cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius]);
       // A joined ButtonGroup squares the corners where its buttons meet.
       const joined = !!el.closest(".mk-button-group");
-      const ok = joined ? [...corners].every((c) => c === "8px" || c === "0px") : corners.size === 1 && corners.has("8px");
+      const ok = joined ? [...corners].every((c) => c === "6px" || c === "0px") : corners.size === 1 && corners.has("6px");
       if (!ok) problems.push(`${name(el)} button corners ${[...corners].join(" ")}`);
       const h = Math.round(el.getBoundingClientRect().height);
       if (![28, 32, 40, 44, 46].includes(h)) problems.push(`${name(el)} button is ${h}px`);
@@ -124,7 +126,7 @@ for (const lang of ["en", "ar"] as const) {
   });
 }
 
-test("a focused field keeps its accent underline under the pointer", async ({ page }) => {
+test("a focused field keeps its accent border under the pointer", async ({ page }) => {
   const studio = await newStudio();
   const brand = await newBrand(studio);
   await signIn(page, studio);
@@ -146,7 +148,7 @@ test("a focused field keeps its accent underline under the pointer", async ({ pa
       probe.remove();
       return want;
     });
-    // The underline eases to its colour (150ms), so wait for it to settle.
+    // The border eases to its colour (150ms), so wait for it to settle.
     await expect.poll(() => editor.evaluate((el) => getComputedStyle(el).borderBottomColor), { message: scheme }).toBe(focusLine);
   }
 });
