@@ -8,7 +8,7 @@ import { LangPanel } from "./lang-panel";
 export function TypeLabView({ isAr, fontCss, anyUploaded, latin, arabic }: TypeLabViewProps) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-7 py-6.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-5 overflow-auto px-space-8 py-space-8">
       {/* Plain tag — a fully dynamic styled-jsx body compiles to nothing, so
           the sandbox was tuning the interface font while claiming to be
           tuning the brand's. See the same note in TypographyContent. */}

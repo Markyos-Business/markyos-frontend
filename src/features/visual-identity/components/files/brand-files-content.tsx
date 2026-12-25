@@ -282,7 +282,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
 
   return (
     <div
-      className="flex-1 min-h-0 px-7 py-6.5 flex flex-col gap-5 overflow-auto relative"
+      className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto relative"
       // Dropping files anywhere on the page uploads them. The button stays,
       // because drag-and-drop is undiscoverable on its own and impossible with
       // a keyboard.

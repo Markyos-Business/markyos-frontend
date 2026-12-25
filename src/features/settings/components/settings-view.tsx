@@ -22,7 +22,7 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
   const locked = !canGovern;
   if (tab === "billing" && isOwner) {
     return (
-      <div key={ws.id} className="flex min-h-0 max-w-[720px] flex-1 flex-col gap-6 overflow-auto px-7 py-6.5">
+      <div key={ws.id} className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-6 overflow-auto px-space-8 py-space-8">
         <BrandBillingTab ws={ws} isAr={isAr} />
         <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
       </div>
@@ -30,7 +30,7 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
   }
   if (tab === "activity") {
     return (
-      <div key={ws.id} className="flex min-h-0 max-w-[720px] flex-1 flex-col gap-6 overflow-auto px-7 py-6.5">
+      <div key={ws.id} className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-6 overflow-auto px-space-8 py-space-8">
         <PageHeader
           title={isAr ? "النشاط" : "Activity"}
           description={isAr ? `النسخ المحفوظة من ${ws.name}، وكيف تعود إلى إحداها.` : `Saved versions of ${ws.name}, and how to go back to one.`}
@@ -41,7 +41,7 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
     );
   }
   return (
-    <div key={ws.id} className="flex min-h-0 max-w-[720px] flex-1 flex-col gap-6 overflow-auto px-7 py-6.5">
+    <div key={ws.id} className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-6 overflow-auto px-space-8 py-space-8">
       <PageHeader title={isAr ? PAGE_SECTION.ar : PAGE_SECTION.en} description={(() => {
             const words = accountExperience(ws.ownerAccountType ?? "studio", isAr ? "ar" : "en");
             return (SHOW_UNFINISHED_SETTINGS ? words.settingsIntroFull : words.settingsIntro).replace("{name}", ws.name);
@@ -57,6 +57,8 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
         />
       )}
       <BrandSection ws={ws} isAr={isAr} />
+      {/* The smaller sections two to a row from 1024px (Stitch c26). */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       <OwnerOnly locked={locked}><ClientAccessSection ws={ws} clientLink={clientLink} isAr={isAr} /></OwnerOnly>
       <GuidelineDesignSection ws={ws} isAr={isAr} />
       {SHOW_UNFINISHED_SETTINGS && <OwnerOnly locked={locked}><SubdomainSection ws={ws} isAr={isAr} /></OwnerOnly>}
@@ -67,10 +69,11 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       {/* Owners buy packs; the server refuses anyone else (pricing v5.2). */}
       {isOwner && <PacksSection ws={ws} isAr={isAr} />}
       <OwnerOnly locked={locked}><WhiteLabelSection ws={ws} typeLabel={typeLabel} isAr={isAr} /></OwnerOnly>
-      {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
-      {isOwner && !ws.companyFree && <AiConnectorSection ws={ws} isAr={isAr} />}
       {/* Design tokens (Figma) come with a paid plan or the trial (Notion plan limits, 12 Dec 2026). */}
       {ws.billing.plan !== "free" && <DesignTokensSection ws={ws} isAr={isAr} canGovern={canGovern} />}
+      </div>
+      {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
+      {isOwner && !ws.companyFree && <AiConnectorSection ws={ws} isAr={isAr} />}
       <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>
   );

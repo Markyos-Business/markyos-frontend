@@ -63,7 +63,7 @@ export function MoodboardView({ ws, isAr, board, view, onView, compact, immersiv
     // underneath it as well would mean two things moving under one gesture.
     <div
       className={`flex min-h-0 flex-1 flex-col ${
-        immersive ? "gap-0 overflow-hidden p-0" : compact ? "gap-3 overflow-hidden px-7 py-4" : "gap-5 overflow-auto px-7 py-6.5"
+        immersive ? "gap-0 overflow-hidden p-0" : compact ? "gap-3 overflow-hidden px-7 py-4" : "gap-5 overflow-auto px-space-8 py-space-8"
       }`}
     >
       {/* The way back sits above the title, as everywhere else. The title

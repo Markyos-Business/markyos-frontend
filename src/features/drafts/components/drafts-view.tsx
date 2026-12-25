@@ -30,14 +30,15 @@ export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept
   const tabIds = useTabIds();
   const t = (en: string, ar: string) => (isAr ? ar : en);
   return (
-    <div className="flex min-h-0 max-w-[860px] flex-1 flex-col gap-6 overflow-auto px-7 py-6.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-auto px-space-8 py-space-8">
       <PageHeader title={isAr ? "المسودات" : "Drafts"} description={t(
             "Everything a discovery questionnaire, an import, a palette read or AI has proposed. Nothing here has changed the brand — it changes when you accept it.",
             "كل ما اقترحه استبيان استكشاف أو استيراد أو قراءة ألوان أو الذكاء الاصطناعي. لا شيء هنا غيّر العلامة بعد، فالتغيير يحدث عند قبولك."
           )} />
 
       <Tabs {...tabIds}
-        variant="pill"
+        variant="underline"
+        className="shadow-rule-b"
         label={isAr ? "المسودات" : "Drafts"}
         active={tab}
         onChange={onTab}
