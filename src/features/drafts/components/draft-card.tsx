@@ -40,14 +40,14 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
   // Named from the ids when the server sent them; the model's id stays out of the card (UX-D2).
   const inputs = (p.sourceIds ? p.sourceIds.map((id) => sourceName(id, isAr)) : p.inputs) ?? [];
   return (
-    <article className="mk-surface flex flex-col gap-3 rounded-card bg-surface-1 p-5">
+    <article className="flex flex-col gap-space-5 rounded-card border border-hairline bg-surface-0 p-space-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-1.5 rounded-sm bg-surface-3 px-2 py-[3px] text-caption font-semibold text-text-secondary">
-            <Icon name={SOURCE_META[d.source].icon} size={10} />
+          <span className="flex items-center gap-space-2 rounded-lg bg-surface-2 px-space-3 py-space-1 text-caption font-medium text-text-secondary">
+            <Icon name={SOURCE_META[d.source].icon} size={16} />
             {isAr ? SOURCE_META[d.source].arLabel : SOURCE_META[d.source].label}
           </span>
-          <span className="text-[13px] font-semibold">{targetLabel(d, isAr)}</span>
+          <span className="text-h5 font-bold text-text">{targetLabel(d, isAr)}</span>
           {d.status !== "pending" && <Badge tone={STATUS_TONE[d.status]}>{status}</Badge>}
         </div>
         <div className="flex shrink-0 items-center gap-ctl-row">
@@ -78,12 +78,12 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
       ) : p.via === "ai_connector" && d.targetType === "strategyField" ? (
         <FieldChangeBody draft={d} isAr={isAr} />
       ) : (
-        <p dir="auto" className="bidi-auto whitespace-pre-wrap text-[14px] leading-[1.6] text-text-secondary">
+        <p dir="auto" className="bidi-auto whitespace-pre-wrap rounded-control border border-line-strong p-space-5 text-body text-text">
           {d.content}
         </p>
       )}
 
-      <div className="flex flex-col gap-0.5 text-[11.5px] text-text-faint">
+      <div className="flex flex-col gap-space-1 pt-space-4 text-caption text-text-faint shadow-rule-t">
         <span dir="auto" className="bidi-auto">
           {summary}
         </span>
@@ -139,26 +139,26 @@ function FieldChangeBody({ draft: d, isAr }: { draft: Draft; isAr: boolean }) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const before = d.provenance.before ?? "";
   return (
-    <div className="flex flex-col gap-space-3" data-field-change>
-      <div className="flex flex-col gap-space-1">
+    <div className="grid grid-cols-1 gap-space-4 md:grid-cols-2" data-field-change>
+      <div className="flex flex-col gap-space-2 rounded-control border border-hairline bg-canvas p-space-5">
         <span className="text-caption text-text-muted">{t("Now", "الآن")}</span>
         <p dir="auto" className="bidi-auto whitespace-pre-wrap text-body text-text-muted">
           {before || t("Empty", "فارغ")}
         </p>
       </div>
-      <div className="flex flex-col gap-space-1">
+      <div className="flex flex-col gap-space-2 rounded-control border border-line-strong p-space-5">
         <span className="text-caption text-text-muted">{t("Proposed", "المقترح")}</span>
         <p dir="auto" className="bidi-auto whitespace-pre-wrap text-body text-text">
           {d.content}
         </p>
       </div>
       {d.provenance.reason && (
-        <p dir="auto" className="bidi-auto text-caption text-text-muted">
+        <p dir="auto" className="bidi-auto text-caption text-text-muted md:col-span-2">
           {t("Why: ", "السبب: ")}
           {d.provenance.reason}
         </p>
       )}
-      {d.provenance.cancelled && <span className="text-caption text-text-muted">{t("Withdrawn by the AI tool.", "سحبته أداة الذكاء الاصطناعي.")}</span>}
+      {d.provenance.cancelled && <span className="text-caption text-text-muted md:col-span-2">{t("Withdrawn by the AI tool.", "سحبته أداة الذكاء الاصطناعي.")}</span>}
     </div>
   );
 }

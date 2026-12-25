@@ -17,7 +17,7 @@ const initialsOf = (name: string) =>
 /** The client to talk to: a client on the team, or whoever the discovery form went to. */
 export function ContactCard({ contact, copy }: { contact: NonNullable<OverviewData["contact"]>; copy: OverviewCopy }) {
   return (
-    <DashboardCard title={copy.side.contact} as="h2">
+    <DashboardCard title={copy.side.contact} as="h2" variant="plain">
       <div className="flex items-center gap-space-4">
         <Avatar initials={initialsOf(contact.name || contact.email)} size={36} />
         <div className="flex min-w-0 flex-col">
@@ -35,7 +35,7 @@ export function ContactCard({ contact, copy }: { contact: NonNullable<OverviewDa
 /** Who is on the brand, by role. Read-only here; Team is where it changes. */
 export function PeopleCard({ people, title, copy }: { people: Person[]; title: string; copy: OverviewCopy }) {
   return (
-    <DashboardCard title={title} as="h2">
+    <DashboardCard title={title} as="h2" variant="plain">
       <ul className="flex flex-col gap-space-4">
         {people.map((p) => (
           <li key={`${p.email}-${p.role}`} className="flex items-center gap-space-4">
@@ -54,7 +54,7 @@ export function LinksCard({ links, copy, isAr }: { links: SharedLink[]; copy: Ov
   const { showToast } = useToast();
   const url = (id: string) => `${window.location.origin}/s/${id}`;
   return (
-    <DashboardCard title={copy.side.links} as="h2">
+    <DashboardCard title={copy.side.links} as="h2" variant="plain">
       <ul className="flex flex-col">
         {links.map((link) => {
           // A department link keeps its department's name; the whole strategy is named in the reader's language (older links stored "Full strategy" in English).
@@ -114,7 +114,7 @@ const ACTIVITY_ICON: Record<ActivityType, string> = {
 /** The last real events on the brand, newest first. */
 export function ActivityCard({ events, copy, isAr }: { events: ActivityEvent[]; copy: OverviewCopy; isAr: boolean }) {
   return (
-    <DashboardCard title={copy.side.activity} as="h2">
+    <DashboardCard title={copy.side.activity} as="h2" variant="plain">
       <ActivityFeed
         items={events.map((e, i) => ({
           id: `${e.type}-${e.at}-${i}`,

@@ -38,7 +38,7 @@ type OverviewViewProps = {
  * block keeps its place (`lg:order-none`).
  */
 const page = "flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start";
-const column = "contents lg:flex lg:flex-col lg:gap-5";
+const column = "contents lg:flex lg:flex-col lg:gap-space-8";
 const wide = "lg:col-span-2 lg:order-none";
 // Written out: Tailwind only builds class names it can read in the source.
 const ORDER = {

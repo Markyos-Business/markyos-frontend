@@ -18,8 +18,8 @@ export interface DashboardCardProps extends WidgetStateProps {
   bodyProps?: HTMLAttributes<HTMLDivElement>;
   /** Under the body, e.g. CardFooterStats. */
   footer?: ReactNode;
-  /** default: solid surface · highlighted: brand fill for the one card the view leads with. */
-  variant?: "default" | "highlighted";
+  /** default: solid surface · highlighted: brand fill for the one card the view leads with · plain: no box, a ruled heading over the content (Stitch side lists). */
+  variant?: "default" | "highlighted" | "plain";
   /** Skeleton shape while loading. */
   skeleton?: WidgetStateViewProps["skeleton"];
   as?: "h2" | "h3" | "h4";
@@ -34,20 +34,22 @@ export interface DashboardCardProps extends WidgetStateProps {
  */
 export default function DashboardCard({ title, subtitle, actions, children, controls, bodyProps, footer, variant = "default", state = "ready", skeleton, emptyMessage, errorMessage, onRetry, as: Heading = "h2", className }: DashboardCardProps) {
   const hi = variant === "highlighted";
+  const plain = variant === "plain";
+  const pad = plain ? "" : "px-4 md:px-5";
   return (
-    <section aria-busy={state === "loading" || undefined} className={clsx(hi ? "rounded-card border border-transparent bg-accent text-accent-ink" : card, "flex min-w-0 flex-col", className)}>
-      <header className="flex items-start justify-between gap-3 px-4 pt-4 md:px-5 md:pt-5">
+    <section aria-busy={state === "loading" || undefined} className={clsx(hi ? "rounded-card border border-transparent bg-accent text-accent-ink" : plain ? "" : card, "flex min-w-0 flex-col", className)}>
+      <header className={clsx("flex items-start justify-between gap-3", plain ? "pb-space-3 shadow-rule-b" : "px-4 pt-4 md:px-5 md:pt-5")}>
         <div className="min-w-0">
-          <Heading className={clsx("text-title-sm font-medium", hi ? "text-accent-ink" : "text-text")}>{title}</Heading>
+          <Heading className={clsx("text-title-sm font-bold", hi ? "text-accent-ink" : "text-text")}>{title}</Heading>
           {subtitle && <p className={clsx("mt-0.5 text-caption", hi ? "text-accent-ink" : "text-text-muted")}>{subtitle}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </header>
-      {controls && <div className="px-4 pt-4 md:px-5">{controls}</div>}
-      <div {...bodyProps} className={clsx("min-w-0 flex-1 px-4 pb-4 pt-4 md:px-5 md:pb-5", bodyProps?.className)}>
+      {controls && <div className={clsx("pt-4", pad)}>{controls}</div>}
+      <div {...bodyProps} className={clsx("min-w-0 flex-1 pt-4", pad, plain ? "" : "pb-4 md:pb-5", bodyProps?.className)}>
         {state === "ready" ? children : <WidgetStateView state={state} skeleton={skeleton} emptyMessage={emptyMessage} errorMessage={errorMessage} onRetry={onRetry} />}
       </div>
-      {footer && state === "ready" && <footer className={clsx("border-t px-4 py-3 md:px-5", hi ? "border-accent-edge" : "border-hairline")}>{footer}</footer>}
+      {footer && state === "ready" && <footer className={clsx("border-t py-3", pad, hi ? "border-accent-edge" : "border-hairline")}>{footer}</footer>}
     </section>
   );
 }
