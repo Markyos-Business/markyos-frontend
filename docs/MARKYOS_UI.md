@@ -41,7 +41,7 @@ Bricolage Grotesque is the **brand** face (wordmark, marketing display). Never u
 9. **Radius:** 6px controls (`rounded-control`, `rounded-md`), 8px cards, panels and menus (`rounded-card`, `rounded-lg`), 12px dialogs and large frames (`rounded-frame`), full for chips and status pills.
 10. **Focus** is visible on every control: the field's ring, or `outline: 2px solid var(--accent); outline-offset: 2px` elsewhere.
 11. **Motion** stays as §13 (100 / 150 / 200 / 280ms; the design's 120 / 240 / 160 are within it).
-12. **Icons:** Material Symbols Outlined in look (drawn as masks in `tailwind/icons.js`, names kept). Sizes 16 / 18 / 20 / 24.
+12. **Icons:** Material Symbols Outlined, weight 400 (the official drawings, Apache 2.0, as masks in `tailwind/icons.js`; the old `la-*` names are kept, so §4's Line Awesome names still work). Sizes 16 / 18 / 20 / 24. A new icon: add its Material Symbols drawing under an `la-*` name, never an SVG in a component.
 13. **Author in LTR and mirror with `dir="rtl"`.** Logical properties only. Never let layout depend on string length.
 14. **No emoji**, no text over imagery, no blur or glass in product UI.
 15. **Kit components only** (`src/components/ui/registry.ts`); extend with a prop, never copy. One Button. No buttons in table rows (one ⋯ menu). Destructive actions confirm.
