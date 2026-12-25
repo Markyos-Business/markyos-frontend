@@ -9,6 +9,7 @@ import { Asset, AssetStatus, AssetType, SlotKind, Workspace } from "@/types";
 import { fileToDataUrl, formatBytes, formatRelative } from "@/lib/utils";
 import { fontMetaFromFileName, isFontFile } from "../../utils/font-file";
 import { BulkBar, downloadFiles } from "./bulk-bar";
+import { FOLDERS, FolderCards, type FolderKey, folderOf, formatsOf } from "./asset-folders";
 
 const TYPE_META: Record<AssetType | "logo", { label: string; arLabel: string; icon: string }> = {
   logo: { label: "Logo", arLabel: "شعار", icon: "shapes" },
@@ -106,6 +107,9 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [detail, setDetail] = useState<Asset | null>(null);
   const [sort, setSort] = useState<SortKey>("newest");
+  // The folder cards filter by group of types; the grid groups files under the folders (Stitch c9).
+  const [folder, setFolder] = useState<FolderKey | "all">("all");
+  const [view, setView] = useState<"grid" | "list">("grid");
   // Counts the nested dragenter/dragleave pairs the browser fires as the
   // pointer crosses child elements — a plain boolean flickers off the moment
   // the cursor moves over a card inside the drop zone.
@@ -181,6 +185,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
   const filtered = rows
     .filter((r) => {
       if (typeFilter !== "all" && r.type !== typeFilter) return false;
+      if (folder !== "all" && folderOf(r.type) !== folder) return false;
       // The three fixed logo slots are not Assets and carry no status, so a
       // status filter simply doesn't apply to them — hiding them under
       // "Exploration" would imply the brand's own lockup might be provisional.
@@ -196,6 +201,23 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
     .sort(SORTERS[sort]);
 
   const isAr = uiLang(ws) === "ar";
+
+  // Each folder's count and formats, from the files the other filters leave.
+  const folderStats = useMemo(() => {
+    const counts = { marks: 0, type: 0, imagery: 0, documents: 0 } as Record<FolderKey, number>;
+    const names = { marks: [], type: [], imagery: [], documents: [] } as Record<FolderKey, string[]>;
+    const q = query.trim().toLowerCase();
+    for (const r of rows) {
+      if (statusFilter !== "all" && (!r.asset || r.asset.status !== statusFilter)) continue;
+      if (tagFilter && !r.tags.includes(tagFilter)) continue;
+      if (q && !r.fileName.toLowerCase().includes(q) && !r.tags.some((t) => t.toLowerCase().includes(q))) continue;
+      const k = folderOf(r.type);
+      counts[k] += 1;
+      names[k].push(r.fileName);
+    }
+    const formats = Object.fromEntries(FOLDERS.map((f) => [f.key, formatsOf(names[f.key])])) as Record<FolderKey, string>;
+    return { counts, formats };
+  }, [rows, query, statusFilter, tagFilter]);
 
   function toggleSelect(key: string) {
     setSelected((prev) => {
@@ -280,175 +302,8 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
     setSelected(new Set());
   }
 
-  return (
-    <div
-      className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto relative"
-      // Dropping files anywhere on the page uploads them. The button stays,
-      // because drag-and-drop is undiscoverable on its own and impossible with
-      // a keyboard.
-      onDragEnter={(e) => {
-        if (!e.dataTransfer.types.includes("Files")) return;
-        e.preventDefault();
-        setDragDepth((d) => d + 1);
-      }}
-      onDragOver={(e) => {
-        if (!e.dataTransfer.types.includes("Files")) return;
-        e.preventDefault();
-        e.dataTransfer.dropEffect = "copy";
-      }}
-      onDragLeave={() => setDragDepth((d) => Math.max(0, d - 1))}
-      onDrop={(e) => {
-        if (!e.dataTransfer.files?.length) return;
-        e.preventDefault();
-        setDragDepth(0);
-        handleUpload(e.dataTransfer.files);
-      }}
-    >
-      {dragDepth > 0 && (
-        <div
-          className="absolute inset-4 z-20 rounded-card grid place-items-center pointer-events-none animate-fade-in"
-          style={{ background: "var(--accent-soft)", boxShadow: "inset 0 0 0 2px var(--accent)" }}
-        >
-          <span className="flex items-center gap-ctl-row text-[14px] font-semibold" style={{ color: "var(--accent-text)" }}>
-            <Icon name="upload" size={16} />
-            {isAr ? "أفلِت للرفع" : "Drop to upload"}
-          </span>
-        </div>
-      )}
-      <PageHeader
-        title={isAr ? title.ar : title.en}
-        description={isAr
-              ? "شعاراتك وخطوطك وصورك في مكتبة واحدة. أعد استخدام الملفات نفسها في أنحاء هوية علامتك."
-              : "Keep your logos, fonts and images in one library. Reuse the same files throughout your brand identity."}
-        actions={<>
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          className="hidden"
-          onChange={(e) => {
-            if (e.target.files?.length) handleUpload(e.target.files);
-            e.target.value = "";
-          }}
-        />
-        <Button variant="primary" icon={<Icon name="upload" size={18} />} onClick={() => inputRef.current?.click()} className="shrink-0">
-          {isAr ? "رفع ملف" : "Upload asset"}
-        </Button>
-        </>}
-      />
-
-      <div className="flex items-center gap-ctl-row flex-wrap">
-        <SearchField
-          label={isAr ? "ابحث في الأسماء والوسوم" : "Search names and tags"}
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder={isAr ? "ابحث في الأسماء والوسوم" : "Search names and tags"}
-        />
-        <SortControl
-          label={isAr ? "ترتيب الملفات" : "Sort files"}
-          hideLabel
-          defaultLabel={isAr ? SORT_META.newest.arLabel : SORT_META.newest.label}
-          value={sort === "newest" ? "" : sort}
-          onChange={(value) => setSort((value || "newest") as SortKey)}
-          options={(["oldest", "name", "largest"] as const).map((k) => ({ value: k, label: isAr ? SORT_META[k].arLabel : SORT_META[k].label }))}
-        />
-      </div>
-
-      {/* Type, status and tags each on a labelled row: run together, a status
-          chip read like one more file type. On a phone each row scrolls
-          sideways instead of stacking five rows of chips above the files. */}
-      <div className="flex flex-col gap-space-3">
-        <FilterRow label={isAr ? "النوع" : "Type"}>
-          <Chip label={isAr ? "الكل" : "All"} count={rows.length} active={typeFilter === "all"} onClick={() => setTypeFilter("all")} />
-          {/* Only the types this workspace actually has — plus whichever one is
-              selected, so pressing a chip can never make it vanish under the
-              pointer. */}
-          {(Object.keys(TYPE_META) as (AssetType | "logo")[])
-            .filter((t) => (facets.byType.get(t) ?? 0) > 0 || typeFilter === t)
-            .map((t) => (
-              <Chip
-                key={t}
-                label={isAr ? TYPE_META[t].arLabel : TYPE_META[t].label}
-                count={facets.byType.get(t) ?? 0}
-                active={typeFilter === t}
-                onClick={() => setTypeFilter(typeFilter === t ? "all" : t)}
-              />
-            ))}
-        </FilterRow>
-        {(Object.keys(STATUS_META) as AssetStatus[]).some((s) => (facets.byStatus.get(s) ?? 0) > 0 || statusFilter === s) && (
-          <FilterRow label={isAr ? "الحالة" : "Status"}>
-            {(Object.keys(STATUS_META) as AssetStatus[])
-              .filter((s) => (facets.byStatus.get(s) ?? 0) > 0 || statusFilter === s)
-              .map((s) => (
-                <Chip
-                  key={s}
-                  label={isAr ? STATUS_META[s].arLabel : STATUS_META[s].label}
-                  count={facets.byStatus.get(s) ?? 0}
-                  active={statusFilter === s}
-                  onClick={() => setStatusFilter(statusFilter === s ? "all" : s)}
-                />
-              ))}
-          </FilterRow>
-        )}
-        {allTags.length > 0 && (
-          <FilterRow label={isAr ? "الوسوم" : "Tags"}>
-            {allTags.map((tag) => (
-              <Chip key={tag} label={`#${tag}`} active={tagFilter === tag} onClick={() => setTagFilter(tagFilter === tag ? null : tag)} />
-            ))}
-          </FilterRow>
-        )}
-      </div>
-
-      {selected.size > 0 && (
-        <BulkBar
-          count={selected.size}
-          total={filtered.length}
-          isAr={isAr}
-          onSelectAll={() => setSelected(new Set(filtered.map((r) => r.key)))}
-          onClear={() => setSelected(new Set())}
-          onDownload={bulkDownload}
-          onDelete={() => void bulkDelete()}
-        />
-      )}
-
-      {/*
-       * Two different empty screens, which used to share one sentence.
-       *
-       * "No assets match. Upload something, or clear the filters." was shown to
-       * a workspace with nothing in it at all — where there are no filters to
-       * clear, and being told to clear them sends somebody hunting for a
-       * control that is not there. A message has to diagnose the state it is
-       * actually in; the one below says which of the two this is, and the
-       * filtered one carries the way out rather than describing it.
-       */}
-      {filtered.length === 0 && rows.length === 0 ? (
-        // The header already carries Upload, so the empty state explains rather than repeating the button.
-        <EmptyState
-          icon="file-alt"
-          title={isAr ? "لا ملفات بعد." : "No files yet."}
-          description={isAr
-            ? "ارفع ملفات الشعار والخطوط والصور وملفات التصدير التي تملكها هذه العلامة؛ تقرأ منها كل تبويبات الهوية البصرية."
-            : "Upload the logo files, fonts, photography and exports this brand owns; every Visual identity tab reads from them."}
-        />
-      ) : filtered.length === 0 ? (
-        <div className="flex items-center gap-ctl-row flex-wrap">
-          <EmptyHint>{isAr ? "لا ملف يطابق هذه المرشحات." : "No file matches these filters."}</EmptyHint>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => {
-              setQuery("");
-              setTypeFilter("all");
-              setStatusFilter("all");
-              setTagFilter(null);
-            }}
-          >
-            {isAr ? "امسح المرشحات" : "Clear filters"}
-          </Button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-          {filtered.map((r) => (
+  // One file as a card in the grid.
+  const renderCard = (r: Row) => (
             <div
               key={r.key}
               className="rounded-card overflow-hidden"
@@ -554,7 +409,244 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
                 )}
               </div>
             </div>
-          ))}
+  );
+
+  // One file as a row in the list view: thumbnail, name, type, size, date and its details.
+  const renderRow = (r: Row) => (
+    <li key={r.key} className="flex items-center gap-space-4 bg-surface-0 px-space-5 py-space-3">
+      <button /* button-audit-ignore: the row's tick box, as on the card */
+        type="button"
+        onClick={() => toggleSelect(r.key)}
+        aria-label={isAr ? `تحديد ${r.fileName}` : `Select ${r.fileName}`}
+        aria-pressed={selected.has(r.key)}
+        className="grid size-ctl-xs shrink-0 cursor-pointer place-items-center"
+      >
+        <span className={`grid size-4 place-items-center rounded-sm ${selected.has(r.key) ? "bg-accent" : "bg-surface-0 shadow-[inset_0_0_0_1.5px_var(--hairline-strong)]"}`}>
+          {selected.has(r.key) && <Icon name="check" size={16} className="text-accent-ink" />}
+        </span>
+      </button>
+      <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-control bg-canvas">
+        {IMAGE_TYPES.has(r.type) && r.url ? (
+          <AssetThumb src={r.url} alt="" ground="--canvas" adapt={r.type !== "photo"} style={r.type === "photo" ? { width: "100%", height: "100%", objectFit: "cover" } : { maxHeight: 28, maxWidth: "80%" }} />
+        ) : (
+          <Icon name={TYPE_META[r.type].icon} size={18} className="text-text-faint" />
+        )}
+      </span>
+      <span dir="auto" className="bidi-auto min-w-0 flex-1 truncate font-mono text-caption text-text">{r.fileName}</span>
+      <span className="hidden text-caption text-text-muted sm:inline">{isAr ? TYPE_META[r.type].arLabel : TYPE_META[r.type].label}</span>
+      {r.asset && r.asset.status !== "approved" && (
+        <span className="text-caption text-text-muted">{isAr ? STATUS_META[r.asset.status].arLabel : STATUS_META[r.asset.status].label}</span>
+      )}
+      <span className="w-16 shrink-0 text-end font-mono text-caption text-text-faint">{formatBytes(r.sizeKB)}</span>
+      <span className="hidden w-24 shrink-0 text-end text-caption text-text-faint md:inline">{formatRelative(r.uploadedAt)}</span>
+      {r.source === "manager" && r.asset ? (
+        <IconButton icon="ellipsis-h" iconSize={16} size="xs" onClick={() => setDetail(r.asset!)}
+          label={isAr ? `تفاصيل ${r.fileName} — ${STATUS_META[r.asset.status].arLabel}` : `Details for ${r.fileName} — ${STATUS_META[r.asset.status].label}`} />
+      ) : (
+        <Button variant="ghost" size="sm" onClick={onManageLogo}>{isAr ? "تبويب الشعار" : "Logo system"}</Button>
+      )}
+    </li>
+  );
+
+  return (
+    <div
+      className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto relative"
+      // Dropping files anywhere on the page uploads them. The button stays,
+      // because drag-and-drop is undiscoverable on its own and impossible with
+      // a keyboard.
+      onDragEnter={(e) => {
+        if (!e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault();
+        setDragDepth((d) => d + 1);
+      }}
+      onDragOver={(e) => {
+        if (!e.dataTransfer.types.includes("Files")) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "copy";
+      }}
+      onDragLeave={() => setDragDepth((d) => Math.max(0, d - 1))}
+      onDrop={(e) => {
+        if (!e.dataTransfer.files?.length) return;
+        e.preventDefault();
+        setDragDepth(0);
+        handleUpload(e.dataTransfer.files);
+      }}
+    >
+      {dragDepth > 0 && (
+        <div
+          className="absolute inset-4 z-20 rounded-card grid place-items-center pointer-events-none animate-fade-in"
+          style={{ background: "var(--accent-soft)", boxShadow: "inset 0 0 0 2px var(--accent)" }}
+        >
+          <span className="flex items-center gap-ctl-row text-[14px] font-semibold" style={{ color: "var(--accent-text)" }}>
+            <Icon name="upload" size={16} />
+            {isAr ? "أفلِت للرفع" : "Drop to upload"}
+          </span>
+        </div>
+      )}
+      <PageHeader
+        title={isAr ? title.ar : title.en}
+        description={isAr
+              ? "شعاراتك وخطوطك وصورك في مكتبة واحدة. أعد استخدام الملفات نفسها في أنحاء هوية علامتك."
+              : "Keep your logos, fonts and images in one library. Reuse the same files throughout your brand identity."}
+        actions={<>
+        <input
+          ref={inputRef}
+          type="file"
+          multiple
+          className="hidden"
+          onChange={(e) => {
+            if (e.target.files?.length) handleUpload(e.target.files);
+            e.target.value = "";
+          }}
+        />
+        <Button variant="primary" icon={<Icon name="upload" size={18} />} onClick={() => inputRef.current?.click()} className="shrink-0">
+          {isAr ? "رفع ملف" : "Upload asset"}
+        </Button>
+        </>}
+      />
+
+      {rows.length > 0 && (
+        <FolderCards counts={folderStats.counts} formats={folderStats.formats} active={folder} onSelect={setFolder} isAr={isAr} />
+      )}
+
+      <div className="flex items-center gap-ctl-row flex-wrap">
+        <SearchField
+          label={isAr ? "ابحث في الأسماء والوسوم" : "Search names and tags"}
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          placeholder={isAr ? "ابحث في الأسماء والوسوم" : "Search names and tags"}
+        />
+        <SortControl
+          label={isAr ? "ترتيب الملفات" : "Sort files"}
+          hideLabel
+          defaultLabel={isAr ? SORT_META.newest.arLabel : SORT_META.newest.label}
+          value={sort === "newest" ? "" : sort}
+          onChange={(value) => setSort((value || "newest") as SortKey)}
+          options={(["oldest", "name", "largest"] as const).map((k) => ({ value: k, label: isAr ? SORT_META[k].arLabel : SORT_META[k].label }))}
+        />
+        {folder !== "all" && (
+          <Button variant="primary" size="sm" onClick={() => setFolder("all")}>
+            {isAr ? `عرض الكل (${rows.length})` : `View all (${rows.length})`}
+          </Button>
+        )}
+        <div className="ms-auto">
+          <SegmentedControl
+            label={isAr ? "طريقة العرض" : "View"}
+            options={[
+              { value: "grid", label: isAr ? "شبكة" : "Grid", icon: "th-large" },
+              { value: "list", label: isAr ? "قائمة" : "List", icon: "list-ul" },
+            ]}
+            value={view}
+            onChange={(v) => setView(v as "grid" | "list")}
+          />
+        </div>
+      </div>
+
+      {/* Type, status and tags each on a labelled row: run together, a status
+          chip read like one more file type. On a phone each row scrolls
+          sideways instead of stacking five rows of chips above the files. */}
+      <div className="flex flex-col gap-space-3">
+        {(Object.keys(STATUS_META) as AssetStatus[]).some((s) => (facets.byStatus.get(s) ?? 0) > 0 || statusFilter === s) && (
+          <FilterRow label={isAr ? "الحالة" : "Status"}>
+            {(Object.keys(STATUS_META) as AssetStatus[])
+              .filter((s) => (facets.byStatus.get(s) ?? 0) > 0 || statusFilter === s)
+              .map((s) => (
+                <Chip
+                  key={s}
+                  label={isAr ? STATUS_META[s].arLabel : STATUS_META[s].label}
+                  count={facets.byStatus.get(s) ?? 0}
+                  active={statusFilter === s}
+                  onClick={() => setStatusFilter(statusFilter === s ? "all" : s)}
+                />
+              ))}
+          </FilterRow>
+        )}
+        {allTags.length > 0 && (
+          <FilterRow label={isAr ? "الوسوم" : "Tags"}>
+            {allTags.map((tag) => (
+              <Chip key={tag} label={`#${tag}`} active={tagFilter === tag} onClick={() => setTagFilter(tagFilter === tag ? null : tag)} />
+            ))}
+          </FilterRow>
+        )}
+      </div>
+
+      {selected.size > 0 && (
+        <BulkBar
+          count={selected.size}
+          total={filtered.length}
+          isAr={isAr}
+          onSelectAll={() => setSelected(new Set(filtered.map((r) => r.key)))}
+          onClear={() => setSelected(new Set())}
+          onDownload={bulkDownload}
+          onDelete={() => void bulkDelete()}
+        />
+      )}
+
+      {/*
+       * Two different empty screens, which used to share one sentence.
+       *
+       * "No assets match. Upload something, or clear the filters." was shown to
+       * a workspace with nothing in it at all — where there are no filters to
+       * clear, and being told to clear them sends somebody hunting for a
+       * control that is not there. A message has to diagnose the state it is
+       * actually in; the one below says which of the two this is, and the
+       * filtered one carries the way out rather than describing it.
+       */}
+      {filtered.length === 0 && rows.length === 0 ? (
+        // The header already carries Upload, so the empty state explains rather than repeating the button.
+        <EmptyState
+          icon="file-alt"
+          title={isAr ? "لا ملفات بعد." : "No files yet."}
+          description={isAr
+            ? "ارفع ملفات الشعار والخطوط والصور وملفات التصدير التي تملكها هذه العلامة؛ تقرأ منها كل تبويبات الهوية البصرية."
+            : "Upload the logo files, fonts, photography and exports this brand owns; every Visual identity tab reads from them."}
+        />
+      ) : filtered.length === 0 ? (
+        <div className="flex items-center gap-ctl-row flex-wrap">
+          <EmptyHint>{isAr ? "لا ملف يطابق هذه المرشحات." : "No file matches these filters."}</EmptyHint>
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              setQuery("");
+              setTypeFilter("all");
+              setFolder("all");
+              setStatusFilter("all");
+              setTagFilter(null);
+            }}
+          >
+            {isAr ? "امسح المرشحات" : "Clear filters"}
+          </Button>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-space-8">
+          {FOLDERS.map((f, n) => ({ f, n, list: filtered.filter((r) => folderOf(r.type) === f.key) }))
+            .filter((g) => g.list.length > 0)
+            .map(({ f, n, list }) => (
+              <section key={f.key} aria-labelledby={`folder-${f.key}`} className="flex flex-col gap-space-4">
+                <div className="flex items-center justify-between gap-ctl-row pb-space-3 shadow-rule-b">
+                  <h2 id={`folder-${f.key}`} className="text-h5 font-bold text-text">
+                    <span className="tabular-nums">{String(n + 1).padStart(2, "0")}</span> · {isAr ? f.arLabel : f.label}
+                  </h2>
+                  {/* The whole folder at once, like the comp's "download logo pack". */}
+                  {list.some((r) => r.url) ? (
+                    <Button variant="ghost" size="sm" icon={<Icon name="download" size={16} />} onClick={() => {
+                      const got = downloadFiles(list);
+                      showToast(isAr ? `نُزّل ${got} ملفًا.` : `Downloaded ${got} file${got === 1 ? "" : "s"}.`, "success");
+                    }}>
+                      {isAr ? `تنزيل المجلد (${list.length})` : `Download folder (${list.length})`}
+                    </Button>
+                  ) : (
+                    <span className="font-mono text-caption text-text-muted">{isAr ? `${list.length} ملفات` : `${list.length} files`}</span>
+                  )}
+                </div>
+                {view === "grid" ? (
+                  <div className="grid grid-cols-2 gap-space-4 sm:grid-cols-3 lg:grid-cols-4">{list.map((r) => renderCard(r))}</div>
+                ) : (
+                  <ul className="divide-y divide-hairline overflow-hidden rounded-card border border-hairline">{list.map((r) => renderRow(r))}</ul>
+                )}
+              </section>
+            ))}
         </div>
       )}
 

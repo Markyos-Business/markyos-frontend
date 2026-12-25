@@ -36,9 +36,17 @@ type MockupsCopy = {
   scenePreview: string;
   sceneMade: string;
   sceneNote: string;
+  gallery: string;
+  filters: { all: string; print: string; social: string; signage: string };
+  applied: string;
+  chosen: (name: string) => string;
 };
 
 const en: MockupsCopy = {
+  gallery: "Templates",
+  filters: { all: "All", print: "Print", social: "Social", signage: "Signage" },
+  applied: "Identity applied",
+  chosen: (name) => `${name}, chosen`,
   section: "Mockups",
   title: "Mockups",
   description: "See the identity on a business card, a sign, a post and stationery before anyone prints it. Every mockup is drawn from the brand's approved logo, colours and fonts.",
@@ -77,6 +85,10 @@ const en: MockupsCopy = {
 };
 
 const ar: MockupsCopy = {
+  gallery: "القوالب",
+  filters: { all: "الكل", print: "مطبوعات", social: "شبكات التواصل", signage: "لافتات" },
+  applied: "الهوية مطبّقة",
+  chosen: (name) => `${name}، مختار`,
   section: "صانع النماذج",
   title: "صانع النماذج",
   description: "شاهد الهوية على بطاقة عمل ولافتة ومنشور وأوراق رسمية قبل أن تُطبع. كل نموذج يُرسم من شعار العلامة وألوانها وخطوطها المعتمدة.",
