@@ -138,19 +138,27 @@ export function PasswordGate({
       <div className="absolute top-6 end-6">
         <LangToggle value={lang} onChange={setLang} label={isAr ? "لغة الدليل" : "Guideline language"} scope="gate" />
       </div>
-      <div className="flex flex-col items-center gap-2">
-        {/* The studio's own mark, so a client arriving from an email knows whose link this is. */}
-        {logo.src ? (
-          <BrandMark src={logo.src} lightSrc={logo.lightSrc} alt={name} onDark={!theme.isLight} style={{ maxHeight: 40, maxWidth: 200 }} />
-        ) : (
-          <Icon name="lock" size={22} style={{ color: "var(--g-accent)" }} />
-        )}
-        <h1 dir="auto" className="text-[22px] font-semibold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>{name}</h1>
-        <p className="text-[13px]" style={{ color: "var(--g-text-muted)" }}>
-          {isAr ? "دليل الهوية هذا محمي بكلمة مرور." : "This brand guideline is password-protected."}
-        </p>
-      </div>
-      <form onSubmit={handleSubmit} className="w-full max-w-[360px] rounded-card p-[26px] flex flex-col gap-3.5" style={{ background: "var(--g-surface-1)" }}>
+      <form
+        onSubmit={handleSubmit}
+        className="flex w-full max-w-[440px] flex-col gap-space-4 rounded-frame p-space-8"
+        style={{ background: "var(--g-surface-1)", boxShadow: "inset 0 0 0 1px var(--g-hairline)" }}
+      >
+        <div className="flex flex-col items-center gap-space-3 text-center">
+          {/* The studio's own mark, so a client arriving from an email knows whose link this is. */}
+          {logo.src ? (
+            <BrandMark src={logo.src} lightSrc={logo.lightSrc} alt={name} onDark={!theme.isLight} style={{ maxHeight: 40, maxWidth: 200 }} />
+          ) : (
+            <span className="grid size-12 place-items-center rounded-full" style={{ background: "var(--g-canvas)", boxShadow: "inset 0 0 0 1px var(--g-hairline)" }}>
+              <Icon name="lock" size={20} style={{ color: "var(--g-text)" }} />
+            </span>
+          )}
+          <h1 dir="auto" className="text-h4 font-bold" style={{ fontFamily: "var(--font-display)" }}>
+            {isAr ? <>دليل <bdi>{name}</bdi> محمي</> : <><bdi>{name}</bdi> guideline is protected</>}
+          </h1>
+          <p className="text-caption" style={{ color: "var(--g-text-muted)" }}>
+            {isAr ? "أدخل كلمة المرور التي شاركها معك فريق العلامة لفتح الدليل." : "Enter the password the brand team shared with you to open the guideline."}
+          </p>
+        </div>
         <PasswordField
           label={isAr ? "كلمة المرور" : "Access password"}
           autoFocus
@@ -165,7 +173,7 @@ export function PasswordGate({
         <Button type="submit" variant="primary" className="w-full" disabled={locked}>
           {isAr ? "عرض الدليل" : "View guideline"}
         </Button>
-        <p className="text-[12px] leading-[1.55] text-center" style={{ color: "var(--g-text-muted)" }}>
+        <p className="text-caption leading-[1.55] text-center" style={{ color: "var(--g-text-muted)" }}>
           {locked
             ? isAr
               ? `يُفتح الرابط تلقائيًا بعد ${countdown}.`
@@ -202,9 +210,19 @@ export function CenteredMessage({
       className="min-h-screen flex flex-col items-center justify-center gap-3 px-8 text-center"
       style={theme ? { ...themeCssVars(theme), background: "var(--g-canvas)", color: "var(--g-text)", fontFamily: isAr ? "var(--font-arabic)" : undefined } : { fontFamily: isAr ? "var(--font-arabic)" : undefined }}
     >
-      <Icon name={icon} size={28} style={{ color: theme ? "var(--g-text-faint)" : "var(--text-faint)" }} />
-      <h1 dir="auto" className="bidi-auto text-[20px] font-semibold tracking-tight" style={{ fontFamily: "var(--font-display)" }}>{isAr ? arTitle : title}</h1>
-      <p className="text-[13px] max-w-[360px]" style={{ color: theme ? "var(--g-text-muted)" : "var(--text-muted)" }}>{isAr ? arBody : body}</p>
+      <div
+        className="flex w-full max-w-[440px] flex-col items-center gap-space-3 rounded-frame p-space-8"
+        style={{ background: theme ? "var(--g-surface-1)" : "var(--surface-0)", boxShadow: `inset 0 0 0 1px ${theme ? "var(--g-hairline)" : "var(--hairline)"}` }}
+      >
+        <span
+          className="grid size-12 place-items-center rounded-full"
+          style={{ background: theme ? "var(--g-canvas)" : "var(--canvas)", boxShadow: `inset 0 0 0 1px ${theme ? "var(--g-hairline)" : "var(--hairline)"}` }}
+        >
+          <Icon name={icon} size={20} style={{ color: theme ? "var(--g-text)" : "var(--text)" }} />
+        </span>
+        <h1 dir="auto" className="bidi-auto text-h4 font-bold" style={{ fontFamily: "var(--font-display)" }}>{isAr ? arTitle : title}</h1>
+        <p className="text-caption max-w-[360px]" style={{ color: theme ? "var(--g-text-muted)" : "var(--text-muted)" }}>{isAr ? arBody : body}</p>
+      </div>
     </div>
   );
 }
