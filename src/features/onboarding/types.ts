@@ -47,16 +47,4 @@ export type OnboardingPatch = Partial<{
   checklistHidden: boolean;
 }>;
 
-/** Events the app reports (spec 10.2); the server writes the rest. */
-export type OnboardingEvent =
-  | "first_move_chosen"
-  | "demo_opened"
-  | "brief_created"
-  | "brief_shared"
-  | "brief_answers_viewed"
-  | "voice_source_chosen"
-  | "voice_draft_generated"
-  | "voice_accepted"
-  | "tone_check_completed"
-  | "language_switched"
-  | "wizard_back";
+export type { ProductEventName as OnboardingEvent } from "@/lib/api/product-events";

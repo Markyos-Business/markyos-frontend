@@ -1,4 +1,4 @@
-import { expect, test, newStudio, signIn, djangoShell, type Studio } from "./fixtures";
+import { expect, test, newStudio, newBrand, sentForm, signIn, djangoShell, type Studio } from "./fixtures";
 
 /*
  * Onboarding (designer's spec v1.1). The e2e backend doesn't start it at
@@ -101,4 +101,25 @@ test("an account without onboarding never sees the wizard", async ({ page }) => 
   await page.goto("/start/about");
   await page.waitForURL(/\/brands/);
   await expect(page.getByRole("complementary", { name: "Your first steps" })).toHaveCount(0);
+});
+
+test("the send panel shares on WhatsApp and counts the share", async ({ page, context }) => {
+  const studio = await newStudio();
+  const brand = await newBrand(studio);
+  const form = await sentForm(studio, brand);
+  await context.route(/wa\.me/, (route) => route.fulfill({ status: 200, body: "ok" }));
+  await signIn(page, studio);
+
+  await page.goto(`/w/${brand.slug}/forms/${form.id}/send`);
+  const share = page.getByRole("link", { name: "Share on WhatsApp" });
+  await expect(share).toBeVisible();
+  const href = decodeURIComponent((await share.getAttribute("href")) ?? "");
+  expect(href).toContain("https://wa.me/?text=");
+  expect(href).toContain(`/f/${form.publicToken}`);
+
+  const [popup] = await Promise.all([page.waitForEvent("popup"), share.click()]);
+  await popup.close();
+  await expect
+    .poll(() => djangoShell(`from apps.accounts.models import ProductEvent as E; print(E.objects.filter(user__email=${JSON.stringify(studio.email)}, name="brief_shared", props__method="whatsapp").count())`))
+    .toBe("1");
 });
