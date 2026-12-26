@@ -1,13 +1,14 @@
 "use client";
 import { forwardRef } from "react";
 import { Icon } from "../icon";
-import { Button, type ButtonProps, type ButtonVariant } from "./button";
+import { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./button";
 /** The Button variants; ghost (the default) draws the glyph in the muted ink, as icons are at rest. */
 export type IconButtonVariant = ButtonVariant;
-export interface IconButtonProps extends Omit<ButtonProps, "children" | "icon" | "variant"> {
+export interface IconButtonProps extends Omit<ButtonProps, "children" | "icon" | "variant" | "size"> {
   icon: string;
   label: string;
   variant?: IconButtonVariant;
+  size?: Exclude<ButtonSize, "inline">;
   iconSize?: 16 | 18 | 22;
   /** "round" is the floating action button's alone; every other button takes the control corner (button-audit refuses it elsewhere). */
   shape?: "square" | "round";

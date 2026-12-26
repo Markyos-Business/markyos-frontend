@@ -21,7 +21,7 @@ export function ResetRequestStep({ reset }: { reset: ResetState }) {
       footer={
         <>
           {c.reset.remembered}
-          <Button variant="ghost" href="/login">
+          <Button variant="ghost" size="inline" href="/login">
             {c.reset.backToLogin}
           </Button>
         </>

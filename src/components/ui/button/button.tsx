@@ -23,8 +23,10 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
  * sm / md / lg share their heights with fields of the same size (32 / 40 /
  * 46px; sm and md are 44px on touch). xs (28px, 44px touch target) is for
  * dense in-row icon buttons only (IconButton); a labelled button is sm or up.
+ * inline is a ghost link that ends a sentence or sits beside a label: no
+ * height or side padding, and the text size around it.
  */
-export type ButtonSize = "xs" | "sm" | "md" | "lg";
+export type ButtonSize = "xs" | "sm" | "md" | "lg" | "inline";
 export type ButtonStatus = "idle" | "loading" | "success" | "error";
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -57,6 +59,7 @@ const sizes: Record<ButtonSize, string> = {
   sm: "h-ctl-sm px-ctl-px-sm gap-ctl-icon text-caption",
   md: "h-ctl-md px-ctl-px-md gap-ctl-icon text-body",
   lg: "h-ctl-lg px-ctl-px-lg gap-ctl-icon text-body",
+  inline: "mk-tap h-auto p-0 gap-ctl-icon",
 };
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-accent text-accent-ink",

@@ -17,7 +17,7 @@ const FOCUSABLE = 'button:not(:disabled), [href], input:not(:disabled), select:n
  * a square veil behind a rounded button. A kit button look, or `field` for a
  * field-shaped trigger (a date range).
  */
-type PopoverLook = { variant: ButtonVariant; size: ButtonSize; iconOnly?: boolean } | "field";
+type PopoverLook = { variant: ButtonVariant; size: Exclude<ButtonSize, "inline">; iconOnly?: boolean } | "field";
 
 type PopoverProps = {
   /** The trigger's content: an icon, a label. With `look`, never a styled box of its own. */
@@ -70,7 +70,7 @@ const triggers = {
   pill: buttonLook("secondary", "sm"),
 };
 
-const iconWidths: Record<ButtonSize, string> = { xs: "w-ctl-xs", sm: "w-ctl-sm", md: "w-ctl-md", lg: "w-ctl-lg" };
+const iconWidths: Record<Exclude<ButtonSize, "inline">, string> = { xs: "w-ctl-xs", sm: "w-ctl-sm", md: "w-ctl-md", lg: "w-ctl-lg" };
 
 function lookClasses(look: PopoverLook): string {
   if (look === "field") return "mk-field flex w-full min-w-0 items-center gap-ctl-icon text-start";

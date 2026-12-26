@@ -83,6 +83,8 @@ const PasswordField = ({ strength = false, strings, warning, onKeyDown, onKeyUp,
           label={shown ? (strings?.hide ?? t.hidePassword) : (strings?.show ?? t.showPassword)}
           icon={shown ? "eye-slash" : "eye"}
           disabled={rest.disabled}
+          // Fits inside the field, so a password box is as tall as the email box above it.
+          size="sm"
           className="-me-space-2 text-text-muted"
         />
       }

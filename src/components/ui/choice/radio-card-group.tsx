@@ -82,7 +82,7 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
                 </>
               ) : stacked ? (
                 <>
-                  <span className="flex items-start justify-between gap-space-5">{tile}{dot}</span>
+                  <span className="flex items-center justify-between gap-space-5">{tile}{dot}</span>
                   <span className="flex flex-col gap-space-2">
                     <span className="block text-h5 font-bold text-text">{name}</span>
                     <span className="block text-body text-text-muted">{hint}</span>
