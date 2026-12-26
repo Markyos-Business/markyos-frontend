@@ -28,7 +28,7 @@ const brandPages: Record<string, Name> = {
   moodboard: ["Moodboards", "الألواح الإلهامية"], brief: ["Brand brief", "ملخص العلامة"], team: ["Team", "الفريق"],
   compliance: ["Check", "التدقيق"], mockups: ["Mockups", "صانع النماذج"], departments: ["Departments", "الأقسام"], discovery: ["Discovery", "الاكتشاف"],
   forms: ["Questionnaires", "الاستبيانات"], drafts: ["Drafts", "المسودات"], nabeeh: ["Nabeeh", "نبيه"],
-  settings: ["Settings", "الإعدادات"],
+  settings: ["Settings", "الإعدادات"], "voice-setup": ["Brand voice", "صوت العلامة"],
 };
 
 /** No record IDs, tokens, question text or private public-share content in titles. */

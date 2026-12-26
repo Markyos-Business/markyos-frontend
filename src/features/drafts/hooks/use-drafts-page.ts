@@ -1,6 +1,6 @@
 "use client";
 
-import { accountCapabilities, hasVoicePerChannel } from "@/lib/data/accountExperience";
+import { accountCapabilities } from "@/lib/data/accountExperience";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useUrlTab } from "@/hooks/useUrlTab";
 import { useAppActions } from "@/contexts/AppContext";
@@ -8,10 +8,10 @@ import { useBrandPage } from "@/contexts/pageGuards";
 import { useDialog, useToast } from "@/components/ui";
 import { API_ENABLED } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
-import { uid } from "@/lib/utils";
 import { strategyFieldOf, type StrategyProposal } from "@/features/strategy";
-import type { Draft, VoiceProfileDraft } from "@/types";
-import { newTerms, voiceDraftOf } from "../utils/voice-draft";
+import type { Draft } from "@/types";
+import { voiceDraftOf } from "../utils/voice-draft";
+import { useApplyVoice } from "./use-apply-voice";
 import { decideAiDraft, listAiDrafts } from "../api/drafts.api";
 import { AR_FIELD_LABEL, FIELD_LABEL, PAGE_SECTION } from "../constants";
 
@@ -39,7 +39,8 @@ export function targetLabel(d: Draft, isAr = false) {
  * server, and accepting one then writes it into the brand like any other.
  */
 export function useDraftsPage(slug: string) {
-  const { acceptDraft, rejectDraft, setStrategyText, addToStrategy, setKeyTerms, setVoiceProfile } = useAppActions();
+  const { acceptDraft, rejectDraft, setStrategyText } = useAppActions();
+  const applyVoice = useApplyVoice();
   // An AI Connector's Strategy proposal is reviewed item by item, then accepted.
   const [reviewing, setReviewing] = useState<{ draft: Draft; proposal: StrategyProposal } | null>(null);
   const { showToast } = useToast();
@@ -110,30 +111,11 @@ export function useDraftsPage(slug: string) {
       const target = d.targetType === "strategyField" ? strategyFieldOf(d.targetRef) : null;
       if (target) setStrategyText(ws!.id, target.field, d.content, target.lang);
       const voice = voiceDraftOf(d);
-      if (voice) applyVoice(voice);
+      if (voice) applyVoice(ws!, voice);
     } else {
       acceptDraft(ws!.id, d.id);
     }
     showToast(page!.isAr ? `قُبلت في ${targetLabel(d, true)}.` : `Accepted into ${targetLabel(d)}.`, "success");
-  }
-
-  /**
-   * A voice draft adds to Personality & tone and never replaces: its traits
-   * and channels join the brand's, key terms the brand already has are
-   * skipped, and the digit style is set only when the brand had none.
-   */
-  function applyVoice(voice: VoiceProfileDraft) {
-    const strategy = ws!.strategy;
-    if (voice.traits.length) addToStrategy(ws!.id, { voiceTraits: voice.traits });
-    const terms = newTerms(strategy.keyTerms ?? [], voice.terms);
-    if (terms.length) setKeyTerms(ws!.id, [...(strategy.keyTerms ?? []), ...terms.map((t) => ({ ...t, id: uid() }))]);
-    setVoiceProfile(ws!.id, {
-      // Channels join only on a brand that has the voice per channel (a paid Company's).
-      voiceChannels: hasVoicePerChannel(ws!)
-        ? [...(strategy.voiceChannels ?? []), ...voice.channels.map((ch) => ({ ...ch, id: uid() }))]
-        : (strategy.voiceChannels ?? []),
-      digits: strategy.digits ?? voice.digits,
-    });
   }
 
   /** Records an AI draft's decision on the server and refreshes the list. */

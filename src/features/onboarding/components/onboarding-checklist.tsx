@@ -34,9 +34,9 @@ function hrefFor(id: ChecklistItemId, slug: string | null): string {
     case "files":
       return `${base}/assets`;
     case "voice":
-      return `${base}/strategy/tone`;
+      return `${base}/voice-setup`;
     case "tone_check":
-      return `${base}/compliance`;
+      return `${base}/compliance?tab=tone&first=1`;
     case "publish":
       return `${base}/builder`;
     default:

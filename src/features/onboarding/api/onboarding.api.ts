@@ -1,4 +1,5 @@
 import { api, API_ENABLED } from "@/lib/api/client";
+import type { VoiceProfileDraft } from "@/types";
 import type { Onboarding, OnboardingPatch } from "../types";
 
 export function getOnboarding(): Promise<Onboarding> {
@@ -11,3 +12,12 @@ export function saveOnboarding(patch: OnboardingPatch): Promise<Onboarding> {
 }
 
 export { trackProductEvent as trackOnboarding } from "@/lib/api/product-events";
+
+export type VoiceAnswers = { traits: string[]; never: string[]; arabic: string; english: string; words: string; sample: string };
+export type VoiceSetupBody = { source: "guidelines"; guidelines: string } | { source: "answers"; answers: VoiceAnswers };
+export type VoiceSetupResult = { profile: VoiceProfileDraft; free: boolean; freeLeft: boolean };
+
+/** Onboarding's voice draft, from pasted guidelines or five answers. Nothing is saved. */
+export function draftVoice(brandId: string, body: VoiceSetupBody): Promise<VoiceSetupResult> {
+  return api<VoiceSetupResult>(`/brands/${encodeURIComponent(brandId)}/ai/voice-setup/`, { method: "POST", body });
+}

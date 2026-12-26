@@ -10,6 +10,9 @@ import { strategyCopy } from "@/features/strategy";
 import { toneCopy, type ToneLabel, type WritingMode } from "../tone-copy";
 import { applyFix, byImportance, insteadOf, rewrittenSentence, sentenceGroups, sentenceOf, severityOf, type ToneFlag } from "../utils/tone-result";
 import { TonedText } from "./toned-text";
+import { useSearchParams } from "next/navigation";
+import { FIRST_CHECK_SAMPLE, FirstCheckHint, FirstCheckNext } from "@/features/onboarding";
+import { trackProductEvent } from "@/lib/api/product-events";
 
 const MAX_CHARS = 4000;
 
@@ -61,6 +64,8 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
   const { uiLang } = useAppActions();
   const isAr = uiLang(ws) === "ar";
   const c = toneCopy(isAr);
+  // Onboarding's guided first check (?first=1): a sample text, then the next step.
+  const first = useSearchParams().get("first") === "1";
   const traits = ws.strategy.voiceTraits ?? [];
   const channels = ws.strategy.voiceChannels ?? [];
   const [text, setText] = useState("");
@@ -77,6 +82,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
   const into = target || (hasArabic(text) ? "en" : "ar");
 
   function showTone(m: WritingMode, tone: ToneAnswer) {
+    trackProductEvent("tone_check_completed", { mode: m, label: tone.label, first: first ? 1 : 0 }, ws.id);
     setAnswer({ mode: m, tone });
     setChecked({ text: tone.text ?? text.trim(), flags: tone.flags, replaced: 0, channel });
     setSelected(null);
@@ -173,6 +179,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
           }}
           options={MODES.map((value) => ({ value, label: c.modes[value] }))}
         />
+        {first && mode === "quick" && <FirstCheckHint lang={isAr ? "ar" : "en"} onSample={() => setText(FIRST_CHECK_SAMPLE(isAr ? "ar" : "en"))} />}
         <TextareaField
           label={c.text}
           hint={c.textHint}
@@ -341,6 +348,8 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
           )}
         </SurfaceCard>
       )}
+
+      {first && answer?.tone && <FirstCheckNext lang={isAr ? "ar" : "en"} teamHref={`/w/${ws.slug}/team`} />}
 
       <p className="max-w-prose text-caption text-text-muted">{c.privacy}</p>
     </div>
