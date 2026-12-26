@@ -41,7 +41,7 @@ export function ConnectedApps({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
     <div className="flex flex-col gap-space-6" data-connected-apps>
       <div className="flex flex-col gap-space-3">
         <div className="flex items-center gap-space-2">
-          <h3 className="text-h5 font-medium text-text">{c.signInTitle}</h3>
+          <h3 className="text-h5 font-bold text-text">{c.signInTitle}</h3>
           <HelpTip label={c.help.label(c.signInTitle)} text={c.help.signIn} stepsLabel={c.help.steps} />
         </div>
         <p className="max-w-prose text-body text-text-muted">{c.signInHint}</p>
@@ -57,7 +57,7 @@ export function ConnectedApps({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
       </div>
 
       <div className="flex flex-col gap-space-3">
-        <h3 className="text-h5 font-medium text-text">{c.appsTitle}</h3>
+        <h3 className="text-h5 font-bold text-text">{c.appsTitle}</h3>
         {apps.data && apps.data.apps.length === 0 && <EmptyHint>{c.noApps}</EmptyHint>}
         {apps.data && apps.data.apps.length > 0 && (
           <ul className="flex flex-col gap-space-3">

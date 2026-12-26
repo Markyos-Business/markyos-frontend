@@ -251,7 +251,7 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
                     onClick={() => setSectionId(s.id)}
                     {...dropProps(null, s.id)}
                     className={`flex h-control-sm items-center gap-space-3 rounded-lg px-space-5 text-body font-medium transition-[background-color,color,box-shadow] ${
-                      on ? "bg-surface-2 text-text shadow-edge" : "text-text-muted hover:text-text"
+                      on ? "border border-hairline bg-surface-0 font-semibold text-text" : "text-text-muted hover:text-text"
                     }`}
                   >
                     <span className="max-w-48 truncate" dir="auto">
@@ -282,7 +282,7 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
           </div>
 
           <TabPanel id={sectionTabIds.panelId} tabsId={sectionTabIds.id} active={section.id} className="flex min-w-0 flex-col gap-5">
-            <div className="flex items-end gap-ctl-row rounded-card bg-surface-sunken p-space-6 shadow-edge-soft">
+            <div className="flex items-end gap-ctl-row rounded-card border border-hairline bg-canvas p-space-6">
               <div className="min-w-0 flex-1">
                 <LocalizedInput
                   label={{ en: "Section title", ar: "عنوان القسم" }}
@@ -374,7 +374,7 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
           </TabPanel>
         </div>
 
-        <aside aria-label={t("Question settings", "إعدادات السؤال")} className="mk-surface rounded-card bg-surface-1 p-space-8 xl:sticky xl:top-0">
+        <aside aria-label={t("Question settings", "إعدادات السؤال")} className="rounded-card border border-hairline bg-canvas p-space-8 xl:sticky xl:top-0">
           {selected ? (
             <QuestionSettings
               key={selected.question.id}

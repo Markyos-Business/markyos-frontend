@@ -31,7 +31,7 @@ export function ClearspacePanel({
     return (
       <div className="w-[308px] shrink-0 flex flex-col gap-3.5">
         <div
-          className="mk-surface rounded-card p-[18px] flex flex-col items-center gap-2 text-center"
+          className="rounded-card border border-hairline bg-canvas p-[18px] flex flex-col items-center gap-2 text-center"
           style={{ background: "var(--surface-1)" }}
         >
           <Icon name="info-circle" size={20} style={{ color: "var(--text-muted)" }} />
@@ -50,9 +50,9 @@ export function ClearspacePanel({
 
   return (
     <div className="w-[308px] shrink-0 flex flex-col gap-field-stack">
-      <div className="mk-surface rounded-card p-[18px]" style={{ background: "var(--surface-1)" }}>
+      <div className="rounded-card border border-hairline bg-canvas p-[18px]">
         <div className="flex items-baseline justify-between mb-3.5">
-          <span className="font-semibold text-[13px]">
+          <span className="font-bold text-body">
             {isAr ? "الهامش الآمن" : "Clearspace"} — {isAr ? SLOT_META[selected].arLabel : SLOT_META[selected].label}
           </span>
           <span

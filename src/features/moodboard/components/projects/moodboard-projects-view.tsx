@@ -55,7 +55,7 @@ export function MoodboardProjectsView({ ws, isAr, boards, picking, onPicking, on
         <section className="flex flex-col gap-space-4" aria-label={isAr ? "ابدأ لوحًا جديدًا" : "Start a new board"}>
           {!empty && (
             <div className="flex items-center justify-between gap-ctl-row">
-              <h2 className="text-h5 font-medium text-text">{isAr ? "ابدأ لوحًا جديدًا" : "Start a new board"}</h2>
+              <h2 className="text-h5 font-bold text-text">{isAr ? "ابدأ لوحًا جديدًا" : "Start a new board"}</h2>
               <IconButton icon="times" label={isAr ? "إغلاق" : "Close"} onClick={() => onPicking(false)} />
             </div>
           )}

@@ -133,7 +133,7 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
       </section>
 
       <section className="flex flex-col gap-space-6">
-        <h2 className="text-h5 font-medium">{isAr ? "ابدأ من" : "Start from"}</h2>
+        <h2 className="text-h5 font-bold">{isAr ? "ابدأ من" : "Start from"}</h2>
         {templates.loading && !templates.data ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
             {[0, 1, 2].map((i) => (
@@ -177,7 +177,7 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
         // languages: what the client will actually be asked.
         <section className="mk-surface flex flex-col rounded-card bg-surface-1">
           <div className="flex items-center justify-between gap-space-5 px-space-10 py-space-6 shadow-rule-b">
-            <h3 className="text-h5 font-medium">{textIn(chosen.name, lang)}</h3>
+            <h3 className="text-h5 font-bold">{textIn(chosen.name, lang)}</h3>
             <span className="text-caption text-text-muted">
               {plural(lang, chosen.sections.length, isAr ? { one: "قسم واحد", two: "قسمان", few: "{n} أقسام", many: "{n} قسمًا", other: "{n} قسم" } : { one: "{n} section", other: "{n} sections" })}
             </span>

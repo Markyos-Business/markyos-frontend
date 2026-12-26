@@ -155,19 +155,20 @@ export const darkTokens = {
    * text tone is the same hue lifted to 7:1; `--danger-fill` is the spec's
    * own value, for dots, bars and anything that is colour rather than words.
    */
-  "--success": "#00de68",
-  "--warning": "#ffbb00",
-  "--info": "#00ccff",
+  /* Stitch dark comps (Dec 2026): the calmer 400 shades, not the old neon. */
+  "--success": "#4ade80",
+  "--warning": "#fbbf24",
+  "--info": "#7dd3fc",
   /* Needs a look soon, short of a warning: the orange between warning and
    * danger that the status set uses for "attention". */
   "--attention": "#ffb37a",
-  "--danger": "#ff8fb4",
-  "--danger-fill": "#ff0066",
+  "--danger": "#f87171",
+  "--danger-fill": "#f87171",
   /* The tint rule (spec §2.2): every soft fill is its hue at about 14%. */
-  "--success-soft": "rgba(0, 222, 104, 0.14)",
-  "--warning-soft": "rgba(255, 187, 0, 0.14)",
-  "--danger-soft": "rgba(255, 0, 102, 0.14)",
-  "--info-soft": "rgba(0, 204, 255, 0.14)",
+  "--success-soft": "rgba(74, 222, 128, 0.15)",
+  "--warning-soft": "rgba(251, 191, 36, 0.15)",
+  "--danger-soft": "rgba(248, 113, 113, 0.15)",
+  "--info-soft": "rgba(125, 211, 252, 0.15)",
   "--attention-soft": "rgba(255, 179, 122, 0.12)",
   /* A neutral soft fill: the outline button, a progress track. */
   "--ink-soft": "rgba(255, 255, 255, 0.1)",

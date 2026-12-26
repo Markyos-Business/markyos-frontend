@@ -80,13 +80,13 @@ function Front({ onOpen }: { onOpen: (slug: string) => void }) {
           {front.loading && !front.data && <Skeleton className="h-40 rounded-card" />}
           {front.data && front.data.gettingStarted.length > 0 && (
             <section className="flex flex-col gap-space-4">
-              <h3 className="text-h5 font-medium">{p.gettingStarted}</h3>
+              <h3 className="text-h5 font-bold">{p.gettingStarted}</h3>
               <CardList cards={front.data.gettingStarted} onOpen={open} />
             </section>
           )}
           {front.data && front.data.popular.length > 0 && (
             <section className="flex flex-col gap-space-4">
-              <h3 className="text-h5 font-medium">{p.popular}</h3>
+              <h3 className="text-h5 font-bold">{p.popular}</h3>
               <CardList cards={front.data.popular} onOpen={open} />
             </section>
           )}
@@ -132,7 +132,7 @@ function ArticleView({ slug, onBack, onOpen }: { slug: string; onBack: () => voi
         <article lang={a.locale} dir={a.locale === "ar" ? "rtl" : "ltr"} className="flex flex-col gap-space-5">
           {!a.inLocale && <AlertBanner tone="info" message={p.notInLocale} />}
           <header className="flex flex-col gap-space-3">
-            <h3 className="text-h3 font-medium text-text">{a.title}</h3>
+            <h3 className="text-h3 font-bold text-text">{a.title}</h3>
             {a.summary && <p className="text-body text-text-muted">{a.summary}</p>}
             {a.publishedAt && (
               <p className="text-caption text-text-muted">

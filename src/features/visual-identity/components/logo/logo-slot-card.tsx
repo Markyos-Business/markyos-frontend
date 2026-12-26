@@ -155,18 +155,18 @@ export function LogoSlotCard({
     <div
       className="rounded-card p-4 flex flex-col gap-3 cursor-pointer transition-shadow"
       style={{
-        background: kind === "symbol" && isEmptyLike ? "transparent" : "var(--surface-1)",
+        background: kind === "symbol" && isEmptyLike ? "transparent" : "var(--surface-0)",
         boxShadow:
           kind === "symbol" && isEmptyLike
             ? "inset 0 0 0 1px var(--hairline-strong)"
             : selected && slot.phase === "attached"
-            ? "inset 0 0 0 1px var(--accent-edge)"
+            ? "inset 0 0 0 1px var(--text)"
             : "inset 0 0 0 1px var(--hairline-strong)", // every card has an edge (MARKYOS_UI §1.4)
       }}
       onClick={() => slot.phase === "attached" && onSelect(kind)}
     >
       <div className="flex items-center gap-ctl-row">
-        <span className="font-semibold text-[13px]">{displayLabel}</span>
+        <span className="text-h5 font-bold">{displayLabel}</span>
         <span
           className="text-caption font-medium px-[7px] py-[5px] rounded-md"
           style={{ background: "var(--surface-3)", color: "var(--text-muted)" }}
@@ -294,7 +294,7 @@ export function LogoSlotCard({
         <div
           className="h-[150px] rounded-card relative grid place-items-center overflow-hidden"
           // The artwork well: its own edge, or its 1.08:1 fill vanishes into the card.
-          style={{ background: "var(--surface-2)", boxShadow: "inset 0 0 0 1px var(--hairline-strong)" }}
+          style={{ background: "var(--canvas)", boxShadow: "inset 0 0 0 1px var(--hairline)" }}
           onMouseEnter={() => setHovering(true)}
           onMouseLeave={() => setHovering(false)}
         >

@@ -26,7 +26,7 @@ export function TrafficView() {
             <StatCard label={t.visitors} value={data.visitors.toLocaleString()} footnote={t.range(data.days)} />
           </StatGrid>
           <section className="mk-surface rounded-card bg-surface-1 p-space-8">
-            <h2 className="mb-space-6 text-h5 font-medium">{t.perDay}</h2>
+            <h2 className="mb-space-6 text-h5 font-bold">{t.perDay}</h2>
             <Chart label={t.perDay} data={data.byDay.map((d) => ({ label: d.date.slice(5), values: [d.views] }))} series={[t.views]} />
           </section>
           <div className="grid gap-space-8 md:grid-cols-3">
@@ -43,7 +43,7 @@ export function TrafficView() {
 function Ranked({ title, rows }: { title: string; rows: [string, number][] }) {
   return (
     <section className="mk-surface rounded-card bg-surface-1 p-space-8">
-      <h2 className="mb-space-5 text-h5 font-medium">{title}</h2>
+      <h2 className="mb-space-5 text-h5 font-bold">{title}</h2>
       {rows.length === 0 && <p className="text-body text-text-muted">—</p>}
       <ol className="flex flex-col gap-space-3">
         {rows.map(([name, n]) => (

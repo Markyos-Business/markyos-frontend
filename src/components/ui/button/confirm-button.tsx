@@ -29,7 +29,7 @@ export const ConfirmButton = forwardRef<HTMLButtonElement, ConfirmButtonProps>(f
     }}>{armed ? confirmText : children}</Button>
     <span role="status" className="sr-only">{armed ? confirmText : ""}</span>
     <dialog ref={dialog} aria-label={dialogTitle} className="m-auto w-[calc(100%-2rem)] max-w-md rounded-card bg-surface-1 p-6 text-text shadow-pop backdrop:bg-ink-soft">
-      <h2 className="text-h5 font-medium">{dialogTitle}</h2><p className="mt-3 text-body text-text-muted">{dialogDescription}</p>
+      <h2 className="text-h5 font-bold">{dialogTitle}</h2><p className="mt-3 text-body text-text-muted">{dialogDescription}</p>
       <div className="mt-6 flex flex-wrap justify-end gap-2"><Button autoFocus onClick={() => dialog.current?.close()}>{cancelLabel}</Button><Button variant="danger" disabled={props.disabled || props.loading || props.locked || !!props.disabledReason || props.status === "loading"} onClick={confirm}>{confirmLabel}</Button></div>
     </dialog>
   </>;

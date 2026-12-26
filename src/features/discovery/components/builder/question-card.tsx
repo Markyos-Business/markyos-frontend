@@ -44,7 +44,7 @@ export function QuestionCard(props: QuestionCardProps) {
       onFocusCapture={onSelect}
       onClick={onSelect}
       aria-label={isAr ? `السؤال ${number}` : `Question ${number}`}
-      className={`flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-8 transition-shadow ${selected ? "shadow-edge-primary" : "shadow-edge"}`}
+      className={`flex flex-col gap-space-6 rounded-card border bg-surface-0 p-space-8 transition-colors ${selected ? "border-text" : "border-hairline"}`}
     >
       <div className="flex items-center gap-ctl-row">
         <button /* button-audit-ignore: a drag handle for reordering, grab cursor */
@@ -56,8 +56,8 @@ export function QuestionCard(props: QuestionCardProps) {
         >
           <Icon name="grip-vertical" size={16} />
         </button>
-        <span className="text-caption font-medium tabular-nums text-text-muted">{number}</span>
-        <span className="inline-flex items-center gap-ctl-row text-caption text-text-muted">
+        <span className="text-body font-bold tabular-nums text-text">{number}</span>
+        <span className="inline-flex items-center gap-space-2 rounded-md bg-surface-2 px-space-3 py-space-1 text-caption text-text-muted">
           <Icon name={type.icon} size={16} />
           {type[isAr ? "ar" : "en"]}
         </span>

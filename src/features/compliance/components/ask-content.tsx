@@ -132,7 +132,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
 
       {answer?.found && (
         <SurfaceCard className="flex flex-col gap-space-6" data-ask-answer>
-          <h3 className="flex items-center gap-space-3 text-h5 font-medium text-text">
+          <h3 className="flex items-center gap-space-3 text-h5 font-bold text-text">
             <Avatar variant="nabeeh" size={24} />
             {c.answer}
           </h3>
@@ -157,7 +157,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
       {keeps && (
         <SurfaceCard className="flex flex-col gap-space-6" data-ask-gaps>
           <div className="flex flex-col gap-space-2">
-            <h3 className="text-h5 font-medium text-text">{c.gaps}</h3>
+            <h3 className="text-h5 font-bold text-text">{c.gaps}</h3>
             <p className="text-body text-text-muted">{c.gapsHint}</p>
           </div>
           {gaps && gaps.length === 0 && <EmptyHint>{c.noGaps}</EmptyHint>}

@@ -73,9 +73,9 @@ export function DiscoveryView({ brandId, brandSlug, isAr, section }: DiscoveryVi
 
       <AlertBanner message={error} />
 
-      <section className="mk-surface flex flex-col rounded-card bg-surface-1">
+      <section className="flex flex-col rounded-card border border-hairline bg-surface-0">
         <div className="flex flex-wrap items-center justify-between gap-ctl-row px-space-8 pt-space-8 pb-space-5">
-          <h2 className="flex items-center gap-space-3 text-h5 font-medium">
+          <h2 className="flex items-center gap-space-3 text-h5 font-bold">
             {section === "questionnaires" ? t("Questionnaire", "الاستبيان") : t("Call notes", "ملاحظات المكالمات")}
             {data && <Badge tone="neutral">{section === "questionnaires" ? forms.length : calls.length}</Badge>}
           </h2>
@@ -107,7 +107,7 @@ export function DiscoveryView({ brandId, brandSlug, isAr, section }: DiscoveryVi
               />
             </div>
           ) : (
-            <Stagger as="ul" className="flex flex-col">
+            <Stagger as="ul" className="flex flex-col gap-space-3 px-space-6 pb-space-6 sm:px-space-8 sm:pb-space-8">
               {forms.map((form) => (
                 <FormRow key={form.id} form={form} slug={brandSlug} isAr={isAr} canEdit={canEdit} onChanged={reload} />
               ))}
@@ -123,7 +123,7 @@ export function DiscoveryView({ brandId, brandSlug, isAr, section }: DiscoveryVi
             />
           </div>
         ) : (
-          <Stagger as="ul" className="flex flex-col">
+          <Stagger as="ul" className="flex flex-col gap-space-3 px-space-6 pb-space-6 sm:px-space-8 sm:pb-space-8">
             {calls.map((call) => (
               <CallRow key={call.id} call={call} slug={brandSlug} canEdit={canEdit} isAr={isAr} onChanged={reload} />
             ))}
@@ -136,7 +136,8 @@ export function DiscoveryView({ brandId, brandSlug, isAr, section }: DiscoveryVi
 }
 
 // `relative` so each row's title link can stretch over the row: a click anywhere opens it.
-const rowClass = "relative flex min-h-widget-row flex-wrap items-center gap-x-space-5 gap-y-space-3 px-space-6 py-space-4 shadow-rule-t first:shadow-none sm:px-space-8";
+// Each questionnaire and call is its own grey card, as in the discovery comp (c4–c6).
+const rowClass = "relative flex min-h-widget-row flex-wrap items-center gap-x-space-5 gap-y-space-3 rounded-card border border-hairline bg-canvas px-space-6 py-space-5 sm:px-space-8";
 
 type FormRowProps = { form: FeedForm; slug: string; isAr: boolean; canEdit: boolean; onChanged: () => void };
 
@@ -190,7 +191,7 @@ function FormRow({ form, slug, isAr, canEdit, onChanged }: FormRowProps) {
       <div className="flex min-w-0 flex-1 basis-full items-center gap-space-5 sm:basis-0">
         <IconBadge icon="clipboard-list" tone="info" />
         <div className="flex min-w-0 flex-1 flex-col items-start gap-space-1">
-          <Link href={formHref(slug, form)} className={`bidi-plain max-w-full truncate text-body font-medium text-text hover:text-accent-text ${stretched}`}>
+          <Link href={formHref(slug, form)} className={`bidi-plain max-w-full truncate text-body font-semibold text-text hover:text-accent-text ${stretched}`}>
             {form.title}
           </Link>
           <span className="flex flex-wrap items-center gap-space-3 text-caption text-text-muted">
@@ -273,7 +274,7 @@ function CallRow({ call, slug, canEdit, isAr, onChanged }: CallRowProps) {
     <li className={rowClass}>
       <IconBadge icon="phone" tone="accent" />
       <div className="flex min-w-0 flex-1 flex-col items-start gap-space-1">
-        <Link href={href} className={`bidi-plain max-w-full truncate text-body font-medium text-text hover:text-accent-text ${stretched}`}>
+        <Link href={href} className={`bidi-plain max-w-full truncate text-body font-semibold text-text hover:text-accent-text ${stretched}`}>
           {call.title}
         </Link>
         <span className="flex flex-wrap items-center gap-space-3 text-caption text-text-muted">

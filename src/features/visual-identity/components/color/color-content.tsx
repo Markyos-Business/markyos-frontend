@@ -186,7 +186,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
           is: a failing ratio is a swatch to change. Under it, not above it, so
           the colours themselves are the first thing on the page. */}
       {ws.colors.length > 0 && (
-        <div className="mk-surface rounded-card bg-surface-1 p-5">
+        <div className="rounded-card border border-hairline bg-surface-0 p-5">
           <ContrastReport ws={ws} isAr={isAr} />
         </div>
       )}

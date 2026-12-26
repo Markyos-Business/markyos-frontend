@@ -117,11 +117,11 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
       */}
       <div className="shrink-0 min-h-[280px] flex gap-4">
         <div
-          className="mk-surface flex-1 rounded-card p-5 flex flex-col gap-3.5"
+          className="flex-1 rounded-card border border-hairline bg-surface-0 p-5 flex flex-col gap-3.5"
           style={{ background: "var(--surface-1)" }}
         >
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-[13px]">{isAr ? "الشعاران جنبًا إلى جنب" : "Both lockups, side by side"}</span>
+            <span className="font-bold text-h5">{isAr ? "الشعاران جنبًا إلى جنب" : "Both lockups, side by side"}</span>
             <span
               className="text-caption"
               style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-muted)" }}

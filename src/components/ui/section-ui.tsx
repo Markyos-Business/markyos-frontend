@@ -15,10 +15,9 @@ type SectionProps = {
 };
 
 const Section = ({ title, icon, right, children }: SectionProps) => (
-  // `mk-surface` is the edge. A fill alone puts `--surface-1` on `--canvas`,
-  // which is 1.06:1 on the dark theme — a panel nobody can find the boundary
-  // of. See the note in tailwind/base.js.
-  <section className="mk-surface flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-8">
+  // A white card with a real hairline (Stitch, Dec 2026): the border is the
+  // edge in both themes, so the panel never relies on its fill to be found.
+  <section className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
     <div className="flex items-center gap-space-4">
       <Icon name={icon} size={18} className="text-accent-text" />
       {/*
@@ -30,7 +29,7 @@ const Section = ({ title, icon, right, children }: SectionProps) => (
        * between the sections of it. This is the structure sighted readers are
        * already being shown; the markup just did not say so.
        */}
-      <h2 dir="auto" className="bidi-auto flex-1 text-h5 font-medium">
+      <h2 dir="auto" className="bidi-auto flex-1 text-h4 font-bold">
         {title}
       </h2>
       {right}
