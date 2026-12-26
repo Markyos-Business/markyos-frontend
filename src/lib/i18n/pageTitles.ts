@@ -6,6 +6,7 @@ const pages: Record<string, Name> = {
   "/signup": ["Create account", "إنشاء حساب"], "/connect/ai": ["Connect an AI tool", "ربط أداة ذكاء اصطناعي"], "/reset": ["Reset password", "إعادة تعيين كلمة المرور"],
   "/confirm-email": ["Confirm email", "تأكيد البريد الإلكتروني"],
   "/brands": ["Brands", "العلامات"], "/brands/new": ["New brand", "علامة جديدة"],
+  "/start": ["Get started", "لنبدأ"], "/start/about": ["About you", "عنك وعن عملك"], "/start/first": ["Your first step", "الخطوة الأولى"],
   "/studio/board": ["Brand board", "لوحة العلامات"], "/account": ["Account", "الحساب"],
   "/notifications": ["Notifications", "الإشعارات"],
   "/people": ["People", "الأشخاص"], "/forms": ["Questionnaires", "الاستبيانات"], "/forms/new": ["New questionnaire", "استبيان جديد"],

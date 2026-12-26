@@ -4,6 +4,7 @@ import { TrialBar } from "./trial-bar";
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { MobileSidebar, SidebarDrawerProvider } from "@/components/ui";
 import { HelpPanelProvider } from "@/features/helpcenter";
+import { OnboardingLayer } from "@/features/onboarding";
 
 /**
  * The signed-in app's frame: a sidebar beside one column that holds an
@@ -59,6 +60,8 @@ export function AppLayout({
           {children}
         </div>
         {hasSidebar && <MobileSidebar>{sidebar}</MobileSidebar>}
+        {/* Onboarding: an unfinished wizard step, or the first-steps card. */}
+        {API_ENABLED && <OnboardingLayer />}
       </div>
     </SidebarDrawerProvider>
     </HelpPanelProvider>

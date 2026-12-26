@@ -13,6 +13,7 @@ import { accountNavigation } from "@/lib/data/accountNavigation";
 import { API_ENABLED } from "@/lib/api/client";
 import { AccountMenu } from "@/features/account";
 import { NotificationBell } from "@/features/notifications";
+import { OnboardingLayer } from "@/features/onboarding";
 import { MarkyosLogo } from "@/components/ui";
 
 /** The same location and way back on every account-level page. */
@@ -36,5 +37,5 @@ export function AccountHeader({ search }: { search?: ReactNode }) {
     {/* Shrinks on a phone instead of pushing the bell and avatar to a second row (it did in Arabic). */}
     {search && <div className="ms-auto min-w-0 max-w-48 flex-1 sm:w-48 sm:flex-none">{search}</div>}
     <div className={`flex items-center gap-space-3 ${search ? "" : "ms-auto"}`}><NotificationBell isAr={isAr} /><AccountMenu variant="chip" isAr={isAr} phoneLinks={links} /></div>
-  </header><BetaNotice /><TrialBar /></>;
+  </header><BetaNotice /><TrialBar />{API_ENABLED && <OnboardingLayer />}</>;
 }
