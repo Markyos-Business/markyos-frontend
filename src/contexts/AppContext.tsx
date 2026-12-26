@@ -1508,6 +1508,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // reached with no session — it would otherwise appear in no gallery at
       // all and be unreachable except by typing its URL.
       ownerAccountId: stateRef.current.session?.accountId ?? DEMO_ACCOUNT_ID,
+      // The server sends this back on the next load; until then a company's
+      // new brand would pass for a studio's (no tone tab, client roles).
+      ownerAccountType:
+        stateRef.current.accounts.find((a) => a.id === stateRef.current.session?.accountId)?.accountType ?? undefined,
       slug,
       name,
       initials: initialsFor(name),

@@ -11,7 +11,7 @@ import { archiveHelpArticle, deleteHelpArticle, duplicateHelpArticle, listHelpAr
 import { useHelpCopy } from "../../hooks/use-help-copy";
 import type { HelpArticleRow, HelpArticleType } from "../../types";
 import { NewArticleDialog } from "./new-article-dialog";
-import { StatusDots } from "./status-dots";
+import { LanguageTags } from "./status-dots";
 
 const TYPES: HelpArticleType[] = ["guide", "tutorial", "faq", "troubleshooting"];
 
@@ -54,12 +54,13 @@ export function HelpArticlesView() {
       cell: (r) => (
         <div className="min-w-0">
           <div dir="auto" className="truncate font-medium text-text">{title(r)}</div>
-          <div dir="auto" className="truncate text-caption text-text-muted">{categoryName(r)}</div>
+          <div dir="auto" className="truncate text-caption text-text-muted md:hidden">{categoryName(r)}</div>
         </div>
       ),
     },
-    { key: "type", header: a.columns.type, sortValue: (r) => a.types[r.type], cell: (r) => <span className="text-text-muted">{a.types[r.type]}</span>, className: "hidden md:table-cell" },
-    { key: "languages", header: a.columns.languages, sortable: false, mobileWide: true, cell: (r) => <StatusDots status={r.status} /> },
+    { key: "category", header: a.columns.category, sortValue: categoryName, cell: (r) => <span dir="auto" className="text-text-muted">{categoryName(r)}</span>, className: "hidden md:table-cell" },
+    { key: "type", header: a.columns.type, sortValue: (r) => a.types[r.type], cell: (r) => <span className="text-text-muted">{a.types[r.type]}</span>, className: "hidden 2xl:table-cell" },
+    { key: "languages", header: a.columns.languages, sortable: false, mobileWide: true, cell: (r) => <LanguageTags status={r.status} /> },
     {
       key: "updated",
       header: a.columns.updated,

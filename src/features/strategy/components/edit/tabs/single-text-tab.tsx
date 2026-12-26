@@ -51,7 +51,7 @@ export function SingleTextTab({
   const machine = ws.strategyTranslation.unreviewed.includes(textKey(field, lang));
 
   return (
-    <Section title={isAr ? arTitle : title} icon={icon}>
+    <Section lead title={isAr ? arTitle : title} icon={icon}>
       <p dir="auto" className="bidi-auto text-[13px] -mt-1" style={{ color: "var(--text-muted)" }}>
         {isAr ? arHint : hint}
       </p>

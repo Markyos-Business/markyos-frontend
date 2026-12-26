@@ -8,7 +8,7 @@ import type { Condition, FormQuestion, Visibility } from "../../types";
 
 type ConditionEditorProps = {
   /** Only questions above this one: a condition may never point forward. */
-  earlier: { question: FormQuestion; number: number }[];
+  earlier: { question: FormQuestion; number: string }[];
   visibility: Visibility;
   onChange: (visibility: Visibility) => void;
   disabled: boolean;

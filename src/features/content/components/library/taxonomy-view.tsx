@@ -20,25 +20,44 @@ export function TaxonomyView() {
   const { c } = useContentLang();
   const t = c.taxonomy;
   const ids = useTabIds();
+  const me = useContentMe();
   const [tab, setTab] = useUrlTab(TABS, "authors");
+  const [adding, setAdding] = useState(false);
+  // Writers add authors; grouping is a taxonomy decision, so admins only.
+  const canAdd = tab === "authors" ? !!me.data?.canContribute : !!me.data?.canPublish;
+  const addLabel = { authors: t.addAuthor, categories: t.addCategory, tags: t.addTag }[tab];
   return (
     <div className="flex flex-col gap-space-8">
-      <PageHeader title={t.title} description={t.description} />
-      <Tabs {...ids} label={t.title} tabs={TABS.map((key) => ({ key, label: t.tabs[key] }))} active={tab} onChange={(key) => setTab(key as TabKey)} />
+      <PageHeader
+        title={t.title}
+        description={t.description}
+        actions={canAdd && <Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={() => setAdding(true)}>{addLabel}</Button>}
+      />
+      <Tabs {...ids} variant="segmented" label={t.title} tabs={TABS.map((key) => ({ key, label: t.tabs[key] }))} active={tab} onChange={(key) => {
+          setAdding(false);
+          setTab(key as TabKey);
+        }} />
       <TabPanel key={tab} id={ids.panelId} tabsId={ids.id} active={tab}>
-        {tab === "authors" ? <AuthorsTable /> : <LabelsTable kind={tab} />}
+        {tab === "authors" ? <AuthorsTable adding={adding} onAdded={() => setAdding(false)} /> : <LabelsTable kind={tab} adding={adding} onAdded={() => setAdding(false)} />}
       </TabPanel>
     </div>
   );
 }
 
-function AuthorsTable() {
+/** `adding` is the page header's Add button; `onAdded` closes its dialog. */
+type AddProps = { adding: boolean; onAdded: () => void };
+
+function AuthorsTable({ adding, onAdded }: AddProps) {
   const { lang, c } = useContentLang();
   const t = c.taxonomy;
   const me = useContentMe();
   const authors = useRequest(listAuthors, "content-authors");
   const remove = useRemove();
   const [editing, setEditing] = useState<Partial<Author> | null>(null);
+  const close = () => {
+    setEditing(null);
+    onAdded();
+  };
   const canEdit = !!me.data?.canContribute;
   const columns: DataColumn<Author>[] = [
     { key: "name", header: t.name, cell: (a) => <span dir="auto" className="font-medium">{a.name}</span> },
@@ -50,11 +69,6 @@ function AuthorsTable() {
   ];
   return (
     <div className="flex flex-col gap-space-6">
-      {canEdit && (
-        <div>
-          <Button icon={<Icon name="plus" size={18} />} onClick={() => setEditing({})}>{t.addAuthor}</Button>
-        </div>
-      )}
       <DataTable
         label={t.tabs.authors}
         columns={columns}
@@ -67,12 +81,12 @@ function AuthorsTable() {
         empty={<EmptyState icon="users" title={t.empty} description="" />}
         rowActions={canEdit || me.data?.canPublish ? actions : undefined}
       />
-      {editing && (
+      {(editing || adding) && (
         <AuthorDialog
-          author={editing}
-          onClose={() => setEditing(null)}
+          author={editing ?? {}}
+          onClose={() => close()}
           onSaved={() => {
-            setEditing(null);
+            close();
             authors.reload();
           }}
         />
@@ -109,13 +123,17 @@ function AuthorDialog({ author, onClose, onSaved }: { author: Partial<Author>; o
   );
 }
 
-function LabelsTable({ kind }: { kind: "categories" | "tags" }) {
+function LabelsTable({ kind, adding, onAdded }: { kind: "categories" | "tags" } & AddProps) {
   const { lang, c } = useContentLang();
   const t = c.taxonomy;
   const me = useContentMe();
   const items = useRequest(kind === "categories" ? listCategories : listTags, `content-${kind}`);
   const remove = useRemove();
   const [editing, setEditing] = useState<Partial<Category> | null>(null);
+  const close = () => {
+    setEditing(null);
+    onAdded();
+  };
   // Grouping is a taxonomy decision, not a writing one: admins only.
   const canEdit = !!me.data?.canPublish;
   const columns: DataColumn<Category>[] = [
@@ -124,11 +142,6 @@ function LabelsTable({ kind }: { kind: "categories" | "tags" }) {
   ];
   return (
     <div className="flex flex-col gap-space-6">
-      {canEdit && (
-        <div>
-          <Button icon={<Icon name="plus" size={18} />} onClick={() => setEditing({})}>{kind === "categories" ? t.addCategory : t.addTag}</Button>
-        </div>
-      )}
       <DataTable
         label={t.tabs[kind]}
         columns={columns}
@@ -148,13 +161,13 @@ function LabelsTable({ kind }: { kind: "categories" | "tags" }) {
             : undefined
         }
       />
-      {editing && (
+      {(editing || adding) && (
         <LabelDialog
           kind={kind}
-          item={editing}
-          onClose={() => setEditing(null)}
+          item={editing ?? {}}
+          onClose={() => close()}
           onSaved={() => {
-            setEditing(null);
+            close();
             items.reload();
           }}
         />

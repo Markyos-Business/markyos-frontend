@@ -3,7 +3,7 @@
 import { colorRoleName, colorUsage } from "@/lib/data/colorRoles";
 import { useRef, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { useToast, Icon, EmptyHint, EmptyState, Button, PageHeader } from "@/components/ui";
+import { useToast, Icon, EmptyHint, EmptyState, Button, PageHeader, Section } from "@/components/ui";
 import { DominantColor, colorDistance, extractDominantColors } from "../utils/color-extract";
 import { formatRelative } from "@/lib/utils";
 import { ColorSwatch, Workspace } from "@/types";
@@ -107,8 +107,7 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
           const file = e.dataTransfer.files?.[0];
           if (file) handleFile(file);
         }}
-        className="rounded-card p-6 flex items-center gap-5 cursor-pointer"
-        style={{ background: "var(--surface-1)", boxShadow: "inset 0 0 0 1px var(--hairline-strong)" }}
+        className="flex cursor-pointer items-center gap-5 rounded-card border border-hairline bg-surface-0 p-6"
       >
         {previewUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -183,16 +182,13 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
         </div>
       )}
 
-      <div className="flex flex-col gap-2.5">
-        <h2 className="text-caption font-medium uppercase" style={{ letterSpacing: isAr ? "normal" : ".08em", color: "var(--text-faint)" }}>
-          {t("Past checks", "الفحوص السابقة")}
-        </h2>
+      <Section title={t("Past checks", "الفحوص السابقة")} icon="history">
         {ws.complianceChecks.length === 0 ? (
           <EmptyHint>{t("No checks run yet.", "لم يُجرَ أي فحص بعد.")}</EmptyHint>
         ) : (
-          <div className="flex flex-col gap-1.5">
+          <div className="flex flex-col divide-y divide-hairline">
             {ws.complianceChecks.map((c) => (
-              <div key={c.id} className="flex items-center gap-3 flex-wrap text-[12px] px-1 py-1">
+              <div key={c.id} className="flex items-center gap-3 flex-wrap text-body py-space-4">
                 <span className="flex-1 min-w-[10rem]" style={{ color: "var(--text-secondary)" }}>
                   {c.fileName}
                 </span>
@@ -218,13 +214,13 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
                   </span>
                 )}
                 <span className="shrink-0 ms-auto" style={{ color: "var(--text-faint)" }}>
-                  {formatRelative(c.createdAt)} · {c.matchedSwatchIds.length} {t("matched", "مطابق")} · {c.flaggedColors.length} {t("flagged", "مُعلَّم")}
+                  {formatRelative(c.createdAt, undefined, isAr ? "ar" : "en")} · {c.matchedSwatchIds.length} {t("matched", "مطابق")} · {c.flaggedColors.length} {t("flagged", "مُعلَّم")}
                 </span>
               </div>
             ))}
           </div>
         )}
-      </div>
+      </Section>
     </div>
   );
 }

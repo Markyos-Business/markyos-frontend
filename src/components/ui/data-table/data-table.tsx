@@ -82,7 +82,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
                 className="absolute inset-y-0 end-0 w-2 cursor-col-resize touch-none hover:bg-accent-soft focus-visible:bg-accent-soft" onMouseDown={table.getFlatHeaders().find(header => header.column.id === column.id)?.getResizeHandler()} onTouchStart={table.getFlatHeaders().find(header => header.column.id === column.id)?.getResizeHandler()} onDoubleClick={() => column.resetSize()}
                 onKeyDown={event => { if (["ArrowLeft", "ArrowRight"].includes(event.key)) { event.preventDefault(); const rtl = getComputedStyle(event.currentTarget).direction === "rtl"; const step = (event.key === "ArrowRight" ? 10 : -10) * (rtl ? -1 : 1); table.setColumnSizing(prev => ({ ...prev, [column.id]: Math.max(column.columnDef.minSize ?? 100, column.getSize() + step) })); } }} />}
             </th>; })}
-            {(props.rowActions || props.rowHoverActions) && <th className={`bg-surface-2 ${props.stickyColumns?.actions ? "sticky end-0" : ""}`}><span className="sr-only">{l.actions(props.label ?? "")}</span></th>}
+            {(props.rowActions || props.rowHoverActions) && <th className={`bg-canvas ${props.stickyColumns?.actions ? "sticky end-0" : ""}`}><span className="sr-only">{l.actions(props.label ?? "")}</span></th>}
           </tr></thead>
           <tbody>{loading ? Array.from({ length: 5 }, (_, i) => <tr key={i}>{Array.from({ length: colSpan }, (_, j) => <td key={j} className="px-space-4 py-space-4"><Skeleton /></td>)}</tr>) : <>
             {props.virtualized && first > 0 && <tr aria-hidden><td colSpan={colSpan} style={{ height: first, padding: 0 }} /></tr>}

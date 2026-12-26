@@ -44,7 +44,7 @@ export function AudienceTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
 
   return (
     <div className="flex flex-col gap-field-stack">
-      <Section title={isAr ? "الجمهور المستهدف" : "Target audience"} icon="users">
+      <Section lead title={isAr ? "الجمهور المستهدف" : "Target audience"} icon="users">
         <FieldLangStatus
           rich={false}
           en={strategyText(ws.strategy, "targetAudienceSummary", "en", false)}
@@ -77,13 +77,13 @@ export function AudienceTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
         title={isAr ? "الشخصيات" : "Personas"}
         icon="users"
         right={
-          <Button variant="ghost" size="sm" onClick={() => setAddingPersona((v) => !v)}>
+          <Button variant={addingPersona ? "secondary" : "primary"} size="sm" onClick={() => setAddingPersona((v) => !v)}>
             {addingPersona ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}
           </Button>
         }
       >
         {addingPersona && (
-          <form onSubmit={submitPersona} className="rounded-card p-4 flex flex-col gap-field-stack-compact" style={{ background: "var(--surface-2)" }}>
+          <form onSubmit={submitPersona} className="rounded-card p-4 flex flex-col gap-field-stack-compact border border-hairline bg-canvas">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <MiniInput
                 value={personaName}
@@ -118,7 +118,7 @@ export function AudienceTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
               const shown = personaIn(p, lang, false);
               const flagged = ws.strategyTranslation.unreviewed.includes(`persona:${p.id}`);
               return (
-                <div key={p.id} className="rounded-card p-4 flex flex-col gap-1 mk-card" style={{ background: "var(--surface-2)" }}>
+                <div key={p.id} className="rounded-card p-4 flex flex-col gap-1 mk-card border border-hairline bg-canvas">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex-1 min-w-0">
                       <InlineText

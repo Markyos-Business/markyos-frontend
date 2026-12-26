@@ -12,6 +12,8 @@ type AuthLayoutProps = {
   step?: ReactNode;
   /** Under the card: "New to Markyos? Create an account". */
   footer?: ReactNode;
+  /** At the foot of the screen: help, privacy and terms links. */
+  bottom?: ReactNode;
   /** No card: a centred heading over wide content, e.g. account-type cards side by side. */
   wide?: boolean;
   /** Fill the screen (a real page). False to sit inside another layout (a gallery, a preview). Default true. */
@@ -28,9 +30,11 @@ type AuthLayoutProps = {
  * `<main>` and a real `<h1>`: these are the pages someone reaches with no
  * session, so their structure matters most.
  */
-const AuthLayout = ({ title, subtitle, brand, corner, step, footer, wide = false, fill = true, children }: AuthLayoutProps) => {
+const AuthLayout = ({ title, subtitle, brand, corner, step, footer, bottom, wide = false, fill = true, children }: AuthLayoutProps) => {
   const heading = (
     <div className={`flex flex-col gap-space-2 ${wide ? "items-center text-center" : ""}`}>
+      {/* On a phone the top bar has no room for it beside the logo and the language switch. */}
+      {step && <span className="text-caption font-medium text-text-muted sm:hidden">{step}</span>}
       <h1 className={`font-bold ${wide ? "text-h2" : "text-h3"}`}>{title}</h1>
       {subtitle && <p className="text-body text-text-muted">{subtitle}</p>}
     </div>
@@ -40,7 +44,7 @@ const AuthLayout = ({ title, subtitle, brand, corner, step, footer, wide = false
       <div className="flex w-full max-w-6xl items-center justify-between gap-space-5 py-space-8">
         <div className="min-w-0">{brand}</div>
         <div className="flex shrink-0 items-center gap-space-6">
-          {step && <span className="text-caption font-medium text-text-muted">{step}</span>}
+          {step && <span className="text-caption font-medium text-text-muted max-sm:hidden">{step}</span>}
           {corner}
         </div>
       </div>
@@ -56,8 +60,9 @@ const AuthLayout = ({ title, subtitle, brand, corner, step, footer, wide = false
             {children}
           </div>
         )}
-        {footer && <div className="flex flex-wrap items-baseline justify-center gap-ctl-row text-body text-text-muted">{footer}</div>}
+        {footer && <div className="flex flex-wrap items-baseline justify-center gap-space-3 text-body text-text-muted">{footer}</div>}
       </div>
+      {bottom && <footer className="flex flex-wrap items-center justify-center gap-space-8 py-space-8 text-caption text-text-muted">{bottom}</footer>}
     </main>
   );
 };

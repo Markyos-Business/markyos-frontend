@@ -10,7 +10,7 @@ import { ConditionEditor } from "./condition-editor";
 
 type QuestionSettingsProps = {
   question: FormQuestion;
-  earlier: { question: FormQuestion; number: number }[];
+  earlier: { question: FormQuestion; number: string }[];
   onPatch: (draft: QuestionDraft) => void;
   /** Sent: structure can't change, so these controls are off. */
   locked: boolean;

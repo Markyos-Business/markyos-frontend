@@ -1,11 +1,11 @@
 "use client";
 
 import { useMemo, useState, type DragEvent } from "react";
-import { ActionsDropdown, AlertBanner, Badge, Button, EmptyState, Icon, SegmentedControl, Skeleton, TabPanel, useTabIds, tabButtonId, useDialog, PageHeader } from "@/components/ui";
-import { useTabNavigation } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Badge, Button, Drawer, EmptyState, Icon, IconButton, PageHeader, SegmentedControl, Skeleton, useDialog } from "@/components/ui";
 import { STATUS_META, TYPE_META, TYPE_ORDER } from "../../constants";
 import { useFormEditor } from "../../hooks/builder/use-form-editor";
 import { defaultConfig } from "../../utils/defaults";
+import { textIn } from "../../utils/question-types";
 import { editRefusal } from "../../utils/status";
 import {
   addQuestion,
@@ -18,6 +18,7 @@ import {
   renameSection,
   updateQuestion,
 } from "../../api/discovery.api";
+import { plural } from "@/lib/i18n/plural";
 import type { DiscoveryForm, FormQuestion, QuestionDraft, QuestionType } from "../../types";
 import { SaveStatus } from "../shared/save-status";
 import { LibraryPanel } from "./library-panel";
@@ -32,23 +33,21 @@ type BuilderViewProps = {
   isAr: boolean;
 };
 
-type Placed = { question: FormQuestion; sectionId: string; number: number };
+type Placed = { question: FormQuestion; sectionId: string; number: string };
 
-/** Every question in display order, numbered across the form. */
-const flatten = (form: DiscoveryForm): Placed[] => {
-  let n = 0;
-  return form.sections.flatMap((s) => s.questions.map((question) => ({ question, sectionId: s.id, number: ++n })));
-};
+/** Every question in display order, numbered within its section: "2.3". */
+const flatten = (form: DiscoveryForm): Placed[] =>
+  form.sections.flatMap((s, i) => s.questions.map((question, q) => ({ question, sectionId: s.id, number: `${i + 1}.${q + 1}` })));
 
 /**
- * The form builder: the library on one side, the questions in the middle,
- * the selected question's settings on the other. Every change saves as it's
- * made. Once the form is sent, only wording and new optional questions can
- * change, and the builder says so instead of offering what the server would
- * refuse.
+ * The form builder (Stitch b8): the list of sections on one side, and the
+ * sections themselves beside it, one open at a time. A question is one line
+ * until it's opened for editing, with its settings next to its wording; the
+ * library opens as a drawer. Every change saves as it's made. Once the form
+ * is sent, only wording and new optional questions can change, and the
+ * builder says so instead of offering what the server would refuse.
  */
 export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
-  const sectionTabIds = useTabIds();
   const editor = useFormEditor(formId, isAr);
   const { form, run } = editor;
   const { confirm } = useDialog();
@@ -56,16 +55,13 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [modeChoice, setModeChoice] = useState<EditMode | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
+  const [renaming, setRenaming] = useState(false);
+  const [libraryOpen, setLibraryOpen] = useState(false);
   const t = (en: string, ar: string) => (isAr ? ar : en);
 
   const placed = useMemo(() => (form ? flatten(form) : []), [form]);
 
   const section = form?.sections.find((s) => s.id === sectionId) ?? form?.sections[0];
-  const { row: sectionRow, tabProps: sectionTabProps } = useTabNavigation({
-    tabs: (form?.sections ?? []).map((s) => ({ key: s.id })),
-    active: section?.id ?? "",
-    onChange: setSectionId,
-  });
 
   if (editor.loadError) return <EmptyState icon="exclamation-circle" title={t("Couldn't open this questionnaire", "تعذّر فتح الاستبيان")} description={editor.loadError} />;
   if (!form || !section) return <Skeleton className="h-96 w-full rounded-card" />;
@@ -79,6 +75,19 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
   const canAdd = editRefusal(form.status, "add_optional_question") === null;
   const added = new Set(placed.map((p) => p.question.sourceLibraryQuestionId).filter((id): id is string => !!id));
   const status = STATUS_META[form.status];
+  const lang = isAr ? "ar" : "en";
+  const otherLang = isAr ? "en" : "ar";
+  const sectionName = (s: DiscoveryForm["sections"][number], i: number) => textIn(s.title, lang) || t(`Section ${i + 1}`, `القسم ${i + 1}`);
+  const questionCount = (n: number) =>
+    isAr ? plural("ar", n, { zero: "بلا أسئلة", one: "سؤال واحد", two: "سؤالان", few: "{n} أسئلة", many: "{n} سؤالًا", other: "{n} سؤال" }) : plural("en", n, { one: "{n} question", other: "{n} questions" });
+  const sectionCount = (n: number) =>
+    isAr ? plural("ar", n, { one: "قسم واحد", two: "قسمان", few: "{n} أقسام", many: "{n} قسمًا", other: "{n} قسم" }) : plural("en", n, { one: "{n} section", other: "{n} sections" });
+
+  const openSection = (id: string) => {
+    setSectionId(id);
+    setSelectedId(null);
+    setRenaming(false);
+  };
 
   /** The id of the question a change added, so it can be selected. */
   const newest = (before: DiscoveryForm, after: DiscoveryForm) => {
@@ -154,7 +163,7 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
       isAr,
     });
     if (ok) {
-      setSectionId(null);
+      openSection("");
       await run(() => deleteSection(form.id, section.id));
     }
   };
@@ -190,6 +199,7 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
             <Badge tone={status.tone} dot>
               {status[isAr ? "ar" : "en"]}
             </Badge>
+            <span className="text-caption text-text-muted">{`${questionCount(placed.length)} · ${sectionCount(form.sections.length)}`}</span>
             <SaveStatus saving={editor.saving} savedAt={editor.savedAt} error={editor.error} isAr={isAr} />
           </div>
         </>}
@@ -229,167 +239,201 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
         )
       )}
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[320px_minmax(0,1fr)_320px]">
-        <div className="xl:sticky xl:top-0 xl:max-h-[calc(100vh-180px)] xl:min-h-0 xl:[&>aside]:max-h-[calc(100vh-180px)]">
-          <LibraryPanel added={added} onAdd={(id) => add({ libraryQuestionId: id })} disabled={!canAdd} isAr={isAr} />
-        </div>
+      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <nav aria-label={t("Sections", "الأقسام")} className="flex flex-col gap-space-1 rounded-card border border-hairline bg-canvas p-space-3 lg:sticky lg:top-0">
+          <span className="px-space-4 pb-space-2 pt-space-1 text-caption text-text-muted">{t("Questionnaire sections", "أقسام الاستبيان")}</span>
+          {form.sections.map((s, i) => {
+            const on = s.id === section.id;
+            return (
+              <button /* button-audit-ignore: an item in the sections side navigation */
+                key={s.id}
+                type="button"
+                aria-current={on ? "true" : undefined}
+                onClick={() => openSection(s.id)}
+                {...dropProps(null, s.id)}
+                className={`flex min-h-10 items-center justify-between gap-space-3 rounded-md border px-space-4 text-start text-body ${
+                  on ? "border-hairline bg-surface-0 font-semibold text-text" : "border-transparent text-text-muted hover:text-text"
+                }`}
+              >
+                <span className="flex min-w-0 gap-space-2">
+                  <span className="tabular-nums">{i + 1}.</span>
+                  <span className="truncate" dir="auto">{sectionName(s, i)}</span>
+                </span>
+                <span className="text-caption tabular-nums">{s.questions.length}</span>
+              </button>
+            );
+          })}
+          <Button
+            variant="ghost"
+            className="mt-space-3 w-full border border-dashed border-text-faint"
+            disabled={!canAdd}
+            icon={<Icon name="plus" size={16} />}
+            onClick={() =>
+              run(async () => {
+                const next = await addSection(form.id, {
+                  en: languages.includes("en") ? "New section" : null,
+                  ar: languages.includes("ar") ? "قسم جديد" : null,
+                });
+                openSection(next.sections[next.sections.length - 1].id);
+                setRenaming(true);
+                return next;
+              })
+            }
+          >
+            {t("Add section", "إضافة قسم")}
+          </Button>
+        </nav>
 
         <div className="flex min-w-0 flex-col gap-5">
-          <div className="flex flex-wrap items-center gap-ctl-row">
-            <div ref={sectionRow} id={sectionTabIds.id} role="tablist" aria-orientation="horizontal" aria-label={t("Sections", "الأقسام")} className="flex flex-wrap items-center gap-ctl-row">
-              {form.sections.map((s, i) => {
-                const on = s.id === section.id;
-                return (
-                  <button /* button-audit-ignore: a tab in the sections tablist */
-                    key={s.id}
-                    type="button"
-                    role="tab"
-                    id={tabButtonId(sectionTabIds.id, s.id)}
-                    aria-controls={sectionTabIds.panelId}
-                    aria-selected={on}
-                    {...sectionTabProps(s.id)}
-                    onClick={() => setSectionId(s.id)}
-                    {...dropProps(null, s.id)}
-                    className={`flex h-control-sm items-center gap-space-3 rounded-lg px-space-5 text-body font-medium transition-[background-color,color,box-shadow] ${
-                      on ? "border border-hairline bg-surface-0 font-semibold text-text" : "text-text-muted hover:text-text"
-                    }`}
-                  >
-                    <span className="max-w-48 truncate" dir="auto">
-                      {(isAr ? s.title.ar || s.title.en : s.title.en || s.title.ar) || t(`Section ${i + 1}`, `القسم ${i + 1}`)}
-                    </span>
-                    <span className="text-caption tabular-nums text-text-muted">{s.questions.length}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <Button
-              variant="ghost"
-              disabled={!canAdd}
-              onClick={() =>
-                run(async () => {
-                  const next = await addSection(form.id, {
-                    en: languages.includes("en") ? "New section" : null,
-                    ar: languages.includes("ar") ? "قسم جديد" : null,
-                  });
-                  setSectionId(next.sections[next.sections.length - 1].id);
-                  return next;
-                })
-              }
-            >
-              <Icon name="plus" size={16} />
-              {t("Section", "قسم")}
-            </Button>
-          </div>
-
-          <TabPanel id={sectionTabIds.panelId} tabsId={sectionTabIds.id} active={section.id} className="flex min-w-0 flex-col gap-5">
-            <div className="flex items-end gap-ctl-row rounded-card border border-hairline bg-canvas p-space-6">
+          {form.sections.map((s, i) => {
+            const open = s.id === section.id;
+            const other = both ? s.title[otherLang] : null;
+            const heading = (
               <div className="min-w-0 flex-1">
-                <LocalizedInput
-                  label={{ en: "Section title", ar: "عنوان القسم" }}
-                  value={section.title}
-                  onCommit={(title) => run(() => renameSection(form.id, section.id, title))}
-                  mode={mode}
-                  languages={languages}
-                  disabled={readOnly}
-                  isAr={isAr}
-                />
+                <h2 className="flex gap-space-2 text-h5 font-bold text-text">
+                  <span className="tabular-nums">{i + 1}.</span>
+                  <span className="min-w-0" dir="auto">{sectionName(s, i)}</span>
+                </h2>
+                <p className="text-caption text-text-muted">
+                  {questionCount(s.questions.length)}
+                  {other && <> · <bdi lang={otherLang}>{other}</bdi></>}
+                </p>
               </div>
-              <ActionsDropdown
-                iconOnly
-                align="end"
-                label={t("Section actions", "إجراءات القسم")}
-                items={[
-                  {
-                    label: t("Move earlier", "نقل إلى الأمام"),
-                    icon: "angle-up",
-                    onSelect: () => moveSection(-1),
-                    disabled: locked || sectionIndex === 0,
-                    reason: locked ? lockedReason : undefined,
-                  },
-                  {
-                    label: t("Move later", "نقل إلى الخلف"),
-                    icon: "angle-down",
-                    onSelect: () => moveSection(1),
-                    disabled: locked || sectionIndex === form.sections.length - 1,
-                    reason: locked ? lockedReason : undefined,
-                  },
-                  {
-                    label: t("Delete section", "حذف القسم"),
-                    icon: "trash",
-                    tone: "danger",
-                    disabled: locked || form.sections.length <= 1,
-                    reason: locked ? lockedReason : form.sections.length <= 1 ? t("A questionnaire needs one section", "يحتاج الاستبيان إلى قسم واحد على الأقل") : undefined,
-                    onSelect: () => void removeSection(),
-                  },
-                ]}
-              />
-            </div>
+            );
 
-            {section.questions.length === 0 && (
-              <EmptyState
-                icon="clipboard-list"
-                title={t("No questions in this section", "لا أسئلة في هذا القسم")}
-                description={t("Add one from the library, or write your own.", "أضف سؤالًا من المكتبة، أو اكتب سؤالك.")}
-              />
-            )}
-
-            {section.questions.map((question, i) => {
-              const at = placed.find((p) => p.question.id === question.id)!;
+            if (!open)
               return (
-                <QuestionCard
-                  key={question.id}
-                  question={question}
-                  number={at.number}
-                  selected={question.id === selectedId}
-                  onSelect={() => setSelectedId(question.id)}
-                  onPatch={(draft) => patch(question, draft)}
-                  onDuplicate={() => run(() => duplicateQuestion(form.id, question.id))}
-                  onDelete={() => void remove(question)}
-                  onMove={(step) => move(question, step)}
-                  canMoveUp={i > 0}
-                  canMoveDown={i < section.questions.length - 1}
-                  dragProps={dragProps(question)}
-                  dropProps={dropProps(question.id, section.id)}
-                  mode={mode}
-                  languages={languages}
-                  locked={locked}
-                  isAr={isAr}
-                />
+                <section key={s.id} {...dropProps(null, s.id)} className="flex flex-wrap items-center gap-space-5 rounded-card border border-hairline bg-surface-0 px-space-8 py-space-6">
+                  {heading}
+                  <Button size="sm" onClick={() => openSection(s.id)} aria-label={`${t("Show questions", "عرض الأسئلة")}: ${sectionName(s, i)}`}>
+                    {t("Show questions", "عرض الأسئلة")}
+                  </Button>
+                </section>
               );
-            })}
 
-            {canAdd && (
-              <div>
-                <ActionsDropdown
-                  label={t("Write a question", "اكتب سؤالًا")}
-                  align="start"
-                  items={TYPE_ORDER.map((type) => ({
-                    label: TYPE_META[type][isAr ? "ar" : "en"],
-                    icon: TYPE_META[type].icon,
-                    onSelect: () => void addBlank(type),
-                  }))}
-                />
-              </div>
-            )}
-          </TabPanel>
+            return (
+              <section key={s.id} aria-label={sectionName(s, i)} className="rounded-card border border-hairline bg-surface-0">
+                <div className="flex flex-col gap-space-6 rounded-t-card bg-canvas px-space-8 py-space-6 shadow-rule-b">
+                  <div className="flex flex-wrap items-center gap-ctl-row">
+                    {heading}
+                    {canAdd && (
+                      <ActionsDropdown
+                        label={t("Add question", "إضافة سؤال")}
+                        icon="plus"
+                        align="end"
+                        items={[
+                          { label: t("From the library", "من المكتبة"), icon: "book", onSelect: () => setLibraryOpen(true) },
+                          ...TYPE_ORDER.map((type) => ({
+                            label: TYPE_META[type][lang],
+                            icon: TYPE_META[type].icon,
+                            onSelect: () => void addBlank(type),
+                          })),
+                        ]}
+                      />
+                    )}
+                    {!readOnly && (
+                      <IconButton
+                        icon="pen"
+                        label={t("Rename section", "إعادة تسمية القسم")}
+                        aria-expanded={renaming}
+                        onClick={() => setRenaming(!renaming)}
+                        className="text-text-muted"
+                      />
+                    )}
+                    <ActionsDropdown
+                      iconOnly
+                      align="end"
+                      label={t("Section actions", "إجراءات القسم")}
+                      items={[
+                        {
+                          label: t("Move earlier", "نقل إلى الأمام"),
+                          icon: "angle-up",
+                          onSelect: () => moveSection(-1),
+                          disabled: locked || sectionIndex === 0,
+                          reason: locked ? lockedReason : undefined,
+                        },
+                        {
+                          label: t("Move later", "نقل إلى الخلف"),
+                          icon: "angle-down",
+                          onSelect: () => moveSection(1),
+                          disabled: locked || sectionIndex === form.sections.length - 1,
+                          reason: locked ? lockedReason : undefined,
+                        },
+                        {
+                          label: t("Delete section", "حذف القسم"),
+                          icon: "trash",
+                          tone: "danger",
+                          disabled: locked || form.sections.length <= 1,
+                          reason: locked ? lockedReason : form.sections.length <= 1 ? t("A questionnaire needs one section", "يحتاج الاستبيان إلى قسم واحد على الأقل") : undefined,
+                          onSelect: () => void removeSection(),
+                        },
+                      ]}
+                    />
+                  </div>
+                  {renaming && (
+                    <LocalizedInput
+                      label={{ en: "Section title", ar: "عنوان القسم" }}
+                      value={section.title}
+                      onCommit={(title) => run(() => renameSection(form.id, section.id, title))}
+                      mode={mode}
+                      languages={languages}
+                      disabled={readOnly}
+                      isAr={isAr}
+                    />
+                  )}
+                </div>
+
+                {section.questions.length === 0 && (
+                  <EmptyState
+                    icon="clipboard-list"
+                    title={t("No questions in this section", "لا أسئلة في هذا القسم")}
+                    description={t("Add one from the library, or write your own.", "أضف سؤالًا من المكتبة، أو اكتب سؤالك.")}
+                  />
+                )}
+
+                {section.questions.map((question, q) => {
+                  const at = placed.findIndex((p) => p.question.id === question.id);
+                  return (
+                    <QuestionCard
+                      key={question.id}
+                      question={question}
+                      number={placed[at].number}
+                      open={question.id === selected?.question.id}
+                      onToggle={() => setSelectedId(question.id === selectedId ? null : question.id)}
+                      onPatch={(draft) => patch(question, draft)}
+                      onDuplicate={() => run(() => duplicateQuestion(form.id, question.id))}
+                      onDelete={() => void remove(question)}
+                      onMove={(step) => move(question, step)}
+                      canMoveUp={q > 0}
+                      canMoveDown={q < section.questions.length - 1}
+                      dragProps={dragProps(question)}
+                      dropProps={dropProps(question.id, section.id)}
+                      mode={mode}
+                      languages={languages}
+                      locked={locked}
+                      readOnly={readOnly}
+                      isAr={isAr}
+                    >
+                      <QuestionSettings
+                        question={question}
+                        earlier={placed.slice(0, at)}
+                        onPatch={(draft) => patch(question, draft)}
+                        locked={locked}
+                        isAr={isAr}
+                      />
+                    </QuestionCard>
+                  );
+                })}
+              </section>
+            );
+          })}
         </div>
+      </div>
+      </div>
 
-        <aside aria-label={t("Question settings", "إعدادات السؤال")} className="rounded-card border border-hairline bg-canvas p-space-8 xl:sticky xl:top-0">
-          {selected ? (
-            <QuestionSettings
-              key={selected.question.id}
-              question={selected.question}
-              earlier={placed.filter((p) => p.number < selected.number).map(({ question, number }) => ({ question, number }))}
-              onPatch={(draft) => patch(selected.question, draft)}
-              locked={locked}
-              isAr={isAr}
-            />
-          ) : (
-            <p className="text-body text-text-muted">{t("Select a question to see its settings.", "اختر سؤالًا لعرض إعداداته.")}</p>
-          )}
-        </aside>
-      </div>
-      </div>
+      <Drawer open={libraryOpen && canAdd} title={t("Question library", "مكتبة الأسئلة")} onClose={() => setLibraryOpen(false)} closeLabel={t("Close", "إغلاق")}>
+        <LibraryPanel added={added} onAdd={(id) => add({ libraryQuestionId: id })} disabled={!canAdd} isAr={isAr} />
+      </Drawer>
     </div>
   );
 }

@@ -52,6 +52,8 @@ export function TopBar({ workspace, section, arSection, right, tabs, tabsRight, 
         <AccountMenu variant="chip" isAr={isAr} />
       </div>
       {right && <div className="flex flex-wrap items-center gap-ctl-row px-space-6 pb-space-5 *:flex-wrap sm:px-space-8">{right}</div>}
+      {/* The page title sits above its tabs (Stitch c10, c23, c26); the open tab's own heading is an h2 below them. */}
+      {!!tabs?.length && <h1 className="px-space-6 pb-space-2 pt-space-6 text-h2 font-bold text-text sm:px-space-8 sm:text-h1"><bdi>{isAr && arSection ? arSection : section}</bdi></h1>}
       {!!tabs?.length && <div className="flex flex-wrap items-center gap-ctl-row px-space-6 sm:px-space-8">
         {/* Wraps at every width: a sideways-scrolling row hid the later tabs
             (Visual identity has eight) off the edge on phones and tablets. */}
