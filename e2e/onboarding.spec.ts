@@ -1,0 +1,104 @@
+import { expect, test, newStudio, signIn, djangoShell, type Studio } from "./fixtures";
+
+/*
+ * Onboarding (designer's spec v1.1). The e2e backend doesn't start it at
+ * sign-up (ONBOARDING_AUTOSTART is off with E2E=1, since every test signs up),
+ * so each test starts it the way sign-up does.
+ */
+function startOnboarding(studio: Studio, lang: "en" | "ar" = "en") {
+  djangoShell(
+    `from apps.accounts.models import User; from apps.accounts import onboarding as o; from django.conf import settings as s; u=User.objects.get(email=${JSON.stringify(studio.email)}); User.objects.filter(pk=u.pk).update(admin_lang="${lang}"); s.ONBOARDING_AUTOSTART=True; u.refresh_from_db(); print(o.start(u).pk)`
+  );
+}
+
+function stored(studio: Studio, field: string) {
+  return djangoShell(`from apps.accounts.models import OnboardingProgress as P; print(P.objects.get(user__email=${JSON.stringify(studio.email)}).${field})`);
+}
+
+test("a new studio names itself, then prepares its first form", async ({ page }) => {
+  test.setTimeout(120_000);
+  const studio = await newStudio("Layla Haddad", { trial: true });
+  startOnboarding(studio);
+  await signIn(page, studio);
+  await page.waitForURL(/\/start\/about/);
+  await expect(page.getByRole("heading", { name: "Tell us about your studio." })).toBeVisible();
+
+  // The name and a goal are required.
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByText("Add a name.")).toBeVisible();
+  await expect(page.getByText("Pick one.")).toBeVisible();
+
+  await page.getByLabel("Studio name").fill("Noon Studio");
+  await page.getByRole("radio", { name: "Guideline sites that build themselves" }).click();
+  await page.getByRole("radio", { name: "2 to 5" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL(/\/start\/first/);
+  expect(stored(studio, "org_name")).toBe("Noon Studio");
+  expect(stored(studio, "goal")).toBe("sites");
+
+  // Leaving the app mid-wizard comes back to the same step.
+  await page.goto("/brands");
+  await page.waitForURL(/\/start\/first/);
+
+  await expect(page.getByRole("heading", { name: "Let's send your first discovery form." })).toBeVisible();
+  await page.getByLabel("Client or project name").fill("Ward Café");
+  await page.getByRole("radio", { name: "Rebrand" }).click();
+  await page.getByRole("button", { name: "Prepare the form" }).click();
+  await page.waitForURL(/\/w\/[^/]+\/forms\/[^/]+\/edit/, { timeout: 30_000 });
+  expect(stored(studio, "step")).toBe("done");
+  expect(djangoShell(`from apps.discovery.models import DiscoveryForm as F; f=F.objects.get(workspace__owner__email=${JSON.stringify(studio.email)}); print(f.template_key, f.name)`)).toBe("rebrand Ward Café");
+
+  // The first-steps card, with the goal's order: the brand kit moves up to second.
+  const card = page.getByRole("complementary", { name: "Your first steps" });
+  await expect(card).toBeVisible();
+  await expect(card.getByRole("listitem").nth(0)).toHaveText("Send your first discovery form");
+  await expect(card.getByRole("listitem").nth(1)).toHaveText("Upload a brand kit, and watch the guideline site build");
+  await card.getByRole("button", { name: "Hide" }).click();
+  await expect(card).toBeHidden();
+  expect(stored(studio, "checklist_hidden_at")).not.toBe("None");
+});
+
+test("a new company starts in Arabic and goes to its voice", async ({ page }) => {
+  test.setTimeout(120_000);
+  const studio = await newStudio("Nour Haddad", { trial: true, type: "company" });
+  startOnboarding(studio, "ar");
+  await signIn(page, studio);
+  await page.waitForURL(/\/start\/about/);
+  await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
+  await expect(page.getByRole("heading", { name: "عرّفنا بشركتك." })).toBeVisible();
+  await page.getByLabel("اسم الشركة").fill("مخبز السنابل");
+  await page.getByRole("radio", { name: "محتوى يتحدث بصوت علامتنا" }).click();
+  await page.getByRole("button", { name: "متابعة" }).click();
+  await page.waitForURL(/\/start\/first/);
+  await expect(page.getByRole("heading", { name: "لنعرّف ماركيوس بصوت علامتك." })).toBeVisible();
+  await page.getByRole("radio", { name: /ليس لدينا شيء مكتوب/ }).click();
+  await page.waitForURL(/\/w\/[^/]+\/strategy\/tone/, { timeout: 30_000 });
+  // The brand saves in the background.
+  await expect
+    .poll(() => djangoShell(`from apps.brands.models import Workspace as W; print(W.objects.filter(owner__email=${JSON.stringify(studio.email)}).values_list("name", flat=True).first())`), { timeout: 15_000 })
+    .toBe("مخبز السنابل");
+  await expect(page.getByRole("complementary", { name: "خطواتك الأولى" })).toBeVisible();
+});
+
+test("skipping is allowed and lands on the studio board", async ({ page }) => {
+  const studio = await newStudio("Omar Aziz", { trial: true });
+  startOnboarding(studio);
+  await signIn(page, studio);
+  await page.waitForURL(/\/start\/about/);
+  await page.getByLabel("Studio name").fill("Aziz Studio");
+  await page.getByRole("radio", { name: "Better client discovery" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL(/\/start\/first/);
+  await page.getByRole("button", { name: "Skip to the studio board" }).click();
+  await page.waitForURL(/\/brands$/);
+  expect(stored(studio, "first_move")).toBe("skip");
+  await expect(page.getByRole("complementary", { name: "Your first steps" })).toBeVisible();
+});
+
+test("an account without onboarding never sees the wizard", async ({ page }) => {
+  const studio = await newStudio();
+  await signIn(page, studio);
+  await page.goto("/start/about");
+  await page.waitForURL(/\/brands/);
+  await expect(page.getByRole("complementary", { name: "Your first steps" })).toHaveCount(0);
+});
