@@ -214,7 +214,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
       {answer?.text && (
         <SurfaceCard className="flex flex-col gap-space-8" data-writing-result={answer.mode}>
           <div className="flex flex-wrap items-center justify-between gap-ctl-row">
-            <h3 className="flex items-center gap-space-3 text-h5 font-medium text-text">
+            <h3 className="flex items-center gap-space-3 text-h5 font-bold text-text">
               <Avatar variant="nabeeh" size={24} />
               {answer.mode === "translate" ? c.translation : c.rewrite}
             </h3>
@@ -258,14 +258,14 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
 
           {answer.tone.summary && (
             <div className="flex flex-col gap-space-2" data-tone-summary>
-              <h3 className="text-h5 font-medium text-text">{c.summary}</h3>
+              <h3 className="text-h5 font-bold text-text">{c.summary}</h3>
               <p className="text-body text-text">{answer.tone.summary}</p>
             </div>
           )}
 
           {groups.length > 0 && (
             <div className="flex flex-col gap-space-3">
-              <h3 className="text-h5 font-medium text-text">{c.yourText}</h3>
+              <h3 className="text-h5 font-bold text-text">{c.yourText}</h3>
               <p className="text-caption text-text-muted">{c.yourTextHint}</p>
               <div className="rounded-card bg-surface-sunken p-space-6">
                 <TonedText text={checked.text} groups={groups} selected={selected} onSelect={(start) => setSelected(selected === start ? null : start)} label={c.sentenceNotes} />
@@ -276,7 +276,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
 
           <div className="flex flex-col gap-space-5">
             <div className="flex flex-wrap items-center justify-between gap-ctl-row">
-              <h3 className="text-h5 font-medium text-text">{c.flags}</h3>
+              <h3 className="text-h5 font-bold text-text">{c.flags}</h3>
               {selected !== null && (
                 <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>
                   {c.showAll}
@@ -330,7 +330,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
 
           {answer.tone.traits.length > 0 && (
             <div className="flex flex-col gap-space-5">
-              <h3 className="text-h5 font-medium text-text">{c.traits}</h3>
+              <h3 className="text-h5 font-bold text-text">{c.traits}</h3>
               {answer.tone.traits.map((t) => (
                 <div key={t.trait} className="flex flex-wrap items-center justify-between gap-space-3" data-tone-trait>
                   <span className="text-body text-text">{traitName(t.trait)}</span>

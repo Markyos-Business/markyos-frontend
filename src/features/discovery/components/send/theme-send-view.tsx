@@ -316,7 +316,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
 
         <div className="flex flex-col gap-space-4 lg:sticky lg:top-0">
           <div className="flex items-center justify-between">
-            <h2 className="text-h5 font-medium">{t("Live preview", "معاينة مباشرة")}</h2>
+            <h2 className="text-h5 font-bold">{t("Live preview", "معاينة مباشرة")}</h2>
             <span className="text-caption text-text-muted">{words.respondentSees}</span>
           </div>
           <div className="mk-surface h-[640px] overflow-y-auto rounded-card">

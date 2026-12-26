@@ -264,7 +264,7 @@ function BrandHome({ data, slug, isAr, copy, site, onRetry }: OverviewViewProps 
   }
   const quickBlock = quick.length > 0 && (
     <section aria-labelledby="overview-quick" className="flex flex-col gap-space-4">
-      <h2 id="overview-quick" className="text-h5 font-medium text-text">{copy.quick.title}</h2>
+      <h2 id="overview-quick" className="text-h5 font-bold text-text">{copy.quick.title}</h2>
       <Dashboard.QuickActions actions={quick} />
     </section>
   );

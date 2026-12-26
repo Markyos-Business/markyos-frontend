@@ -83,7 +83,7 @@ export function SectionCard({ analysisId, section, canEdit, isAr, onChange, acti
             <Icon name={meta.icon} size={22} />
           </span>
           <div className="flex flex-col gap-space-1">
-            <h2 id={`title-${section.key}`} className="text-h4 font-medium">
+            <h2 id={`title-${section.key}`} className="text-h4 font-bold">
               {meta[lang]}
             </h2>
             <p className="text-caption text-text-muted">{meta.hint[lang]}</p>

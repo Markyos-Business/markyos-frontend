@@ -103,7 +103,7 @@ export function MessageDetailView({ id }: { id: string }) {
       />
       <div className="grid gap-space-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="mk-surface flex flex-col gap-space-5 rounded-card bg-surface-1 p-space-8" aria-labelledby="message-body">
-          <h2 id="message-body" className="text-h5 font-medium">{f.message}</h2>
+          <h2 id="message-body" className="text-h5 font-bold">{f.message}</h2>
           <p dir="auto" className="whitespace-pre-wrap break-words text-body text-text">{m.message}</p>
         </section>
         <aside className="mk-surface self-start rounded-card bg-surface-1 p-space-8">

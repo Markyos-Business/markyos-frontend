@@ -116,7 +116,7 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
           )}
           {/* A paper copy of these answers in its own tab, without the app around it. */}
           <Button
-            variant="secondary"
+            variant="primary"
             size="sm"
             onClick={() => window.open(printAnswersHref(formId, data.response?.id), "_blank", "noopener")}
             icon={<Icon name="download" size={16} />}
@@ -158,12 +158,15 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
         <div className="flex flex-col gap-5 lg:sticky lg:top-0 print:hidden">
-          <nav aria-label={t("Sections", "الأقسام")} className="mk-surface flex flex-col rounded-card bg-surface-1 p-space-3">
+          <nav aria-label={t("Sections", "الأقسام")} className="flex flex-col gap-space-1 rounded-card border border-hairline bg-canvas p-space-3">
+            <span className="px-space-4 pb-space-2 pt-space-1 text-caption text-text-muted">
+              {t(`Questionnaire sections (${data.sections.length})`, `أقسام الاستبيان (${data.sections.length})`)}
+            </span>
             <button /* button-audit-ignore: an item in the sections side navigation */
               type="button"
               aria-current={!sectionId ? "true" : undefined}
               onClick={() => setSectionId(null)}
-              className={`flex min-h-10 items-center rounded-md px-space-4 text-start text-body ${!sectionId ? "bg-surface-2 font-medium text-text shadow-edge" : "text-text-muted hover:text-text"}`}
+              className={`flex min-h-10 items-center rounded-md px-space-4 text-start text-body ${!sectionId ? "border border-hairline bg-surface-0 font-semibold text-text" : "text-text-muted hover:text-text"}`}
             >
               {t("All sections", "كل الأقسام")}
             </button>
@@ -177,7 +180,7 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
                   aria-current={sectionId === s.id ? "true" : undefined}
                   onClick={() => setSectionId(s.id)}
                   className={`flex min-h-10 items-center justify-between gap-space-3 rounded-md px-space-4 text-start text-body ${
-                    sectionId === s.id ? "bg-surface-2 font-medium text-text shadow-edge" : "text-text-muted hover:text-text"
+                    sectionId === s.id ? "border border-hairline bg-surface-0 font-semibold text-text" : "text-text-muted hover:text-text"
                   }`}
                 >
                   <span className="truncate" dir="auto">
@@ -191,8 +194,8 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
             })}
           </nav>
 
-          <section aria-label={t("Timeline", "الخط الزمني")} className="mk-surface flex flex-col gap-space-5 rounded-card bg-surface-1 p-space-8">
-            <h2 className="text-h5 font-medium">{t("Timeline", "الخط الزمني")}</h2>
+          <section aria-label={t("Timeline", "الخط الزمني")} className="flex flex-col gap-space-5 rounded-card border border-hairline bg-surface-0 p-space-8">
+            <h2 className="text-h5 font-bold">{t("Timeline", "الخط الزمني")}</h2>
             <ol className="flex flex-col gap-space-5">
               {data.events.map((e, i) => {
                 const meta = EVENT_LABELS[e.type];
@@ -230,8 +233,8 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
           )}
           {data.response &&
             shown.map((s) => (
-              <section key={s.id} className="mk-surface flex flex-col rounded-card bg-surface-1 print:shadow-none">
-                <h2 className="px-space-8 py-space-6 text-h5 font-medium shadow-rule-b" dir="auto">
+              <section key={s.id} className="flex flex-col rounded-card border border-hairline bg-surface-0 print:shadow-none">
+                <h2 className="px-space-8 py-space-6 text-h5 font-bold shadow-rule-b" dir="auto">
                   {textIn(s.title, lang)}
                 </h2>
                 {s.questions.map((q) => (

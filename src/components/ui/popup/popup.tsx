@@ -33,7 +33,7 @@ export function Popup({ id, open, onOpenChange, title, label, description, child
     <div ref={panel} id={id} data-popup-panel role={role} aria-modal="true" aria-label={label} aria-labelledby={label ? undefined : titleId} aria-describedby={description ? descriptionId : undefined} aria-busy={busy || undefined} tabIndex={-1}
       className={`flex w-full min-w-0 flex-col bg-surface-1 text-text shadow-edge-modal outline-none ${widths[size]} ${sheet ? "h-dvh" : "max-h-[calc(100dvh-2rem)] rounded-frame"} ${motionClass(sheet ? "slideFromEnd" : "dialog", closing)}`}>
       <header className="flex shrink-0 items-start justify-between gap-space-4 px-space-8 pb-space-6 pt-space-8">
-        <div className="min-w-0 flex-1">{label ? <div id={titleId}>{title}</div> : <h2 id={titleId} className="text-h4 font-medium">{title}</h2>}{description && <div id={descriptionId} className="mt-space-1 text-body text-text-muted">{description}</div>}</div>
+        <div className="min-w-0 flex-1">{label ? <div id={titleId}>{title}</div> : <h2 id={titleId} className="text-h4 font-bold">{title}</h2>}{description && <div id={descriptionId} className="mt-space-1 text-body text-text-muted">{description}</div>}</div>
         {showClose && <IconButton icon="times" label={closeLabel ?? t.close} disabled={busy} onClick={close} className="shrink-0" />}
       </header>
       <div className="flex min-h-0 flex-1 flex-col gap-space-6 overflow-y-auto overscroll-contain px-space-8 pb-space-8">{children}</div>

@@ -83,7 +83,7 @@ export function AssetTable({ simulateError = false, simulateEmpty = false }: Ass
   return (
     <SurfaceCard padding="md" className="flex flex-col gap-field-stack">
       <div className="flex flex-wrap items-center justify-between gap-ctl-row">
-        <h2 className="text-h4 font-medium">{c.title}</h2>
+        <h2 className="text-h4 font-bold">{c.title}</h2>
         <SearchField
           label={c.search}
           placeholder={c.searchPlaceholder}

@@ -155,7 +155,7 @@ export function HelpAnalyticsView() {
           </Panel>
 
           <section className="flex flex-col gap-space-5">
-            <h2 className="text-h5 font-medium">{t.all}</h2>
+            <h2 className="text-h5 font-bold">{t.all}</h2>
             <DataTable
               label={t.all}
               itemLabel={t.all}
@@ -179,7 +179,7 @@ const articleHref = (id: string) => `/admin/cms/help/articles/${id}`;
 function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="mk-surface rounded-card bg-surface-1 p-space-8">
-      <h2 className="text-h5 font-medium">{title}</h2>
+      <h2 className="text-h5 font-bold">{title}</h2>
       {hint && <p className="mt-space-2 text-caption text-text-muted">{hint}</p>}
       <div className="mt-space-6">{children}</div>
     </section>

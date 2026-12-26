@@ -22,7 +22,7 @@ const ModalHeader = ({ title, description, icon, tone = "neutral", onClose, clos
         <Icon name={icon} size={22} />
       </span>
       <div>
-        <h3 className="text-h4 font-medium text-text">{title}</h3>
+        <h3 className="text-h4 font-bold text-text">{title}</h3>
         {description && <p className="mt-space-1 text-body text-text-muted">{description}</p>}
       </div>
     </div>

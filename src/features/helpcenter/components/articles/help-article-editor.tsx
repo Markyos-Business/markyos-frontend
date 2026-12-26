@@ -145,7 +145,7 @@ export function HelpArticleEditor({ id }: { id: string }) {
         </section>
 
         <aside className="mk-surface flex flex-col gap-field-stack self-start rounded-card bg-surface-1 p-space-8">
-          <h2 className="text-h5 font-medium">{t.details}</h2>
+          <h2 className="text-h5 font-bold">{t.details}</h2>
           <SelectField label={f.category} value={draft.categoryId ? String(draft.categoryId) : ""} disabled={readOnly} options={[{ value: "", label: f.none }, ...categoryOptions]} onChange={(v) => editor.patch({ categoryId: v ? Number(v) : null })} />
           <SelectField label={f.type} value={draft.type} disabled={readOnly} options={TYPES.map((x) => ({ value: x, label: h.articles.types[x] }))} onChange={(v) => editor.patch({ type: v as HelpArticleType })} />
           <SelectField label={f.audience} value={draft.audience} disabled={readOnly} options={AUDIENCES.map((x) => ({ value: x, label: h.articles.audiences[x] }))} onChange={(v) => editor.patch({ audience: v as HelpAudience })} />
@@ -238,7 +238,7 @@ function TranslationFields({
         readOnly={readOnly}
         minHeight={360}
       />
-      <h3 className="pt-space-4 text-h5 font-medium">{t.seo}</h3>
+      <h3 className="pt-space-4 text-h5 font-bold">{t.seo}</h3>
       <InputField label={f.seoTitle} value={draft.seoTitle} dir={dir} readOnly={readOnly} maxLength={200} onChange={(e) => onChange({ seoTitle: e.target.value })} />
       <TextareaField label={f.seoDescription} value={draft.seoDescription} dir={dir} readOnly={readOnly} maxLength={320} rows={2} onChange={(e) => onChange({ seoDescription: e.target.value })} />
       <div className="flex flex-col gap-space-3">

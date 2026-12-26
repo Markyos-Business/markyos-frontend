@@ -260,7 +260,7 @@ function Welcome({ c, brand, onStart, hasPage, listening }: { c: NabeehCopy; bra
     <div className="flex flex-col gap-space-6 py-space-6" data-nabeeh-welcome>
       <Avatar variant="nabeeh" size={96} appear state={listening ? "listening" : "resting"} />
       <div className="flex flex-col gap-space-3">
-        <h3 className="text-h4 font-medium text-text">
+        <h3 className="text-h4 font-bold text-text">
           <bdi>{c.greeting(brand)}</bdi>
         </h3>
         <p className="text-body text-text-muted">{c.intro}</p>

@@ -65,7 +65,7 @@ const ActionSheet = ({ open, title, items, onClose }: ActionSheetProps) => {
       >
         {/* The grab handle: says "this came up from below and goes back down". */}
         <span aria-hidden className="mx-auto mt-space-3 h-1 w-10 shrink-0 rounded-sm bg-hairline-strong" />
-        <h2 id={titleId} className="px-space-8 pb-space-6 pt-space-6 text-h5 font-medium text-text shadow-rule-b">
+        <h2 id={titleId} className="px-space-8 pb-space-6 pt-space-6 text-h5 font-bold text-text shadow-rule-b">
           {title}
         </h2>
         <div role="menu" aria-labelledby={titleId} className="flex flex-col">

@@ -67,7 +67,7 @@ export function ConnectAiView() {
       <div className="flex flex-col gap-field-stack" data-connect-ai>
         {!data.verified && <AlertBanner tone="warning" message={c.unverified(data.redirectHost)} />}
         <div className="flex flex-col gap-space-3">
-          <h2 className="text-h5 font-medium text-text">{c.canRead}</h2>
+          <h2 className="text-h5 font-bold text-text">{c.canRead}</h2>
           <ul className="flex list-disc flex-col gap-space-2 ps-space-8 text-body text-text">
             {c.reads.map((line) => (
               <li key={line}>{line}</li>

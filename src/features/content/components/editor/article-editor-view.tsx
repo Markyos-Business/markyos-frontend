@@ -164,7 +164,7 @@ function Editor({ id, taxonomy }: { id: string; taxonomy: Taxonomy }) {
         </section>
 
         <aside className="mk-surface flex flex-col gap-field-stack self-start rounded-card bg-surface-1 p-space-8">
-          <h2 className="text-h5 font-medium">{t.details}</h2>
+          <h2 className="text-h5 font-bold">{t.details}</h2>
           <InputField label={f.slug} value={draft.slug} dir="ltr" readOnly={!canWrite} onChange={(e) => editor.patch({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })} />
           <DatePicker label={f.date} value={draft.publishedOn} readOnly={!canWrite} onChange={(value) => editor.patch({ publishedOn: value })} />
           <SelectField

@@ -74,7 +74,7 @@ export function AiConnectorSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
         {data?.available && (
           <div className="flex flex-col gap-space-2">
             <div className="flex items-center gap-space-2">
-              <h3 className="text-h5 font-medium text-text">{c.linksTitle}</h3>
+              <h3 className="text-h5 font-bold text-text">{c.linksTitle}</h3>
               <HelpTip label={c.help.label(c.linksTitle)} text={c.help.links} stepsLabel={c.help.steps} />
             </div>
             <p className="text-caption text-text-muted">{c.linksHint}</p>

@@ -38,7 +38,7 @@ const Drawer = ({ open, title, heading, onClose, closeLabel, actions, children }
       className={`fixed inset-y-0 end-0 z-40 flex w-full max-w-[440px] flex-col gap-space-6 overflow-y-auto bg-surface-1 p-space-8 shadow-raised ${motionClass("slideFromEnd", closing)}`}
     >
       <div className="flex items-center justify-between gap-space-4">
-        <h2 className="text-h5 font-medium">{heading ?? title}</h2>
+        <h2 className="text-h5 font-bold">{heading ?? title}</h2>
         <div className="flex items-center gap-ctl-row">
           {actions}
           <IconButton icon="times" label={closeLabel} onClick={onClose} />

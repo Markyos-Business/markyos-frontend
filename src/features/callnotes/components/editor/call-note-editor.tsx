@@ -28,7 +28,7 @@ type CallNoteEditorProps = {
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="mk-surface flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-8 sm:p-space-10">
-    <h2 className="text-h5 font-medium">{title}</h2>
+    <h2 className="text-h5 font-bold">{title}</h2>
     {children}
   </section>
 );

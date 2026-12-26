@@ -30,7 +30,7 @@ export function RunPanel({ overview, isAr, running, onRun }: RunPanelProps) {
         <Icon name="chart-line" size={22} />
       </span>
       <div className="flex flex-col gap-space-2">
-        <h2 className="text-h4 font-medium">{t("No analysis yet.", "لا يوجد تحليل بعد.")}</h2>
+        <h2 className="text-h4 font-bold">{t("No analysis yet.", "لا يوجد تحليل بعد.")}</h2>
         <p className="tabular-nums text-body text-text-muted">
           {sources.answers} {t("answers", "إجابة")} · {sources.calls} {t(sources.calls === 1 ? "call" : "calls", "مكالمة")} ·{" "}
           {sources.words.toLocaleString("en")} {t("words", "كلمة")}
