@@ -40,7 +40,7 @@ export function useBrandsPage() {
   // studio, "your brand" for a company) and how many this account may own.
   const type = ACCOUNT_TYPES[accountTypeOf(account)];
   const brandLimit = limits.type.brands;
-  const mine = myWorkspaces.filter((w) => w.ownerAccountId === state.session?.accountId);
+  const mine = myWorkspaces.filter((w) => !w.isDemo && w.ownerAccountId === state.session?.accountId);
   const owned = mine.length;
   const atLimit = brandLimit !== null && owned >= brandLimit;
 

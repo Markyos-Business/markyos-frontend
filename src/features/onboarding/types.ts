@@ -14,7 +14,8 @@ export type ChecklistItemId =
   | "tone_check"
   | "files"
   | "publish"
-  | "invite_studio";
+  | "invite_studio"
+  | "demo";
 
 export type ChecklistItem = { id: ChecklistItemId; done: boolean };
 

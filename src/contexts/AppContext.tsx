@@ -83,6 +83,7 @@ import {
 } from "@/lib/data/mockData";
 import { canEdit, roleOn } from "@/lib/data/access";
 import { initialsFor, slugify, uid } from "@/lib/utils";
+import { sunbulaContent } from "@/lib/data/demoBrand";
 // Deep imports, not the feature's index: its components import this file,
 // so going through index.ts would make a cycle.
 import { EMAIL_RE, RESET_TTL_MS } from "@/features/auth/constants";
@@ -282,6 +283,9 @@ interface AppContextValue {
    */
   syncNotice: SyncNotice | null;
   createWorkspace: (name: string) => Workspace;
+  /** The signed-in person's onboarding demo brand «سنبلة» / Sunbula: the one
+   *  they have, or a new one stored by the server. Null when it can't open. */
+  openDemo: () => Promise<Workspace | null>;
   /** The brand's own language — what the client sees first. */
   setPrimaryLocale: (workspaceId: string, primaryLocale: Lang) => void;
   /** The signed-in person's interface language. `null` follows the brand. */
@@ -1490,7 +1494,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [state.workspaces, state.session]
   );
 
-  const createWorkspace = useCallback((name: string): Workspace => {
+  /** A new, empty brand document, not yet in state. */
+  const blankWorkspace = useCallback((name: string): Workspace => {
     const base = slugify(name);
     let slug = base;
     let n = 2;
@@ -1577,9 +1582,41 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       studioStyle: "prism",
       pages: [],
     };
-    setState((prev) => ({ ...prev, workspaces: [ws, ...prev.workspaces] }));
     return ws;
   }, []);
+
+  const createWorkspace = useCallback(
+    (name: string): Workspace => {
+      const ws = blankWorkspace(name);
+      setState((prev) => ({ ...prev, workspaces: [ws, ...prev.workspaces] }));
+      return ws;
+    },
+    [blankWorkspace]
+  );
+
+  const openDemo = useCallback(async (): Promise<Workspace | null> => {
+    const current = stateRef.current;
+    const me = current.session?.accountId;
+    if (!me || !isApiAdapter(repo)) return null;
+    const mine = current.workspaces.find((w) => w.isDemo && w.ownerAccountId === me);
+    if (mine) return mine;
+    const lang = current.accounts.find((a) => a.id === me)?.adminLang ?? DEFAULT_LANG;
+    const content = sunbulaContent(lang);
+    const blank = blankWorkspace(content.name ?? "Sunbula");
+    const doc: Workspace = {
+      ...blank,
+      ...content,
+      strategy: { ...blank.strategy, ...content.strategy },
+      isDemo: true,
+    };
+    const stored = await repo.openDemo(doc, current);
+    if (!stored) return null;
+    setState((prev) => ({
+      ...prev,
+      workspaces: [stored, ...prev.workspaces.filter((w) => w.id !== stored.id)],
+    }));
+    return stored;
+  }, [blankWorkspace, repo]);
 
   /** The brand's own language. Owner-level: it changes what the client sees. */
   const setPrimaryLocale = useCallback(
@@ -3881,6 +3918,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       requestPasswordReset,
       resetPassword,
       createWorkspace,
+      openDemo,
       setPrimaryLocale,
       setAdminLang,
       uiLang,
@@ -4038,6 +4076,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       requestPasswordReset,
       resetPassword,
       createWorkspace,
+      openDemo,
       setPrimaryLocale,
       setAdminLang,
       uiLang,

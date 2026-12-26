@@ -10,6 +10,7 @@ import { canOpenBrandPage } from "@/lib/data/brandNavigation";
 import { BrandAccessNotice, BrandLoading, ClientBrandHome } from "@/features/shell";
 import { PaymentFailedBanner } from "@/features/billing";
 import { NabeehPanelProvider } from "@/features/nabeeh";
+import { DemoBanner } from "@/features/onboarding";
 
 export default function WorkspaceLayout({
   children,
@@ -158,6 +159,7 @@ export default function WorkspaceLayout({
       )}
       {/* A failed renewal in its grace, for the owner (billing epic 3.2). */}
       {!focused && <PaymentFailedBanner ws={ws} isAr={isAr} />}
+      {!focused && ws.isDemo && <DemoBanner />}
       {canOpenBrandPage(role, pathname, ws.slug, ws.ownerAccountType, ws.companyFree) ? children : <BrandAccessNotice workspace={ws} isAr={isAr} />}
     </AppLayout>
     </NabeehPanelProvider>

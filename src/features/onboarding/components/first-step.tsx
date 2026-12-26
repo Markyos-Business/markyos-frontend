@@ -21,7 +21,7 @@ export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
   const [client, setClient] = useState("");
   const [type, setType] = useState("new_brand");
   const [errors, setErrors] = useState<{ client?: string; form?: string }>({});
-  const [busy, setBusy] = useState<"" | "prepare" | "skip" | "voice">("");
+  const [busy, setBusy] = useState<"" | "prepare" | "skip" | "voice" | "demo">("");
 
   async function run(kind: typeof busy, action: () => Promise<void>) {
     setBusy(kind);
@@ -29,7 +29,7 @@ export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
     try {
       await action();
     } catch {
-      setErrors({ form: pick(c.prepareFailed, lang) });
+      setErrors({ form: pick(kind === "demo" ? c.demoFailed : c.prepareFailed, lang) });
       setBusy("");
     }
   }
@@ -42,6 +42,9 @@ export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
 
   const footer = (
     <div className="flex flex-col items-center gap-space-3">
+      <Button variant="secondary" size="sm" icon={<Icon name="eye" size={16} />} disabled={!!busy} loading={busy === "demo"} onClick={() => void run("demo", move.tryDemo)}>
+        {pick(c.tryDemo[side], lang)}
+      </Button>
       <Button variant="ghost" size="sm" disabled={!!busy} loading={busy === "skip"} onClick={() => void run("skip", () => move.skip(side, onboarding.orgName))}>
         {pick(c.skip[side], lang)}
       </Button>

@@ -12,6 +12,8 @@ export { trackOnboarding } from "./api/onboarding.api";
 
 // A new company's voice setup, rendered by /w/[slug]/voice-setup.
 export { VoiceSetup } from "./components/voice-setup";
+export { DemoOpener } from "./components/demo-opener";
+export { DemoBanner } from "./components/demo-banner";
 
 // The guided first tone check (spec 4.7), shown by Check → Tone check with ?first=1.
 export { FirstCheckHint, FirstCheckNext, FIRST_CHECK_SAMPLE } from "./components/first-check";

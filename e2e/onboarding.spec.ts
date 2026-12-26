@@ -152,3 +152,54 @@ test("the send panel shares on WhatsApp and counts the share", async ({ page, co
     .poll(() => djangoShell(`from apps.accounts.models import ProductEvent as E; print(E.objects.filter(user__email=${JSON.stringify(studio.email)}, name="brief_shared", props__method="whatsapp").count())`))
     .toBe("1");
 });
+
+test("a studio tries the demo first, then the demo stays out of its brands", async ({ page }) => {
+  test.setTimeout(120_000);
+  const studio = await newStudio("Rana Saleh", { trial: true });
+  startOnboarding(studio);
+  await signIn(page, studio);
+  await page.waitForURL(/\/start\/about/);
+  await page.getByLabel("Studio name").fill("Saleh Studio");
+  await page.getByRole("radio", { name: "Better client discovery" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL(/\/start\/first/);
+  await page.getByRole("button", { name: "No client right now? Try a demo project" }).click();
+
+  // Sunbula opens with its banner, and the server holds it as the demo.
+  await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
+  await expect(page.getByText("This is a demo brand. Try anything. Nothing here is real.")).toBeVisible();
+  expect(stored(studio, "first_move")).toBe("demo");
+  expect(
+    djangoShell(`from apps.brands.models import Workspace as W; print(W.objects.filter(owner__email=${JSON.stringify(studio.email)}, is_demo=True).count())`)
+  ).toBe("1");
+
+  // On the board it carries "Demo", and opening it again returns the same one.
+  await page.goto("/brands");
+  await expect(page.getByText("Demo", { exact: true })).toBeVisible();
+  await page.goto("/brands/demo");
+  await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
+  expect(
+    djangoShell(`from apps.brands.models import Workspace as W; print(W.objects.filter(owner__email=${JSON.stringify(studio.email)}).count())`)
+  ).toBe("1");
+
+  // "Start your own" goes to a new brand, which the demo doesn't count against.
+  await page.getByRole("link", { name: "Start your own" }).click();
+  await page.waitForURL(/\/brands\/new/);
+  await expect(page.getByText(/limit/i)).toHaveCount(0);
+});
+
+test("a company tries the demo in Arabic", async ({ page }) => {
+  test.setTimeout(120_000);
+  const company = await newStudio("Nour Haddad", { trial: true, type: "company" });
+  startOnboarding(company, "ar");
+  await signIn(page, company);
+  await page.waitForURL(/\/start\/about/);
+  await page.getByLabel("اسم الشركة").fill("مخبز السنابل");
+  await page.getByRole("radio", { name: "محتوى يتحدث بصوت علامتنا" }).click();
+  await page.getByRole("button", { name: "متابعة" }).click();
+  await page.waitForURL(/\/start\/first/);
+  await page.getByRole("button", { name: "جرّب على علامة تجريبية أولاً" }).click();
+  await page.waitForURL(/\/w\/[^/]+\/overview/);
+  await expect(page.getByText("هذه علامة تجريبية. جرّب كل شيء، ولن يتأثر شيء.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "سنبلة" }).first()).toBeVisible();
+});

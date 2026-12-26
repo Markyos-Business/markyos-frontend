@@ -114,6 +114,16 @@ const COPY = {
   voiceB: t("We have nothing written", "ليس لدينا شيء مكتوب"),
   voiceBLine: t("Answer five questions, and the Brand Brain writes the draft.", "أجب عن خمسة أسئلة، ويكتب عقل العلامة المسودة."),
   editable: t("Every step can be changed or skipped later.", "جميع الخطوات قابلة للتعديل والتخطي لاحقاً."),
+  // Spec section 8: the demo brand «سنبلة» / Sunbula.
+  tryDemo: {
+    studio: t("No client right now? Try a demo project", "لا عميل الآن؟ جرّب مشروعاً تجريبياً"),
+    company: t("Try it on a demo brand first", "جرّب على علامة تجريبية أولاً"),
+  },
+  demoOpening: t("Opening the demo brand", "جارٍ فتح العلامة التجريبية"),
+  demoBack: t("Back to brands", "العودة إلى العلامات"),
+  demoBanner: t("This is a demo brand. Try anything. Nothing here is real.", "هذه علامة تجريبية. جرّب كل شيء، ولن يتأثر شيء."),
+  demoStart: t("Start your own", "ابدأ علامتك"),
+  demoFailed: t("The demo couldn't open. Try again in a moment.", "تعذّر فتح العلامة التجريبية. حاول مجدداً بعد قليل."),
   langSwitch: t("Language", "اللغة"),
   checklistTitle: t("Your first steps", "خطواتك الأولى"),
   checklistCount: (done: number, of: number) => t(`${done} of ${of}`, `${done} من ${of}`),
@@ -134,6 +144,7 @@ export const CHECKLIST: Record<ChecklistItemId, T> = {
   files: t("Upload your brand files", "ارفع ملفات علامتك"),
   publish: t("Publish your brand hub", "انشر مركز علامتك"),
   invite_studio: t("Invite your studio", "ادعُ الاستوديو"),
+  demo: t("Explore the demo project", "استكشف المشروع التجريبي"),
 };
 
 export type OnboardingCopy = typeof COPY;

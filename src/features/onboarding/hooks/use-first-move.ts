@@ -15,7 +15,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
  * questionnaire is retried for a few seconds until the server has the brand.
  */
 export function useFirstMove(save: (patch: OnboardingPatch) => Promise<unknown>) {
-  const { createWorkspace, state } = useApp();
+  const { createWorkspace, openDemo, state } = useApp();
   const gate = useFreeBrandGate();
   const router = useRouter();
 
@@ -23,7 +23,7 @@ export function useFirstMove(save: (patch: OnboardingPatch) => Promise<unknown>)
   const brandFor = useCallback(
     (name: string) =>
       new Promise<{ id: string; slug: string }>((resolve) => {
-        const mine = state.workspaces.find((w) => w.ownerAccountId === state.session?.accountId);
+        const mine = state.workspaces.find((w) => !w.isDemo && w.ownerAccountId === state.session?.accountId);
         if (mine) return resolve(mine);
         gate(() => resolve(createWorkspace(name)));
       }),
@@ -79,10 +79,19 @@ export function useFirstMove(save: (patch: OnboardingPatch) => Promise<unknown>)
     [brandFor, save, router]
   );
 
+  /** The demo brand (spec section 8): explore first, start a real one later. */
+  const tryDemo = useCallback(async () => {
+    const demo = await openDemo();
+    if (!demo) throw new Error("demo_unavailable");
+    trackOnboarding("first_move_chosen", { choice: "demo" });
+    await save({ step: "done", firstMove: "demo" });
+    router.push(`/w/${demo.slug}/overview`);
+  }, [openDemo, save, router]);
+
   const back = useCallback(async () => {
     trackOnboarding("wizard_back", { from_screen: "first" });
     await save({ step: "about" });
   }, [save]);
 
-  return { prepareForm, startVoice, skip, back };
+  return { prepareForm, startVoice, skip, tryDemo, back };
 }

@@ -23,6 +23,7 @@ function stored(key: string): string | null {
 
 /** Where each item is done, on the person's first brand. */
 function hrefFor(id: ChecklistItemId, slug: string | null): string {
+  if (id === "demo") return "/brands/demo";
   if (!slug) return "/brands/new";
   const base = `/w/${slug}`;
   switch (id) {
@@ -79,7 +80,7 @@ export function OnboardingChecklist() {
   const items = onboarding.checklist;
   if (!items.length) return null;
   const done = items.filter((i) => i.done).length;
-  const slug = state.workspaces.find((w) => w.ownerAccountId === state.session?.accountId)?.slug ?? null;
+  const slug = state.workspaces.find((w) => !w.isDemo && w.ownerAccountId === state.session?.accountId)?.slug ?? null;
 
   function toggle(next: boolean) {
     setOpen(next);

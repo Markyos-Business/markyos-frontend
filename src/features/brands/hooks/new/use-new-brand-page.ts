@@ -31,7 +31,7 @@ export function useNewBrandPage() {
   // Reachable by URL even at the limit, so it says so here too; the server
   // refuses the create either way.
   const brandLimit = limits.type.brands;
-  const owned = myWorkspaces.filter((w) => w.ownerAccountId === state.session?.accountId).length;
+  const owned = myWorkspaces.filter((w) => !w.isDemo && w.ownerAccountId === state.session?.accountId).length;
   if (brandLimit !== null && owned >= brandLimit) {
     return {
       limit: {
