@@ -36,16 +36,17 @@ export function CoreValuesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
 
   return (
     <Section
+      lead
       title={isAr ? "القيم الجوهرية" : "Core values"}
       icon="bullseye"
       right={
-        <Button variant="ghost" size="sm" onClick={() => setAdding((v) => !v)}>
+        <Button variant={adding ? "secondary" : "primary"} size="sm" onClick={() => setAdding((v) => !v)}>
           {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}
         </Button>
       }
     >
       {adding && (
-        <form onSubmit={submit} className="rounded-card p-4 flex flex-col gap-field-stack-compact" style={{ background: "var(--surface-2)" }}>
+        <form onSubmit={submit} className="rounded-card p-4 flex flex-col gap-field-stack-compact border border-hairline bg-canvas">
           <MiniInput
             value={title}
             onChange={setTitle}
@@ -76,7 +77,7 @@ export function CoreValuesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
               <div
                 key={v.id}
                 className="rounded-card p-4 flex flex-col gap-1 mk-card"
-                style={{ background: "var(--surface-2)" }}
+                style={{ background: "var(--canvas)" }}
               >
                 <div className="flex items-start justify-between gap-ctl-row">
                   <InlineText

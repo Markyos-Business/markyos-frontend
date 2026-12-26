@@ -37,7 +37,7 @@ export function PageContainer({ width = "default", offline, children, spaced = f
   const Body = landmark ? "main" : "div";
   return (
     <Body className="min-h-0 flex-1 overflow-y-auto">
-      <div className={`mx-auto flex min-h-full w-full flex-col gap-5 px-space-6 pb-space-8 sm:px-space-10 ${spaced ? "pt-space-8" : ""} ${widths[width]}`}>
+      <div className={`mx-auto flex min-h-full w-full flex-col gap-5 px-space-6 pb-space-8 sm:px-space-8 ${spaced ? "pt-space-8" : ""} ${widths[width]}`}>
         {offline && !API_ENABLED ? offline : children}
         <AppFooter lang={lang} className="mt-auto" />
       </div>

@@ -58,16 +58,17 @@ export function PositioningOptionsTab({ ws, lang }: { ws: Workspace; lang: Lang 
 
   return (
     <Section
+      lead
       title={isAr ? "خيارات التموضع" : "Positioning options"}
       icon="bullseye"
       right={
-        <Button variant="ghost" onClick={() => setAdding((v) => !v)}>
+        <Button variant={adding ? "secondary" : "primary"} size="sm" onClick={() => setAdding((v) => !v)}>
           {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}
         </Button>
       }
     >
       {adding && (
-        <form onSubmit={submit} className="flex flex-col gap-field-stack-compact rounded-widget bg-surface-2 p-space-6">
+        <form onSubmit={submit} className="flex flex-col gap-field-stack-compact rounded-card border border-hairline bg-canvas p-space-6">
           <MiniInput value={name} onChange={setName} placeholder={isAr ? "اسم الخيار — مثلًا: قهوة الصحراء" : "Option name — e.g. Desert roast"} />
           <Button type="submit" variant="primary" size="sm" className="self-start">
             {isAr ? "إضافة خيار" : "Add option"}
@@ -87,7 +88,7 @@ export function PositioningOptionsTab({ ws, lang }: { ws: Workspace; lang: Lang 
             const inUse = !!statement && statement === text(o, "positioning").trim();
             const notes = notesOf(o);
             return (
-              <article key={o.id} className="flex flex-col gap-space-4 rounded-widget bg-surface-2 p-space-6">
+              <article key={o.id} className="flex flex-col gap-space-4 rounded-card border border-hairline bg-canvas p-space-6">
                 <div className="flex items-start justify-between gap-ctl-row">
                   <InlineText
                     value={text(o, "name")}

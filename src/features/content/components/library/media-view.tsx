@@ -52,7 +52,7 @@ export function MediaView() {
           const alt = lang === "ar" ? m.altAr || m.altEn : m.altEn || m.altAr;
           return (
             <li key={m.id}>
-              <button /* button-audit-ignore: a media card that opens the item */ type="button" onClick={() => setEditing(m)} className="mk-surface flex w-full flex-col overflow-hidden rounded-card bg-surface-1 text-start">
+              <button /* button-audit-ignore: a media card that opens the item */ type="button" onClick={() => setEditing(m)} className="flex w-full flex-col overflow-hidden rounded-card border border-hairline bg-canvas text-start">
                 {m.contentType.startsWith("image/") ? (
                   // eslint-disable-next-line @next/next/no-img-element -- media from the content store, any host
                   <img src={m.url} alt={alt} className="aspect-video w-full bg-surface-2 object-cover" />
@@ -62,7 +62,7 @@ export function MediaView() {
                   </span>
                 )}
                 <span className="flex flex-col gap-space-1 p-space-4">
-                  <span dir="ltr" className="truncate text-caption text-text-muted">{m.fileName}</span>
+                  <span dir="ltr" className="truncate font-mono text-caption text-text">{m.fileName}</span>
                   <span dir="auto" className={`truncate text-body ${alt ? "text-text" : "text-warning"}`}>{alt || t.noAlt}</span>
                 </span>
               </button>

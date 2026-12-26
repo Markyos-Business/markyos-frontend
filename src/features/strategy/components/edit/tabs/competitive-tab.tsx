@@ -112,6 +112,7 @@ export function CompetitiveTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
 
   return (
     <Section
+      lead
       title={isAr ? "تحليل المنافسين" : "Competitive analysis"}
       icon="chart-line"
       right={

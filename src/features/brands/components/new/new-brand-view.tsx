@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, Icon, MarkyosLogo, TabPanel, Tabs, useTabIds } from "@/components/ui";
+import { Button, Icon, MarkyosLogo, PageHeader, PageTitleContext, TabPanel, Tabs, useTabIds } from "@/components/ui";
 import { START_TABS } from "../../constants";
 import type { NewBrandView as NewBrandViewProps } from "../../hooks/new/use-new-brand-page";
 import { ImportDropZone } from "../import/import-drop-zone";
@@ -30,16 +30,20 @@ export function NewBrandView({ mode, onMode, onLogout, scratch, importer }: NewB
       </div>
 
       <div className="mx-auto flex w-full max-w-[680px] flex-1 flex-col justify-center px-6 sm:px-[72px] py-10">
+        {/* The title first, then the two ways to start (Stitch b2). */}
+        <PageHeader title={scratch.title} description={scratch.description} className="mb-space-8" />
         <Tabs {...tabIds}
           variant="underline"
           label={t("How to start", "طريقة البدء")}
-          className="mb-space-10 w-full shadow-rule-b"
+          className="mb-space-8 w-full shadow-rule-b"
           tabs={START_TABS.map((tab) => ({ key: tab.key, label: isAr ? tab.arLabel : tab.label }))}
           active={mode}
           onChange={onMode}
         />
 
         <TabPanel id={tabIds.panelId} tabsId={tabIds.id} active={mode}>
+        {/* The import steps have headings of their own: h2s under the page title. */}
+        <PageTitleContext value={scratch.title}>
         {mode === "scratch" ? (
           <ScratchForm {...scratch} />
         ) : importer.stage === "idle" ? (
@@ -49,10 +53,9 @@ export function NewBrandView({ mode, onMode, onLogout, scratch, importer }: NewB
         ) : importer.review ? (
           <ImportReview {...importer.review} />
         ) : null}
+        </PageTitleContext>
         </TabPanel>
       </div>
-
-      <div className="px-6 sm:px-[72px] pb-10 text-caption text-text-faint">{t("Arabic and English are both on by default.", "العربية والإنجليزية مفعّلتان افتراضيًا.")}</div>
     </div>
   );
 }
