@@ -413,7 +413,11 @@ function migrate(parsed: AppState): AppState {
       ws.guidelineTemplate === "studio" ||
       ws.guidelineTemplate === "deck" ||
       ws.guidelineTemplate === "manual" ||
-      ws.guidelineTemplate === "mosaic"
+      ws.guidelineTemplate === "mosaic" ||
+      ws.guidelineTemplate === "editorial" ||
+      ws.guidelineTemplate === "bento" ||
+      ws.guidelineTemplate === "spec" ||
+      ws.guidelineTemplate === "slides"
         ? ws.guidelineTemplate
         : "studio",
     studioStyle:

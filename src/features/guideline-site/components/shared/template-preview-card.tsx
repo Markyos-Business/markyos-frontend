@@ -112,6 +112,78 @@ export function TemplatePreviewCard({
             <div style={{ borderRadius: r, background: theme.accentSoft }} />
           </div>
         )}
+        {kind === "editorial" && (
+          // Headline beside a photo, a row of four quick cards, the contents column.
+          <div className="flex-1 flex gap-1.5 p-1.5">
+            <div className="flex-1 flex flex-col gap-1">
+              <div className="flex gap-1 h-[52%]">
+                <div className="flex-1 flex flex-col justify-center gap-1">
+                  <div className="h-1.5 w-[80%] rounded-full" style={{ background: theme.text, opacity: 0.85 }} />
+                  <div className="h-1 w-[60%] rounded-full" style={{ background: theme.surface2 }} />
+                </div>
+                <div className="w-[40%]" style={{ borderRadius: r, background: theme.accentSoft }} />
+              </div>
+              <div className="flex-1 grid grid-cols-4 gap-1">
+                {[0, 1, 2, 3].map((n) => (
+                  <div key={n} style={{ borderRadius: r, boxShadow: `inset 0 0 0 1px ${theme.hairline}` }} />
+                ))}
+              </div>
+            </div>
+            <div className="w-[24%] flex flex-col gap-1 pt-1">
+              <div className="h-1 w-full rounded-full" style={{ background: theme.accent }} />
+              <div className="h-1 w-[80%] rounded-full" style={{ background: theme.surface2 }} />
+              <div className="h-1 w-[70%] rounded-full" style={{ background: theme.surface2 }} />
+              <div className="mt-auto h-3" style={{ borderRadius: r, background: theme.text }} />
+            </div>
+          </div>
+        )}
+        {kind === "bento" && (
+          // A pill bar, the brand block beside the kit, a row of cards.
+          <div className="flex-1 flex flex-col gap-1 p-1.5">
+            <div className="h-2 rounded-full" style={{ boxShadow: `inset 0 0 0 1px ${theme.hairline}` }} />
+            <div className="flex-1 flex gap-1">
+              <div className="w-[32%]" style={{ borderRadius: r, boxShadow: `inset 0 0 0 1px ${theme.hairline}` }} />
+              <div className="flex-1 flex items-end p-1" style={{ borderRadius: r, background: theme.accent }}>
+                <div className="h-1.5 w-[55%] rounded-full" style={{ background: theme.accentInk, opacity: 0.9 }} />
+              </div>
+            </div>
+            <div className="h-[28%] grid grid-cols-4 gap-1">
+              <div style={{ borderRadius: r, background: theme.surface1 }} />
+              <div style={{ borderRadius: r, background: theme.invertBg }} />
+              <div style={{ borderRadius: r, background: theme.accentSoft }} />
+              <div style={{ borderRadius: r, background: theme.surface1 }} />
+            </div>
+          </div>
+        )}
+        {kind === "spec" && (
+          // A title column and a content column between hairline rules.
+          <div className="flex-1 flex flex-col p-2 gap-1.5">
+            <div className="h-1.5 w-[50%] rounded-full" style={{ background: theme.text, opacity: 0.85 }} />
+            <div className="h-1 w-[35%] rounded-full" style={{ background: theme.surface2 }} />
+            {[0, 1].map((n) => (
+              <div key={n} className="flex-1 flex gap-1.5 pt-1.5" style={{ boxShadow: `inset 0 1px 0 ${theme.hairline}` }}>
+                <div className="w-[30%] flex flex-col gap-0.5">
+                  <div className="h-0.5 w-[50%] rounded-full" style={{ background: theme.textFaint }} />
+                  <div className="h-1 w-[80%] rounded-full" style={{ background: theme.text, opacity: 0.7 }} />
+                </div>
+                <div className="flex-1" style={{ borderRadius: r, boxShadow: `inset 0 0 0 1px ${theme.hairline}` }} />
+              </div>
+            ))}
+          </div>
+        )}
+        {kind === "slides" && (
+          // The floating toolbar over one big rounded cover slide.
+          <div className="flex-1 flex flex-col gap-1 p-1.5">
+            <div className="h-2 w-[70%] mx-auto rounded-full" style={{ background: theme.surface1 }} />
+            <div className="flex-1 flex items-end gap-1 p-1.5" style={{ borderRadius: r * 2, background: theme.accent }}>
+              <div className="flex-1 flex flex-col gap-0.5">
+                <div className="h-1.5 w-[70%] rounded-full" style={{ background: theme.accentInk, opacity: 0.9 }} />
+                <div className="h-1 w-[50%] rounded-full" style={{ background: theme.accentInk, opacity: 0.6 }} />
+              </div>
+              <div className="w-[38%] h-[70%]" style={{ borderRadius: r, background: theme.accentInk, opacity: 0.25 }} />
+            </div>
+          </div>
+        )}
         {kind === "deck" && (
           // Two stacked 16:9 frames — a filled cover and a rail+panel slide.
           <div className="flex-1 flex flex-col gap-1 p-1.5">

@@ -11,6 +11,10 @@ import { DeckTemplate } from "../templates/deck-template";
 import { DocsTemplate } from "../templates/docs-template";
 import { ManualTemplate } from "../templates/manual-template";
 import { MosaicTemplate } from "../templates/mosaic-template";
+import { EditorialTemplate } from "../templates/stitch/editorial-template";
+import { BentoTemplate } from "../templates/stitch/bento-template";
+import { SpecTemplate } from "../templates/stitch/spec-template";
+import { SlidesTemplate } from "../templates/stitch/slides-template";
 import { StudioTemplate } from "../templates/studio-template";
 import { VaultTemplate } from "../templates/vault-template";
 import { useGuidelineViewer } from "../../hooks/use-guideline-viewer";
@@ -145,6 +149,14 @@ export function ClientGuideView({ slug, page }: { slug: string; page?: string })
           <ManualTemplate {...templateProps} />
         ) : ws.guidelineTemplate === "mosaic" ? (
           <MosaicTemplate {...templateProps} />
+        ) : ws.guidelineTemplate === "editorial" ? (
+          <EditorialTemplate {...templateProps} />
+        ) : ws.guidelineTemplate === "bento" ? (
+          <BentoTemplate {...templateProps} />
+        ) : ws.guidelineTemplate === "spec" ? (
+          <SpecTemplate {...templateProps} />
+        ) : ws.guidelineTemplate === "slides" ? (
+          <SlidesTemplate {...templateProps} />
         ) : ws.guidelineTemplate === "studio" ? (
           <StudioTemplate {...templateProps} />
         ) : (
