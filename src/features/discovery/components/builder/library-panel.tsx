@@ -17,7 +17,7 @@ type LibraryPanelProps = {
   isAr: boolean;
 };
 
-/** The curated question library: search, filter by category, add to the open section. */
+/** The curated question library: search, filter by category, add to the open section. Shown in the builder's drawer, which names it. */
 export function LibraryPanel({ added, onAdd, disabled, isAr }: LibraryPanelProps) {
   const [search, setSearch] = useState("");
   const [term, setTerm] = useState("");
@@ -31,9 +31,8 @@ export function LibraryPanel({ added, onAdd, disabled, isAr }: LibraryPanelProps
   }, [search]);
 
   return (
-    <aside aria-label={isAr ? "مكتبة الأسئلة" : "Question library"} className="flex min-h-0 flex-col rounded-card border border-hairline bg-canvas">
+    <div className="flex flex-col rounded-card border border-hairline bg-surface-0">
       <div className="flex flex-col gap-field-stack p-space-6 shadow-rule-b">
-        <h2 className="text-h5 font-bold">{isAr ? "مكتبة الأسئلة" : "Question library"}</h2>
         <SearchField
           label={isAr ? "ابحث في المكتبة" : "Search the library"}
           placeholder={isAr ? "ابحث بالعربية أو الإنجليزية…" : "Search in English or Arabic…"}
@@ -53,7 +52,7 @@ export function LibraryPanel({ added, onAdd, disabled, isAr }: LibraryPanelProps
 
       <AlertBanner message={error} className="m-space-6" />
 
-      <ul className="min-h-0 flex-1 overflow-y-auto">
+      <ul>
         {loading && !data
           ? [0, 1, 2, 3].map((i) => (
               <li key={i} className="px-space-6 py-space-5">
@@ -90,6 +89,6 @@ export function LibraryPanel({ added, onAdd, disabled, isAr }: LibraryPanelProps
           </li>
         )}
       </ul>
-    </aside>
+    </div>
   );
 }

@@ -16,12 +16,13 @@ export function NewBrandView({ mode, onMode, onLogout, scratch, importer }: NewB
   const t = (en: string, ar: string) => (isAr ? ar : en);
   return (
     <div className="flex min-h-screen flex-col bg-surface-0">
-      <div className="flex h-14 shrink-0 items-center justify-between px-space-8 shadow-rule-b">
+      <div className="flex h-14 shrink-0 items-center justify-between gap-space-4 px-space-6 shadow-rule-b sm:px-space-8">
         {/* A way back that isn't logging out. */}
-        <div className="flex items-center gap-ctl-row">
+        <div className="flex min-w-0 items-center gap-ctl-row">
           <MarkyosLogo variant="lockup" className="h-6" isAr={isAr} />
-          <Button href="/brands" variant="ghost" size="sm" icon={<Icon name="arrow-left" size={16} />}>
-            {t("All brands", "كل العلامات")}
+          <Button href="/brands" variant="ghost" size="sm" icon={<Icon name="arrow-left" size={16} />} aria-label={t("All brands", "كل العلامات")}>
+            {/* On a phone the arrow alone: the words ran into Log out. */}
+            <span className="hidden sm:inline">{t("All brands", "كل العلامات")}</span>
           </Button>
         </div>
         <Button variant="ghost" size="sm" onClick={onLogout}>
