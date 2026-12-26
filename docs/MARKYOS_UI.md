@@ -481,6 +481,8 @@ Every other tone is its `*-10` tint with full-strength hue text. `removable` add
 Props: `tone?: 'primary'|'grey'|'blue'|'lightblue'|'green'|'red'|'yellow'`, `removable?`, `onRemove?`
 
 ### 6.8 StatusTag
+> **Status pills (decided by the owner, 26 Dec 2026, from the Stitch comps):** a status is a tinted pill: its tone's soft fill, the tone as ink, a faint edge in the same colour, full rounding, and a 6px dot kept so it doesn't rely on hue alone (`Badge dot`). This replaces the grey tag below.
+
 A 28px `--bg-light` pill with a 6px radius. **The text stays muted, and only the 8px dot carries colour.**
 The status colours are: online green, busy red, away yellow, offline `--text-40`.
 Props: `status?: 'online'|'busy'|'away'|'offline'`

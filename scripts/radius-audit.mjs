@@ -25,8 +25,9 @@ const walk = (dir) =>
 // (the client's pill image): a brand mark alone in a corner, not a control
 // beside buttons.
 // The Stitch shell (25 Dec 2026) draws two pills with text: the floating
-// Nabeeh launcher and the account chip in the top bar.
-const PILL_OK = ["src/features/guideline-site", "src/components/ui/badge/count-badge.tsx", "src/components/ui/made-with-badge/made-with-badge.tsx", "src/features/nabeeh/components/nabeeh-launcher.tsx", "src/features/account/components/menu/account-menu.tsx"];
+// Nabeeh launcher and the account chip in the top bar. Status pills (the
+// Badge's `dot` form) are tinted pills since the owner's call of 26 Dec 2026.
+const PILL_OK = ["src/components/ui/badge/badge.tsx", "src/features/guideline-site", "src/components/ui/badge/count-badge.tsx", "src/components/ui/made-with-badge/made-with-badge.tsx", "src/features/nabeeh/components/nabeeh-launcher.tsx", "src/features/account/components/menu/account-menu.tsx"];
 const CLASSES = /(["`])([^"`]*\brounded-full\b[^"`]*)\1/g;
 
 const hits = [];

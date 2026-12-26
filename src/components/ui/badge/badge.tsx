@@ -17,8 +17,10 @@ type BadgeProps = {
   /** An `<Icon>` before the label. */
   icon?: ReactNode;
   /**
-   * Draw it as the spec's StatusTag (§6.8) instead: a 28px neutral pill with
-   * muted text, where only the dot carries the tone.
+   * Draw it as a status pill (Stitch, Dec 2026, replacing the grey StatusTag
+   * of §6.8): the whole pill takes its tone — a soft tint, the tone as ink and
+   * a faint edge in the same colour — with the dot kept, so the status still
+   * reads without relying on hue alone.
    */
   dot?: boolean;
   className?: string;
@@ -29,9 +31,9 @@ type BadgeProps = {
 const Badge = ({ tone = "neutral", size = "sm", icon, dot = false, className = "", children }: BadgeProps) =>
   dot ? (
     <span
-      className={`inline-flex h-status-tag shrink-0 items-center gap-space-3 whitespace-nowrap rounded-md bg-surface-2 px-space-4 text-caption font-medium text-text-muted ${className}`}
+      className={`inline-flex h-status-tag shrink-0 items-center gap-space-2 whitespace-nowrap rounded-full border border-current/25 px-space-4 text-caption font-medium ${SOFT_VARIANT_CLASSES[tone]} ${className}`}
     >
-      <span aria-hidden className={`size-2 shrink-0 rounded-full ${DOT_VARIANT_CLASSES[tone]}`} />
+      <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${DOT_VARIANT_CLASSES[tone]}`} />
       {icon}
       {children}
     </span>
