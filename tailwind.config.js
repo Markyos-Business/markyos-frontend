@@ -94,17 +94,17 @@ const config = {
 
         // Status, for status only. `danger` is the text tone; `danger-fill`
         // is the spec's red for dots, bars and solid badges.
-        success: "var(--success, light-dark(#007533, #00de68))",
-        warning: "var(--warning, light-dark(#8a5b00, #ffbb00))",
+        success: "var(--success, light-dark(#007533, #4ade80))",
+        warning: "var(--warning, light-dark(#8a5b00, #fbbf24))",
         attention: "var(--attention, light-dark(#972500, #ffb37a))",
-        danger: "var(--danger, light-dark(#c8004b, #ff8fb4))",
-        "danger-fill": "var(--danger-fill, light-dark(#ba1a1a, #ff0066))",
-        info: "var(--info, light-dark(#006699, #00ccff))",
+        danger: "var(--danger, light-dark(#c8004b, #f87171))",
+        "danger-fill": "var(--danger-fill, light-dark(#ba1a1a, #f87171))",
+        info: "var(--info, light-dark(#006699, #7dd3fc))",
         // The tint rule: each soft fill is its own hue at about 14%.
-        "success-soft": "var(--success-soft, light-dark(#e6f9ee, rgba(0, 222, 104, 0.14)))",
-        "warning-soft": "var(--warning-soft, light-dark(#fff6db, rgba(255, 187, 0, 0.14)))",
-        "danger-soft": "var(--danger-soft, light-dark(#ffe8f0, rgba(255, 0, 102, 0.14)))",
-        "info-soft": "var(--info-soft, light-dark(#e5f7ff, rgba(0, 204, 255, 0.14)))",
+        "success-soft": "var(--success-soft, light-dark(#e6f9ee, rgba(74, 222, 128, 0.15)))",
+        "warning-soft": "var(--warning-soft, light-dark(#fff6db, rgba(251, 191, 36, 0.15)))",
+        "danger-soft": "var(--danger-soft, light-dark(#ffe8f0, rgba(248, 113, 113, 0.15)))",
+        "info-soft": "var(--info-soft, light-dark(#e5f7ff, rgba(125, 211, 252, 0.15)))",
         // Indigo as a tag tone (Tag `indigo`): the ink and its 14% tint. The
         // fixed secondary indigo below stays for charts.
         indigo: "var(--indigo, light-dark(#6b38e8, #c5b3ff))",
@@ -151,12 +151,12 @@ const config = {
         secondary: {
           indigo: "#8a58ff",
           "indigo-ink": "#a98bff",
-          cyan: "#00ccff",
+          cyan: "#7dd3fc",
           "cyan-alt": "#22dddd",
-          red: "#ff0066",
-          green: "#00de68",
+          red: "#f87171",
+          green: "#4ade80",
           "green-light": "#4cd963",
-          yellow: "#ffbb00",
+          yellow: "#fbbf24",
           violet: "#9900ff",
         },
       },
