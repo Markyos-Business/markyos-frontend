@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/contexts/AppContext";
 import { useFreeBrandGate } from "@/features/billing";
 import { createForm } from "@/features/discovery";
-import { strategySectionHref } from "@/features/strategy";
 import { trackOnboarding } from "../api/onboarding.api";
 import type { OnboardingPatch } from "../types";
 
@@ -59,7 +58,7 @@ export function useFirstMove(save: (patch: OnboardingPatch) => Promise<unknown>)
       trackOnboarding("first_move_chosen", { choice: "real" });
       trackOnboarding("voice_source_chosen", { source }, brand.id);
       await save({ step: "done", firstMove: "real" });
-      router.push(strategySectionHref(brand.slug, "tone"));
+      router.push(`/w/${brand.slug}/voice-setup?source=${source}`);
     },
     [brandFor, save, router]
   );

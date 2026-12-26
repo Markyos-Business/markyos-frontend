@@ -147,3 +147,105 @@ export function pick(text: T, lang: Lang): string {
 export function options(list: Opt[], lang: Lang) {
   return list.map((o) => ({ value: o.value, label: pick(o, lang) }));
 }
+
+/* ── Company voice setup (spec 4.6 and 11.5). Values match apps/ai/voice_setup.py. ── */
+
+export const VOICE_TRAITS: Opt[] = [
+  { value: "Warm", ...t("Warm", "دافئ") },
+  { value: "Confident", ...t("Confident", "واثق") },
+  { value: "Calm", ...t("Calm", "هادئ") },
+  { value: "Expert", ...t("Expert", "خبير") },
+  { value: "Playful", ...t("Playful", "مرح") },
+  { value: "Formal", ...t("Formal", "رسمي") },
+  { value: "Simple", ...t("Simple", "بسيط") },
+  { value: "Premium", ...t("Premium", "راقٍ") },
+  { value: "Direct", ...t("Direct", "مباشر") },
+  { value: "Inspiring", ...t("Inspiring", "ملهِم") },
+];
+
+export const VOICE_NEVER: Opt[] = [
+  { value: "Stiff", ...t("Stiff", "متكلّف") },
+  { value: "Pushy", ...t("Pushy", "ملحّ في البيع") },
+  { value: "Cold", ...t("Cold", "بارد") },
+  { value: "Arrogant", ...t("Arrogant", "متعالٍ") },
+  { value: "Complicated", ...t("Complicated", "معقّد") },
+  { value: "Childish", ...t("Childish", "طفولي") },
+];
+
+export const VOICE_ARABIC: Opt[] = [
+  { value: "msa", ...t("Modern Standard", "الفصحى") },
+  { value: "gulf", ...t("Gulf", "الخليجية") },
+  { value: "egyptian", ...t("Egyptian", "المصرية") },
+  { value: "levantine", ...t("Levantine", "الشامية") },
+  { value: "by_channel", ...t("Depends on the channel", "حسب القناة") },
+];
+
+export const VOICE_ENGLISH: Opt[] = [
+  { value: "uk", ...t("UK", "بريطانية") },
+  { value: "us", ...t("US", "أمريكية") },
+];
+
+export const VOICE_COPY = {
+  page: t("Brand voice", "صوت العلامة"),
+  pasteTitle: t("Paste your brand voice guidelines.", "الصق إرشادات صوت علامتك."),
+  pasteHelper: t(
+    "Voice traits, words you use or avoid, and examples if you have them. Arabic, English or both.",
+    "سمات الصوت، والكلمات التي تستخدمونها أو تتجنبونها، وأمثلة إن وُجدت. بالعربية أو الإنجليزية أو كليهما."
+  ),
+  pasteLabel: t("Your guidelines", "إرشاداتكم"),
+  pasteButton: t("Read my guidelines", "اقرأ إرشاداتي"),
+  tooLong: t("That's a lot of text. Paste just the part about voice.", "النص طويل. الصق الجزء الخاص بالصوت فقط."),
+  reading: t("The Brand Brain is reading…", "عقل العلامة يقرأ…"),
+  questionsTitle: t("Five questions about how you sound.", "خمسة أسئلة عن صوت علامتك."),
+  q1: t("If your brand were a person, how would it talk? Pick three.", "لو كانت علامتك شخصاً، كيف سيتحدث؟ اختر ثلاث صفات."),
+  addOwn: t("Add your own", "أضف صفة"),
+  addOwnButton: t("Add", "أضف"),
+  q2: t("And how should it never sound?", "وكيف لا يجب أن يبدو أبداً؟"),
+  q3: t("Which Arabic do you write in?", "بأي عربية تكتبون؟"),
+  q3en: t("And English?", "والإنجليزية؟"),
+  q4: t("Words you always use, or never use (optional)", "كلمات تلتزمون بها أو تتجنبونها (اختياري)"),
+  q4placeholder: t(
+    'e.g. We say "members", not "users". Our product name is never translated.',
+    "مثال: نقول «عملاؤنا» لا «زبائننا». واسم منتجنا لا يُترجم."
+  ),
+  q5: t("Paste something you wrote and love (optional)", "الصق نصاً كتبتموه وتحبونه (اختياري)"),
+  q5helper: t("A post, an email or an ad. It helps us tune the checker.", "منشور، أو رسالة، أو إعلان. يساعدنا على ضبط المدقّق."),
+  questionsButton: t("Draft my brand voice", "اكتب صوت علامتي"),
+  pickTrait: t("Pick at least one.", "اختر صفة واحدة على الأقل."),
+  switchToQuestions: t("No guidelines? Answer five questions instead.", "ليست لديكم إرشادات؟ أجب عن خمسة أسئلة بدلاً منها."),
+  switchToPaste: t("Have guidelines? Paste them instead.", "لديكم إرشادات؟ الصقوها بدلاً من ذلك."),
+  reviewTitle: t("Here's what we heard.", "هذا ما فهمناه عن صوتك."),
+  reviewSub: t("Change anything that isn't you. You can refine it anytime.", "عدّل ما لا يشبهك. ويمكنك تحسينه لاحقاً في أي وقت."),
+  traits: t("Traits", "السمات"),
+  words: t("Words", "الكلمات"),
+  language: t("Language", "اللغة"),
+  traitName: t("Trait", "السمة"),
+  weAre: t("We are", "نحن"),
+  weAreNot: t("We're not", "لسنا"),
+  say: t("Say", "قل"),
+  sayAr: t("In Arabic", "بالعربية"),
+  avoid: t("Not", "لا تقل"),
+  noWords: t("No words yet. Add them later in Strategy.", "لا كلمات بعد. أضفها لاحقاً في الاستراتيجية."),
+  accept: t("Use this voice", "اعتمد هذا الصوت"),
+  retry: t("Try again", "أعد المحاولة"),
+  fallback: t(
+    "We couldn't finish the draft this time. Fill it in yourself, or try again in a moment.",
+    "لم نكمل المسودة هذه المرة. أكملها بنفسك، أو أعد المحاولة بعد قليل."
+  ),
+  needOneTrait: t("Name at least one trait.", "اكتب سمة واحدة على الأقل."),
+  saved: t("Your brand voice is saved.", "حُفظ صوت علامتك."),
+};
+
+/* ── The guided first check (spec 4.7). ── */
+
+export const FIRST_CHECK_COPY = {
+  hint: t("Paste a post, an email or an ad you wrote recently.", "الصق منشوراً، أو رسالة، أو إعلاناً كتبته مؤخراً."),
+  sample: t("Use a sample text", "استخدم نصاً تجريبياً"),
+  sampleText: t(
+    "Hey everyone!!! Our AMAZING new collection just dropped and honestly it's the best thing ever. Don't miss out, buy now before it's gone forever!!!",
+    "مرحباً بالجميع!!! وصلت تشكيلتنا الجديدة المذهلة وهي بصراحة أفضل شيء على الإطلاق. لا تفوّتوها، اشتروا الآن قبل أن تنفد للأبد!!!"
+  ),
+  after: t("Your first check: the result, and the reason behind every note.", "هذه أول مراجعة لك: النتيجة، وسبب كل ملاحظة."),
+  next: t("Invite your team to check their own writing.", "ادعُ فريقك ليراجعوا كتاباتهم بأنفسهم."),
+  invite: t("Invite your team", "ادعُ فريقك"),
+};

@@ -14,6 +14,7 @@ import { ClientForm } from "../client/client-form";
 import { SaveStatus } from "../shared/save-status";
 import { LocalizedInput } from "../builder/localized-input";
 import { formatDay } from "../../utils/format";
+import { trackProductEvent } from "@/lib/api/product-events";
 
 /** A logo the form can carry: one of the brand's logo files. */
 export type LogoChoice = { id: string; label: string; url: string };
@@ -35,6 +36,19 @@ type ThemeSendViewProps = {
 
 /** Where the client's link lives. */
 export const publicUrl = (token: string) => `${typeof window === "undefined" ? "" : window.location.origin}/f/${token}`;
+
+/** A WhatsApp share link with a ready message, in the form's own language. */
+export const whatsappUrl = (link: string, lang: Lang, accountType: AccountType) => {
+  const message =
+    accountType === "company"
+      ? lang === "ar"
+        ? "مرحباً، هذا استبيان قصير عن علامتنا، رأيك يهمنا:"
+        : "Hi, here's a short questionnaire about our brand. Your view matters:"
+      : lang === "ar"
+        ? "مرحباً، هذا استبيان قصير يساعدنا على فهم علامتكم قبل أن نبدأ:"
+        : "Hi, here's a short form that helps us understand your brand before we start:";
+  return `https://wa.me/?text=${encodeURIComponent(`${message} ${link}`)}`;
+};
 
 const asPublic = (form: DiscoveryForm, logos: LogoChoice[], studioName: string): PublicForm => ({
   name: form.name,
@@ -90,7 +104,13 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
     setSending(true);
     const ok = await run(() => sendForm(form.id, {}));
     setSending(false);
-    if (ok) showToast(form.recipientEmail ? t("Sent to your client", "أُرسل إلى عميلك") : t("Marked as sent", "عُلِّم كمُرسل"), "success");
+    if (ok)
+      showToast(
+        form.recipientEmail
+          ? t("Sent. We'll tell you when your client answers.", "أُرسل. سنخبرك حين يجيب عميلك.")
+          : t("Marked as sent. Copy the link or share it on WhatsApp.", "عُلِّم كمُرسل. انسخ الرابط أو شاركه عبر واتساب."),
+        "success",
+      );
   };
 
   return (
@@ -238,7 +258,18 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
                     copiedLabel={t("Copied", "تم النسخ")}
                     copiedMessage={t("Link copied", "نُسخ الرابط")}
                     failedMessage={t("Couldn't copy. Select the link and copy it.", "تعذّر النسخ. حدّد الرابط وانسخه.")}
+                    onCopied={() => trackProductEvent("brief_shared", { method: "copy" }, form.workspaceId)}
                   />
+                  <Button asChild variant="secondary" icon={<Icon name="share-alt" />}>
+                    <a
+                      href={whatsappUrl(link, form.primaryLanguage, accountType)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackProductEvent("brief_shared", { method: "whatsapp" }, form.workspaceId)}
+                    >
+                      {t("Share on WhatsApp", "شارك عبر واتساب")}
+                    </a>
+                  </Button>
                 </div>
                 <div className="flex flex-wrap gap-ctl-row">
                   <Button variant="ghost" onClick={() => run(() => changeLink(form.id, "regenerate"))}>

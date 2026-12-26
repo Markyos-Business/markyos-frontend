@@ -1,4 +1,4 @@
-import { expect, test, newStudio, signIn, djangoShell, type Studio } from "./fixtures";
+import { expect, test, newStudio, newBrand, sentForm, signIn, djangoShell, type Studio } from "./fixtures";
 
 /*
  * Onboarding (designer's spec v1.1). The e2e backend doesn't start it at
@@ -72,12 +72,41 @@ test("a new company starts in Arabic and goes to its voice", async ({ page }) =>
   await page.waitForURL(/\/start\/first/);
   await expect(page.getByRole("heading", { name: "لنعرّف ماركيوس بصوت علامتك." })).toBeVisible();
   await page.getByRole("radio", { name: /ليس لدينا شيء مكتوب/ }).click();
-  await page.waitForURL(/\/w\/[^/]+\/strategy\/tone/, { timeout: 30_000 });
+  await page.waitForURL(/\/w\/[^/]+\/voice-setup\?source=questions/, { timeout: 30_000 });
   // The brand saves in the background.
   await expect
     .poll(() => djangoShell(`from apps.brands.models import Workspace as W; print(W.objects.filter(owner__email=${JSON.stringify(studio.email)}).values_list("name", flat=True).first())`), { timeout: 15_000 })
     .toBe("مخبز السنابل");
   await expect(page.getByRole("complementary", { name: "خطواتك الأولى" })).toBeVisible();
+
+  // Five questions: three traits, then the Brand Brain drafts (the test backend's stand-in).
+  await expect(page.getByRole("heading", { name: "خمسة أسئلة عن صوت علامتك." })).toBeVisible();
+  await page.getByRole("button", { name: "اكتب صوت علامتي" }).click();
+  await expect(page.getByText("اختر صفة واحدة على الأقل.")).toBeVisible();
+  for (const trait of ["دافئ", "واثق", "بسيط"]) await page.getByRole("button", { name: trait, exact: true }).click();
+  await page.getByRole("radio", { name: "الخليجية" }).click();
+  await page.getByRole("button", { name: "اكتب صوت علامتي" }).click();
+
+  // The review: editable cards, then "Use this voice" saves into Personality & tone.
+  await expect(page.getByRole("heading", { name: "هذا ما فهمناه عن صوتك." })).toBeVisible({ timeout: 25_000 });
+  await expect(page.locator("[data-voice-review=draft]")).toBeVisible();
+  await expect(page.locator("[data-voice-trait]")).toHaveCount(3);
+  await page.locator("[data-voice-trait]").first().getByLabel("السمة").fill("دافئون بلا تكلّف");
+  await page.getByRole("button", { name: "اعتمد هذا الصوت" }).click();
+  await page.waitForURL(/\/compliance\?tab=tone&first=1/, { timeout: 15_000 });
+  await expect
+    .poll(() => djangoShell(`from apps.brands.models import Workspace as W; w=W.objects.get(owner__email=${JSON.stringify(studio.email)}); t=(w.data.get("strategy") or {}).get("voiceTraits") or [{}]; print(len(t), t[0].get("traitAr"))`), { timeout: 15_000 })
+    .toBe("3 دافئون بلا تكلّف");
+
+  // The guided first check: a sample text, the result, then the next step.
+  await page.getByRole("button", { name: "استخدم نصاً تجريبياً" }).click();
+  await expect(page.getByRole("textbox").first()).toHaveValue(/تشكيلتنا الجديدة/);
+  await page.getByRole("button", { name: "افحص النبرة" }).click();
+  await expect(page.locator("[data-tone-result]")).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByRole("link", { name: "ادعُ فريقك" })).toBeVisible();
+  await expect
+    .poll(() => djangoShell(`from apps.accounts.models import ProductEvent as E; print(sorted(set(E.objects.filter(user__email=${JSON.stringify(studio.email)}).values_list("name", flat=True))))`))
+    .toContain("tone_check_completed");
 });
 
 test("skipping is allowed and lands on the studio board", async ({ page }) => {
@@ -101,4 +130,25 @@ test("an account without onboarding never sees the wizard", async ({ page }) => 
   await page.goto("/start/about");
   await page.waitForURL(/\/brands/);
   await expect(page.getByRole("complementary", { name: "Your first steps" })).toHaveCount(0);
+});
+
+test("the send panel shares on WhatsApp and counts the share", async ({ page, context }) => {
+  const studio = await newStudio();
+  const brand = await newBrand(studio);
+  const form = await sentForm(studio, brand);
+  await context.route(/wa\.me/, (route) => route.fulfill({ status: 200, body: "ok" }));
+  await signIn(page, studio);
+
+  await page.goto(`/w/${brand.slug}/forms/${form.id}/send`);
+  const share = page.getByRole("link", { name: "Share on WhatsApp" });
+  await expect(share).toBeVisible();
+  const href = decodeURIComponent((await share.getAttribute("href")) ?? "");
+  expect(href).toContain("https://wa.me/?text=");
+  expect(href).toContain(`/f/${form.publicToken}`);
+
+  const [popup] = await Promise.all([page.waitForEvent("popup"), share.click()]);
+  await popup.close();
+  await expect
+    .poll(() => djangoShell(`from apps.accounts.models import ProductEvent as E; print(E.objects.filter(user__email=${JSON.stringify(studio.email)}, name="brief_shared", props__method="whatsapp").count())`))
+    .toBe("1");
 });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AlertBanner, Badge, Button, EmptyState, Icon, SelectField, Skeleton, StatTile, useDialog, useToast, PageHeader } from "@/components/ui";
 import { useCitationJump } from "@/hooks/useCitationJump";
@@ -14,6 +14,7 @@ import { AlignmentPanel } from "./alignment-panel";
 import { AnswerRow } from "./answer-row";
 import { printAnswersHref } from "../../hooks/print/use-print-answers";
 import { errorText } from "@/lib/api/errorText";
+import { trackProductEvent } from "@/lib/api/product-events";
 
 type AnswersViewProps = {
   formId: string;
@@ -57,6 +58,13 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
   // A citation in the analysis opens the exact answer (`?q=<question id>`).
   useCitationJump(!!data?.response, (params) => (params.get("q") ? `q-${params.get("q")}` : null));
   const t = (en: string, ar: string) => (isAr ? ar : en);
+
+  // Reading a submitted answer ticks "Read your client's answers" on the first-steps list.
+  const viewedId = data?.response?.submittedAt ? data.response.id : null;
+  const viewedBrand = data?.form.workspaceId ?? "";
+  useEffect(() => {
+    if (viewedId) trackProductEvent("brief_answers_viewed", { responseId: viewedId }, viewedBrand);
+  }, [viewedId, viewedBrand]);
 
   if (error && !data) return <EmptyState icon="exclamation-circle" title={t("Couldn't load the answers", "تعذّر تحميل الإجابات")} description={error} />;
   if (loading && !data) return <Skeleton className="h-96 w-full rounded-card" />;
