@@ -920,7 +920,11 @@ export interface SocialLink {
 // on the whole identity at a glance (mark, palette, type, counts), with each
 // section below laid into the same grid at full or half width. The one template
 // here that is a page rather than a read-through.
-export type GuidelineTemplate = "vault" | "docs" | "studio" | "deck" | "manual" | "mosaic";
+// "editorial", "bento", "spec" and "slides": the designer's four Stitch
+// templates (Dec 2026) — an editorial guide with a contents column, a bold
+// bento portal, a minimal dark spec sheet, and a presentation of rounded
+// slides. Added beside the six above, which published sites keep.
+export type GuidelineTemplate = "vault" | "docs" | "studio" | "deck" | "manual" | "mosaic" | "editorial" | "bento" | "spec" | "slides";
 
 // The "studio" style offers three distinct, fully professional sub-styles
 // rather than one fixed look — each modeled closely on a different real
