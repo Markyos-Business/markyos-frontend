@@ -80,7 +80,7 @@ export function CheckoutDetailView({ id }: { id: string }) {
 
 function DetailHeader({ checkout: c, actions }: { checkout: AdminCheckoutDetail; actions: ReturnType<typeof useBillingActions> }) {
   const { b } = useAdminBillingLang();
-  const name = c.brand?.name ?? b.table.deletedBrand;
+  const name = c.brand?.name ?? c.deletedBrand ?? b.table.deletedBrand;
   const brand = c.brand;
   return (
     <ContentCard>

@@ -41,7 +41,7 @@ export function DeleteBrandSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
     // An account's plan stays with the account; a brand's own ends with it.
     const until = hasPlan(billing) && billing.scope !== "account" ? billing.paidUntil ?? billing.currentPeriodEnd : undefined;
     return [
-      t("Its strategy, guideline, moodboard and files are deleted", "تُحذف استراتيجيتها ودليلها ولوحة الإلهام وملفاتها"),
+      t("Its strategy, guideline and moodboard are deleted", "تُحذف استراتيجيتها ودليلها ولوحة الإلهام"),
       t("Its discovery forms, answers and analyses are deleted", "تُحذف نماذج الاكتشاف والإجابات والتحليلات"),
       t("Its guideline site and every shared link stop working", "يتوقف موقع دليلها وكل رابط شاركته منها"),
       ...(people
@@ -52,7 +52,7 @@ export function DeleteBrandSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
           ]
         : []),
       // A company's packs are its brand's; a builder's are the account's, and stay.
-      ...(hasPlan(billing) && ws.ownerAccountType === "company"
+      ...(ws.ownerAccountType === "company"
         ? [t("Any AI pack uses left on it are lost", "تفقد أي استخدامات متبقية من باقات الذكاء الاصطناعي فيها")]
         : []),
       ...(until && until > Date.now()
