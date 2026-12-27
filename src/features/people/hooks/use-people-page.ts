@@ -44,6 +44,8 @@ export function usePeoplePage() {
     setQuery,
     role,
     setRole,
+    /** How many people hold `r` on some brand. */
+    countOf: (r: MemberRole) => filterPeople(people, "", r).length,
     filtered,
     searchKey,
     clearFilters: () => {

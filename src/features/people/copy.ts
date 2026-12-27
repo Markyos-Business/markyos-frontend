@@ -2,8 +2,8 @@
 
 const en = {
   title: "People",
-  description: "Everyone on your brands, in one place",
-  invite: "Invite people",
+  description: "Manage your studio's members, your clients and what each can do on every brand.",
+  invite: "Invite a person",
   roles: { editor: "Editor", studio: "Studio", viewer: "Viewer", client: "Client" },
   roleHelp: {
     editor: "Editor: works on the brand.",
@@ -11,15 +11,15 @@ const en = {
     viewer: "Viewer: reads it, changes nothing.",
     client: "Client: reviews and signs off.",
   },
-  search: "Search name or email",
+  search: "Search name or email…",
   searchLabel: "Search people",
   role: "Role",
-  allRoles: "All roles",
+  allRoles: "All",
   table: {
     label: "People",
     itemLabel: "people",
     person: "Person",
-    brands: "Brands",
+    brands: "Brands and roles",
   },
   actions: {
     manage: "Manage access",
@@ -76,8 +76,8 @@ type PeopleCopy = typeof en;
 
 const ar: PeopleCopy = {
   title: "الأشخاص",
-  description: "كل من يعمل على علاماتك في مكان واحد",
-  invite: "دعوة أشخاص",
+  description: "أدِر أعضاء الاستوديو والعملاء وصلاحياتهم عبر العلامات التجارية.",
+  invite: "دعوة شخص",
   roles: { editor: "محرّر", studio: "استوديو", viewer: "مشاهد", client: "عميل" },
   roleHelp: {
     editor: "محرّر: يعمل على العلامة.",
@@ -85,15 +85,15 @@ const ar: PeopleCopy = {
     viewer: "مشاهد: يقرأ فقط ولا يغيّر شيئًا.",
     client: "عميل: يراجع ويعتمد.",
   },
-  search: "ابحث بالاسم أو البريد",
+  search: "ابحث بالاسم أو البريد…",
   searchLabel: "البحث عن أشخاص",
   role: "الدور",
-  allRoles: "كل الأدوار",
+  allRoles: "الكل",
   table: {
     label: "الأشخاص",
     itemLabel: "أشخاص",
     person: "الشخص",
-    brands: "العلامات",
+    brands: "العلامات والدور",
   },
   actions: {
     manage: "إدارة الوصول",

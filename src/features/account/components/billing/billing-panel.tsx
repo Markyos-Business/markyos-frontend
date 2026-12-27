@@ -80,38 +80,42 @@ function AccountPlanPanel({ workspaces }: { workspaces: Workspace[] }) {
   return (
     <>
       {trial && !hasAccountPlan && <AlertBanner tone="info" title={v.trialTitle} message={v.trialBody(date(trial))} />}
-      <Section title={v.accountPlan}>
-        <Row
-          label={hasAccountPlan ? name : own.length ? v.ownPlans : trial ? v.trial : copy.tab.noPlan}
-          hint={hasAccountPlan ? v.accountCovers(onPlan.length, owned.length) : own.length ? v.ownPlansHint(own.length) : v.accountNone}
-          right={<Badge tone={STATUS_TONE[status]}>{copy.tab.statuses[status]}</Badge>}
-        />
+      <section data-account-plan className="flex flex-wrap items-center justify-between gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+        <div className="flex min-w-0 flex-1 basis-64 flex-col gap-space-1">
+          <div className="flex flex-wrap items-center gap-space-3">
+            <h2 className="text-h4 font-semibold text-text">{hasAccountPlan ? name : own.length ? v.ownPlans : trial ? v.trial : copy.tab.noPlan}</h2>
+            <Badge tone={STATUS_TONE[status]}>{copy.tab.statuses[status]}</Badge>
+          </div>
+          <p className="text-body tabular-nums text-text-muted">{hasAccountPlan ? v.accountCovers(onPlan.length, owned.length) : own.length ? v.ownPlansHint(own.length) : v.accountNone}</p>
+        </div>
         <div className="flex flex-wrap gap-ctl-row">
-          {!hasAccountPlan && !own.length && !billingStill && first && (
-            <Button variant="primary" onClick={() => upgrade.open({ ws: first, reason: "billing" })}>
-              {v.subscribeTitle}
-            </Button>
-          )}
           {home && (
-            <Button variant="secondary" href={`/w/${home.slug}/settings?tab=billing`}>
+            <Button variant={hasAccountPlan ? "primary" : "secondary"} wide href={`/w/${home.slug}/settings?tab=billing`}>
               {v.manage}
             </Button>
           )}
+          {!hasAccountPlan && !own.length && !billingStill && first && (
+            <Button variant="primary" wide onClick={() => upgrade.open({ ws: first, reason: "billing" })}>
+              {v.subscribeTitle}
+            </Button>
+          )}
         </div>
-      </Section>
-      <Section title={isAr ? "العلامات" : "Brands"}>
+      </section>
+      <Section title={isAr ? `حالة الخطط حسب العلامة التجارية (${owned.length})` : `Plans by brand (${owned.length})`}>
         {owned.length === 0 ? (
           <EmptyHint>{isAr ? "لا توجد علامات بعد." : "No brands yet."}</EmptyHint>
         ) : (
-          owned.map((w) => (
-            <Row
-              key={w.id}
-              label={w.name}
-              right={
-                <Badge tone={hasPlan(w.billing) ? "accent" : "neutral"}>{labelOf(w)}</Badge>
-              }
-            />
-          ))
+          <ul className="divide-y divide-hairline">
+            {owned.map((w) => (
+              <li key={w.id} className="flex items-center justify-between gap-space-6 py-2.5">
+                <div className="min-w-0">
+                  <Link /* button-audit-ignore: the brand's name, a text link to its billing */ href={`/w/${w.slug}/settings?tab=billing`} dir="auto" className="mk-tap bidi-auto block truncate text-body font-semibold text-text">{w.name}</Link>
+                  <span className="block text-caption text-text-faint">{labelOf(w)}</span>
+                </div>
+                <Badge tone={STATUS_TONE[statusOf(w.billing, null, now)]}>{copy.tab.statuses[statusOf(w.billing, null, now)]}</Badge>
+              </li>
+            ))}
+          </ul>
         )}
       </Section>
     </>

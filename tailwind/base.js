@@ -432,9 +432,9 @@ export const baseStyles = [
     },
   },
   {
-    /* Placeholders are the one place the 40% ink is used (spec §2.3). */
+    /* Placeholders read in the muted ink, as every Stitch comp draws them. */
     "input::placeholder, textarea::placeholder": {
-      "color": "var(--text-disabled)",
+      "color": "var(--text-faint)",
     },
   },
   /*
@@ -1440,8 +1440,7 @@ export const baseStyles = [
   },
   {
     ".mk-field::placeholder": {
-      "font-weight": "400",
-      "color": "var(--text-disabled)",
+      "color": "var(--text-faint)",
     },
   },
   {
@@ -1541,8 +1540,7 @@ export const baseStyles = [
   },
   {
     ".mk-field .mk-field-control::placeholder": {
-      "font-weight": "400",
-      "color": "var(--text-disabled)",
+      "color": "var(--text-faint)",
     },
   },
   {

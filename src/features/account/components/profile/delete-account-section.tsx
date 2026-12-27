@@ -1,6 +1,6 @@
 "use client";
 
-import { Button, FormDialog, Icon, Row, Section } from "@/components/ui";
+import { Button, FormDialog } from "@/components/ui";
 import { InputField } from "@/components/ui";
 import { PasswordField } from "@/features/auth";
 import type { Account } from "@/types";
@@ -14,16 +14,14 @@ export function DeleteAccountSection({ account, deletion }: DeleteAccountSection
   const { ownedCount, people } = deletion;
   const { t, isAr } = useAccountLang();
   return (
-    <Section title={t("Delete account", "حذف الحساب")}>
-      <Row
-        label={t("Delete your account", "احذف حسابك")}
-        hint={t("Deletes your account and the brands you own straight away. It can't be undone.", "يحذف حسابك والعلامات التي تملكها فورًا، ولا يمكن التراجع عنه.")}
-        right={
-          <Button variant="danger" size="sm" icon={<Icon name="trash" size={16} />} onClick={deletion.start}>
-            {t("Delete account", "حذف الحساب")}
-          </Button>
-        }
-      />
+    <section className="flex flex-wrap items-center justify-between gap-space-6 rounded-card border border-danger/30 bg-danger-soft/30 p-space-8">
+      <div className="min-w-0 flex-1 basis-64">
+        <h2 className="text-h4 font-semibold text-danger">{t("Delete your account", "حذف الحساب نهائيًا")}</h2>
+        <p className="text-body text-text-muted">{t("Deletes your account and the brands you own straight away. It can't be undone.", "يحذف حسابك والعلامات التي تملكها فورًا، ولا يمكن التراجع عنه.")}</p>
+      </div>
+      <Button variant="secondary" className="border border-danger text-danger!" onClick={deletion.start}>
+        {t("Delete account", "حذف الحساب")}
+      </Button>
       <FormDialog
         open={deletion.open}
         title={t("Delete your account?", "حذف حسابك؟")}
@@ -68,6 +66,6 @@ export function DeleteAccountSection({ account, deletion }: DeleteAccountSection
           />
         )}
       </FormDialog>
-    </Section>
+    </section>
   );
 }

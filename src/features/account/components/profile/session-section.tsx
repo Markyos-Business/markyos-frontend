@@ -1,22 +1,19 @@
 "use client";
 
 import { useAppActions } from "@/contexts/AppContext";
-import { Button, DataTable, Icon, Row, Section, Tag, useDialog, useToast } from "@/components/ui";
-import type { ActionItem, DataColumn } from "@/components/ui";
+import { AlertBanner, Button, Icon, Row, Section, Skeleton, useToast } from "@/components/ui";
 import { API_ENABLED } from "@/lib/api/client";
 import { formatRelative } from "@/lib/utils";
 import type { Account } from "@/types";
 import type { MySessionsState } from "../../hooks/profile/use-my-sessions";
-import type { MySession } from "../../types";
 import { useAccountLang } from "../../hooks/shared/use-account-lang";
 
 type SessionSectionProps = { account: Account; sessions: MySessionsState };
 
-/** Every browser you're signed in on: sign one out, the others, or this one. */
+/** Every browser you're signed in on: end one, or all the others. */
 export function SessionSection({ account, sessions }: SessionSectionProps) {
   const { logout } = useAppActions();
   const { showToast } = useToast();
-  const { confirm } = useDialog();
   const { t, isAr } = useAccountLang();
   const signOutHere = () => {
     logout();
@@ -44,68 +41,48 @@ export function SessionSection({ account, sessions }: SessionSectionProps) {
     );
   }
 
-  const columns: DataColumn<MySession>[] = [
-    {
-      key: "device",
-      header: t("Device", "الجهاز"),
-      sortable: false,
-      // Widths that fit the card: left to defaults, the row ran wider than it
-      // and pushed each session's Sign out off the edge.
-      width: 220,
-      cell: (s) => (
-        <div className="flex flex-wrap items-center gap-space-4">
-          <Icon name={s.mobile ? "mobile" : "laptop"} size={16} className="text-text-muted" />
-          <span className="font-semibold text-text">{sessions.deviceName(s)}</span>
-          {s.current && <Tag tone="primary">{t("This browser", "هذا المتصفح")}</Tag>}
-        </div>
-      ),
-    },
-    { key: "ip", header: t("IP address", "عنوان IP"), sortable: false, cell: (s) => <span dir="ltr">{s.ip ?? "—"}</span>, className: "hidden md:table-cell", width: 130 },
-    {
-      key: "lastSeen",
-      header: t("Last active", "آخر نشاط"),
-      sortable: false,
-      width: 120,
-      // One wording for every row: this browser said "Now", the others "just now".
-      cell: (s) => <span className="text-text-muted">{formatRelative(s.current ? Date.now() : Date.parse(s.lastSeenAt))}</span>,
-    },
-  ];
-
-  // Signing out is destructive, so the row menu asks first (the other rows ask in sessions.signOut).
-  const confirmSignOutHere = async () => {
-    const ok = await confirm({ title: t("Sign out of this browser?", "تسجيل الخروج من هذا المتصفح؟"), body: t("You'll need to sign in again to keep working here.", "ستحتاج إلى تسجيل الدخول مجددًا لمتابعة العمل هنا."), confirmLabel: t("Sign out", "تسجيل الخروج"), tone: "danger", isAr });
-    if (ok) signOutHere();
-  };
-  // In the row's ⋯ menu, like every table: no buttons in the cells.
-  const rowActions = (s: MySession): ActionItem[] => [
-    { label: s.current ? t("Sign out here", "تسجيل الخروج هنا") : t("Sign out", "تسجيل الخروج"), icon: "sign-out-alt", tone: "danger", onSelect: () => void (s.current ? confirmSignOutHere() : sessions.signOut(s)) },
-  ];
-
+  const rows = sessions.data ?? [];
   return (
     <Section
-      title={t("Sessions", "الجلسات")}
+      title={rows.length ? t(`Active sessions (${rows.length})`, `الجلسات النشطة (${rows.length})`) : t("Active sessions", "الجلسات النشطة")}
       right={
         sessions.others > 0 ? (
-          <Button variant="danger" size="sm" onClick={sessions.signOutOthers}>
-            {t("Sign out of other browsers", "تسجيل الخروج من المتصفحات الأخرى")}
+          <Button variant="ghost" size="inline" className="text-caption text-danger!" onClick={sessions.signOutOthers}>
+            {t("Sign out of other browsers", "تسجيل الخروج من كل الأجهزة الأخرى")}
           </Button>
         ) : undefined
       }
     >
-      <DataTable
-        label={t("Signed-in browsers", "المتصفحات المسجّلة")}
-        itemLabel={t("sessions", "جلسات")}
-        columns={columns}
-        rows={sessions.data ?? undefined}
-        getRowId={(s) => s.id}
-        getRowLabel={sessions.deviceName}
-        rowActions={rowActions}
-        loading={sessions.loading}
-        error={sessions.error}
-        onRetry={sessions.reload}
-        empty={<p className="p-space-6 text-caption text-text-muted">{t("Only this browser is signed in.", "هذا المتصفح وحده مسجّل الدخول.")}</p>}
-        stickyHeader={false}
-      />
+      {sessions.error ? (
+        <AlertBanner message={sessions.error} action={<Button size="sm" variant="secondary" onClick={sessions.reload}>{t("Try again", "إعادة المحاولة")}</Button>} />
+      ) : sessions.loading && !rows.length ? (
+        <Skeleton className="h-12 w-full rounded-lg" />
+      ) : (
+        <ul aria-label={t("Signed-in browsers", "المتصفحات المسجّلة")} className="divide-y divide-hairline">
+          {rows.map((s) => (
+            <li key={s.id} className="flex items-center gap-space-3 py-2.5">
+              <Icon name={s.mobile ? "mobile" : "laptop"} size={16} className="shrink-0 text-text-faint" />
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-body font-semibold text-text">
+                  {sessions.deviceName(s)}
+                  {s.ip && <> · <bdi dir="ltr">{s.ip}</bdi></>}
+                </div>
+                {s.current ? (
+                  <div className="text-caption text-success">{t("This browser · active now", "هذا المتصفح · نشط الآن")}</div>
+                ) : (
+                  <div className="text-caption tabular-nums text-text-faint">{t("Last active", "آخر نشاط")} {formatRelative(Date.parse(s.lastSeenAt))}</div>
+                )}
+              </div>
+              {/* This browser signs out from the sidebar's Log out. */}
+              {!s.current && (
+                <Button variant="secondary" size="sm" className="text-danger!" aria-label={t(`Sign out ${sessions.deviceName(s)}`, `إنهاء جلسة \u2068${sessions.deviceName(s)}\u2069`)} onClick={() => void sessions.signOut(s)}>
+                  {t("Sign out", "إنهاء الجلسة")}
+                </Button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </Section>
   );
 }

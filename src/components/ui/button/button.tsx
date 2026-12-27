@@ -35,6 +35,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   iconEnd?: ReactNode;
   active?: boolean;
   block?: boolean;
+  /** Roomier sides (24px), for a studio page's main action (Stitch b1–b12). */
+  wide?: boolean;
   href?: string;
   asChild?: boolean;
   loading?: boolean;
@@ -80,7 +82,7 @@ export function buttonLook(variant: ButtonVariant = "secondary", size: ButtonSiz
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({
-  variant = "secondary", size = "md", icon, iconEnd, active, block, href, asChild,
+  variant = "secondary", size = "md", icon, iconEnd, active, block, wide, href, asChild,
   loading, loadingText: loadingTextProp, successText: successTextProp, errorText: errorTextProp,
   status: statusProp, disabledReason, locked, lockedReason: lockedReasonProp, skeleton,
   disabled, children, className = "", type = "button", onClick, onClickCapture,
@@ -129,7 +131,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     data-active={active || undefined}
     data-size={size}
     data-variant={variant}
-    className={`mk-btn mk-family-button relative inline-flex shrink-0 items-center justify-center rounded-control font-semibold leading-none whitespace-nowrap ${sizes[size]} ${variants[variant]} ${active ? "is-active" : ""} ${block ? "w-full" : ""} ${blocked ? "cursor-not-allowed" : "cursor-pointer"} ${className}`}
+    className={`mk-btn mk-family-button relative inline-flex shrink-0 items-center justify-center rounded-control font-semibold leading-none whitespace-nowrap ${wide ? "h-ctl-md px-space-8 gap-ctl-icon text-body" : sizes[size]} ${variants[variant]} ${active ? "is-active" : ""} ${block ? "w-full" : ""} ${blocked ? "cursor-not-allowed" : "cursor-pointer"} ${className}`}
     onClickCapture={(event) => {
       if (blocked) { event.preventDefault(); event.stopPropagation(); return; }
       onClickCapture?.(event as React.MouseEvent<HTMLButtonElement>);

@@ -74,10 +74,11 @@ function ProfileTab({ account }: { account: Account }) {
           )}</p>
         </FormDialog>
       ))}
-      <PasswordSection account={account} password={password} />
       {/* Server features: the browser-only build has no sign-in code, no
           other sessions and no account to delete beyond this browser's. */}
-      {API_ENABLED && <TwoFactorSection twoFactor={twoFactor} />}
+      <PasswordSection account={account} password={password}>
+        {API_ENABLED && twoFactor.available && <TwoFactorSection twoFactor={twoFactor} />}
+      </PasswordSection>
       <SessionSection account={account} sessions={sessions} />
       {API_ENABLED && <DeleteAccountSection account={account} deletion={deletion} />}
     </>

@@ -84,7 +84,7 @@ const SearchableChecklist = ({
             onChange={(e) => setSearch(e.target.value)}
             placeholder={searchPlaceholder}
             disabled={disabled}
-            className="min-w-0 flex-1 bg-transparent text-body font-semibold text-text outline-none placeholder:font-normal placeholder:text-text-disabled"
+            className="min-w-0 flex-1 bg-transparent text-body font-semibold text-text outline-none placeholder:font-medium placeholder:text-text-faint"
           />
         </label>
         <div className="flex shrink-0 items-center gap-space-5">

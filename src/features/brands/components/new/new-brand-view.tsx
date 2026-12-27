@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Icon, MarkyosLogo, PageHeader, PageTitleContext, TabPanel, Tabs, useTabIds } from "@/components/ui";
+import { AppFooter, Button, Icon, MarkyosLogo, PageHeader, PageTitleContext, TabPanel, Tabs, useTabIds } from "@/components/ui";
+import { AccountMenu } from "@/features/account";
 import { START_TABS } from "../../constants";
 import type { NewBrandView as NewBrandViewProps } from "../../hooks/new/use-new-brand-page";
 import { ImportDropZone } from "../import/import-drop-zone";
@@ -25,18 +26,21 @@ export function NewBrandView({ mode, onMode, onLogout, scratch, importer }: NewB
             <span className="hidden sm:inline">{t("All brands", "كل العلامات")}</span>
           </Button>
         </div>
-        <Button variant="ghost" size="sm" onClick={onLogout}>
-          {t("Log out", "تسجيل الخروج")}
-        </Button>
+        <div className="flex items-center gap-ctl-row">
+          <Button variant="ghost" size="sm" onClick={onLogout} className="max-sm:hidden">
+            {t("Log out", "تسجيل الخروج")}
+          </Button>
+          <AccountMenu variant="chip" isAr={isAr} />
+        </div>
       </div>
 
-      <div className="mx-auto flex w-full max-w-[680px] flex-1 flex-col justify-center px-6 sm:px-[72px] py-10">
+      <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-space-8 py-12">
         {/* The title first, then the two ways to start (Stitch b2). */}
-        <PageHeader title={scratch.title} description={scratch.description} className="mb-space-8" />
+        <PageHeader eyebrow={<span className="font-mono font-medium text-text-faint"><span dir="ltr">01</span> / {t("New brand", "علامة جديدة")}</span>} title={scratch.title} description={scratch.description} className="mb-space-10" />
         <Tabs {...tabIds}
           variant="underline"
           label={t("How to start", "طريقة البدء")}
-          className="mb-space-8 w-full shadow-rule-b"
+          className="mk-tabs-flush mb-space-8 w-full shadow-rule-b"
           tabs={START_TABS.map((tab) => ({ key: tab.key, label: isAr ? tab.arLabel : tab.label }))}
           active={mode}
           onChange={onMode}
@@ -57,6 +61,7 @@ export function NewBrandView({ mode, onMode, onLogout, scratch, importer }: NewB
         </PageTitleContext>
         </TabPanel>
       </div>
+      <AppFooter lang={isAr ? "ar" : "en"} />
     </div>
   );
 }

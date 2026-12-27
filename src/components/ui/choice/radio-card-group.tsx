@@ -8,6 +8,8 @@ type RadioCardOption<T extends string> = {
   label: string;
   /** A line under the label saying what choosing it means. */
   hint: string;
+  /** A short fact under the hint, e.g. "33 questions · 25 min" (`plain` only). */
+  meta?: string;
   /** An icon name from the icon set. */
   icon: string;
 };
@@ -32,13 +34,18 @@ type RadioCardGroupProps<T extends string> = {
    * two columns on one card. The chosen one fills and its icon turns ink.
    */
   inline?: boolean;
+  /**
+   * Words only: name, line and `meta`, no icon and no radio mark. The chosen
+   * one takes the accent edge and the canvas fill (Stitch b7).
+   */
+  plain?: boolean;
   error?: string;
 };
 
 const COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" } as const;
 
 /** Two or more cards acting as one single-choice group, each with a line of explanation. */
-const RadioCardGroup = <T extends string>({ label, options, value, onChange, columns = 2, compact = false, inline = false, error }: RadioCardGroupProps<T>) => {
+const RadioCardGroup = <T extends string>({ label, options, value, onChange, columns = 2, compact = false, inline = false, plain = false, error }: RadioCardGroupProps<T>) => {
   const chosen = options.find((o) => o.value === value);
   // One Tab stop, arrow keys between cards (mirrored in Arabic), like native radios.
   const { group, radioProps } = useRadioNavigation({ items: options, value, onChange });
@@ -49,9 +56,9 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
         role="radiogroup"
         aria-label={label}
         aria-invalid={error ? true : undefined}
-        className={compact ? "grid grid-cols-3 gap-space-3" : `grid grid-cols-1 gap-space-4 ${COLUMNS[columns]}`}
+        className={compact ? "grid grid-cols-3 gap-space-3" : `grid grid-cols-1 ${plain ? "gap-space-6" : "gap-space-4"} ${COLUMNS[columns]}`}
       >
-        {options.map(({ value: optionValue, label: name, hint, icon }) => {
+        {options.map(({ value: optionValue, label: name, hint, icon, meta }) => {
           const active = value === optionValue;
           // White cards with a hairline; the chosen one takes the accent edge and ring (Stitch a2, 25 Dec 2026).
           const edge = active ? "border-accent shadow-[0_0_0_1px_var(--accent)]" : error ? "border-danger" : "border-hairline";
@@ -68,13 +75,13 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
               type="button"
               {...radioProps({ value: optionValue })}
               onClick={() => onChange(optionValue)}
-              className={`rounded-card border transition-[border-color,box-shadow,background-color] ${inline && active ? "bg-surface-1" : "bg-surface-0"} ${edge} ${
+              className={`rounded-card border transition-[border-color,box-shadow,background-color] ${plain && active ? "bg-canvas" : inline && active ? "bg-surface-1" : "bg-surface-0"} ${edge} ${
                 inline
                   ? "flex items-start gap-space-4 p-space-6 text-start"
                   : compact
                   ? "flex flex-col items-center gap-space-2 px-space-3 py-space-5 text-center"
                   : stacked
-                    ? "flex flex-col gap-space-5 p-space-8 text-start"
+                    ? `flex flex-col p-space-8 text-start ${plain ? "gap-space-6" : "gap-space-5"}`
                     : "flex items-center gap-space-5 px-space-6 py-space-5 text-start"
               }`}
             >
@@ -94,6 +101,14 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
                     {/* The tile shows no hint, so screen readers still hear what it means. */}
                     <span className="sr-only">. {hint}</span>
                   </span>
+                </>
+              ) : plain ? (
+                <>
+                  <span className="flex flex-1 flex-col gap-space-1">
+                    <span className="block text-h4 font-semibold text-text">{name}</span>
+                    <span className="block text-pretty text-body text-text-muted">{hint}</span>
+                  </span>
+                  {meta && <span className={`text-caption font-semibold tabular-nums ${active ? "text-text" : "text-text-muted"}`}>{meta}</span>}
                 </>
               ) : stacked ? (
                 <>

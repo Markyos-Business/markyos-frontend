@@ -14,7 +14,11 @@ export interface SidebarItem {
   key: string;
   label: string;
   icon: string;
+  /** Where it goes; for a row that acts (`onSelect`), the page it leaves you on. */
   href: string;
+  /** Makes the row a button that does this, e.g. Log out. */
+  onSelect?: () => void;
+  tone?: "danger";
   active?: boolean;
   /** A count or short note beside the label; a dot once the rail collapses. */
   badge?: string | number;
@@ -65,11 +69,14 @@ export function AppSidebar({
   footerIcons = [],
   headings = false,
   subtitle,
+  subtitleShown = false,
+  person = false,
   avatar,
   switcher,
   card,
   account,
   help,
+  back,
   storageKey,
   isAr = false,
   collapseLabels = { collapse: "Collapse sidebar", expand: "Expand sidebar" },
@@ -92,6 +99,10 @@ export function AppSidebar({
   headings?: boolean;
   /** Said with the title on hover, e.g. the brand's plan. */
   subtitle?: string;
+  /** Show the subtitle under the title too (the account box, Stitch b12). */
+  subtitleShown?: boolean;
+  /** The avatar is a person: a 28px circle instead of the brand's tile. */
+  person?: boolean;
   /** In place of the Markyos mark: the brand's logo or its letter. */
   avatar?: ReactNode;
   /** A way to another brand or area, beside the title, e.g. a brand switcher dropdown. */
@@ -103,6 +114,8 @@ export function AppSidebar({
   /** The bottom bar's help item: a link, or (with `onOpen`) a button that
    *  opens the app's help panel, the link kept as its fallback. */
   help?: { href: string; label: string; onOpen?: () => void };
+  /** An area you step into and leave (the account): an arrow back in place of the rail toggle, and never collapsed by choice. */
+  back?: { href: string; label: string };
   /** Where the collapsed preference is remembered, per sidebar. */
   storageKey: string;
   isAr?: boolean;
@@ -118,7 +131,7 @@ export function AppSidebar({
   // In the phone drawer it is always the full sidebar: the drawer is the
   // compact form, and a rail inside a drawer would be a rail with nowhere to go.
   const inDrawer = useSidebarPlacement() === "drawer";
-  const collapsed = !inDrawer && (narrow || preference);
+  const collapsed = !inDrawer && (narrow || (preference && !back));
   // Which rail this is, for the pre-paint script and the width transition.
   const rail = (Object.keys(SIDEBAR_RAILS) as SidebarRail[]).find((k) => SIDEBAR_RAILS[k] === storageKey);
   // On screen and settled: from the frame after mount, collapsing animates.
@@ -156,7 +169,7 @@ export function AppSidebar({
    * brand name should type a bracket, not rearrange the window.
    */
   useEffect(() => {
-    if (inDrawer) return;
+    if (inDrawer || back) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== "[" || e.metaKey || e.ctrlKey || e.altKey) return;
       const el = document.activeElement as HTMLElement | null;
@@ -166,11 +179,26 @@ export function AppSidebar({
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [collapsed, toggle, inDrawer]);
+  }, [collapsed, toggle, inDrawer, back]);
 
   function renderItem(item: SidebarItem) {
     const { active, badge, label: name, status, external } = item;
     const extra = !collapsed && external;
+    if (item.onSelect) {
+      return (
+        <button /* button-audit-ignore: a row of the sidebar that acts, drawn like the links beside it */
+          key={item.key}
+          type="button"
+          onClick={item.onSelect}
+          title={name}
+          aria-label={collapsed ? name : undefined}
+          className={`flex min-h-8.5 shrink-0 cursor-pointer items-center rounded-control pointer-coarse:min-h-11 ${collapsed ? "mx-auto size-10 justify-center" : "gap-space-3 px-space-3"} ${item.tone === "danger" ? "text-danger" : "text-text-muted"}`}
+        >
+          <Icon name={item.icon} size={collapsed ? 20 : 16} className="shrink-0" />
+          {!collapsed && <span className="min-w-0 truncate text-body font-semibold">{name}</span>}
+        </button>
+      );
+    }
     const link = (
       <Link
         key={item.key}
@@ -269,7 +297,12 @@ export function AppSidebar({
           <MarkyosLogo variant={collapsed ? "mark" : "lockup"} className={collapsed ? "h-6" : "h-7"} isAr={isAr} hideBeta />
         </Link>
         {/* No expand control while the viewport is what's forcing the rail — a button that does nothing is worse than none. */}
-        {!inDrawer && !(collapsed && narrow) && (
+        {back && !collapsed && (
+          <Link href={back.href} aria-label={back.label} title={back.label} className="mk-tap grid size-ctl-xs shrink-0 place-items-center rounded-control text-text-faint">
+            <Icon name="arrow-left" size={16} />
+          </Link>
+        )}
+        {!back && !inDrawer && !(collapsed && narrow) && (
           <CollapseButton collapsed={collapsed} labels={collapseLabels} onClick={() => toggle(!collapsed)} />
         )}
       </div>
@@ -278,7 +311,7 @@ export function AppSidebar({
       <div className={`flex shrink-0 items-center gap-space-3 rounded-control border border-hairline bg-surface-0 ${collapsed ? "mx-auto justify-center p-space-1" : "px-space-3 py-space-3"}`}>
         <Link href={titleHref} title={subtitle ? `${title} — ${subtitle}` : title} className={`mk-tap mk-shaped min-w-0 gap-space-4 rounded-md ${collapsed ? "justify-center" : "flex-1"}`}>
           {/* Letters on the accent; a brand's own logo on a quiet tile. */}
-          <span className={`grid size-6 shrink-0 place-items-center overflow-hidden rounded-sm text-caption font-semibold ${avatar === undefined || typeof avatar === "string" ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
+          <span className={`grid ${person ? "size-7 rounded-full" : "size-6 rounded-sm"} shrink-0 place-items-center overflow-hidden text-caption font-semibold ${avatar === undefined || typeof avatar === "string" ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
             {avatar ?? title.slice(0, 1)}
           </span>
           {!collapsed && (
@@ -288,6 +321,7 @@ export function AppSidebar({
                 <span dir="auto" className="truncate text-body font-semibold text-text [text-align:match-parent]">{title}</span>
                 {titleBadge}
               </span>
+              {subtitleShown && subtitle && <span className="truncate text-caption text-text-faint">{subtitle}</span>}
             </span>
           )}
         </Link>

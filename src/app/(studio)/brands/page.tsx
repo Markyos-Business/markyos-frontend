@@ -16,7 +16,7 @@ export default function BrandsPage() {
           welcome={<BrandsWelcome c={page.view.c} lang={page.view.lang} reviewer={page.view.reviewer} brands={page.view.brands} />}
         />
       </main>
-      <AppFooter lang={page.view.lang} className="mx-auto w-full max-w-6xl px-space-6 pb-space-8 sm:px-space-8" />
+      <AppFooter lang={page.view.lang} />
     </div>
   );
 }

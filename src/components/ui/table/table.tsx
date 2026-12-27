@@ -67,8 +67,8 @@ const Table = ({ columns, label, footer, children }: TableProps) => {
                   <th
                     key={c.key}
                     scope="col"
-                    // The spec's column header: 12px muted on the raised fill.
-                    className={`bg-canvas px-space-6 py-space-4 text-start text-caption font-semibold text-text ${c.className ?? ""}`}
+                    // The comps' column header: the body size on the canvas grey, over a hairline.
+                    className={`border-b border-hairline bg-canvas px-space-6 py-space-5 text-start text-body font-semibold text-text ${c.className ?? ""}`}
                   >
                     {c.label}
                   </th>

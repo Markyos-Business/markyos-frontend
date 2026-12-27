@@ -124,36 +124,36 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
   const tab = (status: FormStatus | "") => {
     const label = status ? STATUS_META[status][isAr ? "ar" : "en"] : isAr ? "الكل" : "All";
     const n = counts ? counts[status || "all"] : null;
-    return n == null ? label : `${label} ${n}`;
+    return n == null ? label : `${label} (${n})`;
   };
 
   const columns = [
     { key: "form", label: isAr ? "الاستبيان" : "Questionnaire" },
-    { key: "client", label: isAr ? "العميل · العلامة" : "Client · brand", className: "hidden md:table-cell" },
+    { key: "client", label: isAr ? "العميل والعلامة" : "Client and brand", className: "hidden md:table-cell" },
     { key: "template", label: isAr ? "القالب" : "Template", className: "hidden lg:table-cell" },
     { key: "languages", label: isAr ? "اللغات" : "Languages", className: "hidden lg:table-cell" },
     { key: "status", label: isAr ? "الحالة" : "Status" },
-    { key: "answered", label: isAr ? "الإجابات" : "Answered", className: "hidden sm:table-cell" },
+    { key: "answered", label: isAr ? "التقدّم" : "Progress", className: "hidden sm:table-cell" },
     { key: "activity", label: isAr ? "آخر نشاط" : "Last activity", className: "hidden md:table-cell" },
     // The row's one ⋯ menu (MARKYOS_UI §6.15): at the row's end, named for the questionnaire.
     { key: "actions", label: <span className="sr-only">{isAr ? "الإجراءات" : "Actions"}</span>, className: "w-12" },
   ];
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-space-10">
       <PageHeader
-        title={leadership ? (isAr ? "توافق القيادة" : "Leadership alignment") : isAr ? "استبيانات الاستكشاف" : "Discovery questionnaires"}
+        title={leadership ? (isAr ? "توافق القيادة" : "Leadership alignment") : isAr ? "الاستبيانات" : "Questionnaires"}
         description={
           leadership
             ? isAr
               ? "يجيب قادتك عن الأسئلة نفسها، كلٌّ من رابطه، ويُظهر التقرير أين يتفقون وأين يختلفون."
               : "Your leaders answer the same questions, each on their own link. The report shows where they agree and where they don't."
             : isAr
-              ? "استبيانات ثنائية اللغة يجيب عنها العميل بلا حساب، وتصل إجاباتها إلى العلامة."
-              : "Bilingual questionnaires your client answers without an account. Answers land on the brand."
+              ? "تابع حالة استبيانات الاكتشاف المرسلة للعملاء أو أنشئ استبيانًا جديدًا."
+              : "Follow the questionnaires you've sent to clients, or start a new one."
         }
         actions={
-          <Button variant="primary" href={newFormHref} icon={<Icon name="plus" size={16} />}>
+          <Button variant="primary" wide href={newFormHref} icon={<Icon name="plus" size={16} />}>
             {isAr ? "استبيان جديد" : "New questionnaire"}
           </Button>
         }
@@ -202,7 +202,7 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
               : "Start from a template or pick questions from the library, then send your client the link."
           }
           action={
-            <Button variant="primary" href={newFormHref} icon={<Icon name="plus" size={16} />}>
+            <Button variant="primary" wide href={newFormHref} icon={<Icon name="plus" size={16} />}>
               {isAr ? "استبيان جديد" : "New questionnaire"}
             </Button>
           }
@@ -236,7 +236,6 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
           ) : (
             data.results.map((form) => {
               const status = STATUS_META[form.status];
-              const share = form.total ? Math.round((form.answered / form.total) * 100) : 0;
               return (
                 <tr key={form.id} className={rowClasses}>
                   <td className={cellClasses}>
@@ -245,12 +244,13 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
                     </Link>
                   </td>
                   <td className={`${cellClasses} hidden text-text-secondary md:table-cell`}>
-                    {form.recipientName || "—"} · {form.workspaceName}
+                    <span dir="auto" className="bidi-auto block text-text">{form.workspaceName}</span>
+                    <span dir="auto" className="bidi-auto block text-caption font-semibold text-text-faint">{form.recipientName || t("No client yet", "لم يُحدد العميل")}</span>
                   </td>
                   <td className={`${cellClasses} hidden text-text-secondary lg:table-cell`}>{templateName(form.templateKey)}</td>
-                  <td className={`${cellClasses} hidden text-text-secondary lg:table-cell`}>
+                  <td className={`${cellClasses} hidden font-mono text-caption text-text-muted lg:table-cell`}>
                     {/* The client's first language first. */}
-                    {[form.primaryLanguage, ...form.languages.filter((l) => l !== form.primaryLanguage)].map((l) => l.toUpperCase()).join(" · ")}
+                    {[form.primaryLanguage, ...form.languages.filter((l) => l !== form.primaryLanguage)].map((l) => l.toUpperCase()).join(" + ")}
                   </td>
                   <td className={cellClasses}>
                     <Badge tone={status.tone} dot>
@@ -258,14 +258,9 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
                     </Badge>
                   </td>
                   <td className={`${cellClasses} hidden sm:table-cell`}>
-                    <div className="flex min-w-30 flex-col gap-space-2">
-                      <span className="text-caption text-text-secondary tabular-nums">
-                        {isAr ? `${form.answered} من ${form.total}` : `${form.answered} of ${form.total}`}
-                      </span>
-                      <span className="h-1 overflow-hidden rounded-full bg-ink-soft">
-                        <span className="block h-full rounded-full bg-accent" style={{ width: `${share}%` }} />
-                      </span>
-                    </div>
+                    <span dir="ltr" className={`font-mono text-caption tabular-nums ${form.answered ? "text-text" : "text-text-muted"}`} aria-label={isAr ? `${form.answered} من ${form.total}` : `${form.answered} of ${form.total}`}>
+                      {form.answered}/{form.total}
+                    </span>
                   </td>
                   <td className={`${cellClasses} hidden text-caption font-semibold text-text-muted md:table-cell`}>
                     {formatAgo(form.lastActivityAt, isAr)}

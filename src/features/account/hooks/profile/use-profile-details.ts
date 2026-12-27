@@ -13,7 +13,7 @@ import { errorText } from "@/lib/api/errorText";
 /**
  * Name and email, edited in place.
  *
- * Name saves on blur. In API mode, changing email opens a password
+ * Saved together by the Save button (Stitch b12). In API mode, changing email opens a password
  * confirmation before requesting verification from the new inbox.
  */
 export function useProfileDetails(account: Account) {
@@ -96,7 +96,16 @@ export function useProfileDetails(account: Account) {
     showToast(failed ?? t("Email change cancelled.", "أُلغي تغيير البريد."), failed ? "danger" : "success");
   }
 
+  /** Name first, then the email, which may open the password step. */
+  async function save() {
+    await commitName();
+    await commitEmail();
+  }
+
   return {
+    /** Something here differs from what is saved. */
+    changed: (name.trim() !== "" && name.trim() !== account.name) || email.trim() !== account.email,
+    save,
     emailChangeOpen,
     currentPassword,
     setCurrentPassword,
@@ -104,7 +113,6 @@ export function useProfileDetails(account: Account) {
     confirmEmailChange,
     name,
     setName,
-    commitName,
     resetName: () => setName(account.name),
     email,
     setEmail,
@@ -112,7 +120,6 @@ export function useProfileDetails(account: Account) {
     pendingEmail: account.pendingEmail ?? null,
     resendPending,
     cancelPending,
-    commitEmail,
     resetEmail: () => {
       setEmail(account.email);
       setEmailError(undefined);

@@ -32,8 +32,8 @@ const ACCOUNT_TYPES: Record<AccountType, AccountTypeInfo> = {
     icon: "users",
     home: { title: "Your clients' brands", noun: "client brand", nounPlural: "client brands" },
     arHome: { title: "علامات عملائك", noun: "علامة عميل", nounPlural: "علامات عملاء" },
-    newBrand: { title: "Add a client brand", description: "One per client brand. You can rename it later." },
-    arNewBrand: { title: "أضف علامة عميل", description: "واحدة لكل علامة عميل، ويمكنك إعادة تسميتها لاحقًا." },
+    newBrand: { title: "Create a new brand", description: "Start with a clean workspace, or pull the colours and fonts out of a guideline you already have." },
+    arNewBrand: { title: "إنشاء علامة تجارية جديدة", description: "ابدأ بمساحة عمل نظيفة أو استخرج الألوان والخطوط من دليل هوية حالي." },
   },
   freelancer: {
     label: "Freelancer",
@@ -43,8 +43,8 @@ const ACCOUNT_TYPES: Record<AccountType, AccountTypeInfo> = {
     icon: "user",
     home: { title: "Your clients' brands", noun: "client brand", nounPlural: "client brands" },
     arHome: { title: "علامات عملائك", noun: "علامة عميل", nounPlural: "علامات عملاء" },
-    newBrand: { title: "Add a client brand", description: "One per client brand. You can rename it later." },
-    arNewBrand: { title: "أضف علامة عميل", description: "واحدة لكل علامة عميل، ويمكنك إعادة تسميتها لاحقًا." },
+    newBrand: { title: "Create a new brand", description: "Start with a clean workspace, or pull the colours and fonts out of a guideline you already have." },
+    arNewBrand: { title: "إنشاء علامة تجارية جديدة", description: "ابدأ بمساحة عمل نظيفة أو استخرج الألوان والخطوط من دليل هوية حالي." },
   },
   company: {
     label: "Company",

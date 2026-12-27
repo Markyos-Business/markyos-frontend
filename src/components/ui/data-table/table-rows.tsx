@@ -31,7 +31,7 @@ export function TableRow<T>({ row, props, model, measure, index }: { row: Row<T>
   const name = props.getRowLabel?.(row.original) ?? row.id;
   const columns = model.table.getVisibleLeafColumns().map(c => props.columns.find(col => col.key === c.id)!);
   const span = columns.length + (props.selectable ? 1 : 0) + (props.expandable || props.getSubRows || props.groupBy ? 1 : 0) + (props.rowActions || props.rowHoverActions ? 1 : 0) + (props.onReorderRows ? 1 : 0);
-  const padding = model.density === "compact" ? "px-space-4 py-space-2" : "px-space-6 py-space-4";
+  const padding = model.density === "compact" ? "px-space-4 py-space-2" : "px-space-6 py-space-5";
   function key(event: KeyboardEvent<HTMLTableRowElement>) {
     if (event.target !== event.currentTarget) return;
     if (event.key === " " && props.selectable && !disabled) { event.preventDefault(); row.toggleSelected(); }

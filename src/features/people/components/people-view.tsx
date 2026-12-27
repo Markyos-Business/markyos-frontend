@@ -1,7 +1,6 @@
 "use client";
 
-import { Button, Icon, PageHeader } from "@/components/ui";
-import { FilterBar, FilterSelectField, SearchField } from "@/components/ui";
+import { Button, Icon, PageHeader, SearchField, TabPanel, Tabs, useTabIds } from "@/components/ui";
 import { MEMBER_ROLES } from "../constants";
 import { useInvitePeople } from "../hooks/invite/use-invite-people";
 import { usePeopleLang } from "../hooks/use-people-lang";
@@ -15,6 +14,7 @@ import { PersonSheet } from "./person/person-sheet";
 /** Everyone on the brands you own: their roles brand by brand, and inviting more. */
 export function PeopleView({ page }: { page: PeoplePage }) {
   const { c } = usePeopleLang();
+  const tabIds = useTabIds();
   const invite = useInvitePeople(page.owned);
   const removeEverywhere = useRemoveEverywhere();
 
@@ -25,7 +25,7 @@ export function PeopleView({ page }: { page: PeoplePage }) {
         description={c.description}
         actions={
           page.owned.length > 0 && (
-            <Button variant="primary" icon={<Icon name="user-plus" size={16} />} onClick={() => invite.start()}>
+            <Button variant="primary" wide icon={<Icon name="user-plus" size={16} />} onClick={() => invite.start()}>
               {c.invite}
             </Button>
           )
@@ -33,11 +33,17 @@ export function PeopleView({ page }: { page: PeoplePage }) {
       />
 
       {page.people.length > 0 && (
-        <FilterBar
-          active={page.filtered}
-          filterCount={page.role ? 1 : 0}
-          onClear={page.clearFilters}
-          search={
+        <div role="search" aria-label={c.searchLabel} className="flex flex-wrap items-center justify-between gap-space-6">
+          {/* Each role with its count, as pills (Stitch b4). */}
+          <Tabs
+            {...tabIds}
+            variant="pill"
+            label={c.role}
+            tabs={[{ key: "all", label: `${c.allRoles} (${page.people.length})` }, ...MEMBER_ROLES.map((r) => ({ key: r as string, label: `${c.roles[r]} (${page.countOf(r)})` }))]}
+            active={page.role || "all"}
+            onChange={(key) => page.setRole(key === "all" ? "" : (key as MemberRole))}
+          />
+          <div className="w-full sm:w-64">
             <SearchField
               key={page.searchKey}
               label={c.searchLabel}
@@ -45,22 +51,15 @@ export function PeopleView({ page }: { page: PeoplePage }) {
               value={page.query}
               onChange={(e) => page.setQuery(e.target.value)}
               shortcut
+              fullWidth
             />
-          }
-        >
-          <FilterSelectField
-            label={c.role}
-            hideLabel
-            icon="user-shield"
-            active={!!page.role}
-            value={page.role}
-            onChange={(value) => page.setRole(value as MemberRole | "")}
-            options={[{ value: "", label: c.allRoles }, ...MEMBER_ROLES.map((r) => ({ value: r, label: c.roles[r] }))]}
-          />
-        </FilterBar>
+          </div>
+        </div>
       )}
 
+      <TabPanel id={tabIds.panelId} tabsId={tabIds.id} active={page.role || "all"}>
       <PeopleTable page={page} onInvite={() => invite.start()} onRemoveEverywhere={removeEverywhere} />
+      </TabPanel>
 
       <InvitePeopleDialog invite={invite} owned={page.owned} />
       {page.open && <PersonSheet key={page.open.email} person={page.open} onClose={page.closePerson} />}
