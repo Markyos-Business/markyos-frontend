@@ -17,9 +17,9 @@ import { assertServerUp } from "./serverGuard.mjs";
  *   **Surfaces.** For every element that paints its own background on top of
  *   another one and is big enough and round enough to be a card rather than a
  *   chip: is its boundary findable? Either the fill differs from the ground, or
- *   an edge drawn on it does. The floor is the design system's own card edge
- *   (docs/MARKYOS_UI.md: white at 10% on dark, 1.298:1 on a #111 card), the
- *   same floor `contrast-audit.mjs` holds the edge token to.
+ *   an edge drawn on it does. The floors are the ones
+ *   `contrast-audit.mjs` holds the edge token to (EDGE_FLOOR, LIGHT_EDGE_FLOOR):
+ *   change them together.
  *
  *   **Artwork.** For every image on the page: how far is the file's own mean ink
  *   from the surface behind it? Under 1.5:1 a shape at thumbnail size stops
@@ -36,9 +36,13 @@ const PASSWORD = "markyos2026";
 const SLUG = "nadeen-studio";
 
 /** A card's boundary has to be findable by one route or the other. */
-const SEPARATION_FLOOR = 1.29;
-/** Light is a white page with white cards and a #e5e5e5 border (1.26:1). */
-const LIGHT_SEPARATION_FLOOR = 1.25;
+const SEPARATION_FLOOR = 1.25;
+/**
+ * The designer's light hairline (#e5e7eb) is 1.24:1 on white and 1.16:1 on the
+ * #f7f7f8 canvas. The owner keeps it as drawn (25 and 27 Dec 2026), so the
+ * floor sits just under it: a card with no edge at all still fails.
+ */
+const LIGHT_SEPARATION_FLOOR = 1.15;
 const separationFloor = (theme) => (theme === "light" ? LIGHT_SEPARATION_FLOOR : SEPARATION_FLOOR);
 /** Artwork has to be distinguishable from what is behind it. */
 const ARTWORK_FLOOR = 1.5;
@@ -425,7 +429,7 @@ async function run() {
   }
 
   const RULES = {
-    surface: `A card you cannot find the edge of — under ${SEPARATION_FLOOR}:1 from its ground`,
+    surface: `A card you cannot find the edge of — under ${SEPARATION_FLOOR}:1 (dark) or ${LIGHT_SEPARATION_FLOOR}:1 (light) from its ground`,
     artwork: `Artwork you cannot see — under ${ARTWORK_FLOOR}:1 from the surface behind it`,
     render: "The probe measured the wrong thing",
   };
