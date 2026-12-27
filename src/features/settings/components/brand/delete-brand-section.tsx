@@ -42,6 +42,7 @@ export function DeleteBrandSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
     const until = hasPlan(billing) && billing.scope !== "account" ? billing.paidUntil ?? billing.currentPeriodEnd : undefined;
     return [
       t("Its strategy, guideline and moodboard are deleted", "تُحذف استراتيجيتها ودليلها ولوحة الإلهام"),
+      t("Its uploaded files are erased, except any that another brand uses", "تُمحى ملفاتها المرفوعة، إلا ما تستخدمه علامة أخرى"),
       t("Its discovery forms, answers and analyses are deleted", "تُحذف نماذج الاكتشاف والإجابات والتحليلات"),
       t("Its guideline site and every shared link stop working", "يتوقف موقع دليلها وكل رابط شاركته منها"),
       ...(people
