@@ -58,6 +58,7 @@ export const darkTokens = {
    * card is found by its edge, `--hairline-strong`, not by its fill.
    */
   "--canvas": "#141414",
+  "--card": "#191919",
   "--surface-0": "#111111",
   "--surface-1": "#191919",
   "--surface-2": "#202020",
@@ -424,6 +425,7 @@ export const lightTokens = {
   /* White page and white cards, told apart by the #e5e5e5 hairline. Neutral
    * greys throughout: blue is kept for actions, focus and data. */
   "--canvas": "#f7f7f8",
+  "--card": "#ffffff",
   "--surface-0": "#ffffff",
   "--surface-1": "#ffffff",
   "--surface-2": "#efeff1",

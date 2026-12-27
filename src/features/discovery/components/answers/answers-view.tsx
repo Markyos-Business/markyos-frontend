@@ -198,7 +198,7 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
             {aside}
           </nav>
 
-          <section aria-label={t("Timeline", "الخط الزمني")} className="flex flex-col gap-space-5 rounded-card border border-hairline bg-surface-0 p-space-8">
+          <section aria-label={t("Timeline", "الخط الزمني")} className="flex flex-col gap-space-5 rounded-card border border-hairline bg-card p-space-8">
             <h2 className="text-h5 font-bold">{t("Timeline", "الخط الزمني")}</h2>
             <ol className="flex flex-col gap-space-5">
               {data.events.map((e, i) => {

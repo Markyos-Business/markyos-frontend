@@ -80,7 +80,7 @@ function AccountPlanPanel({ workspaces }: { workspaces: Workspace[] }) {
   return (
     <>
       {trial && !hasAccountPlan && <AlertBanner tone="info" title={v.trialTitle} message={v.trialBody(date(trial))} />}
-      <section data-account-plan className="flex flex-wrap items-center justify-between gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+      <section data-account-plan className="flex flex-wrap items-center justify-between gap-space-6 rounded-card border border-hairline bg-card p-space-8">
         <div className="flex min-w-0 flex-1 basis-64 flex-col gap-space-1">
           <div className="flex flex-wrap items-center gap-space-3">
             <h2 className="text-h4 font-semibold text-text">{hasAccountPlan ? name : own.length ? v.ownPlans : trial ? v.trial : copy.tab.noPlan}</h2>

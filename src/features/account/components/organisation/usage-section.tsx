@@ -19,7 +19,7 @@ export function UsageSection({ stats, brands }: AccountPageState["usage"]) {
     <>
       <dl className="grid grid-cols-2 gap-space-6 md:grid-cols-3">
         {figures.map(([label, value]) => (
-          <div key={label} className="flex flex-col gap-space-1 rounded-card border border-hairline bg-surface-0 p-space-6">
+          <div key={label} className="flex flex-col gap-space-1 rounded-card border border-hairline bg-card p-space-6">
             <dt className="text-caption font-semibold text-text-faint">{label}</dt>
             <dd className="text-h2 font-bold tabular-nums text-text"><bdi dir="ltr">{value}</bdi></dd>
           </div>

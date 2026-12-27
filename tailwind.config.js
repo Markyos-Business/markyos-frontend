@@ -51,6 +51,8 @@ const config = {
         // fills, #242424 above that.
         canvas: "var(--canvas, light-dark(#f7f7f8, #141414))",
         sidebar: "var(--sidebar, light-dark(#f7f7f8, #191919))",
+        // A bordered card on the page: white in light, one step up from the page in dark (Stitch c1/f1 dark).
+        card: "var(--card, light-dark(#ffffff, #191919))",
         "surface-0": "var(--surface-0, light-dark(#ffffff, #111111))",
         "surface-1": "var(--surface-1, light-dark(#ffffff, #191919))",
         "surface-2": "var(--surface-2, light-dark(#efeff1, #202020))",

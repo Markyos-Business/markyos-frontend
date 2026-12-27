@@ -47,7 +47,7 @@ export function PathRail({
 }) {
   const at = stage ? steps.findIndex((step) => step.key === stage) : -1;
   return (
-    <section className="flex flex-col gap-space-8 rounded-card border border-hairline bg-surface-0 p-space-8">
+    <section className="flex flex-col gap-space-8 rounded-card border border-hairline bg-card p-space-8">
       <div className="flex flex-col gap-space-6 lg:flex-row lg:items-center">
         <div className="flex min-w-0 flex-1 flex-col gap-space-1">
           {at >= 0 && (

@@ -12,7 +12,7 @@ export function LangPanel(p: LangPanelState) {
   return (
     // A group, so the two panels' identically-named sliders ("Size",
     // "Line-height") are told apart by the script they belong to.
-    <div role="group" aria-label={p.label} className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+    <div role="group" aria-label={p.label} className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8">
       <div className="flex items-center justify-between">
         <span className="text-h5 font-semibold">{p.label}</span>
         <span

@@ -99,7 +99,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
           const missing = !!c.name.trim() && needsNameTranslation(c);
           const usage = [colorRoleName(c.role, isAr), colorUsage(c, isAr)].filter(Boolean).join(" · ");
           return (
-            <article key={c.id} className="flex flex-col overflow-hidden rounded-card border border-hairline bg-surface-0">
+            <article key={c.id} className="flex flex-col overflow-hidden rounded-card border border-hairline bg-card">
               <div className="h-24 shrink-0 border-b border-hairline" style={{ background: c.hex }} />
               <div className="flex flex-1 flex-col gap-space-1 p-space-6">
                 <div className="flex items-start justify-between gap-space-3">
@@ -146,7 +146,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
           is: a failing ratio is a swatch to change. Under it, not above it, so
           the colours themselves are the first thing on the page. */}
       {ws.colors.length > 0 && (
-        <div className="shrink-0 rounded-card border border-hairline bg-surface-0 p-space-8">
+        <div className="shrink-0 rounded-card border border-hairline bg-card p-space-8">
           <ContrastReport ws={ws} isAr={isAr} />
         </div>
       )}

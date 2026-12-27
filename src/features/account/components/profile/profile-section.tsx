@@ -18,7 +18,7 @@ export function ProfileSection({ account, details, avatar }: ProfileSectionProps
   const fileInput = useRef<HTMLInputElement>(null);
   const { t } = useAccountLang();
   return (
-    <section className="flex flex-col gap-space-8 rounded-card border border-hairline bg-surface-0 p-space-8">
+    <section className="flex flex-col gap-space-8 rounded-card border border-hairline bg-card p-space-8">
       <div className="flex flex-wrap items-center justify-between gap-space-6">
         <div className="flex min-w-0 items-center gap-space-6">
           <Avatar initials={initialsFor(account.name || account.email)} src={account.avatarUrl} size={64} tone="accent" />

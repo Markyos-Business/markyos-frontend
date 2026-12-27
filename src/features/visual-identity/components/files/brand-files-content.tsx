@@ -282,7 +282,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
   const renderCard = (r: Row) => (
             <div
               key={r.key}
-              className="flex flex-col overflow-hidden rounded-card border border-hairline bg-surface-0"
+              className="flex flex-col overflow-hidden rounded-card border border-hairline bg-card"
             >
               <div className={`relative grid place-items-center overflow-hidden border-b border-hairline bg-canvas ${r.type === "photo" ? "h-28" : "h-32"}`}>
                 {IMAGE_TYPES.has(r.type) && r.url ? (

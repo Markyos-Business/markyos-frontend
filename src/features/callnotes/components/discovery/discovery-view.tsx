@@ -242,7 +242,7 @@ function CallRow({ call, slug, canEdit, isAr, onChanged }: CallRowProps) {
   };
 
   return (
-    <li className="relative flex items-start gap-space-4 rounded-card border border-hairline bg-surface-0 p-space-6 sm:p-space-8">
+    <li className="relative flex items-start gap-space-4 rounded-card border border-hairline bg-card p-space-6 sm:p-space-8">
       {/* The title with its day and length across from it, then what was said (Stitch c5). */}
       <div className="flex min-w-0 flex-1 flex-col gap-space-2">
         <div className="flex flex-wrap items-center justify-between gap-x-space-6 gap-y-space-1">

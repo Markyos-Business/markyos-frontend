@@ -33,7 +33,7 @@ export function DepartmentGrid({ departments, isAr, onOpen, onAdd }: DepartmentG
       ) : (
         <ul className="grid grid-cols-1 items-stretch gap-space-6 md:grid-cols-2 lg:grid-cols-3">
           {departments.map((d) => (
-            <li key={d.id} className="flex flex-col justify-between gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8" data-department-card>
+            <li key={d.id} className="flex flex-col justify-between gap-space-6 rounded-card border border-hairline bg-card p-space-8" data-department-card>
               <div className="flex min-w-0 flex-col gap-space-2">
                 <h2 className="text-h5 font-semibold text-text"><bdi>{d.name}</bdi></h2>
                 <p dir="auto" className="line-clamp-2 text-caption text-text-muted">

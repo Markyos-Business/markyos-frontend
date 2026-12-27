@@ -16,7 +16,7 @@ export function TypeLabView({ isAr, fontCss, anyUploaded, latin, arabic }: TypeL
       <h2 className="sr-only">{t("Type lab", "مختبر الخطوط")}</h2>
       {/* Both scripts at once, with the two settings that matter most (Stitch c14).
           One size drives both: the Latin line keeps the comp's 22-to-28 step under the Arabic. */}
-      <section className="flex shrink-0 flex-col gap-space-8 rounded-card border border-hairline bg-surface-0 p-space-8 sm:p-space-10">
+      <section className="flex shrink-0 flex-col gap-space-8 rounded-card border border-hairline bg-card p-space-8 sm:p-space-10">
         <div className="flex flex-wrap items-center justify-between gap-space-6 border-b border-hairline pb-space-6">
           <h3 className="text-h5 font-semibold">{t("Live type preview", "معاينة حية للخطوط")}</h3>
           <div className="flex flex-wrap items-center gap-space-8">

@@ -49,7 +49,7 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
       )}
       <SectionNumberContext value={sections.findIndex((t) => t.key === tab) + 1 || null}>
       {/* One sheet per section: its number and title, its parts, then the way on (Stitch c7). */}
-      <div key={`${tab}-${lang}`} className="flex flex-col gap-space-8 rounded-card border border-hairline bg-surface-0 p-space-8 sm:p-space-10">
+      <div key={`${tab}-${lang}`} className="flex flex-col gap-space-8 rounded-card border border-hairline bg-card p-space-8 sm:p-space-10">
         {single && <SingleTextTab ws={ws} lang={lang} {...single} />}
         {tab === "vision-mission" && <VisionMissionTab ws={ws} lang={lang} />}
         {tab === "objectives" && <ObjectivesTab ws={ws} lang={lang} />}

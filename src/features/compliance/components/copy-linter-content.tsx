@@ -159,7 +159,7 @@ export function CopyLinterContent({ ws }: { ws: Workspace }) {
   );
 }
 
-const CARD = "flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8";
+const CARD = "flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8";
 const ROW = "flex items-start gap-space-4 rounded-lg border border-hairline p-space-4";
 
 /** One thing a rule found: what it is, why, and its fix when the rule knows one. */

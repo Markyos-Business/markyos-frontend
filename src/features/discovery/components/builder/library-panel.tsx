@@ -31,7 +31,7 @@ export function LibraryPanel({ added, onAdd, disabled, isAr }: LibraryPanelProps
   }, [search]);
 
   return (
-    <div className="flex flex-col rounded-card border border-hairline bg-surface-0">
+    <div className="flex flex-col rounded-card border border-hairline bg-card">
       <div className="flex flex-col gap-field-stack p-space-6 shadow-rule-b">
         <SearchField
           label={isAr ? "ابحث في المكتبة" : "Search the library"}

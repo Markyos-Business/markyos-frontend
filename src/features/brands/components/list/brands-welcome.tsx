@@ -28,7 +28,7 @@ export function BrandsWelcome({ c, lang, reviewer = false, brands = [] }: Brands
   if (next) {
     const step = isAr ? next.step.arLabel : next.step.label;
     return (
-      <section aria-label={c.nextStep} className="flex flex-col gap-space-8 rounded-card border border-hairline bg-surface-0 p-space-8 md:flex-row md:items-center">
+      <section aria-label={c.nextStep} className="flex flex-col gap-space-8 rounded-card border border-hairline bg-card p-space-8 md:flex-row md:items-center">
         <div className="flex min-w-0 flex-1 items-start gap-space-6">
           <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-card border border-hairline bg-canvas text-h5 font-semibold text-text">{brandTile(next.workspace)}</span>
           <div className="flex min-w-0 flex-1 flex-col gap-space-2">

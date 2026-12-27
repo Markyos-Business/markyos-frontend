@@ -159,7 +159,7 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
                     data-mockup={t.key}
                     aria-pressed={on}
                     onClick={() => setChosen(t.key)}
-                    className={`flex w-full cursor-pointer flex-col gap-space-4 rounded-card border bg-surface-0 p-space-4 text-start transition-[border-color,outline-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${on ? "border-text outline outline-1 outline-text" : "border-hairline"}`}
+                    className={`flex w-full cursor-pointer flex-col gap-space-4 rounded-card border bg-card p-space-4 text-start transition-[border-color,outline-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${on ? "border-text outline outline-1 outline-text" : "border-hairline"}`}
                   >
                     <span className="grid h-28 place-items-center overflow-hidden rounded-control bg-surface-2 p-space-4">
                       <MockupCanvas kind={t.key} kit={kit.data!} details={details} label="" />
@@ -175,7 +175,7 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
           </ul>
 
           <aside
-            className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8 lg:sticky lg:top-space-6 lg:col-span-5"
+            className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8 lg:sticky lg:top-space-6 lg:col-span-5"
             aria-label={c.chosen(title)}
             data-mockup-panel={chosen}
           >

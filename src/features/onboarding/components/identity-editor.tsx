@@ -138,7 +138,7 @@ function MiniGuide({ ws, lang }: { ws: Workspace; lang: Lang }) {
   const primary = (ws.colors.find((s) => s.isPrimary) ?? ws.colors[0])?.hex ?? "#111318";
   const ink = bestInkOn(primary)?.ink ?? "#ffffff";
   return (
-    <section aria-label={p(c.live)} className="overflow-hidden rounded-card border border-hairline bg-surface-0 lg:col-span-2" data-identity-preview>
+    <section aria-label={p(c.live)} className="overflow-hidden rounded-card border border-hairline bg-card lg:col-span-2" data-identity-preview>
       <div className="flex items-center justify-between gap-space-5 border-b border-hairline bg-surface-1 px-space-8 py-space-5 text-caption text-text-muted">
         <span>{p(c.live)}</span>
         <span className="flex items-center gap-space-2">

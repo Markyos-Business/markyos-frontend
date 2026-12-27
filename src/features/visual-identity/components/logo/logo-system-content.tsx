@@ -90,7 +90,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
 
       <div className="grid shrink-0 grid-cols-1 items-start gap-space-6 lg:grid-cols-3">
         <div
-          className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8 lg:col-span-2"
+          className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8 lg:col-span-2"
         >
           <div className="flex items-center justify-between">
             <span className="text-h5 font-semibold">{isAr ? "الشعاران جنبًا إلى جنب" : "Both lockups, side by side"}</span>
@@ -175,7 +175,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
           </span>
         </div>
 
-        <div className="flex flex-col gap-space-5 rounded-card border border-hairline bg-surface-0 p-space-8">
+        <div className="flex flex-col gap-space-5 rounded-card border border-hairline bg-card p-space-8">
           <span className="text-h5 font-semibold">{isAr ? "قائمة الخانات" : "Slot checklist"}</span>
           {SLOT_ORDER.map(({ kind, label, arLabel }) => {
             const filled = ws.logo[kind].phase === "attached";
@@ -205,7 +205,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
         </div>
       </div>
 
-      <div className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+      <div className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8">
         <div className="flex flex-col gap-field-stack-compact">
           <span className="text-h5 font-semibold">{isAr ? "إرشادات الاستخدام" : "Usage guidelines"}</span>
           <span dir="auto" className="bidi-auto text-body text-text-muted">

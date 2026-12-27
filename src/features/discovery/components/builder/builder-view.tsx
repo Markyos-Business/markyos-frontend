@@ -361,7 +361,7 @@ export function BuilderView({ editor, previewing, logos, studioName, sendHref, i
 
             if (!open)
               return (
-                <section key={s.id} {...dropProps(null, s.id)} className="flex flex-wrap items-center gap-space-5 rounded-card border border-hairline bg-surface-0 px-space-8 py-space-6">
+                <section key={s.id} {...dropProps(null, s.id)} className="flex flex-wrap items-center gap-space-5 rounded-card border border-hairline bg-card px-space-8 py-space-6">
                   {heading}
                   <Button size="sm" onClick={() => openSection(s.id)} aria-label={`${t("Show questions", "عرض الأسئلة")}: ${sectionName(s, i)}`}>
                     {t("Show questions", "عرض الأسئلة")}
@@ -370,7 +370,7 @@ export function BuilderView({ editor, previewing, logos, studioName, sendHref, i
               );
 
             return (
-              <section key={s.id} aria-label={sectionName(s, i)} className="rounded-card border border-hairline bg-surface-0">
+              <section key={s.id} aria-label={sectionName(s, i)} className="rounded-card border border-hairline bg-card">
                 <div className="flex flex-col gap-space-6 rounded-t-card bg-canvas px-space-8 py-space-6 shadow-rule-b">
                   <div className="flex flex-wrap items-center gap-ctl-row">
                     {heading}

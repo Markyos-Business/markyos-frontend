@@ -14,7 +14,7 @@ export function RelevantLinksCard({ ws, view, isAr }: RelevantLinksCardProps) {
   const { removeDeptItem } = useAppActions();
   const [adding, setAdding] = useState(false);
   return (
-    <div className="flex flex-col gap-space-4 rounded-card border border-hairline bg-surface-0 p-space-6">
+    <div className="flex flex-col gap-space-4 rounded-card border border-hairline bg-card p-space-6">
       <div className="flex items-center justify-between">
         <span className="text-h5 font-bold">{isAr ? "روابط ذات صلة" : "Relevant links"}</span>
         <Button variant="ghost" onClick={() => setAdding((v) => !v)} size="sm">

@@ -47,7 +47,7 @@ export function OnboardingShell({
     <div className="mk-first-run flex min-h-screen flex-col">
       <TaskBar screen={screen} state={<SaveState state={saveState} savedLabel={c.draftSaved} lang={lang} />} />
       <main className="flex flex-1 flex-col items-center justify-center gap-space-6 px-space-6 py-space-10">
-        <div className="flex w-full max-w-xl flex-col gap-space-9 rounded-card border border-hairline bg-surface-0 p-space-8 sm:p-space-10">
+        <div className="flex w-full max-w-xl flex-col gap-space-9 rounded-card border border-hairline bg-card p-space-8 sm:p-space-10">
           <div className="flex items-center justify-between gap-space-5">
             <span className="flex items-center gap-space-4 text-caption font-semibold text-text-muted">
               {pick(c.step(step, STEPS), lang)}

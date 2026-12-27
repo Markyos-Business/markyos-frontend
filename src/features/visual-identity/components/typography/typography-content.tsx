@@ -204,7 +204,7 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
       <h2 className="sr-only">{isAr ? "الخطوط" : "Typography"}</h2>
       {/* One card a script, the Arabic first (Stitch c13): the family, a line set in it, its weights, then where its files come from. */}
       <div className="grid shrink-0 grid-cols-1 gap-space-6 md:grid-cols-2">
-        <article className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+        <article className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8">
           <div className="flex items-center justify-between gap-space-3">
             <Badge shape="tag" tone="neutral">{isAr ? "الخط العربي" : "Arabic type"}</Badge>
             <FontSource asset={ws.assets.find((a) => a.id === arabicAssetId)} isAr={isAr} />
@@ -239,7 +239,7 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
             onUpload={(files) => handleUploadFont("arabic", files)}
           />
         </article>
-        <article className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+        <article className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8">
           <div className="flex items-center justify-between gap-space-3">
             <Badge shape="tag" tone="neutral">{isAr ? "الخط اللاتيني" : "Latin type"}</Badge>
             <FontSource asset={ws.assets.find((a) => a.id === latinAssetId)} isAr={isAr} />
@@ -281,7 +281,7 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
           : "Family names are read from the file name and are this brand's own setting. Click one to correct it. Until a file is applied, a name alone only asks the browser for its closest match."}
       </p>
 
-      <div className="flex-1 min-h-0 rounded-card border border-hairline bg-surface-0 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 rounded-card border border-hairline bg-card flex flex-col overflow-hidden">
         <div
           className="shrink-0 flex items-center justify-between px-5 py-3.5"
           style={{ boxShadow: "inset 0 -1px 0 var(--hairline)" }}

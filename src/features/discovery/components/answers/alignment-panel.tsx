@@ -82,7 +82,7 @@ export function AlignmentPanel({ formId, isAr, answersHref }: { formId: string; 
   };
 
   return (
-    <section className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8" aria-labelledby="alignment-title" data-alignment>
+    <section className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8" aria-labelledby="alignment-title" data-alignment>
       <div className="flex flex-wrap items-start justify-between gap-space-4 pb-space-5 shadow-rule-b">
         <div className="flex min-w-0 flex-col gap-space-2">
           <div className="flex flex-wrap items-center gap-space-3">

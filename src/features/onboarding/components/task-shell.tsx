@@ -38,7 +38,7 @@ export function TaskShell({ ws, lang, screen, badge, width = "wide", stage, chil
 
 /** A task's white sheet. */
 export const TaskCard = ({ className = "", children, ...rest }: { className?: string; children: ReactNode } & Record<`data-${string}`, string | undefined>) => (
-  <section {...rest} className={`rounded-card border border-hairline bg-surface-0 p-space-8 sm:p-space-10 ${className}`}>
+  <section {...rest} className={`rounded-card border border-hairline bg-card p-space-8 sm:p-space-10 ${className}`}>
     {children}
   </section>
 );

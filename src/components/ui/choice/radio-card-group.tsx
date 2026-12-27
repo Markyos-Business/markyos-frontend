@@ -75,7 +75,7 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
               type="button"
               {...radioProps({ value: optionValue })}
               onClick={() => onChange(optionValue)}
-              className={`rounded-card border transition-[border-color,box-shadow,background-color] ${plain && active ? "bg-canvas" : inline && active ? "bg-surface-1" : "bg-surface-0"} ${edge} ${
+              className={`rounded-card border transition-[border-color,box-shadow,background-color] ${plain && active ? "bg-canvas" : inline && active ? "bg-surface-1" : "bg-card"} ${edge} ${
                 inline
                   ? "flex items-start gap-space-4 p-space-6 text-start"
                   : compact

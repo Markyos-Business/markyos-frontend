@@ -32,7 +32,7 @@ export function LeadersCard({ leaders, token, current, onSelect, isAr }: Leaders
     }
   };
   return (
-    <section aria-labelledby="leaders-title" className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8" data-leaders>
+    <section aria-labelledby="leaders-title" className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8" data-leaders>
       <div className="flex flex-col gap-space-2">
         <div className="flex items-center justify-between gap-space-4">
           <h2 id="leaders-title" className="text-h5 font-semibold text-text">{t("Leaders", "القياديون")}</h2>

@@ -14,7 +14,7 @@ export function TeamSection({ ws, isAr, myRole, canGovern, editorsFull, editorsF
   return (
     <>
       {adding && canGovern && <InviteMemberForm ws={ws} isAr={isAr} canGovern={canGovern} editorsFull={editorsFull} editorsFullNote={editorsFullNote} isSeated={isSeated} onUpgrade={onUpgrade} onDone={onDone} />}
-      <section className="shrink-0 overflow-hidden rounded-card border border-hairline bg-surface-0">
+      <section className="shrink-0 overflow-hidden rounded-card border border-hairline bg-card">
         <div className="flex flex-col gap-space-1 border-b border-hairline px-space-8 py-space-6">
           <h2 className="text-h4 font-semibold tabular-nums text-text">{`${t("Brand members", "أعضاء العلامة")} (${count})`}</h2>
           {!canGovern && <p className="text-caption text-text-muted">{t("Only the brand owner can manage the team. Ask the owner to add someone or change a role.", "مالك العلامة وحده يدير الفريق. اطلب منه إضافة شخص أو تغيير دوره.")}</p>}

@@ -38,7 +38,7 @@ export function WorkspaceCard({
   const t = (en: string, ar: string) => lang === "ar" ? ar : en;
   return (
     <Link href={`/w/${workspace.slug}/overview`} aria-label={t(`Open ${workspace.name}`, `فتح \u2068${workspace.name}\u2069`)}
-      className="mk-card flex h-full flex-col justify-between gap-space-8 rounded-card border border-hairline bg-surface-0 p-space-8">
+      className="mk-card flex h-full flex-col justify-between gap-space-8 rounded-card border border-hairline bg-card p-space-8">
       <div className="flex flex-col gap-space-6">
       <div className="flex items-start justify-between gap-space-4">
         <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-card border border-hairline bg-canvas">

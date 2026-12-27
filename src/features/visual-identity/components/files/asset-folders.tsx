@@ -54,7 +54,7 @@ export function FolderCards({
             aria-pressed={on}
             onClick={() => onSelect(on ? "all" : f.key)}
             className={`mk-tap flex min-w-0 cursor-pointer flex-col items-stretch gap-space-3 rounded-card border-2 p-space-6 text-start ${
-              on ? "border-accent bg-canvas" : "border-transparent bg-surface-0 shadow-edge"
+              on ? "border-accent bg-canvas" : "border-transparent bg-card shadow-edge"
             }`}
           >
             <span className="flex w-full items-center justify-between gap-space-3">

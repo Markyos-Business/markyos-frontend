@@ -65,7 +65,7 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
 
   if (ws.colors.length === 0) return (
     <div className={COLUMN}>
-      <div className="rounded-card border border-hairline bg-surface-0 p-space-10">
+      <div className="rounded-card border border-hairline bg-card p-space-10">
         <EmptyState icon="palette" title={t("Add your brand colours first", "أضف ألوان العلامة أولًا")}
           description={t("A design's colours are checked against the approved palette, so the palette comes first.", "لا يمكن فحص ألوان التصاميم قبل تعريف لوحة الألوان المعتمدة في الهوية البصرية.")}
           action={<Button variant="primary" href={`/w/${ws.slug}/visual-identity?tab=color`}>{t("Add colours", "إضافة الألوان")}</Button>} />
@@ -105,7 +105,7 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
             const file = e.dataTransfer.files?.[0];
             if (file) void handleFile(file);
           }}
-          className="flex flex-col items-center gap-space-6 rounded-card border border-dashed border-line-strong bg-surface-0 p-space-10 text-center lg:col-span-5"
+          className="flex flex-col items-center gap-space-6 rounded-card border border-dashed border-line-strong bg-card p-space-10 text-center lg:col-span-5"
         >
           {previewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -129,7 +129,7 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
         </div>
 
         {(result || analyzing) && (
-          <section aria-label={t("Colour check", "نتيجة مقارنة الألوان")} aria-busy={analyzing} className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8 lg:col-span-7" data-colour-result>
+          <section aria-label={t("Colour check", "نتيجة مقارنة الألوان")} aria-busy={analyzing} className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8 lg:col-span-7" data-colour-result>
             <div className="flex flex-wrap items-center justify-between gap-space-4 border-b border-hairline pb-space-4">
               <div className="flex min-w-0 flex-col">
                 <h2 className="truncate text-h4 font-semibold text-text"><bdi>{fileName}</bdi></h2>

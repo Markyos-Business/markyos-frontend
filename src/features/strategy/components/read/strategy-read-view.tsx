@@ -31,7 +31,7 @@ export function StrategyReadView({ ws, isAr, lang, edit }: { ws: Workspace; isAr
     <div className="mk-column-wide min-h-0 flex-1 overflow-auto pb-24 pt-space-10">
       <div className="grid w-full grid-cols-1 content-start gap-space-8 lg:grid-cols-4">
       <StrategySectionNav wsId={ws.id} slug={ws.slug} sections={strategySections(ws.strategy)} current={edit.tab} empty={edit.emptyTabs} toWrite={edit.toWrite} lang={lang} isAr={isAr} canEdit={canEdit} />
-      <article className="flex min-w-0 flex-col lg:col-span-3 gap-space-10 rounded-card border border-hairline bg-surface-0 p-space-8 sm:p-space-10">
+      <article className="flex min-w-0 flex-col lg:col-span-3 gap-space-10 rounded-card border border-hairline bg-card p-space-8 sm:p-space-10">
         <header className="flex flex-wrap items-center justify-between gap-space-6 border-b border-hairline pb-space-6">
           <div className="flex min-w-0 flex-col items-start gap-space-3">
             <Badge dot tone="info">{isAr ? "وضع القراءة الكاملة (يُستخدم أيضًا للرابط المشارك مع العميل)" : "Full reading view (the client's shared link shows it too)"}</Badge>

@@ -92,7 +92,7 @@ export function OnboardingChecklist() {
   return (
     <aside
       aria-label={title}
-      className="fixed bottom-24 end-space-8 z-sticky w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-hairline bg-surface-0 shadow-edge-pop max-sm:bottom-20 max-sm:end-space-6"
+      className="fixed bottom-24 end-space-8 z-sticky w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-hairline bg-card shadow-edge-pop max-sm:bottom-20 max-sm:end-space-6"
     >
       <div className={`flex items-center justify-between gap-space-3 bg-surface-1 px-space-6 py-space-4 ${open ? "border-b border-hairline" : ""}`}>
         <div className="flex min-w-0 flex-col">

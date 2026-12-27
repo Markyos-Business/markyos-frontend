@@ -47,7 +47,7 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject, strategyHref }: 
   // Named from the ids when the server sent them; the model's id stays out of the card (UX-D2).
   const inputs = (p.sourceIds ? p.sourceIds.map((id) => sourceName(id, isAr)) : p.inputs) ?? [];
   return (
-    <article className={`flex flex-col gap-space-6 rounded-card border border-hairline p-space-8 ${decided ? "bg-canvas" : "bg-surface-0"}`}>
+    <article className={`flex flex-col gap-space-6 rounded-card border border-hairline p-space-8 ${decided ? "bg-canvas" : "bg-card"}`}>
       {decided ? (
         <div className="flex flex-wrap items-center justify-between gap-space-6">
           <div className="flex min-w-0 flex-col gap-space-1">

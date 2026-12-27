@@ -152,7 +152,7 @@ export function LogoSlotCard({
 
   return (
     <div
-      className={`flex cursor-pointer flex-col gap-space-6 rounded-card border bg-surface-0 p-space-6 ${selected && slot.phase === "attached" ? "border-text" : "border-hairline"}`}
+      className={`flex cursor-pointer flex-col gap-space-6 rounded-card border bg-card p-space-6 ${selected && slot.phase === "attached" ? "border-text" : "border-hairline"}`}
       onClick={() => slot.phase === "attached" && onSelect(kind)}
     >
       <div className="flex items-center gap-ctl-row">

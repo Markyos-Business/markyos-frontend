@@ -65,7 +65,7 @@ const AuthLayout = ({ title, subtitle, brand, corner, step, footer, footerInside
             {children}
           </div>
         ) : (
-          <div className="flex w-full max-w-md flex-col gap-space-8 rounded-card border border-hairline bg-surface-0 p-space-8 sm:p-space-10">
+          <div className="flex w-full max-w-md flex-col gap-space-8 rounded-card border border-hairline bg-card p-space-8 sm:p-space-10">
             {above}
             {heading}
             {children}
