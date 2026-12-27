@@ -27,7 +27,7 @@ export function TaskShell({ ws, lang, screen, badge, width = "wide", stage, chil
   }, [allowed, home, router]);
   if (!allowed) return null;
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="mk-first-run flex min-h-0 flex-1 flex-col">
       <TaskBar screen={screen} brand={ws.name} brandHref={home} badge={badge} state={<SaveState state={STATES[status]} savedLabel={c.saved} lang={lang} onRetry={retry} />} />
       <main key={stage} className="min-h-0 flex-1 overflow-auto px-space-6 py-space-9 sm:px-space-9">
         <div className={`mx-auto w-full ${WIDTHS[width]}`}>{children}</div>
@@ -48,7 +48,7 @@ export const TaskHead = ({ title, sub, side, badge }: { title: string; sub?: str
   <div className="flex flex-wrap items-start justify-between gap-space-6">
     <div className="flex min-w-0 flex-1 basis-64 flex-col items-start gap-space-2">
       {badge}
-      <h1 className="text-h3 font-bold text-text">{title}</h1>
+      <h1 className="text-h2 font-bold text-text">{title}</h1>
       {sub && <p className="text-body text-text-muted">{sub}</p>}
     </div>
     {side}

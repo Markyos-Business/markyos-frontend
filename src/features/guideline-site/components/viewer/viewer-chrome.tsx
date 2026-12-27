@@ -1,5 +1,6 @@
 "use client";
 
+import { MARKETING_URL } from "@/lib/marketing";
 import { FormEvent, useEffect, useState } from "react";
 import { BrandMark, Icon, Button, LangToggle } from "@/components/ui";
 import { PasswordField } from "@/components/ui";
@@ -195,6 +196,7 @@ export function CenteredMessage({
   arBody,
   isAr,
   theme,
+  kind,
 }: {
   icon: string;
   title: string;
@@ -203,6 +205,8 @@ export function CenteredMessage({
   arBody: string;
   isAr: boolean;
   theme?: ReturnType<typeof getBrandTheme>;
+  /** `missing` leads with 404 and the way to Markyos; `pending` is amber: it is on its way (Stitch d2, d9). */
+  kind?: "missing" | "pending";
 }) {
   return (
     <div
@@ -211,17 +215,28 @@ export function CenteredMessage({
       style={theme ? { ...themeCssVars(theme), background: "var(--g-canvas)", color: "var(--g-text)", fontFamily: isAr ? "var(--font-arabic)" : undefined } : { fontFamily: isAr ? "var(--font-arabic)" : undefined }}
     >
       <div
-        className="flex w-full max-w-[440px] flex-col items-center gap-space-3 rounded-frame p-space-8"
+        className="flex w-full max-w-[440px] flex-col items-center gap-space-6 rounded-frame p-space-10"
         style={{ background: theme ? "var(--g-surface-1)" : "var(--surface-0)", boxShadow: `inset 0 0 0 1px ${theme ? "var(--g-hairline)" : "var(--hairline)"}` }}
       >
-        <span
-          className="grid size-12 place-items-center rounded-full"
-          style={{ background: theme ? "var(--g-canvas)" : "var(--canvas)", boxShadow: `inset 0 0 0 1px ${theme ? "var(--g-hairline)" : "var(--hairline)"}` }}
-        >
-          <Icon name={icon} size={20} style={{ color: theme ? "var(--g-text)" : "var(--text)" }} />
-        </span>
-        <h1 dir="auto" className="bidi-auto text-h4 font-bold" style={{ fontFamily: "var(--font-display)" }}>{isAr ? arTitle : title}</h1>
-        <p className="text-caption max-w-[360px]" style={{ color: theme ? "var(--g-text-muted)" : "var(--text-muted)" }}>{isAr ? arBody : body}</p>
+        {kind === "missing" ? (
+          <span dir="ltr" aria-hidden className="font-mono text-h1 font-bold" style={{ color: theme ? "var(--g-text-muted)" : "var(--text-muted)" }}>404</span>
+        ) : (
+          <span
+            className={`grid size-12 place-items-center rounded-full ${kind === "pending" ? "bg-warning-soft text-warning" : ""}`}
+            style={kind === "pending" ? undefined : { background: theme ? "var(--g-canvas)" : "var(--canvas)", boxShadow: `inset 0 0 0 1px ${theme ? "var(--g-hairline)" : "var(--hairline)"}`, color: theme ? "var(--g-text)" : "var(--text)" }}
+          >
+            <Icon name={icon} size={20} />
+          </span>
+        )}
+        <div className="flex flex-col gap-space-2">
+          <h1 dir="auto" className="bidi-auto text-h3 font-bold" style={{ fontFamily: "var(--font-display)" }}>{isAr ? arTitle : title}</h1>
+          <p className="text-body" style={{ color: theme ? "var(--g-text-muted)" : "var(--text-muted)" }}>{isAr ? arBody : body}</p>
+        </div>
+        {kind && (
+          <Button variant={kind === "missing" ? "primary" : "secondary"} href={MARKETING_URL} className="w-full">
+            {isAr ? "الانتقال إلى ماركيوس" : "Go to Markyos"}
+          </Button>
+        )}
       </div>
     </div>
   );

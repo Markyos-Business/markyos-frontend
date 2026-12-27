@@ -14,19 +14,19 @@ type ChipSelectorProps<V extends string> = {
   className?: string;
 } & ({ multiple?: false; value: V | null; onChange: (value: V) => void } | { multiple: true; value: readonly V[]; onChange: (value: V[]) => void });
 
-const CHIP = "flex h-8 items-center gap-space-2 whitespace-nowrap rounded-lg px-space-4 text-caption font-semibold transition-[background-color,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50";
-const OFF = "bg-surface-2 text-text-muted shadow-edge hover:text-text";
+const CHIP = "flex h-8 items-center gap-space-2 whitespace-nowrap rounded-full border px-space-5 text-caption font-semibold transition-[background-color,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50";
+const OFF = "border-hairline bg-canvas text-text-muted hover:text-text";
 const ON = {
-  accent: "bg-accent-soft text-accent-on-soft shadow-edge-accent",
-  ink: "bg-accent text-accent-ink",
-  danger: "bg-danger-soft text-danger shadow-edge",
+  accent: "border-accent bg-accent-soft text-accent-on-soft",
+  ink: "border-accent bg-accent text-accent-ink",
+  danger: "border-danger bg-danger-soft text-danger",
 };
 
 /**
  * Filter chips. Single choice is a radio group (one Tab stop, arrow keys);
  * `multiple` is a row of toggle buttons, each saying whether it's pressed and
- * showing a tick, so state is never colour alone. Chips with text use the
- * button radius, not a pill (spec §2.5).
+ * showing a tick, so state is never colour alone. They are pills
+ * (Stitch a5b, Dec 2026).
  */
 const ChipSelector = <V extends string>(props: ChipSelectorProps<V>) => {
   const { label, options, tone = "accent", className = "" } = props;

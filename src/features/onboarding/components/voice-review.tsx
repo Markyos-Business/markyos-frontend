@@ -83,15 +83,15 @@ export function VoiceReview({
 
       <div className="grid grid-cols-1 gap-space-6 md:grid-cols-2 lg:grid-cols-3">
         {profile.traits.map((t, i) => (
-          <div key={i} role="group" aria-label={nameOf(t) || `${p(c.traitName)} ${i + 1}`} className="flex flex-col gap-space-5 rounded-card border border-hairline bg-surface-1 p-space-6" data-voice-trait>
+          <div key={i} role="group" aria-label={nameOf(t) || `${p(c.traitName)} ${i + 1}`} className="flex flex-col gap-space-5 rounded-frame border border-hairline bg-canvas p-space-6" data-voice-trait>
             <InputField label={p(c.traitName)} dir="auto" maxLength={60} value={nameOf(t)} onChange={(e) => setTrait(i, keys.trait, e.target.value)} />
             <div className="flex flex-col gap-field-label">
               <span aria-hidden className="text-caption font-semibold text-success">{p(c.weAre)}</span>
-              <TextareaField aria-label={p(c.weAre)} dir="auto" rows={3} maxLength={300} value={t[keys.doExample] ?? ""} onChange={(e) => setTrait(i, keys.doExample, e.target.value)} />
+              <TextareaField aria-label={p(c.weAre)} dir="auto" rows={2} maxLength={300} value={t[keys.doExample] ?? ""} onChange={(e) => setTrait(i, keys.doExample, e.target.value)} />
             </div>
             <div className="flex flex-col gap-field-label">
               <span aria-hidden className="text-caption font-semibold text-danger">{p(c.weAreNot)}</span>
-              <TextareaField aria-label={p(c.weAreNot)} dir="auto" rows={3} maxLength={300} value={t[keys.dontExample] ?? ""} onChange={(e) => setTrait(i, keys.dontExample, e.target.value)} />
+              <TextareaField aria-label={p(c.weAreNot)} dir="auto" rows={2} maxLength={300} value={t[keys.dontExample] ?? ""} onChange={(e) => setTrait(i, keys.dontExample, e.target.value)} />
             </div>
           </div>
         ))}
@@ -136,7 +136,7 @@ function VoiceWords({ lang, terms, onTerms }: { lang: Lang; terms: Terms; onTerm
           { title: c.preferred, words: say, color: "text-success" },
           { title: c.banned, words: avoid, color: "text-danger" },
         ].map((box) => (
-          <div key={box.color} className="flex flex-col gap-space-4 rounded-card border border-hairline bg-surface-1 p-space-6">
+          <div key={box.color} className="flex flex-col gap-space-4 rounded-frame border border-hairline bg-canvas p-space-6">
             <h2 className={`text-caption font-semibold ${box.color}`}>{p(box.title)}</h2>
             {box.words.length ? (
               <ul className="flex flex-wrap gap-space-3">

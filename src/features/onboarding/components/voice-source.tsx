@@ -12,7 +12,7 @@ const MAX_CHARS = 20_000;
 const MAX_TRAITS = 3;
 
 const Counter = ({ value, of }: { value: number; of: number }) => (
-  <span dir="ltr" className="text-caption tabular-nums text-text-muted">
+  <span dir="ltr" className="font-mono text-caption tabular-nums text-text-muted">
     {value.toLocaleString("en")} / {of.toLocaleString("en")}
   </span>
 );
@@ -24,7 +24,7 @@ export function VoicePaste({ lang, text, onText, onSubmit, onQuestions, onManual
   const over = text.length > MAX_CHARS;
   const error = over ? p(c.tooLong) : asked && !text.trim() ? p(c.pasteEmpty) : undefined;
   return (
-    <TaskCard className="flex flex-col gap-space-8" data-voice-source="paste">
+    <TaskCard className="flex flex-col gap-space-8 mk-quiet-fields" data-voice-source="paste">
       <TaskHead title={p(c.pasteTitle)} sub={p(c.pasteHelper)} side={<Avatar variant="nabeeh" size={40} />} />
       <div className="flex flex-col gap-space-3">
         <TextareaField label={p(c.pasteLabel)} dir="auto" rows={9} value={text} onChange={(e) => onText(e.target.value)} error={error} />
@@ -32,9 +32,9 @@ export function VoicePaste({ lang, text, onText, onSubmit, onQuestions, onManual
           <Counter value={text.length} of={MAX_CHARS} />
         </div>
       </div>
-      <div className="flex flex-wrap items-center justify-between gap-space-4 rounded-lg border border-hairline bg-surface-1 px-space-6 py-space-4">
+      <div className="flex flex-wrap items-center justify-between gap-space-4 rounded-frame border border-hairline bg-canvas px-space-6 py-space-4">
         <span className="text-caption text-text-muted">{p(c.filesLater)}</span>
-        <Button variant="ghost" size="sm" onClick={onQuestions}>
+        <Button variant="ghost" size="inline" className="text-caption underline underline-offset-4" onClick={onQuestions}>
           {p(c.switchToQuestions)}
         </Button>
       </div>
@@ -54,7 +54,7 @@ function Question({ n, title, side, children }: { n: number; title: string; side
   return (
     <div className="flex flex-col gap-space-4">
       <div className="flex items-center justify-between gap-space-4">
-        <h2 className="text-body font-semibold text-text">
+        <h2 className="text-h5 font-semibold text-text">
           {n}. {title}
         </h2>
         {side}
@@ -75,12 +75,12 @@ export function VoiceQuestions({ lang, answers, onAnswers, onSubmit, onPaste, on
   const error = both.length ? p(c.conflict(both.join(lang === "ar" ? "، " : ", "))) : asked && !answers.traits.length ? p(c.pickTrait) : "";
   const unset = { value: "", label: p(c.notSet) };
   return (
-    <TaskCard className="flex flex-col gap-space-9" data-voice-source="questions">
+    <TaskCard className="flex flex-col gap-space-9 mk-quiet-fields" data-voice-source="questions">
       <TaskHead
         title={p(c.questionsTitle)}
         sub={p(c.questionsHelper)}
         side={
-          <Button variant="ghost" size="sm" onClick={onPaste}>
+          <Button variant="ghost" size="inline" className="text-caption underline underline-offset-4" onClick={onPaste}>
             {p(c.switchToPaste)}
           </Button>
         }

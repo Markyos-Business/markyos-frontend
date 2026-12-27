@@ -160,7 +160,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
                   aria-label={t("Accent hex", "رمز اللون")}
                   dir="ltr"
                   value={hex}
-                  placeholder="#0062b8"
+                  placeholder="#111318"
                   onChange={(e) => setHex(e.target.value)}
                   onBlur={() => {
                     const clean = hex.trim().toLowerCase();

@@ -1385,6 +1385,9 @@ export const baseStyles = [
   { ".mk-quiet-fields": { "--control-bg": "var(--canvas)", "--control-bg-hover": "var(--canvas)" } },
   // Pages whose cards take the larger 12px corner (Stitch c20, c23, c25).
   { ".mk-large-cards": { "--card-radius": "12px" } },
+  // Onboarding's own softer scale (Stitch a5–a5f): 16px sheets, 12px controls
+  // at the 44px touch height; panels inside a sheet use rounded-frame (12px).
+  { ".mk-first-run": { "--card-radius": "16px", "--control-radius": "12px", "--control-height-md": "44px", "--control-height-lg": "44px" } },
   /*
    * Range slider: two real range inputs over one track. The inputs are
    * transparent and only their thumbs take the pointer, so each thumb is a

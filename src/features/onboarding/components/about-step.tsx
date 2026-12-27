@@ -112,7 +112,7 @@ export function AboutStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
             error={errors.goal}
           />
         </div>
-        <div className="flex flex-col gap-space-8 rounded-card border border-hairline bg-surface-1 p-space-2">
+        <div className="flex flex-col overflow-hidden rounded-frame border border-hairline bg-canvas">
           <Button
             variant="ghost"
             block
@@ -120,12 +120,12 @@ export function AboutStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
             aria-controls={moreId}
             onClick={() => setMore(!more)}
             iconEnd={<Icon name={more ? "angle-up" : "angle-down"} size={16} />}
-            className="justify-between"
+            className="justify-between text-caption text-text-muted [&>span:first-child]:w-full [&>span:first-child>span]:justify-between"
           >
             {pick(c.optional, lang)}
           </Button>
           {more && (
-            <div id={moreId} className="flex flex-col gap-field-stack px-space-5 pb-space-6">
+            <div id={moreId} className="flex flex-col gap-field-stack border-t border-hairline px-space-6 py-space-6">
               <ChoiceRow label={pick(c.teamLabel[side], lang)} options={options(TEAM_SIZES[side], lang)} value={team} onChange={setTeam} />
               <ChoiceRow label={pick(c.industryLabel[side], lang)} options={options(INDUSTRIES[side], lang)} value={industry} onChange={setIndustry} />
               <SelectField label={pick(c.heardLabel, lang)} placeholder={pick(c.heardPlaceholder, lang)} options={options(HEARD_FROM, lang)} value={heard} onChange={setHeard} />
@@ -136,7 +136,7 @@ export function AboutStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
           {pick(c.continue, lang)}
         </Button>
         <div className="flex justify-end">
-          <Button variant="ghost" disabled={busy === "next"} loading={busy === "skip"} onClick={skip}>
+          <Button variant="ghost" className="text-text-muted" disabled={busy === "next"} loading={busy === "skip"} onClick={skip}>
             {pick(c.skip, lang)}
           </Button>
         </div>
