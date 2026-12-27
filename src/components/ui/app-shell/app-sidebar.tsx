@@ -192,7 +192,7 @@ export function AppSidebar({
     const extra = !collapsed && external;
     if (item.onSelect) {
       return (
-        <button /* button-audit-ignore: a row of the sidebar that acts, drawn like the links beside it */
+        <button /* ctl-audit-ignore: the collapsed rail's square, as the links beside it */ /* button-audit-ignore: a row of the sidebar that acts, drawn like the links beside it */
           key={item.key}
           type="button"
           onClick={item.onSelect}

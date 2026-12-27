@@ -399,14 +399,28 @@ const ar: Copy = {
 };
 
 /** The company's own words: its team and partners, never a client or a studio. */
-const companyEn: Partial<Copy["side"]> & { share: Copy["share"]; attentionSignoff: Copy["attention"]["item"]["signoff_pending"] } = {
+const companyEn: Partial<Copy["side"]> & { share: Copy["share"]; next: Pick<Copy["next"], "send_form" | "read_answers" | "build_guide" | "hand_off">; attentionSignoff: Copy["attention"]["item"]["signoff_pending"] } = {
   contact: "Contact",
+  clientLink: "Share link",
+  next: {
+    send_form: { title: "Send the discovery questionnaire", body: "The answers feed the analysis, then the strategy." },
+    read_answers: { title: "Read the answers", body: "Answers have arrived. Read them before running the analysis." },
+    build_guide: { title: "Build the brand's guide", body: "The identity is ready. Arrange it into the guide your team will open." },
+    hand_off: { title: "Finish the brand", body: "The guide is published. Mark the project as handed off when everything is ready." },
+  },
   role: { owner: "Owner", editor: "Editor", studio: "Studio", viewer: "Viewer", client: "External reviewer" },
   share: { ...en.share, access: "Team and partner access" },
   attentionSignoff: ({ count }) => (count === 1 ? "1 review note to resolve" : `${count} review notes to resolve`),
 };
 const companyAr: typeof companyEn = {
   contact: "جهة التواصل",
+  clientLink: "رابط المشاركة",
+  next: {
+    send_form: { title: "أرسل استبيان الاكتشاف", body: "على الإجابات يُبنى التحليل ثم الاستراتيجية." },
+    read_answers: { title: "راجع الإجابات", body: "وصلت إجابات الاستبيان. اقرأها قبل تحليلها." },
+    build_guide: { title: "ابنِ دليل العلامة", body: "الهوية جاهزة. رتّبها في الدليل الذي سيفتحه فريقك." },
+    hand_off: { title: "أكمل العلامة", body: "الدليل منشور. سجّل المشروع كمُسلَّم حين يكتمل كل شيء." },
+  },
   role: { owner: "المالك", editor: "محرر", studio: "استوديو", viewer: "مشاهد", client: "مراجع خارجي" },
   share: { ...ar.share, notLive: "الدليل غير منشور بعد. انشره لتتمكن من مشاركة رابطه.", access: "وصول الفريق والشركاء" },
   attentionSignoff: ({ count }) =>
@@ -423,7 +437,8 @@ export function overviewCopy(isAr: boolean, company = false): Copy {
     share: c.share,
     // A company has no client questionnaires (StartCards leaves that card out).
     start: { ...base.start, answers: { label: "", line: "", action: "" } },
-    side: { ...base.side, contact: c.contact!, role: c.role! },
+    side: { ...base.side, contact: c.contact!, clientLink: c.clientLink!, role: c.role! },
+    next: { ...base.next, ...c.next },
     attention: { ...base.attention, item: { ...base.attention.item, signoff_pending: c.attentionSignoff } },
   };
 }

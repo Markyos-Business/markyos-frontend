@@ -26,7 +26,7 @@ export function RelatedCalls({ brandId, brandSlug, formId, isAr }: RelatedCallsP
         <ul className="flex flex-col gap-space-2">
           {notes.map((n) => (
             <li key={n.id}>
-              <Link href={callHref(brandSlug, n.id)} title={KIND_META[n.kind][isAr ? "ar" : "en"]} className="mk-tap flex min-w-0 items-center gap-space-2 text-caption font-semibold text-text">
+              <Link /* button-audit-ignore: a plain text link in a list */ href={callHref(brandSlug, n.id)} title={KIND_META[n.kind][isAr ? "ar" : "en"]} className="mk-tap flex min-w-0 items-center gap-space-2 text-caption font-semibold text-text">
                 <Icon name="phone" size={14} className="shrink-0" />
                 <span className="min-w-0 truncate">{n.title} ({formatDay(callDay(n.callDate), isAr)})</span>
               </Link>
@@ -34,7 +34,7 @@ export function RelatedCalls({ brandId, brandSlug, formId, isAr }: RelatedCallsP
           ))}
         </ul>
       )}
-      <Link href={`/w/${brandSlug}/discovery/calls/new`} className="mk-tap self-start text-caption font-semibold text-text-muted">{t("Add call notes", "إضافة ملاحظات مكالمة")}</Link>
+      <Link /* button-audit-ignore: a plain text link under the list */ href={`/w/${brandSlug}/discovery/calls/new`} className="mk-tap self-start text-caption font-semibold text-text-muted">{t("Add call notes", "إضافة ملاحظات مكالمة")}</Link>
     </section>
   );
 }

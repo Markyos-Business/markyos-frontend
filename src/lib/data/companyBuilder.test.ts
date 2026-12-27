@@ -53,8 +53,8 @@ describe("company brands", () => {
 describe("Company-only AI tools", () => {
   it("leaves a builder's brand only the local checkers", async () => {
     const { complianceTabsFor } = await import("@/features/compliance/constants");
-    expect(complianceTabsFor(false).map((t) => t.key)).toEqual(["colors", "copy"]);
-    expect(complianceTabsFor(true).map((t) => t.key)).toEqual(["colors", "copy", "tone", "ask"]);
+    expect(complianceTabsFor(false).map((t) => t.key)).toEqual(["copy", "colors"]);
+    expect(complianceTabsFor(true).map((t) => t.key)).toEqual(["copy", "colors", "tone", "ask"]);
   });
 });
 

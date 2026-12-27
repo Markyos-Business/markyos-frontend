@@ -122,7 +122,7 @@ const config = {
 
         // The dim layer behind a modal, and text placed on it.
         scrim: "var(--scrim, rgba(9, 9, 9, 0.62))",
-        "scrim-dialog": "var(--scrim-dialog)",
+        "scrim-dialog": "var(--scrim-dialog, light-dark(rgba(17, 19, 24, 0.4), rgba(9, 9, 9, 0.62)))",
         "scrim-ink": "var(--scrim-ink, #ffffff)",
 
         // ── Brand ───────────────────────────────────────────────────────────

@@ -69,7 +69,7 @@ export function BrandsView({ title, description, sort, onSort, onNew, brands, at
               type="button"
               aria-pressed={only === which}
               onClick={() => onOnly(only === which ? null : which)}
-              className={`mk-tap mk-shaped flex h-8.5 cursor-pointer items-center rounded-full border bg-surface-0 px-space-6 text-body font-semibold tabular-nums ${only === which ? "border-accent text-text" : which === "owned" && !only ? "border-hairline text-text" : "border-hairline text-text-muted"}`}
+              className={`mk-tap mk-shaped flex h-ctl-sm cursor-pointer items-center rounded-full border bg-surface-0 px-space-6 text-body font-semibold tabular-nums ${only === which ? "border-accent text-text" : which === "owned" && !only ? "border-hairline text-text" : "border-hairline text-text-muted"}`}
             >
               {which === "owned" ? c.owned(counts.owned) : c.sharedWithMe(counts.shared)}
             </button>

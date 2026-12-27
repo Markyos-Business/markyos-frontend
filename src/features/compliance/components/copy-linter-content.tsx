@@ -11,7 +11,7 @@ import { applyFixes, lintCopy, lintParity, type LintFinding, type LintSeverity, 
 
 type Lang = "en" | "ar";
 
-const SEVERITY_ICON: Record<LintSeverity, { name: string; ink: string }> = {
+const SEVERITY_MARK: Record<LintSeverity, { name: string; ink: string }> = {
   error: { name: "exclamation-circle", ink: "text-danger" },
   warning: { name: "warning", ink: "text-warning" },
   suggestion: { name: "info-circle", ink: "text-text-muted" },
@@ -164,7 +164,7 @@ const ROW = "flex items-start gap-space-4 rounded-lg border border-hairline p-sp
 
 /** One thing a rule found: what it is, why, and its fix when the rule knows one. */
 function Finding({ finding, isAr, title, excerpt, fix }: { finding: Pick<LintFinding | ParityFinding, "severity" | "message" | "arMessage">; isAr: boolean; title: string; excerpt?: string; fix?: { label: string; run: () => void } }) {
-  const icon = SEVERITY_ICON[finding.severity];
+  const icon = SEVERITY_MARK[finding.severity];
   return (
     <li className={ROW} data-lint={finding.severity}>
       <Icon name={icon.name} size={16} className={`mt-0.5 shrink-0 ${icon.ink}`} />

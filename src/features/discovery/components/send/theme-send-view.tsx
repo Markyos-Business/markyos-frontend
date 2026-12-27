@@ -9,7 +9,7 @@ import { STATUS_META } from "../../constants";
 import { useFormEditor } from "../../hooks/builder/use-form-editor";
 import { formPalette } from "../../utils/theme";
 import { changeLink, sendForm, updateForm } from "../../api/discovery.api";
-import type { AnswerValue, DiscoveryForm, FormPatch, LogoChoice } from "../../types";
+import type { AnswerValue, FormPatch, LogoChoice } from "../../types";
 import { ClientForm } from "../client/client-form";
 import { asPublic } from "../../utils/as-public";
 import { publicUrl } from "../../utils/public-url";

@@ -16,7 +16,6 @@ export function SingleTextTab({
   ws,
   lang,
   field,
-  icon,
   title,
   arTitle,
   hint,
