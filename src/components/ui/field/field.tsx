@@ -215,7 +215,7 @@ const Field = ({
           {optional && <span className="text-caption text-text-faint">{strings?.optional ?? t.optional}</span>}
           {info && (
             <Tooltip content={info}>
-              <button type="button" aria-label={t.moreAbout(label)} className="mk-tap flex text-text-faint">
+              <button type="button" aria-label={t.moreAbout(label)} className="mk-tap -my-1 flex text-text-faint">
                 <Icon name="info-circle" size={16} />
               </button>
             </Tooltip>

@@ -15,9 +15,12 @@ const SelectField = ({ label, hint, error, required, placeholder = "Select…", 
   const noteId = `${id}-note`;
   return (
     <div className={fieldBlockClasses(size)}>
-      <FieldLabel htmlFor={id} required={required}>
-        {label}
-      </FieldLabel>
+      {/* The same 20px label row as Field, so a select lines up with an input beside it. */}
+      <div className="flex min-h-5 items-center">
+        <FieldLabel htmlFor={id} required={required}>
+          {label}
+        </FieldLabel>
+      </div>
       <SelectInput
         {...rest}
         id={id}

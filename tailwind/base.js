@@ -1379,6 +1379,13 @@ export const baseStyles = [
     },
   },
   /*
+   * Fields inside a white card are the canvas grey (Stitch c9, c20, c23, c26);
+   * everywhere else a field is white. Set on the page's column.
+   */
+  { ".mk-quiet-fields": { "--control-bg": "var(--canvas)", "--control-bg-hover": "var(--canvas)" } },
+  // Pages whose cards take the larger 12px corner (Stitch c20, c23, c25).
+  { ".mk-large-cards": { "--card-radius": "12px" } },
+  /*
    * Range slider: two real range inputs over one track. The inputs are
    * transparent and only their thumbs take the pointer, so each thumb is a
    * standard slider for the keyboard and screen readers.

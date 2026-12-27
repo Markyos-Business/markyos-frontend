@@ -118,7 +118,7 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   }
 
   return (
-    <div className="flex flex-col gap-space-8" data-mockups>
+    <div className="flex flex-col gap-space-8 mk-large-cards mk-quiet-fields" data-mockups>
       <PageHeader
         title={c.title}
         description={c.description}
@@ -149,7 +149,7 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
 
       {kit.data && (
         <TabPanel id={tabIds.panelId} tabsId={tabIds.id} active={filter} tabIndex={-1} className="grid grid-cols-1 items-start gap-space-8 lg:grid-cols-12">
-          <ul className="grid grid-cols-1 gap-space-4 sm:grid-cols-2 md:grid-cols-3 lg:col-span-7" aria-label={c.gallery}>
+          <ul className="grid grid-cols-1 gap-space-6 sm:grid-cols-2 md:grid-cols-3 lg:col-span-7" aria-label={c.gallery}>
             {listed.map((t) => {
               const on = t.key === chosen;
               return (
@@ -159,13 +159,13 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
                     data-mockup={t.key}
                     aria-pressed={on}
                     onClick={() => setChosen(t.key)}
-                    className={`flex w-full cursor-pointer flex-col gap-space-3 rounded-lg border bg-surface-0 p-space-3 text-start transition-[border-color,outline-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${on ? "border-text outline outline-1 outline-text" : "border-hairline"}`}
+                    className={`flex w-full cursor-pointer flex-col gap-space-4 rounded-card border bg-surface-0 p-space-4 text-start transition-[border-color,outline-color] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${on ? "border-text outline outline-1 outline-text" : "border-hairline"}`}
                   >
-                    <span className="grid aspect-[4/3] place-items-center overflow-hidden rounded-control bg-canvas p-space-3">
+                    <span className="grid h-28 place-items-center overflow-hidden rounded-control bg-surface-2 p-space-4">
                       <MockupCanvas kind={t.key} kit={kit.data!} details={details} label="" />
                     </span>
-                    <span className="flex flex-col">
-                      <span className="text-body font-semibold text-text">{c.templates[t.key]}</span>
+                    <span className="flex items-center justify-between gap-space-2 px-space-2">
+                      <span className="min-w-0 truncate text-body font-semibold text-text">{c.templates[t.key]}</span>
                       <span className="text-caption text-text-muted">{c.filters[CATEGORY[t.key]]}</span>
                     </span>
                   </button>
@@ -175,18 +175,18 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
           </ul>
 
           <aside
-            className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-6 lg:sticky lg:top-space-6 lg:col-span-5"
+            className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8 lg:sticky lg:top-space-6 lg:col-span-5"
             aria-label={c.chosen(title)}
             data-mockup-panel={chosen}
           >
             <div className="flex flex-wrap items-start justify-between gap-ctl-row">
               <div className="flex flex-col">
                 <span className="text-caption text-text-muted">{c.filters[CATEGORY[chosen]]}</span>
-                <h2 className="text-h4 font-bold text-text">{title}</h2>
+                <h2 className="text-h4 font-semibold text-text">{title}</h2>
               </div>
               <Badge tone="success">{c.applied}</Badge>
             </div>
-            <div className="grid max-h-[420px] place-items-center overflow-hidden rounded-card bg-canvas p-space-6">
+            <div className="grid max-h-[420px] place-items-center overflow-hidden rounded-lg bg-surface-2 p-space-8">
               <MockupCanvas kind={chosen} kit={kit.data} details={details} label={title} canvasRef={panelCanvas} onBroken={onBroken} />
             </div>
             <div className="flex flex-col gap-space-2">

@@ -197,7 +197,7 @@ export function CustomDomainSection({ ws, isAr }: { ws: Workspace; isAr: boolean
   ) : undefined;
 
   return (
-    <Section title={c.title} icon="globe" right={badge}>
+    <Section title={c.title} right={badge}>
       <div className="flex flex-col gap-field-stack" data-custom-domain>
         {error && <AlertBanner tone="danger" message={error} />}
 

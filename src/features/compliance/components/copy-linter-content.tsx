@@ -1,267 +1,181 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { api } from "@/lib/api/client";
-import { checkOutcome } from "../utils/check-score";
-import { complianceCopy } from "../copy";
-import { Button, Icon, EmptyHint, PageHeader, useToast } from "@/components/ui";
-import { LintFinding, LintSeverity, lintCopy, lintParity } from "../utils/copy-lint";
+import { AlertBanner, Badge, Button, EmptyHint, Icon, SegmentedControl, TextareaField, useToast } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
-import { Workspace } from "@/types";
+import { api } from "@/lib/api/client";
+import type { Workspace } from "@/types";
+import { complianceCopy } from "../copy";
+import { checkOutcome, verdictOf, type Verdict } from "../utils/check-score";
+import { applyFixes, lintCopy, lintParity, type LintFinding, type LintSeverity, type ParityFinding } from "../utils/copy-lint";
 
-const SEVERITY_TONE: Record<LintSeverity, { bg: string; fg: string; label: string; arLabel: string }> = {
-  error: { bg: "var(--danger-soft)", fg: "var(--danger)", label: "Fix", arLabel: "خطأ" },
-  warning: { bg: "rgba(244,190,94,.14)", fg: "var(--warning)", label: "Check", arLabel: "تحقّق" },
-  suggestion: { bg: "var(--surface-2)", fg: "var(--text-muted)", label: "Consider", arLabel: "اقتراح" },
+type Lang = "en" | "ar";
+
+const SEVERITY_ICON: Record<LintSeverity, { name: string; ink: string }> = {
+  error: { name: "exclamation-circle", ink: "text-danger" },
+  warning: { name: "warning", ink: "text-warning" },
+  suggestion: { name: "info-circle", ink: "text-text-muted" },
 };
+const VERDICT_TONE: Record<Verdict, "success" | "warning" | "danger"> = { on: "success", close: "warning", off: "danger" };
 
+/**
+ * The copy check (Stitch c24): the writing on one side, what the rules say on
+ * the other, as you type. Each language keeps its own draft, and when both
+ * are written they are also compared with each other.
+ */
 export function CopyLinterContent({ ws }: { ws: Workspace }) {
   const { uiLang } = useAppActions();
   const isAr = uiLang(ws) === "ar";
-  const [en, setEn] = useState("");
-  const [ar, setAr] = useState("");
-
-  const enFindings = useMemo(() => lintCopy(en, ws.strategy.voiceTraits, "latin"), [en, ws.strategy.voiceTraits]);
-  const arFindings = useMemo(() => lintCopy(ar, ws.strategy.voiceTraits, "arabic"), [ar, ws.strategy.voiceTraits]);
-  const parity = useMemo(() => lintParity(en, ar), [en, ar]);
-
-  const touched = en.trim().length > 0 || ar.trim().length > 0;
-  const total = enFindings.length + arFindings.length + parity.length;
-  const sc = complianceCopy(isAr).save;
+  const c = complianceCopy(isAr);
   const { showToast } = useToast();
+  const [lang, setLang] = useState<Lang>(isAr ? "ar" : "en");
+  const [drafts, setDrafts] = useState<Record<Lang, string>>({ en: "", ar: "" });
   const [saving, setSaving] = useState(false);
-  const outcome = useMemo(() => checkOutcome(en, ar, [...enFindings, ...arFindings, ...parity]), [en, ar, enFindings, arFindings, parity]);
+  const traits = ws.strategy.voiceTraits;
+
+  const enFindings = useMemo(() => lintCopy(drafts.en, traits, "latin"), [drafts.en, traits]);
+  const arFindings = useMemo(() => lintCopy(drafts.ar, traits, "arabic"), [drafts.ar, traits]);
+  const parity = useMemo(() => lintParity(drafts.en, drafts.ar), [drafts.en, drafts.ar]);
+  const outcome = useMemo(() => checkOutcome(drafts.en, drafts.ar, [...enFindings, ...arFindings, ...parity]), [drafts, enFindings, arFindings, parity]);
+
+  const text = drafts[lang];
+  const findings = lang === "en" ? enFindings : arFindings;
+  const other = lang === "en" ? arFindings : enFindings;
+  const touched = Boolean(drafts.en.trim() || drafts.ar.trim());
+  const fixable = findings.some((f) => f.replacement !== undefined);
+  const verdict = verdictOf(outcome.score);
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const write = (value: string) => setDrafts((d) => ({ ...d, [lang]: value }));
 
   /** Saves the outcome only (score, commonest note, languages): never the text. */
   async function saveCheck() {
     setSaving(true);
     try {
       await api(`/brands/${encodeURIComponent(ws.id)}/tone-checks/`, { method: "POST", body: outcome });
-      showToast(sc.saved, "success");
+      showToast(c.save.saved, "success");
     } catch {
-      showToast(sc.failed, "danger");
+      showToast(c.save.failed, "danger");
     } finally {
       setSaving(false);
     }
   }
 
-  /** Applies a finding's replacement in place, so a fix is one click. */
-  function applyFix(lang: "en" | "ar", f: LintFinding) {
-    if (f.replacement === undefined) return;
-    const setter = lang === "en" ? setEn : setAr;
-    const value = lang === "en" ? en : ar;
-    setter(value.slice(0, f.start) + f.replacement + value.slice(f.end));
-  }
-
-  const englishDraft = (<DraftPanel
-          label="English"
-          arLabel="الإنجليزية"
-          dir="ltr"
-          isAr={isAr}
-          value={en}
-          onChange={setEn}
-          placeholder={isAr ? "الصق المسودة الإنجليزية: عنوان أو تعليق أو سطر منتج." : "Paste the English draft: a headline, a caption, a product line."}
-          findings={enFindings}
-          onFix={(f) => applyFix("en", f)}
-        />);
-  const arabicDraft = (<DraftPanel
-          label="Arabic"
-          arLabel="العربية"
-          dir="rtl"
-          isAr={isAr}
-          value={ar}
-          onChange={setAr}
-          placeholder="الصق النسخة العربية هنا."
-          findings={arFindings}
-          onFix={(f) => applyFix("ar", f)}
-        />);
-
   return (
-    <div className="flex-1 min-h-0 mk-column-wide pb-24 pt-space-8 flex flex-col gap-space-8 overflow-auto">
-      <PageHeader
-        title={isAr ? "مدقّق النصوص" : "Copy linter"}
-        description={isAr
-            ? "الصق النسختين الإنجليزية والعربية قبل النشر. يفحص المدقّق النص مقابل مصفوفة النبرة الخاصة بهذه الهوية، ثم يفحص الأخطاء التي لا يراها مدقّق لاتيني: الترقيم العربي، التطويل، خلط الأرقام، وترتيب الاتجاهين."
-            : "Paste the English and Arabic before it ships. Every line is checked against this brand's own voice matrix, then against the mistakes a Latin-only linter can't see — Arabic punctuation, tatweel, mixed digits, and bidi ordering."}
-      />
-
-      {ws.strategy.voiceTraits.length === 0 ? (
-        <div
-          className="rounded-card px-4 py-3.5 flex items-start gap-3 text-[13px]"
-          style={{ background: "var(--surface-1)", color: "var(--text-secondary)" }}
-        >
-          <Icon name="info-circle" size={16} style={{ color: "var(--warning)", flexShrink: 0, marginTop: 1 }} />
-          <span>
-            {isAr
-              ? "لم تُضف سمات نبرة بعد — يعمل المدقّق بالقواعد العامة فقط. أضف سمات في الاستراتيجية ← الشخصية والنبرة ليفحص صوت هذه الهوية تحديدًا."
-              : "No voice traits defined yet, so only the general rules are running. Add them under Strategy → Personality & tone to have this brand's own voice checked."}
-          </span>
-        </div>
-      ) : (
-        <div className="flex items-center gap-2 flex-wrap text-caption">
-          <span style={{ color: "var(--text-faint)" }}>{isAr ? "يفحص مقابل:" : "Checking against:"}</span>
-          {ws.strategy.voiceTraits.map((t) => (
-            <span
-              key={t.id}
-              className="px-2.5 py-1 rounded-lg font-semibold bg-accent-soft text-accent-on-soft"
-              
-              title={isAr ? `افعل: ${t.doExample}\nلا تفعل: ${t.dontExample}` : `Do: ${t.doExample}\nDon't: ${t.dontExample}`}
-            >
-              {t.trait}
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column-wide mk-large-cards mk-quiet-fields pb-24 pt-space-8" data-copy-check>
+      <div className="grid grid-cols-1 items-start gap-space-8 lg:grid-cols-2">
+        {/* Checking writing edits nothing of the brand, so anyone may type here. */}
+        <section aria-label={c.linter.writing} className={CARD} data-viewer-input>
+          <div className="flex flex-wrap items-center justify-between gap-space-4">
+            <SegmentedControl<Lang>
+              label={c.linter.language}
+              value={lang}
+              onChange={setLang}
+              options={[
+                { value: "ar", label: c.linter.languages.ar },
+                { value: "en", label: c.linter.languages.en },
+              ]}
+            />
+            <span className="inline-flex items-center gap-space-2 text-caption font-semibold text-success">
+              <Icon name="shield-alt" size={16} />
+              {c.linter.onDevice}
             </span>
-          ))}
-        </div>
-      )}
+          </div>
+          <TextareaField
+            dir={lang === "ar" ? "rtl" : "ltr"}
+            lang={lang}
+            aria-label={c.linter.box[lang]}
+            rows={7}
+            value={text}
+            placeholder={c.linter.placeholder[lang]}
+            onChange={(e) => write(e.target.value)}
+          />
+          {traits.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-space-3 text-caption">
+              <span className="text-text-muted">{c.linter.against}</span>
+              {traits.map((t) => (
+                <span
+                  key={t.id}
+                  className="rounded-control bg-surface-2 px-space-4 py-0.5 font-semibold text-text-muted"
+                  title={isAr ? `افعل: ${t.doExample}\nلا تفعل: ${t.dontExample}` : `Do: ${t.doExample}\nDon't: ${t.dontExample}`}
+                >
+                  {isAr ? t.traitAr || t.trait : t.trait || t.traitAr}
+                </span>
+              ))}
+            </div>
+          ) : (
+            <p className="text-caption text-text-muted">{c.linter.noTraits}</p>
+          )}
+          <div className="flex flex-wrap items-center justify-between gap-space-4 border-t border-hairline pt-space-6">
+            <span className="text-caption tabular-nums text-text-muted">{c.linter.count(words, text.length)}</span>
+            <Button variant="secondary" icon={<Icon name="auto-fix-high" size={16} />} disabled={!fixable} onClick={() => write(applyFixes(text, findings))}>
+              {c.linter.fixAll}
+            </Button>
+          </div>
+        </section>
 
-      {parity.length > 0 && (
-        <div className="flex flex-col gap-2">
-          {parity.map((p, i) => {
-            const tone = SEVERITY_TONE[p.severity];
-            return (
-              <div
-                key={i}
-                className="rounded-card px-4 py-3 flex items-start gap-3 text-[13px]"
-                style={{ background: tone.bg, color: "var(--text-secondary)" }}
-              >
-                <Icon name="exclamation-circle" size={16} style={{ color: tone.fg, flexShrink: 0, marginTop: 1 }} />
-                <span>{isAr ? p.arMessage : p.message}</span>
+        <section aria-label={c.linter.result} className={CARD} data-copy-result>
+          {!touched ? (
+            <EmptyHint>{c.linter.waiting}</EmptyHint>
+          ) : (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-space-4 border-b border-hairline pb-space-4">
+                <span className="flex items-center gap-space-4">
+                  <Badge tone={VERDICT_TONE[verdict]}>{c.linter.verdicts[verdict]}</Badge>
+                  <bdi dir="ltr" className="font-mono text-caption tabular-nums text-text" aria-label={`${c.save.score}: ${c.save.scoreOf(outcome.score)}`}>{c.save.scoreOf(outcome.score)}</bdi>
+                </span>
+                <Button variant="ghost" size="sm" loading={saving} onClick={() => void saveCheck()}>
+                  {c.save.button}
+                </Button>
               </div>
-            );
-          })}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
-        {isAr ? <>{arabicDraft}{englishDraft}</> : <>{englishDraft}{arabicDraft}</>}
+              <ul className="flex flex-col gap-space-4">
+                {parity.map((p, i) => <Finding key={`parity-${i}`} finding={p} isAr={isAr} title={c.linter.parity} />)}
+                {findings.map((f) => (
+                  <Finding
+                    key={f.id}
+                    finding={f}
+                    isAr={isAr}
+                    title={isAr ? f.arRule : f.rule}
+                    excerpt={f.excerpt}
+                    fix={f.replacement === undefined ? undefined : { label: c.linter.fix, run: () => write(applyFixes(text, [f])) }}
+                  />
+                ))}
+                {findings.length + parity.length === 0 && (
+                  <li className={ROW}>
+                    <Icon name="check-circle" size={16} className="mt-0.5 shrink-0 text-success" />
+                    <span className="flex flex-col">
+                      <span className="text-body font-semibold text-text">{c.linter.clean.title}</span>
+                      <span className="text-caption text-text-muted">{text.trim() ? c.linter.clean.body : c.linter.empty[lang]}</span>
+                    </span>
+                  </li>
+                )}
+              </ul>
+              {other.length > 0 && <AlertBanner tone="info" message={c.linter.otherLanguage(other.length, lang === "en" ? "ar" : "en")} />}
+            </>
+          )}
+        </section>
       </div>
-
-      {touched && total === 0 && (
-        <div /* ctl-audit-ignore: a status line (icon and sentence), not a row of controls */
-          className="rounded-card px-4 py-3.5 flex items-center gap-3 text-[13px]"
-          style={{ background: "var(--success-soft)", color: "var(--success)" }}
-        >
-          <Icon name="check-circle" size={16} />
-          {isAr ? "لا ملاحظات. النص مطابق لقواعد هذه الهوية." : "Nothing flagged. This copy is on brand."}
-        </div>
-      )}
-
-      {touched && (
-        <div className="flex flex-wrap items-center gap-ctl-row">
-          <span className="text-body text-text-muted">{sc.score}</span>
-          <bdi dir="ltr" className="text-h4 font-semibold tabular-nums text-text">{sc.scoreOf(outcome.score)}</bdi>
-          <Button variant="secondary" size="sm" loading={saving} onClick={() => void saveCheck()} className="ms-auto">
-            {sc.button}
-          </Button>
-        </div>
-      )}
-
-      <p className="text-[11.5px] max-w-[70ch]" style={{ color: "var(--text-faint)" }}>
-        {sc.privacy}
-      </p>
+      <p className="max-w-prose text-caption text-text-muted">{c.save.privacy}</p>
     </div>
   );
 }
 
-function DraftPanel({
-  label,
-  arLabel,
-  dir,
-  isAr,
-  value,
-  onChange,
-  placeholder,
-  findings,
-  onFix,
-}: {
-  label: string;
-  arLabel: string;
-  dir: "ltr" | "rtl";
-  isAr: boolean;
-  value: string;
-  onChange: (v: string) => void;
-  placeholder: string;
-  findings: LintFinding[];
-  onFix: (f: LintFinding) => void;
-}) {
-  const counts = findings.reduce<Record<string, number>>((acc, f) => {
-    acc[f.severity] = (acc[f.severity] || 0) + 1;
-    return acc;
-  }, {});
+const CARD = "flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8";
+const ROW = "flex items-start gap-space-4 rounded-lg border border-hairline p-space-4";
 
+/** One thing a rule found: what it is, why, and its fix when the rule knows one. */
+function Finding({ finding, isAr, title, excerpt, fix }: { finding: Pick<LintFinding | ParityFinding, "severity" | "message" | "arMessage">; isAr: boolean; title: string; excerpt?: string; fix?: { label: string; run: () => void } }) {
+  const icon = SEVERITY_ICON[finding.severity];
   return (
-    <div className="rounded-card p-5 flex flex-col gap-3.5" style={{ background: "var(--surface-1)" }}>
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-semibold text-[13px]">{isAr ? arLabel : label}</span>
-        <div className="flex items-center gap-1.5">
-          {(["error", "warning", "suggestion"] as LintSeverity[]).map((s) =>
-            counts[s] ? (
-              <span
-                key={s}
-                className="text-[10.5px] font-semibold px-2 py-1 rounded-md"
-                style={{ background: SEVERITY_TONE[s].bg, color: SEVERITY_TONE[s].fg }}
-              >
-                {counts[s]} {isAr ? SEVERITY_TONE[s].arLabel : SEVERITY_TONE[s].label}
-              </span>
-            ) : null
-          )}
-        </div>
+    <li className={ROW} data-lint={finding.severity}>
+      <Icon name={icon.name} size={16} className={`mt-0.5 shrink-0 ${icon.ink}`} />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <span className="flex flex-wrap items-baseline gap-x-space-4 text-body font-semibold text-text">
+          {title}
+          {excerpt && <bdi dir="auto" className="max-w-full truncate font-mono text-caption text-text-muted">{excerpt}</bdi>}
+        </span>
+        <p className="text-caption text-text-muted">{isAr ? finding.arMessage : finding.message}</p>
       </div>
-
-      <textarea
-        dir={dir}
-        // The panel heading names the language; the box itself was anonymous,
-        // and the placeholder that stood in for a name disappears on the first
-        // keystroke.
-        aria-label={isAr ? `مسودة ${arLabel}` : `${label} draft`}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        rows={7}
-        placeholder={placeholder}
-        className="mk-field w-full resize-y"
-        style={{
-          // One line height for both boxes, so the English and Arabic drafts side
-          // by side are the same height (1.6 and 1.85 made them 175 and 200px).
-          lineHeight: 1.7,
-          fontFamily: dir === "rtl" ? "var(--font-arabic)" : "var(--font-sans)",
-        }}
-      />
-
-      {value.trim() && findings.length === 0 && (
-        <EmptyHint>{isAr ? "لا ملاحظات على هذه النسخة." : "Nothing flagged in this version."}</EmptyHint>
-      )}
-
-      <div className="flex flex-col gap-2">
-        {findings.map((f) => {
-          const tone = SEVERITY_TONE[f.severity];
-          return (
-            <div key={f.id} className="rounded-card p-3 flex flex-col gap-1.5" style={{ background: "var(--surface-2)" }}>
-              <div className="flex items-center gap-2">
-                <span
-                  className="text-caption font-semibold px-2 py-[3px] rounded-md shrink-0"
-                  style={{ background: tone.bg, color: tone.fg, letterSpacing: ".04em" }}
-                >
-                  {isAr ? f.arRule : f.rule}
-                </span>
-                <span
-                  dir={dir}
-                  className="text-[11.5px] truncate"
-                  style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}
-                >
-                  {f.excerpt}
-                </span>
-                {f.replacement !== undefined && (
-                  <Button size="sm" onClick={() => onFix(f)} className="ms-auto">
-                    {isAr ? "أصلحها" : "Fix"}
-                  </Button>
-                )}
-              </div>
-              <p className="text-[12.5px] leading-[1.5]" style={{ color: "var(--text-secondary)" }}>
-                {isAr ? f.arMessage : f.message}
-              </p>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+      {fix && <Button variant="secondary" size="sm" onClick={fix.run}>{fix.label}</Button>}
+    </li>
   );
 }

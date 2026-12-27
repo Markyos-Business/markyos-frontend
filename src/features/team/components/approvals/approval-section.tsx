@@ -2,14 +2,11 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { ActionsDropdown, Badge, Button, EmptyHint, Icon, Section, useDialog, useToast } from "@/components/ui";
+import { Badge, Button, EmptyHint, Section, useDialog, useToast } from "@/components/ui";
 import { InputField } from "@/components/ui";
 import { API_ENABLED, ApiError } from "@/lib/api/client";
 import { formatRelative } from "@/lib/utils";
 import type { ApprovalStatus, Workspace } from "@/types";
-
-const STATUS_ICON = { approved: "check-circle", rejected: "exclamation-circle", pending: "clock" } as const;
-const STATUS_COLOR = { approved: "text-success", rejected: "text-danger", pending: "text-warning" } as const;
 
 type Props = { ws: Workspace; canGovern: boolean; canPropose: boolean; isAr: boolean };
 
@@ -19,6 +16,8 @@ export function ApprovalSection({ ws, canGovern, canPropose, isAr }: Props) {
   const { showToast } = useToast();
   const { confirm } = useDialog();
   const [text, setText] = useState("");
+  // The one-line proposal form, opened from the section's head.
+  const [writing, setWriting] = useState(false);
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(API_ENABLED);
   const [busy, setBusy] = useState<string | null>(null);
@@ -49,6 +48,7 @@ export function ApprovalSection({ ws, canGovern, canPropose, isAr }: Props) {
       await proposeApproval(ws.id, text.trim(), attempt.current.id);
       attempt.current = null;
       setText("");
+      setWriting(false);
       showToast(isAr ? "تم إرسال المقترح لمراجعة المالك." : "Change proposed — waiting on an owner to review.", "success");
     } catch {
       setError(isAr ? "تعذّر إرسال المقترح. احتفظنا بالنص؛ حاول مجددًا." : "Your proposal could not be sent. Your text is kept; try again.");
@@ -85,47 +85,52 @@ export function ApprovalSection({ ws, canGovern, canPropose, isAr }: Props) {
     ? ({ pending: "قيد الانتظار", approved: "معتمد", rejected: "مرفوض" }[status])
     : ({ pending: "Pending", approved: "Approved", rejected: "Rejected" }[status]);
 
+  const lang = isAr ? "ar" : "en";
+  const pending = ws.approvals.filter((a) => a.status === "pending").length;
   return (
-    <Section title={isAr ? "طلبات الاعتماد" : "Approval queue"} icon="check-circle"
-      right={API_ENABLED ? <Button variant="ghost" size="sm" disabled={loading || busy !== null} onClick={() => { setLoading(true); setReads((n) => n + 1); }}>{loading ? (isAr ? "جارٍ التحميل…" : "Loading…") : (isAr ? "تحديث الطلبات" : "Refresh approvals")}</Button> : undefined}>
-      {canPropose ? <form onSubmit={(event) => void propose(event)} className="flex items-end gap-ctl-row" aria-busy={busy === "proposal"}>
-        <InputField size="sm" dir="auto" value={text} onChange={(event) => setText(event.target.value)} required maxLength={2000} disabled={loading || busy !== null}
+    <Section
+      title={`${isAr ? "قائمة الاعتماد" : "Approval queue"} (${pending})`}
+      right={canPropose && <Button variant="ghost" size="sm" aria-expanded={writing} onClick={() => setWriting((w) => !w)}>{writing ? (isAr ? "إلغاء" : "Cancel") : (isAr ? "اقتراح تعديل" : "Propose a change")}</Button>}
+    >
+      {canPropose && writing && <form onSubmit={(event) => void propose(event)} className="flex items-end gap-ctl-row" aria-busy={busy === "proposal"}>
+        <InputField dir="auto" autoFocus value={text} onChange={(event) => setText(event.target.value)} maxLength={2000} disabled={loading || busy !== null}
           aria-label={isAr ? "صف التغيير الذي تقترحه" : "Describe the change you're proposing"}
-          placeholder={isAr ? "اقترح تغييرًا — مثل إضافة لون ثانوي جديد" : "Propose a change — e.g. add a new secondary colour"} className="flex-1" />
-        <Button type="submit" variant="secondary" size="sm" disabled={loading || busy !== null} className="shrink-0 shadow-edge">{busy === "proposal" ? (isAr ? "جارٍ الإرسال…" : "Sending…") : (isAr ? "اقتراح" : "Propose")}</Button>
-      </form> : <p className="text-[13px] text-text-muted">{isAr ? "يمكنك الاطلاع على المقترحات. يمكن للمالك والمحررين اقتراح تغييرات." : "You can view proposals. Owners and editors can propose changes."}</p>}
-      {error && <p role="alert" className="text-[13px] text-danger">{error}</p>}
-      {ws.approvals.length === 0 ? <EmptyHint>{loading ? (isAr ? "جارٍ تحميل المقترحات…" : "Loading proposals…") : (isAr ? "لا توجد مقترحات بعد. يقترح المحررون التغييرات ويعتمدها المالك أو يرفضها." : "No proposals yet. Editors propose changes here; owners approve or reject them.")}</EmptyHint> : <div className="flex flex-col gap-field-stack-compact">{ws.approvals.map((approval) => (
-        <div key={approval.id} className="mk-surface flex items-start gap-ctl-row rounded-card bg-surface-2 p-3.5">
-          <Icon name={STATUS_ICON[approval.status]} size={16} className={`mt-0.5 shrink-0 ${STATUS_COLOR[approval.status]}`} />
-          <div className="min-w-0 flex-1 flex flex-col gap-field-stack-compact">
-            <div dir="auto" className="bidi-auto text-[13px] text-text-secondary">{approval.summary}</div>
-            <div className="flex flex-wrap items-center gap-ctl-row text-[12px] text-text-faint">
-              <span dir="auto" className="bidi-auto">{approval.proposedBy}</span><span>· {formatRelative(approval.createdAt)}</span>
-              <Badge tone={approval.status === "approved" ? "success" : approval.status === "rejected" ? "danger" : "warning"}>{statusLabel(approval.status)}</Badge>
-              {approval.legacy && <Badge tone="neutral">{isAr ? "سجل سابق" : "Earlier record"}</Badge>}
-            </div>
-            {approval.reviewNote && <p dir="auto" className="bidi-auto text-[13px] text-text-muted">{approval.reviewNote}</p>}
-            {approval.resolvedBy && <p dir="auto" className="bidi-auto text-[12px] text-text-faint">{isAr ? "القرار بواسطة: " : "Decided by: "}{approval.resolvedBy}{approval.resolvedAt ? ` · ${formatRelative(approval.resolvedAt)}` : ""}</p>}
-            {approval.status === "pending" && canGovern && <div className="flex flex-col gap-field-stack-compact">
-              <InputField size="sm" dir="auto" value={notes[approval.id] ?? ""} onChange={(event) => setNotes((previous) => ({ ...previous, [approval.id]: event.target.value }))} maxLength={2000} disabled={loading || busy !== null}
-                aria-label={`${isAr ? "ملاحظة المراجعة: " : "Review note for "}${approval.summary}`}
-                placeholder={isAr ? "ملاحظة مراجعة اختيارية" : "Optional review note"} />
-            </div>}
-          </div>
-          {/* Approve and Reject in the row's ⋯ menu, at the end of the row like every list. */}
-          {approval.status === "pending" && canGovern && (
-            <ActionsDropdown
-              iconOnly
-              size="sm"
-              label={isAr ? `إجراءات ${approval.summary}` : `${approval.summary} actions`}
-              items={[
-                { label: busy === approval.id ? (isAr ? "جارٍ الحفظ…" : "Saving…") : (isAr ? "اعتماد" : "Approve"), icon: "check", tone: "success", disabled: loading || busy !== null, onSelect: () => void decide(approval.id, "approved") },
-                { label: isAr ? "رفض" : "Reject", icon: "times", tone: "danger", disabled: loading || busy !== null, onSelect: () => void decide(approval.id, "rejected") },
-              ]}
-            />
-          )}
+          placeholder={isAr ? "مثل: إضافة لون ثانوي جديد" : "e.g. Add a new secondary colour"} className="flex-1" />
+        <Button type="submit" variant="primary" disabled={loading || busy !== null} className="shrink-0">{busy === "proposal" ? (isAr ? "جارٍ الإرسال…" : "Sending…") : (isAr ? "اقتراح" : "Propose")}</Button>
+      </form>}
+      {!canPropose && <p className="text-caption text-text-muted">{isAr ? "يمكنك الاطلاع على المقترحات. يمكن للمالك والمحررين اقتراح تغييرات." : "You can view proposals. Owners and editors can propose changes."}</p>}
+      {error && (
+        <div className="flex flex-wrap items-center gap-ctl-row">
+          <p role="alert" className="text-caption text-danger">{error}</p>
+          <Button variant="secondary" size="sm" disabled={loading || busy !== null} onClick={() => { setLoading(true); setReads((n) => n + 1); }}>{isAr ? "تحديث الطلبات" : "Refresh approvals"}</Button>
         </div>
+      )}
+      {ws.approvals.length === 0 ? <EmptyHint>{loading ? (isAr ? "جارٍ تحميل المقترحات…" : "Loading proposals…") : (isAr ? "لا توجد مقترحات بعد. يقترح المحررون التغييرات ويعتمدها المالك أو يرفضها." : "No proposals yet. Editors propose changes here; owners approve or reject them.")}</EmptyHint> : <div className="flex flex-col gap-space-4">{ws.approvals.map((approval) => (
+        // A card with its decision at its foot, as the designer drew it (c25).
+        <article key={approval.id} data-approval={approval.status} className="flex flex-col gap-space-4 rounded-lg border border-hairline p-space-6">
+          <div className="flex items-start justify-between gap-space-4">
+            <h3 dir="auto" className="bidi-auto min-w-0 flex-1 text-body font-semibold text-text [overflow-wrap:anywhere]">{approval.summary}</h3>
+            <span className="flex shrink-0 gap-space-3">
+              {approval.legacy && <Badge tone="neutral">{isAr ? "سجل سابق" : "Earlier record"}</Badge>}
+              <Badge tone={approval.status === "approved" ? "success" : approval.status === "rejected" ? "danger" : "warning"}>{statusLabel(approval.status)}</Badge>
+            </span>
+          </div>
+          <p className="text-caption text-text-muted">
+            {approval.resolvedBy
+              ? <>{approval.status === "approved" ? (isAr ? "اعتمده " : "Approved by ") : (isAr ? "رفضه " : "Rejected by ")}<bdi>{approval.resolvedBy}</bdi>{approval.resolvedAt ? ` · ${formatRelative(approval.resolvedAt, undefined, lang)}` : ""}</>
+              : <>{isAr ? "أرسله للاعتماد " : "Sent for approval by "}<bdi>{approval.proposedBy}</bdi>{` · ${formatRelative(approval.createdAt, undefined, lang)}`}</>}
+          </p>
+          {approval.reviewNote && <p dir="auto" className="bidi-auto text-caption text-text-muted">{approval.reviewNote}</p>}
+          {approval.status === "pending" && canGovern && <>
+            <InputField size="sm" dir="auto" value={notes[approval.id] ?? ""} onChange={(event) => setNotes((previous) => ({ ...previous, [approval.id]: event.target.value }))} maxLength={2000} disabled={loading || busy !== null}
+              aria-label={`${isAr ? "ملاحظة المراجعة: " : "Review note for "}${approval.summary}`}
+              placeholder={isAr ? "ملاحظة مراجعة اختيارية" : "Optional review note"} />
+            <div className="flex items-center gap-space-3">
+              <Button variant="primary" size="sm" loading={busy === approval.id} disabled={loading || busy !== null} aria-label={isAr ? `اعتماد ${approval.summary}` : `Approve ${approval.summary}`} onClick={() => void decide(approval.id, "approved")}>{isAr ? "اعتماد" : "Approve"}</Button>
+              <Button variant="secondary" size="sm" disabled={loading || busy !== null} aria-label={isAr ? `رفض ${approval.summary}` : `Reject ${approval.summary}`} onClick={() => void decide(approval.id, "rejected")}>{isAr ? "رفض" : "Reject"}</Button>
+            </div>
+          </>}
+        </article>
       ))}</div>}
     </Section>
   );

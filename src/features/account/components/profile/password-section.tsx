@@ -10,7 +10,7 @@ import { useAccountLang } from "../../hooks/shared/use-account-lang";
 export function PasswordSection({ account, password }: { account: Account; password: ChangePasswordState }) {
   const { t } = useAccountLang();
   return (
-    <Section title={t("Password", "كلمة المرور")} icon="key">
+    <Section title={t("Password", "كلمة المرور")}>
       <Row
         label={t("Update your password by email", "تحديث كلمة المرور عبر البريد")}
         hint={API_ENABLED ? t(

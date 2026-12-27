@@ -14,6 +14,10 @@ type Finding = Pick<LintFinding, "severity" | "message" | "arMessage"> & Partial
 export const ERROR_COST = 15;
 export const WARNING_COST = 5;
 
+export type Verdict = "on" | "close" | "off";
+/** A score in words: the server's tone bands, 80 and up on brand, 50 and up close. */
+export const verdictOf = (score: number): Verdict => (score >= 80 ? "on" : score >= 50 ? "close" : "off");
+
 export type CheckOutcome = {
   score: number;
   topNote: string;

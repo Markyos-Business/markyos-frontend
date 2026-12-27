@@ -39,7 +39,6 @@ export function CustomSectionTab({ ws, lang, section }: { ws: Workspace; lang: L
     <Section
       lead
       title={name}
-      icon="file-alt"
       right={
         <ActionsDropdown
           iconOnly

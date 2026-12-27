@@ -239,6 +239,7 @@ export const darkTokens = {
    * itself is unchanged for the rules that are not control edges.
    */
   "--control-radius": "6px",
+  "--card-radius": "8px",
   "--control-border-width": "1px",
   "--control-border-width-focus": "2px",
   "--control-border": "#2c2c2c",

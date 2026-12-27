@@ -2,7 +2,7 @@
 
 import { useAppActions, useSession } from "@/contexts/AppContext";
 import { roleOn } from "@/lib/data/access";
-import { Button, Icon, Row, Section, Switch } from "@/components/ui";
+import { Button, Icon, Row, Switch } from "@/components/ui";
 import { billingCopy, hasPlan, useAccountScope, useUpgrade } from "@/features/billing";
 import type { Workspace } from "@/types";
 
@@ -14,7 +14,7 @@ import type { Workspace } from "@/types";
  * the switch is locked, with the upgrade that unlocks it. The server makes the
  * final call from the plan; this only records the paid brand's choice.
  */
-export function WhiteLabelSection({ ws, typeLabel, isAr }: { ws: Workspace; typeLabel: string; isAr: boolean }) {
+export function BadgeRow({ ws, typeLabel, isAr }: { ws: Workspace; typeLabel: string; isAr: boolean }) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const { setBrandingCredit } = useAppActions();
   // The trial is the plan, badge included (Notion's reverse trial; the server
@@ -29,7 +29,7 @@ export function WhiteLabelSection({ ws, typeLabel, isAr }: { ws: Workspace; type
   // Freelancer and Studio buy one plan for the account, not one per brand.
   const account = useAccountScope(ws);
   return (
-    <Section title={t("Made with Markyos badge", "شارة «صُنع بماركيوس»")} icon="id-badge">
+    <div className="flex flex-col gap-space-4 rounded-control border border-hairline bg-canvas p-space-4">
       <Row
         label={t("Hide the badge", "إخفاء الشارة")}
         hint={
@@ -67,6 +67,6 @@ export function WhiteLabelSection({ ws, typeLabel, isAr }: { ws: Workspace; type
           {account ? billingCopy(isAr).v52.subscribeTitle : billingCopy(isAr).reason.billing.title}
         </Button>
       )}
-    </Section>
+    </div>
   );
 }

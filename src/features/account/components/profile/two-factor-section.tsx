@@ -11,7 +11,7 @@ export function TwoFactorSection({ twoFactor }: { twoFactor: TwoFactorState }) {
   if (!twoFactor.available) return null;
   const { enabled } = twoFactor;
   return (
-    <Section title={t("Two-step sign-in", "التحقق بخطوتين")} icon="shield-alt">
+    <Section title={t("Two-step sign-in", "التحقق بخطوتين")}>
       <Row
         label={enabled ? t("On", "مفعّل") : t("Off", "متوقف")}
         hint={

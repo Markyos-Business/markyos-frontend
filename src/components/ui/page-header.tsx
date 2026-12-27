@@ -38,7 +38,7 @@ const PageHeader = ({ headingLevel = 1, title, description, breadcrumb, eyebrow,
   const nested = pageTitle !== null && headingLevel === 1;
   const Heading = nested ? "h2" : (`h${headingLevel}` as "h1" | "h2" | "h3");
   return (
-  <div className={`flex flex-col gap-space-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between ${className}`}>
+  <div className={`flex flex-col gap-space-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${className}`}>
     <div className="min-w-0 sm:min-w-64 sm:flex-1">
       {breadcrumb && <div className="mb-space-1 text-caption text-text-muted">{breadcrumb}</div>}
       {eyebrow && <div className="mb-space-1 text-caption font-semibold text-text-muted">{eyebrow}</div>}

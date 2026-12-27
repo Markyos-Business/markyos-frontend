@@ -526,3 +526,19 @@ export function lintParity(en: string, ar: string): ParityFinding[] {
   }
   return [];
 }
+
+/**
+ * The text with each finding's replacement in place. Applied from the end, so
+ * an earlier offset still points where it did; a finding inside one already
+ * applied, or without a replacement, is left for the next pass.
+ */
+export function applyFixes(text: string, findings: Pick<LintFinding, "start" | "end" | "replacement">[]): string {
+  let out = text;
+  let from = Infinity;
+  for (const f of [...findings].sort((a, b) => b.end - a.end || b.start - a.start)) {
+    if (f.replacement === undefined || f.end > from) continue;
+    out = out.slice(0, f.start) + f.replacement + out.slice(f.end);
+    from = f.start;
+  }
+  return out;
+}

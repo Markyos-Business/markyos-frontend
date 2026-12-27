@@ -39,7 +39,6 @@ export function ObjectivesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
     <Section
       lead
       title={isAr ? "الأهداف" : "Objectives"}
-      icon="bullseye"
       right={
         <Button variant={adding ? "secondary" : "primary"} size="sm" onClick={() => setAdding((v) => !v)}>
           {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}

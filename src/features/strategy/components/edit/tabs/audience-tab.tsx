@@ -44,7 +44,7 @@ export function AudienceTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
 
   return (
     <div className="flex flex-col gap-field-stack">
-      <Section lead title={isAr ? "الجمهور المستهدف" : "Target audience"} icon="users">
+      <Section lead title={isAr ? "الجمهور المستهدف" : "Target audience"}>
         <FieldLangStatus
           rich={false}
           en={strategyText(ws.strategy, "targetAudienceSummary", "en", false)}
@@ -75,7 +75,6 @@ export function AudienceTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
 
       <Section
         title={isAr ? "الشخصيات" : "Personas"}
-        icon="users"
         right={
           <Button variant={addingPersona ? "secondary" : "primary"} size="sm" onClick={() => setAddingPersona((v) => !v)}>
             {addingPersona ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}

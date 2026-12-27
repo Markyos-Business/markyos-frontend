@@ -80,7 +80,7 @@ function AccountPlanPanel({ workspaces }: { workspaces: Workspace[] }) {
   return (
     <>
       {trial && !hasAccountPlan && <AlertBanner tone="info" title={v.trialTitle} message={v.trialBody(date(trial))} />}
-      <Section title={v.accountPlan} icon="credit-card">
+      <Section title={v.accountPlan}>
         <Row
           label={hasAccountPlan ? name : own.length ? v.ownPlans : trial ? v.trial : copy.tab.noPlan}
           hint={hasAccountPlan ? v.accountCovers(onPlan.length, owned.length) : own.length ? v.ownPlansHint(own.length) : v.accountNone}
@@ -99,7 +99,7 @@ function AccountPlanPanel({ workspaces }: { workspaces: Workspace[] }) {
           )}
         </div>
       </Section>
-      <Section title={isAr ? "العلامات" : "Brands"} icon="layer-group">
+      <Section title={isAr ? "العلامات" : "Brands"}>
         {owned.length === 0 ? (
           <EmptyHint>{isAr ? "لا توجد علامات بعد." : "No brands yet."}</EmptyHint>
         ) : (
@@ -137,7 +137,7 @@ function BrandPlansPanel({ workspaces }: { workspaces: Workspace[] }) {
     <>
       <p className="text-body text-text-muted">{isAr ? `حد الحساب: ${limits.brands ?? "غير محدود"} علامة. الخطط المدفوعة تخص كل علامة، ولا تغيّر هذا الحد.` : `Account brand limit: ${limits.brands ?? "unlimited"}. Paid plans apply per brand and do not change this limit.`}</p>
       <div className="flex flex-col gap-space-5">{workspaces.map(ws => <BrandPlanOptions key={ws.id} ws={ws} typeLabel={isAr ? type.arLabel : type.label} isAr={isAr} />)}</div>
-      <Section title={t("Subscription", "الاشتراك")} icon="credit-card">
+      <Section title={t("Subscription", "الاشتراك")}>
         {subscriptions.length ? (
           <Row
             label={isAr ? `${subscriptions.length} خطة مفعّلة` : `${subscriptions.length} active brand plan${subscriptions.length === 1 ? "" : "s"}`}
@@ -159,7 +159,7 @@ function BrandPlansPanel({ workspaces }: { workspaces: Workspace[] }) {
         </Stagger>
       </Section>
 
-      <Section title={t("Payments by brand", "المدفوعات حسب العلامة")} icon="receipt">
+      <Section title={t("Payments by brand", "المدفوعات حسب العلامة")}>
         {workspaces.length === 0 ? (
           <EmptyHint>{t("No brands yet.", "لا توجد علامات بعد.")}</EmptyHint>
         ) : (

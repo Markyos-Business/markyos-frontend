@@ -47,7 +47,7 @@ export function BrandPlanOptions({ ws, typeLabel, isAr }: BrandPlanOptionsProps)
   const date = (ms: number) => formatDate(new Date(ms), "short", isAr ? "ar" : "en-GB");
 
   return (
-    <Section title={isAr ? `خطة ${ws.name}` : `${ws.name} plan`} icon="credit-card">
+    <Section title={isAr ? `خطة ${ws.name}` : `${ws.name} plan`}>
       <Row
         label={t("Current plan", "الخطة الحالية")}
         hint={

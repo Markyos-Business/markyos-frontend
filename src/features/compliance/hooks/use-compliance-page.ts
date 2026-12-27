@@ -10,11 +10,11 @@ const COMPLIANCE_KEYS = COMPLIANCE_TABS.map((t) => t.key);
 
 export function useCompliancePage(slug: string) {
   const page = useBrandPage(slug);
-  const [tab, setTab] = useUrlTab<ComplianceTab>(COMPLIANCE_KEYS, "colors");
+  const [tab, setTab] = useUrlTab<ComplianceTab>(COMPLIANCE_KEYS, "copy");
   if (!page) return null;
   const tabs = complianceTabsFor(accountCapabilities(page.workspace.ownerAccountType ?? "studio").companyAi);
   // A link to a tab this brand doesn't have opens the first one.
-  const open = tabs.some((t) => t.key === tab) ? tab : "colors";
+  const open = tabs.some((t) => t.key === tab) ? tab : "copy";
   return {
     tab: open,
     ws: page.workspace,

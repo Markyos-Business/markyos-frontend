@@ -45,7 +45,7 @@ const groups = [
     // Templates drawn from the approved logo, colours and fonts (phase 1).
     { key: "mockups", label: "Mockups", arLabel: "النماذج", icon: "devices", path: "mockups" },
   ] },
-  { key: "run", label: "Run", arLabel: "شغّل", heading: true, items: [
+  { key: "run", label: "Run", arLabel: "شغّل وراقب", heading: true, items: [
     { key: "departments", label: "Departments", arLabel: "الأقسام", icon: "groups", path: "departments" },
     { key: "compliance", label: "Check", arLabel: "الفحص", icon: "verified", path: "compliance" },
   ] },
@@ -139,6 +139,6 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
     // live in the top bar, the one place on every page.
     footer={[
       toItem({key:"team",label:"Team",arLabel:"الفريق",icon:"users",path:"team"}),
-      toItem({key:"settings",label:"Settings",arLabel:"الإعدادات",icon:"cog",path:"settings"}),
+      toItem({key:"settings",label:"Project settings",arLabel:"إعدادات المشروع",icon:"sliders",path:"settings"}),
     ]} />;
 });

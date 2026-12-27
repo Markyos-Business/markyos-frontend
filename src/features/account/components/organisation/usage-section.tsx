@@ -8,7 +8,7 @@ import { useAccountLang } from "../../hooks/shared/use-account-lang";
 export function UsageSection({ stats, richness }: AccountPageState["usage"]) {
   const { t } = useAccountLang();
   return (
-    <Section title={t("Usage analytics", "تحليلات الاستخدام")} icon="chart-line">
+    <Section title={t("Usage analytics", "تحليلات الاستخدام")}>
       <Stagger className="grid grid-cols-2 sm:grid-cols-4 gap-space-4">
         <StatTile value={stats.workspaces} label={t("Brands", "العلامات")} />
         <StatTile value={stats.shared} label={t("Shared with clients", "مشاركة مع العملاء")} />

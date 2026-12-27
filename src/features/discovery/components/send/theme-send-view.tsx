@@ -146,7 +146,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-field-stack">
-          <Section title={t("Theme", "التصميم")} icon="palette">
+          <Section title={t("Theme", "التصميم")}>
             <div className="flex flex-col gap-field-stack-compact">
               <span className="text-caption text-text-muted">{t("Logo", "الشعار")}</span>
               <SelectInput
@@ -231,7 +231,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
             />
           </Section>
 
-          <Section title={t("Send", "الإرسال")} icon="envelope">
+          <Section title={t("Send", "الإرسال")}>
             <div className="grid grid-cols-1 gap-space-6 sm:grid-cols-2">
               <InputField
                 label={t("Client name", "اسم العميل")}

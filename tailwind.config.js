@@ -277,7 +277,7 @@ const config = {
         spark: "10px", // spark counter
         switch: "12px",
         badge: "12px", // the oval count badge
-        card: "8px", // cards, panels, menus
+        card: "var(--card-radius)", // cards, panels, menus: 8px, or 12px inside .mk-large-cards
         widget: "8px", // widget rows
         frame: "12px", // dialogs, large frames
         feature: "25px", // marketing feature cards

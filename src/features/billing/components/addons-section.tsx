@@ -58,7 +58,7 @@ export function AddOnsSection({ ws, isAr, addons, onPage }: { ws: Workspace; isA
   };
 
   return (
-    <Section title={c.title} icon="layer-group">
+    <Section title={c.title}>
       <p className="text-body text-text-muted">{c.description}</p>
       <div className="flex flex-col gap-space-6">
         {addons.map((addon) => (

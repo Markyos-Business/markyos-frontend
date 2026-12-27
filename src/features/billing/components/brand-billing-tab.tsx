@@ -11,7 +11,6 @@ import {
   Icon,
   KeyValueList,
   LinkButton,
-  PageHeader,
   Section,
   Skeleton,
   useToast,
@@ -40,7 +39,7 @@ const CANCEL_PARAM = "cancel";
  * says about the plan, the actions it allows, and the payments. Nothing here
  * is worked out in the browser; a missing value is simply not shown.
  */
-export function BrandBillingTab({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
+export function BrandBillingTab({ ws, isAr, children }: { ws: Workspace; isAr: boolean; /** Sections that follow the plan whatever its state: AI use and packs. */ children?: ReactNode }) {
   const copy = billingCopy(isAr);
   const request = useBrandBilling(ws);
   const [cancelling, setCancelling] = useState(false);
@@ -71,7 +70,6 @@ export function BrandBillingTab({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
 
   return (
     <div className="flex flex-col gap-space-8" data-billing-tab>
-      <PageHeader title={copy.tab.label} description={copy.tab.description(ws.name)} />
       {!answer && request.loading ? (
         <BillingSkeleton />
       ) : !answer ? (
@@ -86,6 +84,7 @@ export function BrandBillingTab({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
       ) : (
         <BillingBody ws={ws} isAr={isAr} answer={answer} onCancel={() => setCancelling(true)} reload={request.reload} />
       )}
+      {children}
       {cancelling && answer && (
         <CancelPlanDialog
           ws={ws}
@@ -160,8 +159,8 @@ function BillingBody({
           ? t.planName(isAr ? type.arLabel : type.label)
           : t.planName("");
 
-  const facts: KeyValueItem[] = [{ label: t.plan, value: planName }];
-  if (status !== "none") facts.push({ label: t.status, value: <Badge tone={STATUS_TONE[status]}>{t.statuses[status]}</Badge> });
+  // The plan and its status are the card's head; these follow under it.
+  const facts: KeyValueItem[] = [];
   if (sub?.amount != null && !view.comp) facts.push({ label: t.amount, value: <span className="tabular-nums">{price(sub.amount, sub.currency)}</span> });
   if (view.nextChargeAt) facts.push({ label: t.nextCharge, value: date(view.nextChargeAt) });
   if (view.resumesOn) facts.push({ label: t.resumesOn, value: date(view.resumesOn) });
@@ -260,8 +259,12 @@ function BillingBody({
         />
       )}
 
-      <Section title={t.planTitle} icon="credit-card">
-        <KeyValueList items={facts} />
+      <section data-billing-plan className="contents">
+      <Section
+        title={`${planName} — \u2068${ws.name}\u2069`}
+        right={status !== "none" ? <Badge tone={STATUS_TONE[status]}>{t.statuses[status]}</Badge> : undefined}
+      >
+        {facts.length > 0 && <KeyValueList layout="grid" items={facts} />}
         {answer.overAllowance && <p className="text-body text-text-muted">{v.over(ws.name)}</p>}
         {!answer.overAllowance && (view.showFreeBody || free) && (
           <p className="text-body text-text-muted" data-billing-free-site={free?.kind}>
@@ -288,10 +291,12 @@ function BillingBody({
         )}
         {buttons.length > 0 && <div className="flex flex-wrap gap-ctl-row">{buttons}</div>}
       </Section>
+      </section>
 
       {answer.addons && answer.addons.length > 0 && <AddOnsSection ws={ws} isAr={isAr} addons={answer.addons} onPage={() => reload()} />}
 
-      <History isAr={isAr} history={answer.history} />
+      {/* Last on the page, after the AI use and packs the page adds (Stitch c28). */}
+      <div className="order-last"><History isAr={isAr} history={answer.history} /></div>
     </>
   );
 }
@@ -351,7 +356,7 @@ function History({ isAr, history }: { isAr: boolean; history: BillingHistoryItem
     },
   ];
   return (
-    <Section title={h.title} icon="receipt">
+    <Section title={h.title}>
       {history.length === 0 ? (
         <EmptyHint>{h.empty}</EmptyHint>
       ) : (

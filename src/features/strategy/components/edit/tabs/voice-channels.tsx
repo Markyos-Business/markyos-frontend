@@ -41,7 +41,7 @@ export function VoiceChannelsSection({ ws, isAr }: { ws: Workspace; isAr: boolea
   }
 
   return (
-    <Section title={c.channelsTitle} icon="share-alt">
+    <Section title={c.channelsTitle}>
       <p className="text-body text-text-muted">{c.channelsHint}</p>
       {channels.length === 0 ? (
         <p className="text-body text-text-faint">{c.noChannels}</p>

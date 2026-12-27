@@ -1,8 +1,8 @@
 export const PAGE_SECTION = { en: "Check", ar: "الفحص" } as const;
 
 export const COMPLIANCE_TABS = [
-  { key: "colors", label: "Asset colours", arLabel: "ألوان الأصول", companyOnly: false },
-  { key: "copy", label: "Copy linter", arLabel: "مدقّق النصوص", companyOnly: false },
+  { key: "copy", label: "Copy and tone of voice", arLabel: "فحص النصوص ونبرة الصوت", companyOnly: false },
+  { key: "colors", label: "Asset colours", arLabel: "فحص ألوان الأصول", companyOnly: false },
   // Brand Brain: the AI quick tone check. A company's only, like Ask.
   { key: "tone", label: "Tone check", arLabel: "فحص النبرة", companyOnly: true },
   // Brand Brain: answers from the brand's own words.

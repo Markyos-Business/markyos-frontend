@@ -18,7 +18,7 @@ export function ProfileSection({ account, details, avatar }: ProfileSectionProps
   const fileInput = useRef<HTMLInputElement>(null);
   const { t } = useAccountLang();
   return (
-    <Section title={t("Profile", "الملف الشخصي")} icon="user">
+    <Section title={t("Profile", "الملف الشخصي")}>
       <div className="flex flex-wrap items-center gap-ctl-row">
         <Avatar initials={initialsFor(account.name || account.email)} src={account.avatarUrl} size={56} tone="accent" />
         <div className="min-w-0 flex-1">

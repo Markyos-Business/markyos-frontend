@@ -26,7 +26,7 @@ export function SessionSection({ account, sessions }: SessionSectionProps) {
   // The browser-only build has one session: this tab's.
   if (!API_ENABLED) {
     return (
-      <Section title={t("Session", "الجلسة")} icon="lock">
+      <Section title={t("Session", "الجلسة")}>
         <Row
           label={t("Signed in", "مسجّل الدخول")}
           hint={
@@ -84,7 +84,6 @@ export function SessionSection({ account, sessions }: SessionSectionProps) {
   return (
     <Section
       title={t("Sessions", "الجلسات")}
-      icon="lock"
       right={
         sessions.others > 0 ? (
           <Button variant="danger" size="sm" onClick={sessions.signOutOthers}>

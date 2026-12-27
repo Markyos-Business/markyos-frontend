@@ -11,7 +11,6 @@ export function AuditLogSection({ entries, hasEntries, onExport }: AccountPageSt
   return (
     <Section
       title={t("Audit log", "سجل التدقيق")}
-      icon="shield-alt"
       right={
         hasEntries && (
           <Button variant="ghost" onClick={onExport} className="text-overline uppercase">

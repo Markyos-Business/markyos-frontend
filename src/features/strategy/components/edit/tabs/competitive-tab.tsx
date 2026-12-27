@@ -114,7 +114,6 @@ export function CompetitiveTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
     <Section
       lead
       title={isAr ? "تحليل المنافسين" : "Competitive analysis"}
-      icon="chart-line"
       right={
         <div className="flex items-center gap-ctl-row">
           <Button variant="ghost" size="sm" onClick={() => setPasteOpen(true)}>

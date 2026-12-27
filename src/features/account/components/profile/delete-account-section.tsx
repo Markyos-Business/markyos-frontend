@@ -14,7 +14,7 @@ export function DeleteAccountSection({ account, deletion }: DeleteAccountSection
   const { ownedCount, people } = deletion;
   const { t, isAr } = useAccountLang();
   return (
-    <Section title={t("Delete account", "حذف الحساب")} icon="trash">
+    <Section title={t("Delete account", "حذف الحساب")}>
       <Row
         label={t("Delete your account", "احذف حسابك")}
         hint={t("Deletes your account and the brands you own straight away. It can't be undone.", "يحذف حسابك والعلامات التي تملكها فورًا، ولا يمكن التراجع عنه.")}

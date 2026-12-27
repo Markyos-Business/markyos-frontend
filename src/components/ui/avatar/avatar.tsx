@@ -6,7 +6,7 @@ type AvatarTone = "muted" | "accent";
 type AvatarPresence = "online" | "busy" | "away" | "offline";
 
 const tones: Record<AvatarTone, string> = {
-  muted: "border border-hairline bg-canvas text-text",
+  muted: "bg-surface-2 text-text",
   accent: "bg-accent text-accent-ink",
 };
 

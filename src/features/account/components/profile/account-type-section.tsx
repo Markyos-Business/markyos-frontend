@@ -18,7 +18,7 @@ export function AccountTypeSection({ account }: { account: Account }) {
   if (account.isAdmin) return null;
 
   return (
-    <Section title={t("Account type", "نوع الحساب")} icon="user">
+    <Section title={t("Account type", "نوع الحساب")}>
       {account.accountType ? (
         <>
           <p className="text-body font-semibold">

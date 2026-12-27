@@ -101,6 +101,7 @@ export const AccountMenu = memo(function AccountMenu({
           <Avatar initials={initials} src={account?.avatarUrl} size={28} tone="accent" />
           {/* Hidden on a phone, where the avatar is enough. */}
           <span dir="auto" className="max-w-40 truncate text-body font-semibold text-text max-sm:hidden">{session?.name || (session?.email || "").split("@")[0]}</span>
+          <Icon name="angle-down" size={16} className="text-text-muted max-sm:hidden" />
         </>
       ) : <Avatar initials={initials} src={account?.avatarUrl} size={variant === "row" ? 28 : 40} />}
     >

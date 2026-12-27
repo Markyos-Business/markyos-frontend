@@ -48,7 +48,6 @@ export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
     <Section
       lead
       title={isAr ? "الشخصية والنبرة" : "Personality & tone"}
-      icon="quote-right"
       hint={isAr ? "سمات الصوت مع أمثلة لما يُقال وما يُتجنب." : "Voice traits, each with an example of what to say and what to avoid."}
       right={
         <Button variant="secondary" icon={adding ? undefined : <Icon name="plus" size={16} />} onClick={() => setAdding((v) => !v)}>

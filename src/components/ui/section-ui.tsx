@@ -12,17 +12,16 @@ const SectionNumberContext = createContext<number | null>(null);
 
 type SectionProps = {
   title: string;
-  icon: string;
   /** One line under a lead section's title: what belongs here. */
   hint?: ReactNode;
   /** Beside the title, e.g. a count or a toggle. */
   right?: ReactNode;
-  /** The page's main section: a larger title, with its number in place of the icon when it has one. */
+  /** The page's main section: a larger title, with its number before it when it has one. */
   lead?: boolean;
   children: ReactNode;
 };
 
-const Section = ({ title, icon, hint, right, lead = false, children }: SectionProps) => {
+const Section = ({ title, hint, right, lead = false, children }: SectionProps) => {
   const number = useContext(SectionNumberContext);
   // Inside a numbered sheet (the strategy editor) the sheet is the card: the
   // lead section sits straight on it and the others are quiet cards within it.
@@ -32,7 +31,6 @@ const Section = ({ title, icon, hint, right, lead = false, children }: SectionPr
   // edge in both themes, so the panel never relies on its fill to be found.
   <section className={`flex flex-col gap-space-6 ${sheet && lead ? "" : `rounded-card border border-hairline p-space-8 ${sheet ? "bg-canvas" : "bg-surface-0"}`}`}>
     <div className="flex flex-wrap items-center gap-space-4">
-      {!(sheet && lead) && <Icon name={icon} size={16} className="text-text-faint" />}
       {/*
        * An `h2`, not a `span`: a screen reader moves between a page's
        * sections by these headings.

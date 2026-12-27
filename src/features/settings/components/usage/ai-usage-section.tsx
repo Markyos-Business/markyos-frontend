@@ -1,6 +1,6 @@
 "use client";
 
-import { EmptyHint, formatDate, Progress, Row, Section } from "@/components/ui";
+import { EmptyHint, formatDate, Row, Section, Skeleton } from "@/components/ui";
 import { useRequest } from "@/hooks/useRequest";
 import { api, API_ENABLED } from "@/lib/api/client";
 import type { Allowance } from "@/features/briefs";
@@ -37,37 +37,29 @@ export function AiUsageSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   // Tools a plan doesn't have (a limit of 0) aren't listed: hidden, not shown locked.
   const rows = data ? TOOLS.filter((x) => data.tools[x.key] && data.tools[x.key].limit !== 0) : [];
   return (
-    <Section title={t("AI use this month", "استخدام الذكاء الاصطناعي هذا الشهر")} icon="chart-bar">
-      {data && <p className="text-body text-text-muted">{t(`Counted on this brand's plan. Uses come back on ${date(data.renewsOn)}.`, `يُحتسب على خطة هذه العلامة، ويتجدد في ${date(data.renewsOn)}.`)}</p>}
+    <Section title={t("AI use this month", "استخدام الذكاء الاصطناعي هذا الشهر")} right={data && <span className="text-caption text-text-muted">{t(`Uses come back on ${date(data.renewsOn)}`, `تتجدد في ${date(data.renewsOn)}`)}</span>}>
       {limits.error ? (
         <EmptyHint>{t("Couldn't load this month's use.", "تعذّر تحميل استخدام هذا الشهر.")}</EmptyHint>
-      ) : !data ? null : (
-        <div className="flex flex-col">
+      ) : !data ? (
+        <Skeleton className="h-20 w-full rounded-control" />
+      ) : (
+        // One tile a tool: its name over used / limit (Stitch c28).
+        <dl className="grid grid-cols-2 gap-space-6 lg:grid-cols-4">
           {rows.map(({ key, en, ar }) => {
             const a = data.tools[key];
-            const name = t(en, ar);
-            const amount = a.limit === null ? t(`${a.used} used, no monthly cap`, `استُخدم ${a.used}، بلا حد شهري`) : t(`${a.used} of ${a.limit}`, `${a.used} من ${a.limit}`);
+            const spent = a.limit !== null && a.left === 0;
+            const note = a.limit === null ? t("No monthly cap", "بلا حد شهري") : a.trial ? t("Trial limit", "حدّ التجربة") : a.packLeft ? t(`Then ${a.packLeft} more from packs`, `ثم ${a.packLeft} إضافية من الحزم`) : null;
             return (
-              <Row
-                key={key}
-                label={name}
-                hint={
-                  a.trial
-                    ? t("Trial limit", "حدّ التجربة")
-                    : a.packLeft
-                      ? t(`Then ${a.packLeft} more from packs`, `ثم ${a.packLeft} إضافية من الحزم`)
-                      : undefined
-                }
-                right={
-                  <span className="flex w-48 items-center gap-ctl-row">
-                    {a.limit !== null && <Progress value={(a.used / Math.max(a.limit, 1)) * 100} label={name} tone={a.left === 0 ? "danger" : "accent"} />}
-                    <span className="shrink-0 text-caption tabular-nums text-text-muted">{amount}</span>
-                  </span>
-                }
-              />
+              <div key={key} className="flex flex-col gap-space-1 rounded-control border border-hairline bg-canvas p-space-6">
+                <dt className="text-caption text-text-muted">{t(en, ar)}</dt>
+                <dd className={`mt-auto text-h3 font-semibold tabular-nums ${spent ? "text-danger" : "text-text"}`}>
+                  <bdi dir="ltr">{a.limit === null ? a.used : `${a.used} / ${a.limit}`}</bdi>
+                </dd>
+                {note && <dd className="text-caption text-text-muted">{note}</dd>}
+              </div>
             );
           })}
-        </div>
+        </dl>
       )}
       {data?.viewerDaily && (
         <div className="flex flex-col gap-space-3" data-viewer-daily>
