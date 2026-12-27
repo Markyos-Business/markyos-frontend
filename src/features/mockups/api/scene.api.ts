@@ -1,7 +1,7 @@
 import { api } from "@/lib/api/client";
 import type { SceneKey } from "../copy";
 
-export type Allowance = { limit: number | null; left: number | null; enforced: boolean };
+export type Allowance = { limit: number | null; left: number | null; enforced: boolean; demo?: boolean };
 
 /**
  * An AI scene around a mockup (apps/ai/mockup_scene.py). `image` is the
@@ -18,5 +18,5 @@ export const makeScene = (brandId: string, body: { scene: SceneKey; image: strin
 export const getMockupAllowance = async (brandId: string): Promise<Allowance | null> => {
   const summary = await api<{ tools: Record<string, Allowance> }>(`/brands/${encodeURIComponent(brandId)}/ai-limits/`);
   const m = summary.tools.mockup;
-  return m ? { limit: m.limit, left: m.left, enforced: m.enforced } : null;
+  return m ? { limit: m.limit, left: m.left, enforced: m.enforced, demo: m.demo } : null;
 };

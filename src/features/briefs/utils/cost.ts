@@ -1,3 +1,4 @@
+import { demoTriesLeft } from "@/lib/data/demo";
 import { formatDayMonth } from "@/components/ui";
 import { plural } from "@/lib/i18n/plural";
 import type { Quote } from "../types";
@@ -11,6 +12,8 @@ import type { Quote } from "../types";
 export function allowanceLine(quote: Quote, isAr: boolean): string | null {
   if (quote.free) return isAr ? "التحليل الأول مجاني" : "First analysis free";
   const a = quote.allowance;
+  const demo = demoTriesLeft(a, isAr);
+  if (demo) return demo;
   if (!a || a.limit === null) return null;
   if (!a.onPlan || a.limit === 0) {
     return isAr ? "إعادة التحليل ليست ضمن خطة هذه العلامة" : "Re-runs aren't on this brand's plan";

@@ -1,5 +1,6 @@
 "use client";
 
+import { demoTriesLeft } from "@/lib/data/demo";
 import { useState, type ComponentProps } from "react";
 import { AlertBanner, Avatar, Badge, Button, CopyButton, EmptyHint, PageHeader, SegmentedControl, SelectField, SurfaceCard, TextareaField } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
@@ -14,7 +15,7 @@ import { trackProductEvent } from "@/lib/api/product-events";
 
 const MAX_CHARS = 4000;
 
-type Allowance = { tool: string; limit: number | null; left: number | null; enforced: boolean };
+type Allowance = { tool: string; limit: number | null; left: number | null; enforced: boolean; demo?: boolean };
 type ToneAnswer = {
   score: number;
   label: ToneLabel;
@@ -110,7 +111,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
   const allowance = answer?.tone?.allowance ?? answer?.text?.allowance;
   const left =
     allowance?.enforced && allowance.limit !== null && allowance.left !== null
-      ? (allowance.tool === "writing" ? c.writingLeft : c.left)(allowance.left, allowance.limit)
+      ? demoTriesLeft(allowance, isAr) ?? (allowance.tool === "writing" ? c.writingLeft : c.left)(allowance.left, allowance.limit)
       : null;
   // The model names traits as the brand wrote them; show the reader's language when the brand has it.
   const traitOf = (name: string) => traits.find((t) => t.trait === name || t.traitAr === name);

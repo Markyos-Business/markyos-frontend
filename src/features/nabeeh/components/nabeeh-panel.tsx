@@ -1,5 +1,6 @@
 "use client";
 
+import { demoTriesLeft } from "@/lib/data/demo";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, ChatComposer, EmptyHint, Icon, RichText, Skeleton, TypingDots, useDialog, useToast } from "@/components/ui";
@@ -152,7 +153,7 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick, onBusy }: Omit<P
     }
   }
 
-  const left = allowance?.enforced && allowance.limit !== null && allowance.left !== null ? (allowance.trial ? c.trialLeft : c.left)(allowance.left, allowance.limit) : null;
+  const left = allowance?.enforced && allowance.limit !== null && allowance.left !== null ? demoTriesLeft(allowance, isAr) ?? (allowance.trial ? c.trialLeft : c.left)(allowance.left, allowance.limit) : null;
   const empty = !loading && messages.length === 0 && !pending;
 
   return (
