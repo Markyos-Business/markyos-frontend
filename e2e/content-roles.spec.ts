@@ -75,7 +75,7 @@ test("a content manager runs the CMS and nothing else of the admin area", async 
   const nav = cms.getByRole("navigation", { name: "Admin" });
   const tabs = cms.getByRole("navigation", { name: "Section screens" });
   for (const [row, names] of [
-    ["All content", ["Blog", "Guides"]],
+    ["Website content", ["Blog", "Guides"]],
     ["Help Center", ["Help articles", "Help categories"]],
     ["CMS settings", ["Sign-ups", "Messages", "Redirects", "CMS people"]],
   ] as const) {

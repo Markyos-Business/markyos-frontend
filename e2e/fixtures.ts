@@ -200,8 +200,11 @@ export const test = base.extend<{ consoleErrors: string[]; expectedErrors: RegEx
       });
       const errors: string[] = [];
       // Resizing the window in the middle of a page change skips the animation; the browser says so.
-      const allowed = [/status of (401|404|410)/, /Transition was aborted.*Viewport size changed/, ...expectedErrors];
-      page.on("pageerror", (e) => errors.push(e.message));
+      const RESIZED = /Transition was aborted.*Viewport size changed/;
+      const allowed = [/status of (401|404|410)/, ...expectedErrors];
+      page.on("pageerror", (e) => {
+        if (!RESIZED.test(e.message)) errors.push(e.message);
+      });
       page.on("console", (m) => {
         if (m.type() === "error" && !allowed.some((r) => r.test(m.text()))) errors.push(m.text());
       });

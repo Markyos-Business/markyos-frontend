@@ -65,7 +65,7 @@ for (const lang of ["en", "ar"] as const) {
     // The path: eight steps, Discover done (the form was answered), Analyse is the stage.
     const path = page.getByRole("navigation", { name: t("Project path", "مسار المشروع") });
     await expect(path.getByRole("link")).toHaveCount(8);
-    await expect(path.locator('[aria-current="step"]')).toContainText(t("Analyse", "التحليل"));
+    await expect(path.locator('[aria-current="step"]')).toContainText(t("Analyse", "تحليل"));
     await expect(path.getByRole("link").first()).toContainText(t("Done", "مكتملة"));
     // The one main action: drafts are waiting, so review them.
     await expect(primaries(page)).toHaveCount(1);
@@ -74,10 +74,11 @@ for (const lang of ["en", "ar"] as const) {
     const attention = page.getByRole("heading", { name: t("Needs your attention", "بانتظارك") }).locator("xpath=ancestor::section[1]");
     await expect(attention.getByRole("link").first()).toContainText(t("2 drafts waiting for review", "مسودتان بانتظار المراجعة"));
     await expect(attention).toContainText(t(/“Wadi Rum Coffee rebrand” was answered/, /تمت الإجابة على «\u2068?Wadi Rum Coffee rebrand\u2069?»/));
-    // The brand so far: real positioning in both languages, an empty slot says where it comes from.
-    await expect(page.getByText("The coffee of Wadi Rum, for people who travel slowly.")).toBeVisible();
-    await expect(page.getByText("قهوة وادي رم، لمن يسافر على مهل.")).toBeVisible();
-    await expect(page.getByText(t("Shows here once typefaces are chosen in Visual identity.", "تظهر هنا بعد اختيار الخطوط في الهوية البصرية.")).or(page.getByText("Inter"))).toBeVisible();
+    // The brand so far: real positioning in the reader's language.
+    await expect(page.getByText(t("The coffee of Wadi Rum, for people who travel slowly.", "قهوة وادي رم، لمن يسافر على مهل."))).toBeVisible();
+    // Four cells on a project (Stitch c1); logos and typefaces join once there is one.
+    await expect(page.locator("bdi", { hasText: "#C2A878" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: t("Typefaces", "الخطوط"), exact: true })).toHaveCount(0);
     // Side column: the client, the team, the activity.
     await expect(page.getByText("Omar Aziz").first()).toBeVisible();
     await expect(page.getByRole("heading", { name: t("Recent activity", "آخر النشاط") })).toBeVisible();

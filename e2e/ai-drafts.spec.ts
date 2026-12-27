@@ -41,6 +41,8 @@ test("an AI draft is accepted from the Drafts page into the brand", async ({ pag
   await saved;
   await expect.poll(() => statusOf(id)).toBe("accepted");
   await page.getByRole("tab", { name: /Decided/ }).click();
+  // One line once decided; its text opens under it.
+  await page.getByRole("button", { name: "Details", exact: true }).click();
   await expect(page.locator("article").filter({ hasText: line })).toBeVisible();
 
   await page.goto(`/w/${brand.slug}/strategy/purpose`);

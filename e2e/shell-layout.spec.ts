@@ -39,14 +39,13 @@ test("the admin dashboard and the brands home never scroll the document", async 
   await context.close();
 });
 
-test("the logo's Beta tag speaks the brand page's language, and no strip sits over the page", async ({ page }) => {
-  // No language chosen on the account (it would default to Arabic), an English brand:
-  // the brand's pages are English, so the tag on the logo is too.
+test("no beta strip sits over a brand page", async ({ page }) => {
+  // The designer keeps "Beta" to the signed-out and studio logos (Stitch a1, c0).
   const studio = await newStudio();
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings`);
-  await expect(page.getByText("Beta", { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("[data-beta-notice]")).toHaveCount(0);
 });
 

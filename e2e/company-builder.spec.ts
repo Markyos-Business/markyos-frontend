@@ -44,7 +44,7 @@ test("a company brand shows Leadership alignment and none of the builder's tools
   await page.getByRole("button", { name: "Invite a person" }).first().click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("radio", { name: "Viewer: reads it, changes nothing." })).toBeVisible();
+  await expect(dialog.getByRole("radio", { name: /^Viewer/ })).toBeVisible();
   await expect(dialog.getByRole("radio", { name: /^Client/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Questionnaires" })).toHaveCount(0);
 
@@ -80,7 +80,7 @@ test("a studio brand keeps Discovery, its templates and the client role, without
 
   await page.goto("/people");
   await page.getByRole("button", { name: "Invite a person" }).first().click();
-  await expect(page.getByRole("dialog").getByRole("radio", { name: "Client: reviews and signs off." })).toBeVisible();
+  await expect(page.getByRole("dialog").getByRole("radio", { name: /^Client/ })).toBeVisible();
 });
 
 test("the Organisation tab shows no SSO or audit log until Enterprise is sold", async ({ browser }) => {

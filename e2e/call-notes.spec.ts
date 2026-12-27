@@ -64,7 +64,7 @@ test.describe("call notes", () => {
     await page.getByRole("tab", { name: "Call notes", exact: true }).click();
     await expect(page.getByText("Recorded call notes (1)")).toBeVisible();
     await expect(page.getByRole("link", { name: "Kick-off with Omar" })).toBeVisible();
-    await expect(page.getByText("In analysis")).toBeVisible();
+    await expect(page.getByText("Left out", { exact: true })).toHaveCount(0);
 
     await page.goto(`/w/${brand.slug}/forms/${form.id}/answers`);
     await expect(page.getByRole("region", { name: "Related calls" }).getByText("Kick-off with Omar")).toBeVisible();

@@ -326,7 +326,7 @@ test("a comped brand says until when and offers nothing to manage", async ({ pag
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
   const plan = page.locator("[data-billing-plan]");
   await expect(plan.getByText(`Complimentary plan until ${day(NOW + 90 * DAY)}`)).toBeVisible();
-  await expect(plan.getByText("Complimentary plan", { exact: true })).toBeVisible();
+  await expect(plan.getByRole("heading", { name: /^Complimentary plan/ })).toBeVisible();
   await expect(plan.getByRole("button")).toHaveCount(0);
   await expect(plan.getByRole("link")).toHaveCount(0);
   await expect(plan.getByText("Monthly amount")).toHaveCount(0);
