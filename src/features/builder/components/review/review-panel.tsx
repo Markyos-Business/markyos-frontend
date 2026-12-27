@@ -100,7 +100,7 @@ export function ReviewChip({
                 style={{ color: isError ? "var(--danger)" : "var(--warning)", marginTop: 1, flexShrink: 0 }}
               />
               <span className="min-w-0 flex-1">
-                <span className="block text-[11.5px] font-semibold">
+                <span className="block text-caption font-semibold">
                   {row.kind === "group"
                     ? row.group === "en-missing"
                       ? count(isAr, row.count, { one: "{n} field with no English yet", other: "{n} fields with no English yet" }, { one: "حقل واحد بلا نص إنجليزي", two: "حقلان بلا نص إنجليزي", few: "{n} حقول بلا نص إنجليزي", many: "{n} حقلًا بلا نص إنجليزي", other: "{n} حقل بلا نص إنجليزي" })
@@ -146,7 +146,7 @@ export function ReviewChip({
       {(close) => (
         <div dir={isAr ? "rtl" : "ltr"} className="flex flex-col max-h-[min(70vh,460px)]">
           <div className="px-3.5 pt-3 pb-2.5 shrink-0" style={{ boxShadow: "inset 0 -1px 0 var(--hairline)" }}>
-            <div className="text-[12.5px] font-semibold">{isAr ? "مراجعة قبل النشر" : "Before you publish"}</div>
+            <div className="text-caption font-semibold">{isAr ? "مراجعة قبل النشر" : "Before you publish"}</div>
             <p className="text-caption mt-0.5" style={{ color: "var(--text-faint)" }}>
               {isAr
                 ? `فُحصت ${plural("ar", pages, { one: "صفحة واحدة", two: "صفحتان", few: "{n} صفحات", many: "{n} صفحة", other: "{n} صفحة" })} و${plural("ar", checked, { zero: "لا أقسام", one: "قسم واحد", two: "قسمان", few: "{n} أقسام", many: "{n} قسمًا", other: "{n} قسم" })}.`
@@ -156,7 +156,7 @@ export function ReviewChip({
           </div>
 
           {total === 0 ? (
-            <div className="px-3.5 py-4 flex items-center gap-2 text-[12px]" style={{ color: "var(--text-muted)" }}>
+            <div className="px-3.5 py-4 flex items-center gap-2 text-caption" style={{ color: "var(--text-muted)" }}>
               <Icon name="check" size={16} style={{ color: "var(--success)" }} />
               {isAr
                 ? "الأساسيات مكتملة، ولا أقسام فارغة أو روابط معطّلة أو نصوص ناقصة الترجمة."

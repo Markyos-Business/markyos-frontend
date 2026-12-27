@@ -78,8 +78,8 @@ export function BlockInspector({
                     }`}
                   >
                     <Icon name="file-alt" size={14} className="shrink-0 text-accent-text" />
-                    <span className="flex-1 min-w-0 truncate text-[12px]">{a.fileName}</span>
-                    <span className="shrink-0 text-[10.5px] text-text-faint">{formatBytes(a.sizeKB)}</span>
+                    <span className="flex-1 min-w-0 truncate text-caption">{a.fileName}</span>
+                    <span className="shrink-0 text-caption text-text-faint">{formatBytes(a.sizeKB)}</span>
                   </button>
                 );
               })}
@@ -209,7 +209,7 @@ export function BlockInspector({
               </div>
             ))}
           </div>
-          <Button variant="ghost" onClick={() => onChange({ socialLinks: [...links, { id: uid(), platform: "", url: "" }] })} className="self-start text-[12px] font-semibold">
+          <Button variant="ghost" onClick={() => onChange({ socialLinks: [...links, { id: uid(), platform: "", url: "" }] })} className="self-start text-caption font-semibold">
             {isAr ? "+ إضافة رابط" : "+ Add link"}
           </Button>
         </>

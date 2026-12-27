@@ -20,6 +20,8 @@
    disabled primary is a pale accent and a disabled secondary a faint outline:
    never mistaken for an enabled button, and no enabled button looks disabled. */
 .mk-family-button[aria-disabled="true"]:not([data-status="loading"]), .mk-family-button:disabled { opacity: var(--control-disabled-opacity, .45); }
+/* A primary that can't be pressed yet is a pale grey button with readable words, not faded ink (Stitch a2). */
+.mk-family-button[data-variant="primary"][aria-disabled="true"]:not([data-status="loading"]), .mk-family-button[data-variant="primary"]:disabled:not([data-status="loading"]) { opacity: 1; background: var(--surface-3); color: var(--text-muted); }
 /* Ghost: transparent at rest, a soft fill on hover and press (not in chrome marked mk-no-hover).
    A menu trigger whose menu is open (aria-expanded) keeps the hover look: the same one layer. */
 .mk-family-button[data-variant="ghost"]:not(:disabled):not([aria-disabled="true"]):is(:hover, [data-state="hover"], :active, [data-state="pressed"], .is-active, [aria-expanded="true"]) { background: var(--ink-soft); }

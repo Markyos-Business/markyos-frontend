@@ -36,8 +36,8 @@ export function TemplatePreviewCard({
     <button
       type="button"
       onClick={onSelect}
-      className="mk-card rounded-card p-3 flex flex-col gap-2.5 text-start cursor-pointer w-full"
-      style={{ background: "var(--surface-2)", boxShadow: active ? "inset 0 0 0 2px var(--accent)" : "inset 0 0 0 1px var(--hairline)" }}
+      className="mk-card rounded-control p-space-5 flex flex-col gap-space-3 text-start cursor-pointer w-full"
+      style={{ background: "var(--surface-0)", boxShadow: active ? "inset 0 0 0 2px var(--accent)" : "inset 0 0 0 1px var(--hairline)" }}
     >
       <div className="rounded-lg overflow-hidden h-[76px] flex" style={{ background: theme.canvas }}>
         {kind === "vault" && (
@@ -201,8 +201,8 @@ export function TemplatePreviewCard({
         )}
       </div>
       <div>
-        <div className="text-[12.5px] font-semibold">{name}</div>
-        <div className="text-[11px] mt-0.5" style={{ color: "var(--text-faint)" }}>{description}</div>
+        <div className="text-body font-semibold">{name}</div>
+        <div className="text-caption mt-0.5" style={{ color: "var(--text-faint)" }}>{description}</div>
       </div>
     </button>
   );
@@ -231,8 +231,8 @@ export function StudioStylePreviewCard({
     <button
       type="button"
       onClick={onSelect}
-      className="mk-card rounded-card p-3 flex flex-col gap-2.5 text-start cursor-pointer w-full"
-      style={{ background: "var(--surface-2)", boxShadow: active ? "inset 0 0 0 2px var(--accent)" : "inset 0 0 0 1px var(--hairline)" }}
+      className="mk-card rounded-control p-space-5 flex flex-col gap-space-3 text-start cursor-pointer w-full"
+      style={{ background: "var(--surface-0)", boxShadow: active ? "inset 0 0 0 2px var(--accent)" : "inset 0 0 0 1px var(--hairline)" }}
     >
       <div className="rounded-lg overflow-hidden h-[64px] flex" style={{ background: theme.canvas }}>
         {style === "signal" && (
@@ -273,7 +273,7 @@ export function StudioStylePreviewCard({
       </div>
       <div>
         <div className="text-[12px] font-semibold">{name}</div>
-        <div className="text-[10.5px] mt-0.5" style={{ color: "var(--text-faint)" }}>{description}</div>
+        <div className="text-caption mt-0.5" style={{ color: "var(--text-faint)" }}>{description}</div>
       </div>
     </button>
   );

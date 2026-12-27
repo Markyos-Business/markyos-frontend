@@ -147,7 +147,7 @@ export function CanvasFrame({
         style={{ width: width * scale }}
       >
         <div
-          className="flex items-center gap-2 text-[10.5px] font-semibold shrink-0 pt-1"
+          className="flex items-center gap-2 text-caption font-semibold shrink-0 pt-1"
           style={{ color: "var(--text-faint)", letterSpacing: "0.04em" }}
         >
           <span lang={isAr ? "ar" : "en"} style={{ letterSpacing: isAr ? "normal" : undefined }}>{label}</span>

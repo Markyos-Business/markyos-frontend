@@ -223,7 +223,7 @@ function UploadTab({
         
       >
         <Icon name="upload" size={16} style={{ color: "var(--accent-text)" }} />
-        <span className="text-[12px] font-semibold">
+        <span className="text-caption font-semibold">
           {busy ? (isAr ? "جارٍ الرفع…" : "Uploading…") : isAr ? "اختر صورة من جهازك" : "Choose an image"}
         </span>
       </button>
@@ -434,12 +434,12 @@ function StockTab({ ws, isAr, onAdded }: { ws: Workspace; isAr: boolean; onAdded
           />
 
           {status === "searching" && (
-            <span className="text-[11.5px]" style={{ color: "var(--text-faint)" }}>
+            <span className="text-caption" style={{ color: "var(--text-faint)" }}>
               {isAr ? "جارٍ البحث…" : "Searching…"}
             </span>
           )}
           {status === "error" && (
-            <span className="text-[11.5px]" style={{ color: "var(--danger)" }}>
+            <span className="text-caption" style={{ color: "var(--danger)" }}>
               {error}
             </span>
           )}

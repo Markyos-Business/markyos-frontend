@@ -354,7 +354,7 @@ export function DesignInspector({
             className="cursor-pointer"
             style={{ accentColor: "var(--accent)" }}
           />
-          <span className="flex items-center gap-1.5 text-[12px]">
+          <span className="flex items-center gap-1.5 text-caption">
             {view.scope
               ? isAr
                 ? `إخفاء في عرض ${SCOPE_LABEL[view.scope].ar}`
@@ -474,7 +474,7 @@ function LayoutPicker({
               }}
             >
               <span className="flex items-center gap-1.5">
-                <span className="text-[12px] font-semibold">{isAr ? v.arLabel : v.label}</span>
+                <span className="text-caption font-semibold">{isAr ? v.arLabel : v.label}</span>
                 {i === 0 && (
                   <span className="text-caption font-semibold" style={{ opacity: 0.7 }}>
                     {isAr ? "(الافتراضي)" : "(DEFAULT)"}
@@ -482,7 +482,7 @@ function LayoutPicker({
                 )}
               </span>
               <span
-                className="text-[10.5px] leading-[1.45]"
+                className="text-caption leading-[1.45]"
                 style={{ color: on ? "var(--accent-on-soft)" : "var(--text-faint)", opacity: on ? 0.85 : 1 }}
               >
                 {isAr ? v.arHint : v.hint}
@@ -679,7 +679,7 @@ function OptionsPanel({
                   className="cursor-pointer"
                   style={{ accentColor: "var(--accent)" }}
                 />
-                <span className="text-[12px]">{isAr ? label.ar : label.en}</span>
+                <span className="text-caption">{isAr ? label.ar : label.en}</span>
               </label>
             );
           }
@@ -691,8 +691,8 @@ function OptionsPanel({
 
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 pt-3.5" style={{ boxShadow: "inset 0 1px 0 var(--hairline)" }}>
-      <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+    <div className="flex flex-col gap-space-3 border-t border-hairline pt-space-6">
+      <span className="text-caption font-semibold text-text-faint">
         {label}
       </span>
       {children}
