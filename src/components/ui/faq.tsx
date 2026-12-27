@@ -51,7 +51,7 @@ const Faq = ({ items, defaultOpenIndex = 0, allowMultiple = false, className = "
               onClick={() => toggle(index)}
               aria-expanded={isOpen}
               aria-controls={panelId}
-              className="flex min-h-widget-row w-full items-center justify-between gap-space-5 px-space-8 py-space-5 text-start text-h5 font-medium text-text"
+              className="flex min-h-widget-row w-full items-center justify-between gap-space-5 px-space-8 py-space-5 text-start text-h5 font-semibold text-text"
             >
               <span dir="auto" className="bidi-auto">
                 {item.question}

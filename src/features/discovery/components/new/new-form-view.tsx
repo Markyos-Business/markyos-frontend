@@ -185,7 +185,7 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
           {chosen.sectionPreviews.map((section, i) => (
             <div key={i} className="grid grid-cols-1 gap-space-5 px-space-10 py-space-6 shadow-rule-t first:shadow-none md:grid-cols-[200px_1fr_1fr]">
               <div>
-                <div className="text-body font-medium">{textIn(section.title, lang)}</div>
+                <div className="text-body font-semibold">{textIn(section.title, lang)}</div>
                 <div className="text-caption text-text-muted">{plural(lang, section.count, isAr ? { one: "سؤال واحد", two: "سؤالان", few: "{n} أسئلة", many: "{n} سؤالًا", other: "{n} سؤال" } : { one: "{n} question", other: "{n} questions" })}</div>
               </div>
               {section.sample && (
@@ -212,7 +212,7 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
         <Button variant="secondary" onClick={onCancel}>
           {isAr ? "إلغاء" : "Cancel"}
         </Button>
-        <Button variant="primary" onClick={() => void create()} disabled={busy} icon={<Icon name="arrow-right" size={18} />}>
+        <Button variant="primary" onClick={() => void create()} disabled={busy} icon={<Icon name="arrow-right" size={16} />}>
           {busy ? (isAr ? "جارٍ الإنشاء…" : "Creating…") : isAr ? "إنشاء الاستبيان" : "Create questionnaire"}
         </Button>
       </div>

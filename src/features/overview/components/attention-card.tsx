@@ -22,22 +22,22 @@ const ICON: Record<AttentionType, string> = {
  */
 export function AttentionCard({ items, slug, copy, isAr, discovery = true }: { items: AttentionItem[]; slug: string; copy: OverviewCopy; isAr: boolean; discovery?: boolean }) {
   return (
-    <DashboardCard title={copy.attention.title}>
+    <DashboardCard title={copy.attention.title} variant="plain">
       {items.length === 0 ? (
         <p className="text-body text-text-muted">{copy.attention.empty}</p>
       ) : (
-        <ul className="flex flex-col">
+        <ul className="-mt-space-3 flex flex-col">
           {items.map((item, i) => (
-            <li key={`${item.type}-${item.ref ?? i}`} className="shadow-rule-t first:shadow-none">
+            <li key={`${item.type}-${item.ref ?? i}`} className="border-t border-hairline first:border-t-0">
               <Link
                 href={attentionHref(slug, item, discovery)}
                 // button-audit-ignore: a row that opens the item, drawn as a list row
-                className="mk-shaped flex min-h-widget-row items-center gap-space-5 rounded-lg px-space-2 py-space-3"
+                className="mk-shaped flex min-h-12 items-center gap-space-3 rounded-control py-space-3"
               >
-                <span className="grid size-9.5 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-on-soft">
-                  <Icon name={ICON[item.type]} size={18} />
+                <span className="grid size-7 shrink-0 place-items-center rounded-full border border-hairline bg-canvas text-text">
+                  <Icon name={ICON[item.type]} size={16} />
                 </span>
-                <span dir="auto" className="bidi-auto min-w-0 flex-1 text-body font-medium text-text">
+                <span dir="auto" className="bidi-auto min-w-0 flex-1 text-body font-semibold text-text">
                   {copy.attention.item[item.type]({ count: item.count ?? 0, title: item.title ?? "", by: item.by ?? "" })}
                 </span>
                 {item.at && (

@@ -20,7 +20,7 @@ export function BrandAvatarArt({ sources }: { sources: { src: string; lightSrc?:
 function BrandAvatar({ ws, size }: { ws: Workspace; size: "sm" | "md" }) {
   const logo = brandMarkSources(ws, { symbolOnly: true });
   return (
-    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-2 text-body font-medium text-text ${size === "md" ? "size-9" : "size-8"}`}>
+    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-2 text-body font-semibold text-text ${size === "md" ? "size-9" : "size-8"}`}>
       {logo ? <BrandAvatarArt sources={logo} /> : brandInitials(ws.name)}
     </span>
   );
@@ -52,7 +52,7 @@ export function BrandSwitcher({ currentId, isAr }: { currentId: string; isAr: bo
                 >
                   <BrandAvatar ws={ws} size="md" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span dir="auto" className="truncate text-body font-medium text-text [text-align:match-parent]">{ws.name}</span>
+                    <span dir="auto" className="truncate text-body font-semibold text-text [text-align:match-parent]">{ws.name}</span>
                     <span className="truncate text-caption text-text-muted">{plan(ws)}</span>
                   </span>
                   {current && <Icon name="check" size={16} className="shrink-0 text-accent" />}

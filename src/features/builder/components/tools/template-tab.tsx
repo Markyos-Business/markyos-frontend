@@ -71,7 +71,7 @@ export function TemplateTab({ ws, isAr, onSelectStyle, onSelectStudioStyle, onAp
           <Icon name={t.icon} size={16} className="mt-0.5 shrink-0 text-accent-text" />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-[12.5px] font-medium">{isAr ? t.arLabel : t.label}</span>
+              <span className="text-[12.5px] font-semibold">{isAr ? t.arLabel : t.label}</span>
               {t.featured && (
                 // Solid rather than accent: at 9px, accent-ink on accent (6.6:1)
                 // is under the bar; `--solid` is the opposite of the ground.

@@ -18,7 +18,7 @@ const SettingsSection = ({ title, description, headingLevel = 2, children }: Set
   return (
     <section aria-labelledby={`${id}-title`} className="grid grid-cols-1 gap-x-space-10 gap-y-space-5 py-space-10 first:pt-0 md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)]">
       <div className="flex flex-col gap-space-2">
-        <H id={`${id}-title`} className="text-h5 font-medium text-text">
+        <H id={`${id}-title`} className="text-h5 font-semibold text-text">
           {title}
         </H>
         {description && <p className="text-caption text-text-muted">{description}</p>}

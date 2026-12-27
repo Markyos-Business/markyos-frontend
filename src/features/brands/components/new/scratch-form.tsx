@@ -33,7 +33,7 @@ export function ScratchForm({ name, onName, onSubmit }: ScratchFormProps) {
         />
         <InputField label={t("Link preview", "معاينة الرابط")} value={`markyos.com/${slugify(name || "your-brand")}`} dir="ltr" readOnly tabIndex={-1} inputClassName="font-mono" />
         <p className="flex items-center gap-space-3 border-y border-hairline py-space-5 text-body text-text-muted">
-          <Icon name="language" size={18} />
+          <Icon name="language" size={16} />
           {t("Arabic and English are both on by default.", "العربية والإنجليزية مفعّلتان افتراضيًا.")}
         </p>
       </div>

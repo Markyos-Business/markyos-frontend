@@ -21,7 +21,7 @@ export function AccountTypeSection({ account }: { account: Account }) {
     <Section title={t("Account type", "نوع الحساب")} icon="user">
       {account.accountType ? (
         <>
-          <p className="text-body font-medium">
+          <p className="text-body font-semibold">
             {isAr ? ACCOUNT_TYPES[account.accountType].arLabel : ACCOUNT_TYPES[account.accountType].label}
           </p>
           <p className="text-caption text-text-muted">{t(

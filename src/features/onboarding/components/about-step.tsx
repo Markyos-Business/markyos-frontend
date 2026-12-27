@@ -132,7 +132,7 @@ export function AboutStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
             </div>
           )}
         </div>
-        <Button type="submit" variant="primary" size="lg" loading={busy === "next"} disabled={busy === "skip"} iconEnd={<Icon name="arrow-right" size={18} />} className="w-full">
+        <Button type="submit" variant="primary" size="lg" loading={busy === "next"} disabled={busy === "skip"} iconEnd={<Icon name="arrow-right" size={16} />} className="w-full">
           {pick(c.continue, lang)}
         </Button>
         <div className="flex justify-end">

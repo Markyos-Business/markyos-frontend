@@ -1083,8 +1083,8 @@ export function Canvas(props: CanvasProps) {
       >
         {filesOver && (
           <div aria-hidden className="pointer-events-none absolute inset-space-4 z-30 grid place-items-center rounded-card border-2 border-dashed border-accent bg-accent-soft">
-            <span className="flex items-center gap-space-3 rounded-lg bg-surface-1 px-space-5 py-space-3 text-body font-medium text-text shadow-raised">
-              <Icon name="upload" size={18} className="text-accent" />
+            <span className="flex items-center gap-space-3 rounded-lg bg-surface-1 px-space-5 py-space-3 text-body font-semibold text-text shadow-raised">
+              <Icon name="upload" size={16} className="text-accent" />
               {isAr ? "أفلت الصور لإضافتها" : "Drop images to add them"}
             </span>
           </div>

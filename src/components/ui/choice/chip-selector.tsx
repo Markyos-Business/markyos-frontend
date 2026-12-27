@@ -14,7 +14,7 @@ type ChipSelectorProps<V extends string> = {
   className?: string;
 } & ({ multiple?: false; value: V | null; onChange: (value: V) => void } | { multiple: true; value: readonly V[]; onChange: (value: V[]) => void });
 
-const CHIP = "flex h-8 items-center gap-space-2 whitespace-nowrap rounded-lg px-space-4 text-caption font-medium transition-[background-color,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50";
+const CHIP = "flex h-8 items-center gap-space-2 whitespace-nowrap rounded-lg px-space-4 text-caption font-semibold transition-[background-color,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50";
 const OFF = "bg-surface-2 text-text-muted shadow-edge hover:text-text";
 const ON = {
   accent: "bg-accent-soft text-accent-on-soft shadow-edge-accent",

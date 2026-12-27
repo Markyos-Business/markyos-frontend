@@ -8,7 +8,7 @@ export function ImportProgress({ fileName, progress }: { fileName: string; progr
         <Icon name="circle-notch" size={22} className="animate-spin text-accent-text" />
       </div>
       <div>
-        <div className="mb-1 text-h5 font-medium">{fileName}</div>
+        <div className="mb-1 text-h5 font-semibold">{fileName}</div>
         <div className="text-body text-text-muted">{progress}</div>
       </div>
     </div>

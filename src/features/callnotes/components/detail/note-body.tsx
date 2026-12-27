@@ -59,7 +59,7 @@ export function TurnList({ turns, participants, query, isAr }: TurnsProps) {
           >
             <div className="flex flex-wrap items-center gap-space-3 text-caption text-text-muted">
               {role && <span aria-hidden className={`size-2 rounded-full ${role.dot}`} />}
-              <span className="bidi-plain font-medium text-text-secondary">
+              <span className="bidi-plain font-semibold text-text-secondary">
                 {who?.name ?? turn.speaker ?? (isAr ? "بلا اسم" : "Unlabelled")}
               </span>
               {role && <span className="sr-only">({role[lang]})</span>}

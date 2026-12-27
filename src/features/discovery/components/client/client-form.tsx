@@ -240,7 +240,7 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
                         state === "current"
                           ? "bg-[var(--f-accent)] font-semibold text-[var(--f-accent-ink)]"
                           : state === "done"
-                            ? "bg-[var(--f-surface)] font-medium text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)]"
+                            ? "bg-[var(--f-surface)] font-semibold text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)]"
                             : "bg-[var(--f-raised)] text-[var(--f-muted)]"
                       }`}
                     >
@@ -265,7 +265,7 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
               </span>
               {/* Which questionnaire, and who has it now: a client may answer more than one. */}
               <span dir="auto" style={{ textAlign: isAr ? "right" : "left" }} className="self-stretch text-caption text-[var(--f-muted)]">{form.name}</span>
-              <Heading className={`text-h3 font-medium ${isAr ? "leading-[1.3]" : ""}`}>{c("doneTitle")}</Heading>
+              <Heading className={`text-h3 font-semibold ${isAr ? "leading-[1.3]" : ""}`}>{c("doneTitle")}</Heading>
               <p className={`text-body text-[var(--f-muted)] ${isAr ? "leading-[1.7]" : ""}`}>
                 {isAr ? <>أصبحت لدى <bdi>{form.studioName}</bdi>، وسيتواصل معك قريبًا.</> : <><bdi>{form.studioName}</bdi> has them now and will be in touch.</>}
               </p>
@@ -275,7 +275,7 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
               <div className="flex flex-col gap-space-4">
                 {/* The studio writes the title in one language; it keeps its own
                     direction inside the other without moving the layout. */}
-                <Heading dir={named ? "auto" : undefined} style={{ textAlign: isAr ? "right" : "left" }} className={`text-h2 font-medium ${isAr ? "leading-[1.3]" : ""}`}>
+                <Heading dir={named ? "auto" : undefined} style={{ textAlign: isAr ? "right" : "left" }} className={`text-h2 font-semibold ${isAr ? "leading-[1.3]" : ""}`}>
                   {named ? form.name : c("untitled")}
                 </Heading>
                 <p className={`whitespace-pre-line text-body text-[var(--f-muted)] ${isAr ? "leading-[1.7]" : ""}`}>
@@ -302,7 +302,7 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
               </ul>
               {form.manyRespondents && (
                 <label className="flex flex-col gap-space-2">
-                  <span className="text-body font-medium text-[var(--f-text)]">{c("yourName")}</span>
+                  <span className="text-body font-semibold text-[var(--f-text)]">{c("yourName")}</span>
                   <input
                     dir="auto"
                     autoComplete="name"
@@ -316,7 +316,7 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
                     aria-describedby="respondent-name-hint"
                     className={`${field} ${isAr ? "leading-[1.7]" : ""}`}
                   />
-                  <span id="respondent-name-hint" role={nameError ? "alert" : undefined} className={`text-caption ${nameError ? "font-medium text-[var(--f-text)]" : "text-[var(--f-muted)]"}`}>
+                  <span id="respondent-name-hint" role={nameError ? "alert" : undefined} className={`text-caption ${nameError ? "font-semibold text-[var(--f-text)]" : "text-[var(--f-muted)]"}`}>
                     {nameError ? c("nameFirst") : c("nameHint")}
                   </span>
                 </label>
@@ -327,10 +327,10 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
                   if (form.manyRespondents && !preview && !name.trim()) return setNameError(true);
                   go(answered > 0 ? resumeAt : 1);
                 }}
-                className="flex h-11 items-center justify-center gap-space-3 rounded-lg bg-[var(--f-accent)] px-space-8 text-body font-medium text-[var(--f-accent-ink)] sm:self-start"
+                className="flex h-11 items-center justify-center gap-space-3 rounded-lg bg-[var(--f-accent)] px-space-8 text-body font-semibold text-[var(--f-accent-ink)] sm:self-start"
               >
                 {answered > 0 ? c("continue") : c("start")}
-                <Icon name="arrow-right" size={18} />
+                <Icon name="arrow-right" size={16} />
               </button>
             </div>
           ) : (
@@ -365,7 +365,7 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
                           invalid={!!errors[q.id]}
                           describedBy={noteId}
                         />
-                        <p id={noteId} role={errors[q.id] ? "alert" : undefined} className="text-caption font-medium text-[var(--f-text)]">
+                        <p id={noteId} role={errors[q.id] ? "alert" : undefined} className="text-caption font-semibold text-[var(--f-text)]">
                           {errors[q.id] ?? ""}
                         </p>
                       </section>
@@ -380,19 +380,19 @@ export function ClientForm({ form, answers, onAnswer, saveState = "idle", onSubm
                   <button
                     type="button"
                     onClick={() => go(step - 1)}
-                    className="flex h-11 items-center gap-space-3 rounded-lg px-space-6 text-body font-medium text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)]"
+                    className="flex h-11 items-center gap-space-3 rounded-lg px-space-6 text-body font-semibold text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)]"
                   >
-                    <Icon name="arrow-left" size={18} />
+                    <Icon name="arrow-left" size={16} />
                     {c("back")}
                   </button>
                   <button
                     type="button"
                     onClick={() => void next()}
                     disabled={submitting}
-                    className="flex h-11 items-center gap-space-3 rounded-lg bg-[var(--f-accent)] px-space-8 text-body font-medium text-[var(--f-accent-ink)] disabled:opacity-70"
+                    className="flex h-11 items-center gap-space-3 rounded-lg bg-[var(--f-accent)] px-space-8 text-body font-semibold text-[var(--f-accent-ink)] disabled:opacity-70"
                   >
                     {last ? (submitting ? c("submitting") : c("submit")) : c("next")}
-                    {!last && <Icon name="arrow-right" size={18} />}
+                    {!last && <Icon name="arrow-right" size={16} />}
                   </button>
                 </div>
               </div>
@@ -410,7 +410,7 @@ function StartFact({ icon, children }: { icon: string; children: ReactNode }) {
   return (
     <li className="flex items-start gap-space-4">
       <span aria-hidden className="flex h-[1lh] items-center text-[var(--f-muted)]">
-        <Icon name={icon} size={18} />
+        <Icon name={icon} size={16} />
       </span>
       <span>{children}</span>
     </li>

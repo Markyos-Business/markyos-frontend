@@ -35,18 +35,14 @@ export const baseStyles = [
    * it is switched off wherever text runs right-to-left.
    */
   /*
-   * Arabic interface type (UX audit F20): Plex Arabic first, so Arabic never
-   * borrows a system face, a step larger than Latin (15px body, 13px caption)
-   * at a 1.7 line height, which the marks above and below the line need.
+   * Arabic interface type: Plex Arabic first, so Arabic never borrows a system
+   * face, at the designer's sizes: 14px on 22px for body, 13px on 18px for
+   * captions (Stitch comps, 27 Dec 2026; it was 15px on 25.6px).
    */
   {
     "html:lang(ar)": {
       "--font-sans": "var(--font-plex-arabic), var(--font-inter), \"Inter\", system-ui, sans-serif",
       "--font-display": "var(--font-plex-arabic), var(--font-inter), \"Inter\", system-ui, sans-serif",
-      "--fs-body": "0.9375rem",
-      "--lh-body": "1.6rem",
-      "--fs-caption": "0.8125rem",
-      "--lh-caption": "1.375rem",
     },
   },
   {
@@ -983,10 +979,24 @@ export const baseStyles = [
    * Any inline `boxShadow` at a call site outranks this, which is the behaviour
    * wanted: a card that draws its own selection ring keeps drawing it.
    */
+  /*
+   * The page's column, for a pane that scrolls from edge to edge: centred by
+   * its own side padding, so the scrollbar stays at the pane's edge. 1024px for
+   * reading and lists, 1152px (`-wide`) for grids and tables (Stitch c1–c28).
+   */
+  {
+    ".mk-column, .mk-column-wide": {
+      "--column": "64rem",
+      "--column-pad": "1rem",
+      "padding-inline": "max(var(--column-pad), calc((100% - var(--column)) / 2 + var(--column-pad)))",
+    },
+    ".mk-column-wide": { "--column": "72rem" },
+    "@media (min-width: 640px)": { ".mk-column, .mk-column-wide": { "--column-pad": "2rem" } },
+  },
   // Kept above utility classes, as this rule was before it moved here: an
   // inline style on the element still wins (the :not guard).
   {
-    ".mk-surface:not([style*=\"box-shadow\"]), .mk-card:not([style*=\"box-shadow\"])": {
+    ".mk-surface:not([style*=\"box-shadow\"]):not(.border):not(.border-2), .mk-card:not([style*=\"box-shadow\"]):not(.border):not(.border-2)": {
       "box-shadow": "inset 0 0 0 1px var(--hairline-strong) !important",
     },
   },
@@ -1011,9 +1021,12 @@ export const baseStyles = [
   // Kept above utility classes, as this rule was before it moved here: an
   // inline style on the element still wins (the :not guard).
   {
-    ".mk-card:hover:not([style*=\"box-shadow\"]), .mk-card:focus-visible:not([style*=\"box-shadow\"])": {
+    ".mk-card:hover:not([style*=\"box-shadow\"]):not(.border):not(.border-2), .mk-card:focus-visible:not([style*=\"box-shadow\"]):not(.border):not(.border-2)": {
       "box-shadow": "inset 0 0 0 1px var(--accent-edge) !important",
     },
+    // A card with a border of its own shows the accent on that, never on a
+    // ring inside it (the two together drew a 2px edge).
+    ":is(.mk-card.border, .mk-card.border-2):is(:hover, :focus-visible)": { "border-color": "var(--accent)" },
   },
   /* Interactive surfaces settle rather than snap. */
   // Kept above utility classes, as this rule was before it moved here: an

@@ -53,7 +53,7 @@ export function UserBrands({ user, onChanged }: { user: AdminUser; onChanged: ()
     !!brands.data &&
     !owned.some((r) => r.plan.viaAccount || r.plan.compId);
   const columns: DataColumn<AdminUserBrand>[] = [
-    { key: "name", header: c.detail.brand, cell: (r) => <span dir="auto" className="font-medium text-text">{r.name}</span>, sortValue: (r) => r.name },
+    { key: "name", header: c.detail.brand, cell: (r) => <span dir="auto" className="font-semibold text-text">{r.name}</span>, sortValue: (r) => r.name },
     {
       key: "plan",
       header: t("Plan", "الخطة"),

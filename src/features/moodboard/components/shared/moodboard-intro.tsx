@@ -13,7 +13,7 @@ export function MoodboardIntro({ isAr, compact, hidden }: { isAr: boolean; compa
     // Compact sits above an open board, whose own title is the page's h1, so
     // here it is a label rather than a second heading.
     <div className={`max-w-[860px] shrink-0 ${hidden ? "hidden" : ""}`}>
-      {compact ? <div className="text-h4 font-medium text-text">{title}</div> : <PageHeader title={title} description={description} />}
+      {compact ? <div className="text-h4 font-semibold text-text">{title}</div> : <PageHeader title={title} description={description} />}
     </div>
   );
 }

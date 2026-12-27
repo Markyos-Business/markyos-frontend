@@ -54,7 +54,7 @@ function Notice({ problem, lang, theme }: { problem: PublicFormProblem; lang: La
         <span className="grid size-control place-items-center rounded-lg bg-[var(--f-raised)] text-[var(--f-muted)]">
           <Icon name={notice.icon} size={22} />
         </span>
-        <h1 className={`text-h4 font-medium ${isAr ? "leading-[1.3]" : ""}`}>{title}</h1>
+        <h1 className={`text-h4 font-semibold ${isAr ? "leading-[1.3]" : ""}`}>{title}</h1>
         <p className={`text-body text-[var(--f-muted)] ${isAr ? "leading-[1.7]" : ""}`}>{body}</p>
       </div>
     </main>

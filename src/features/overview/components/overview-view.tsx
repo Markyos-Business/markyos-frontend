@@ -1,7 +1,8 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
-import { AlertBanner, Button, CopyButton, Dashboard, DashboardCard, DashboardProvider, Icon, Popover, Skeleton } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Button, CopyButton, Dashboard, DashboardCard, DashboardProvider, Icon, Popover, Skeleton, type ActionItem } from "@/components/ui";
 import { ShareLinksPanel } from "@/features/sharing";
 import { useApp } from "@/contexts/AppContext";
 import type { PathStepKey } from "@/types";
@@ -33,16 +34,17 @@ type OverviewViewProps = {
 };
 
 /*
- * Layout (Overview, 22 Nov 2026). From 1024px: the main column and a 340px
- * side column. Below it one column: on a phone the header comes first, then
+ * Layout (Stitch c1): 1024px wide at most. From 1024px: a main column of two
+ * thirds and a side column of one. Below it one column: on a phone the header comes first, then
  * what needs the reader's attention, then the rest. The two columns are
  * `display: contents` below 1024px, so their blocks join the page's own
  * flex column and take `order`; from 1024px they are real columns and every
  * block keeps its place (`lg:order-none`).
  */
-const page = "flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start";
-const column = "contents lg:flex lg:flex-col lg:gap-space-8";
-const wide = "lg:col-span-2 lg:order-none";
+const page = "flex flex-col gap-space-10 lg:grid lg:grid-cols-3 lg:items-start";
+const column = "contents lg:flex lg:flex-col lg:gap-space-10";
+const main = `${column} lg:col-span-2`;
+const wide = "lg:col-span-3 lg:order-none";
 // Written out: Tailwind only builds class names it can read in the source.
 const ORDER = {
   1: "order-1 lg:order-none",
@@ -76,7 +78,7 @@ export function OverviewView(props: OverviewViewProps) {
 /** The page's scroll area, in the dashboard kit's language (its cards' own words). */
 const Frame = ({ isAr, children }: { isAr: boolean; children: ReactNode }) => (
   <DashboardProvider lang={isAr ? "ar" : "en"}>
-    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto px-space-8 py-space-8">{children}</div>
+    <div className="min-h-0 flex-1 overflow-auto"><div className="mx-auto flex w-full max-w-5xl flex-col gap-space-10 px-space-6 pb-24 pt-space-10 sm:px-space-10">{children}</div></div>
   </DashboardProvider>
 );
 
@@ -112,13 +114,14 @@ function MainAction({ data, slug, site, copy, offInDemo, onHandOff }: Pick<Overv
   const action = data.mainAction;
   if (!action) return null;
   const href = actionHref(slug, action, site);
+  const look = { variant: "primary", size: "lg", iconEnd: <Icon name="arrow-right" size={16} /> } as const;
   if (action === "open_guide") return <OpenSite href={site} label={copy.action.open_guide} />;
   return href ? (
-    <Button variant="primary" href={href}>
+    <Button {...look} href={href}>
       {copy.action[action]}
     </Button>
   ) : (
-    <Button variant="primary" onClick={onHandOff} disabledReason={offInDemo}>
+    <Button {...look} onClick={onHandOff} disabledReason={offInDemo}>
       {copy.action[action]}
     </Button>
   );
@@ -151,21 +154,35 @@ function SharePopover({ data, slug, site, copy, isAr }: { data: OverviewData; sl
 }
 
 function ProjectOverview({ data, slug, isAr, copy, site, offInDemo, onSkip, onHandOff, onRetry }: OverviewViewProps & { data: OverviewData }) {
+  const router = useRouter();
   const canEdit = canEditRole(data.role);
   const fresh = isNewBrand(data);
   const stage = data.stage ?? null;
-  const chip = data.steps ? { label: copy.stage[stage ?? "complete"], tone: stage ? ("primary" as const) : ("success" as const) } : undefined;
+  const ws = useApp().getWorkspace(slug);
+  const waiting = data.attention?.find((item) => item.type === "drafts_waiting");
+  // The client is on the team's list with their role; one who only answered the form isn't, so they get a line of their own.
+  const outside = data.contact?.source === "form" && !data.people?.some((p) => p.email === data.contact?.email) ? data.contact : null;
+  const next = data.mainAction ?? null;
+  const answered = data.steps?.some((step) => step.key === "discover" && step.state === "done");
+  const menu: ActionItem[] = [{ label: copy.header.settings, icon: "sliders", onSelect: () => router.push(`/w/${slug}/settings`) }];
+  for (const step of data.steps ?? []) {
+    const name = copy.steps[step.key];
+    if (step.state === "skipped") menu.push({ label: copy.path.unskip(name), icon: "undo", onSelect: () => onSkip(step.key, false) });
+    else if (step.key === stage) menu.push({ label: copy.path.skip(name), icon: "minus-circle", onSelect: () => onSkip(step.key, true) });
+  }
   const header = (
     <OverviewHeader
       header={data.header}
       isAr={isAr}
-      subline={data.contact?.name || undefined}
-      chip={chip}
+      subline={ws?.industry || undefined}
+      languages={isAr ? "AR / EN" : "EN / AR"}
+      chip={data.steps && !stage ? { label: copy.stage.complete, tone: "success" } : undefined}
       actions={
         canEdit ? (
           <>
             <SharePopover data={data} slug={slug} site={site} copy={copy} isAr={isAr} />
             {!data.steps && <MainAction data={data} slug={slug} site={site} copy={copy} offInDemo={offInDemo} onHandOff={onHandOff} />}
+            <ActionsDropdown iconOnly outlined label={copy.header.actions} items={menu} />
           </>
         ) : data.site.live ? (
           <OpenSite href={site} label={copy.action.open_guide} />
@@ -191,8 +208,27 @@ function ProjectOverview({ data, slug, isAr, copy, site, offInDemo, onSkip, onHa
       <div className={`${wide} ${at(1)}`}>{header}</div>
       {data.steps && (
         <div className={`${wide} ${at(3)}`}>
-          <PathRail steps={data.steps} stage={stage} slug={slug} copy={copy} canEdit={canEdit} onSkip={onSkip}
-            action={canEdit ? <MainAction data={data} slug={slug} site={site} copy={copy} offInDemo={offInDemo} onHandOff={onHandOff} /> : undefined} />
+          <PathRail
+            steps={data.steps}
+            stage={stage}
+            slug={slug}
+            copy={copy}
+            note={waiting ? copy.attention.item.drafts_waiting({ count: waiting.count ?? 0, title: "", by: "" }) : undefined}
+            title={next ? copy.next[next].title : copy.stage[stage ?? "complete"]}
+            body={next ? copy.next[next].body : undefined}
+            action={
+              canEdit ? (
+                <>
+                  {answered && next !== "read_answers" && next !== "run_analysis" && next !== "open_guide" && (
+                    <Button variant="secondary" size="lg" href={`/w/${slug}/discovery`}>
+                      {copy.action.read_answers}
+                    </Button>
+                  )}
+                  <MainAction data={data} slug={slug} site={site} copy={copy} offInDemo={offInDemo} onHandOff={onHandOff} />
+                </>
+              ) : undefined
+            }
+          />
         </div>
       )}
       {/* A brand with nothing started shows the header, the path and where to start: no empty widgets. */}
@@ -203,20 +239,20 @@ function ProjectOverview({ data, slug, isAr, copy, site, offInDemo, onSkip, onHa
       )}
       {!fresh && (
         <>
-          <div className={column}>
-            <Block block="attention" data={data} title={copy.attention.title} copy={copy} onRetry={onRetry} show={!!data.attention?.length} className={at(2)}>
-              <AttentionCard items={data.attention ?? []} slug={slug} copy={copy} isAr={isAr} />
-            </Block>
+          <div className={main}>
             <Block block="glance" data={data} title={copy.soFar.title} copy={copy} onRetry={onRetry} show className={at(4)}>
               <BrandGlanceCard glance={data.glance} mode="project" slug={slug} copy={copy} isAr={isAr} />
             </Block>
+            <Block block="attention" data={data} title={copy.attention.title} copy={copy} onRetry={onRetry} show={!!data.attention?.length} className={at(2)}>
+              <AttentionCard items={data.attention ?? []} slug={slug} copy={copy} isAr={isAr} />
+            </Block>
           </div>
           <div className={column}>
-            <Block block="contact" data={data} title={copy.side.contact} copy={copy} onRetry={onRetry} show={!!data.contact} className={at(5)}>
-              {data.contact && <ContactCard contact={data.contact} copy={copy} />}
-            </Block>
             <Block block="people" data={data} title={copy.side.team} copy={copy} onRetry={onRetry} show={!!data.people?.length} className={at(5)}>
-              <PeopleCard people={data.people ?? []} title={copy.side.team} copy={copy} />
+              <PeopleCard people={data.people ?? []} title={copy.side.team} copy={copy} slug={slug} canManage={canEdit} discovery />
+            </Block>
+            <Block block="contact" data={data} title={copy.side.contact} copy={copy} onRetry={onRetry} show={!!outside} className={at(5)}>
+              {outside && <ContactCard contact={outside} copy={copy} />}
             </Block>
             <Block block="links" data={data} title={copy.side.links} copy={copy} onRetry={onRetry} show={!!data.shareLinks?.length} className={at(6)}>
               <LinksCard links={data.shareLinks ?? []} copy={copy} isAr={isAr} />
@@ -298,7 +334,7 @@ function BrandHome({ data, slug, isAr, copy, site, offInDemo, onRetry }: Overvie
   return (
     <div className={page}>
       <div className={`${wide} ${at(1)}`}>{header}</div>
-      <div className={column}>
+      <div className={main}>
         {quickBlock && <div className={at(3)}>{quickBlock}</div>}
         <Block block="glance" data={data} title={copy.soFar.glanceTitle} copy={copy} onRetry={onRetry} show className={at(4)}>
           {glance}
@@ -313,7 +349,7 @@ function BrandHome({ data, slug, isAr, copy, site, offInDemo, onRetry }: Overvie
           <AttentionCard items={data.attention ?? []} slug={slug} copy={copy} isAr={isAr} discovery={false} />
         </Block>
         <Block block="people" data={data} title={copy.side.people} copy={copy} onRetry={onRetry} show={!!data.people?.length} className={at(5)}>
-          <PeopleCard people={data.people ?? []} title={copy.side.people} copy={copy} />
+          <PeopleCard people={data.people ?? []} title={copy.side.people} copy={copy} slug={slug} canManage={canEdit} />
         </Block>
         <Block block="activity" data={data} title={copy.side.activity} copy={copy} onRetry={onRetry} show={!!data.activity?.length} className={at(6)}>
           <ActivityCard events={data.activity ?? []} copy={copy} isAr={isAr} />
@@ -329,7 +365,7 @@ function OverviewSkeleton({ company, isAr }: { company: boolean; isAr: boolean }
     <Frame isAr={isAr}>
       <div aria-busy="true" className={page}>
         <div className={`${wide} flex items-center gap-space-5`}>
-          <Skeleton className="size-14 rounded-card" />
+          <Skeleton className="size-12 rounded-control" />
           <div className="flex flex-1 flex-col gap-space-2">
             <Skeleton className="h-8 w-64 rounded-lg" />
             <Skeleton className="h-4 w-40 rounded-lg" />
@@ -339,11 +375,11 @@ function OverviewSkeleton({ company, isAr }: { company: boolean; isAr: boolean }
         <div className={wide}>
           <Skeleton className={company ? "h-28 w-full rounded-card" : "h-24 w-full rounded-card"} />
         </div>
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-space-10 lg:col-span-2">
           <Skeleton className="h-56 w-full rounded-card" />
           <Skeleton className="h-72 w-full rounded-card" />
         </div>
-        <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-space-10">
           <Skeleton className="h-40 w-full rounded-card" />
           <Skeleton className="h-64 w-full rounded-card" />
         </div>

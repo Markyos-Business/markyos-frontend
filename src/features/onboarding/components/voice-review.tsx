@@ -97,7 +97,7 @@ export function VoiceReview({
         ))}
       </div>
       {missing && (
-        <p role="alert" className="text-caption font-medium text-danger">
+        <p role="alert" className="text-caption font-semibold text-danger">
           {p(c.needOneTrait)}
         </p>
       )}

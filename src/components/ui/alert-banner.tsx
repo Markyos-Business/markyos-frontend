@@ -60,9 +60,9 @@ const AlertBanner = ({ message, tone = "danger", title, action, actionPlacement 
           >
             {title || action || tone !== "danger" ? (
               <>
-                <Icon name={TONES[tone].icon} size={18} className={`mt-0.5 shrink-0 ${TONES[tone].iconInk}`} />
+                <Icon name={TONES[tone].icon} size={16} className={`mt-0.5 shrink-0 ${TONES[tone].iconInk}`} />
                 <div className="flex min-w-0 flex-1 flex-col gap-space-1">
-                  {title && <strong className="font-medium">{title}</strong>}
+                  {title && <strong className="font-semibold">{title}</strong>}
                   <div>{shown}</div>
                   {action && actionPlacement === "below" && <div className="mt-space-3 flex flex-wrap gap-ctl-row">{action}</div>}
                 </div>

@@ -25,7 +25,7 @@ export function CheckoutsTable({ page, actions }: { page: BillingPage; actions: 
       header: t.brand,
       cell: (row) => (
         <div className="min-w-0">
-          <div dir="auto" className="truncate font-medium text-text">
+          <div dir="auto" className="truncate font-semibold text-text">
             {name(row)}
           </div>
           {row.brand && (

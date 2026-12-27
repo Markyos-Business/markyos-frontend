@@ -50,7 +50,7 @@ export const TYPE_RESULTS: Record<QuestionType, (props: ResultProps) => ReactNod
     const n = Number(value);
     return (
       <div className="flex max-w-80 flex-col gap-space-2">
-        <span className="text-h4 font-medium tabular-nums">
+        <span className="text-h4 font-semibold tabular-nums">
           {n} <span className="text-body font-normal text-text-muted">/ {high}</span>
         </span>
         <span className="h-1.5 overflow-hidden rounded-full bg-ink-soft">
@@ -67,7 +67,7 @@ export const TYPE_RESULTS: Record<QuestionType, (props: ResultProps) => ReactNod
     <ol className="flex flex-col gap-space-2">
       {list(value).map((v, i) => (
         <li key={v} className="flex items-center gap-space-4 text-body">
-          <span className="w-5 text-caption font-medium tabular-nums text-text-muted">{i + 1}</span>
+          <span className="w-5 text-caption font-semibold tabular-nums text-text-muted">{i + 1}</span>
           {optionLabel(question.config.items, v, lang)}
         </li>
       ))}
@@ -88,7 +88,7 @@ export const TYPE_RESULTS: Record<QuestionType, (props: ResultProps) => ReactNod
         const file = files[id];
         return (
           <li key={id} className="flex items-center gap-space-3 text-body">
-            <Icon name="file-alt" size={18} className="text-text-muted" />
+            <Icon name="file-alt" size={16} className="text-text-muted" />
             {file?.url ? (
               <a href={file.url} target="_blank" rel="noopener noreferrer" className="text-accent-text hover:underline" dir="auto">
                 {file.name}

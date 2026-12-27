@@ -189,8 +189,8 @@ const config = {
         // the page inherits, so swapping a pixel size for one of these never
         // moves a line.
         "ui-3xs": ["0.5625rem", { lineHeight: "1.5" }],
-        "ui-2xs": ["0.6875rem", { lineHeight: "1.5" }],
-        "ui-xs": ["0.75rem", { lineHeight: "1.5" }],
+        "ui-2xs": ["0.75rem", { lineHeight: "1.5" }],
+        "ui-xs": ["0.8125rem", { lineHeight: "1.5" }],
         "ui-sm": ["0.78125rem", { lineHeight: "1.5" }],
         ui: ["0.8125rem", { lineHeight: "1.5" }],
         "ui-plus": ["0.84375rem", { lineHeight: "1.5" }],
@@ -200,16 +200,15 @@ const config = {
         "title-sm": ["1.125rem", { lineHeight: "1.5" }],
         title: ["1.375rem", { lineHeight: "1.5" }],
         display: ["2rem", { lineHeight: "1.5" }],
-        // The design system's fixed scale (spec §3), with its own line
-        // heights: 32 / 26 / 20 / 18 / 16 for headings, 14 body, 12 caption
-        // (the spec's "secondary"). Headings, values, labels and buttons are
-        // weight 500, body and captions 400; nothing heavier.
-        h1: ["2rem", { lineHeight: "3rem" }],
-        h2: ["1.625rem", { lineHeight: "2.5rem" }],
-        h3: ["1.25rem", { lineHeight: "2rem" }],
-        h4: ["1.125rem", { lineHeight: "1.6875rem" }],
+        // The designer's fixed scale (Stitch comps): 28 / 22 / 18 / 16 for
+        // headings (headline-lg, -md, -sm, title-md), 14 body, 13 caption.
+        // Titles are 700, or 600 from 18px down; labels, values and buttons
+        // 600; body 500, which text inherits.
+        h1: ["1.75rem", { lineHeight: "2.375rem" }],
+        h2: ["1.375rem", { lineHeight: "2rem" }],
+        h3: ["1.125rem", { lineHeight: "1.625rem" }],
+        h4: ["1rem", { lineHeight: "1.5rem" }],
         h5: ["1rem", { lineHeight: "1.5rem" }],
-        // Read from variables so Arabic gets 15/13px at 1.7 (tokens.js, base.js).
         body: ["var(--fs-body)", { lineHeight: "var(--lh-body)" }],
         caption: ["var(--fs-caption)", { lineHeight: "var(--lh-caption)" }],
         // The compact field's value (spec §6.5): 12.5px, between caption and body.

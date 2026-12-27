@@ -201,7 +201,7 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
               <InputField label={c.fields.website} dir="ltr" value={details.website} onChange={set("website")} />
               <InputField label={c.fields.headline} dir="auto" value={details.headline} onChange={set("headline")} />
             </FormGrid>
-            <Button variant="primary" block disabled={broken} icon={<Icon name="download" size={18} />} onClick={download}>
+            <Button variant="primary" block disabled={broken} icon={<Icon name="download" size={16} />} onClick={download}>
               {c.download}
             </Button>
 

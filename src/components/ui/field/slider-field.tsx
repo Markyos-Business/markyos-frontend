@@ -49,7 +49,7 @@ const SliderField = ({
   return (
     <div className="flex w-full flex-col gap-space-1">
       <div className={`flex items-center justify-between gap-space-3 ${hideLabel ? "sr-only" : ""}`}>
-        <span id={labelId} className="flex items-center gap-space-2 text-caption font-medium text-text-muted">
+        <span id={labelId} className="flex items-center gap-space-2 text-caption font-semibold text-text-muted">
           {label}
           {labelExtra}
         </span>

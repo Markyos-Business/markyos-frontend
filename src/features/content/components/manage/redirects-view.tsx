@@ -23,7 +23,7 @@ export function RedirectsView() {
   ];
   return (
     <div className="flex flex-col gap-space-8">
-      <PageHeader title={t.title} description={t.description} actions={<Button icon={<Icon name="plus" size={18} />} onClick={() => setEditing({ statusCode: 301 })}>{t.add}</Button>} />
+      <PageHeader title={t.title} description={t.description} actions={<Button icon={<Icon name="plus" size={16} />} onClick={() => setEditing({ statusCode: 301 })}>{t.add}</Button>} />
       <DataTable
         label={t.title}
         columns={columns}

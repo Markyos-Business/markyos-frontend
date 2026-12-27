@@ -1,6 +1,7 @@
 "use client";
 
-import { Button, Icon } from "@/components/ui";
+import Link from "next/link";
+import { Icon } from "@/components/ui";
 import { strategySectionHref, type SectionKey, type StrategySection } from "../../constants";
 import { strategyCopy } from "../../copy";
 
@@ -19,43 +20,29 @@ export function TabSequence({ current, sections, slug, isAr, empty }: TabSequenc
   const next = i < sections.length - 1 ? sections[i + 1] : null;
   const name = (t: { label: string; arLabel: string }) => (isAr ? t.arLabel : t.label);
 
-  // The chevrons point the way the reader is going, which in Arabic is the
-  // other way — a fixed "→" for "next" would point backwards on an RTL page.
-  const backIcon = "angle-left";
-  const onIcon = "angle-right";
+  const c = strategyCopy(isAr).sections;
+  const number = (t: StrategySection) => sections.indexOf(t) + 1;
+  // A text link each way with its arrow (Stitch c7); in Arabic the arrows mirror with the page.
+  const link = "mk-linkbtn inline-flex min-h-ctl-md items-center gap-space-3 text-body font-semibold";
 
   return (
-    <nav aria-label={strategyCopy(isAr).sections.sequence} className="flex items-center gap-ctl-row pb-2 pt-1">
+    <nav aria-label={c.sequence} className="mt-auto flex flex-wrap items-center justify-between gap-space-6 border-t border-hairline pt-space-6">
       {prev ? (
-        <Button variant="secondary" size="sm" href={strategySectionHref(slug, prev.key)} icon={<Icon name={backIcon} size={16} />} className="text-text-muted">
-          <span dir="auto" className="bidi-auto">
-            {name(prev)}
-          </span>
-        </Button>
+        <Link href={strategySectionHref(slug, prev.key)} className={`${link} text-text-muted`}>
+          <Icon name="arrow-left" size={16} />
+          <span>{c.previous}: <span aria-hidden>{number(prev)}. </span><bdi>{name(prev)}</bdi></span>
+        </Link>
       ) : (
         <span />
       )}
-
-      <span className="mx-auto text-[11.5px] tabular-nums text-text-faint">{isAr ? `${i + 1} من ${sections.length}` : `${i + 1} of ${sections.length}`}</span>
-
-      {next ? (
-        <Button variant="secondary" size="sm" href={strategySectionHref(slug, next.key)}>
-          <span className="text-caption font-normal text-text-faint">{isAr ? "التالي" : "Next"}</span>
-          <span dir="auto" className="bidi-auto">
-            {name(next)}
-          </span>
+      {next && (
+        <Link href={strategySectionHref(slug, next.key)} className={`${link} text-text`}>
+          <span>{c.next}: <span aria-hidden>{number(next)}. </span><bdi>{name(next)}</bdi></span>
           {empty[next.key] && (
-            <span
-              title={isAr ? "لا يوجد محتوى بعد" : "Nothing here yet"}
-              aria-label={isAr ? "لا يوجد محتوى بعد" : "Nothing here yet"}
-              role="img"
-              className="h-[6px] w-[6px] shrink-0 rounded-full shadow-[inset_0_0_0_1.5px_var(--text-faint)]"
-            />
+            <span title={c.empty} aria-label={c.empty} role="img" className="size-1.5 shrink-0 rounded-full shadow-[inset_0_0_0_1.5px_var(--text-faint)]" />
           )}
-          <Icon name={onIcon} size={16} />
-        </Button>
-      ) : (
-        <span />
+          <Icon name="arrow-right" size={16} />
+        </Link>
       )}
     </nav>
   );

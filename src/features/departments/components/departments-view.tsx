@@ -1,4 +1,4 @@
-import { AppFooter, Button, EmptyState, Icon, PageHeader } from "@/components/ui";
+import { Button, EmptyState, Icon, PageHeader } from "@/components/ui";
 import { DepartmentDocument } from "@/features/guideline-site";
 import type { DepartmentsPageState } from "../hooks/use-departments-page";
 import { PAGE_SECTION } from "../constants";
@@ -7,7 +7,7 @@ import { DepartmentPanel } from "./panel/department-panel";
 /** The open department, edited or read — or, before there is one, how to add the first. */
 export function DepartmentsView({ ws, isAr, active, mode, onAdd }: DepartmentsPageState["view"]) {
   return (
-    <div className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-5 overflow-auto px-space-8 py-space-8">
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column-wide pb-24 pt-space-8">
       {!active ? (
         <>
           <PageHeader title={isAr ? PAGE_SECTION.ar : PAGE_SECTION.en} description={isAr
@@ -19,7 +19,7 @@ export function DepartmentsView({ ws, isAr, active, mode, onAdd }: DepartmentsPa
             description={isAr
               ? "أسماء الأقسام نص حر: الموارد البشرية، المبيعات، الشراكات، أو أي اسم تستخدمه مؤسستك."
               : "Name them the way your organisation does: HR, Sales, Partnerships, Executives."}
-            action={<Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={onAdd}>{isAr ? "إضافة قسم" : "Add department"}</Button>}
+            action={<Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={onAdd}>{isAr ? "إضافة قسم" : "Add department"}</Button>}
           />
         </>
       ) : mode === "read" ? (
@@ -33,7 +33,6 @@ export function DepartmentsView({ ws, isAr, active, mode, onAdd }: DepartmentsPa
       ) : (
         <DepartmentPanel key={active.id} ws={ws} viewId={active.id} />
       )}
-      <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>
   );
 }

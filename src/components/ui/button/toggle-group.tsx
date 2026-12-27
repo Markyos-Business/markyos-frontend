@@ -34,7 +34,7 @@ export const ToggleGroup = forwardRef<HTMLDivElement, ToggleGroupProps>(function
     const next = event.key === "Home" ? 0 : event.key === "End" ? buttons.length - 1 : (index + (event.key === keys[0] ? -1 : 1) + buttons.length) % buttons.length;
     buttons[next]?.focus();
   }}>
-    {options.map((option) => <ToggleButton key={option.value} size={size} variant={variant} disabled={option.disabled} pressed={selected.includes(option.value)} tabIndex={option.value === tabValue ? 0 : -1} onFocus={() => setFocused(option.value)} icon={option.icon ? <Icon name={option.icon} size={18} /> : undefined} onPressedChange={(pressed) => {
+    {options.map((option) => <ToggleButton key={option.value} size={size} variant={variant} disabled={option.disabled} pressed={selected.includes(option.value)} tabIndex={option.value === tabValue ? 0 : -1} onFocus={() => setFocused(option.value)} icon={option.icon ? <Icon name={option.icon} size={16} /> : undefined} onPressedChange={(pressed) => {
       const next = type === "single" ? pressed ? option.value : "" : pressed ? [...selected, option.value] : selected.filter((item) => item !== option.value);
       setLocal(next); onValueChange?.(next);
     }}>{option.label}</ToggleButton>)}

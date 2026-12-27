@@ -22,7 +22,7 @@ export function ProfileSection({ account, details, avatar }: ProfileSectionProps
       <div className="flex flex-wrap items-center gap-ctl-row">
         <Avatar initials={initialsFor(account.name || account.email)} src={account.avatarUrl} size={56} tone="accent" />
         <div className="min-w-0 flex-1">
-          <div dir="auto" className="bidi-auto text-h5 font-medium truncate">{account.name}</div>
+          <div dir="auto" className="bidi-auto text-h5 font-semibold truncate">{account.name}</div>
           <div dir="ltr" className="text-caption truncate text-text-muted">{account.email}</div>
         </div>
         {/* A photo needs somewhere to keep it: the server. */}
@@ -91,7 +91,7 @@ export function ProfileSection({ account, details, avatar }: ProfileSectionProps
         <div className="flex flex-wrap items-center justify-between gap-ctl-row rounded-widget bg-surface-sunken px-space-6 py-space-4 shadow-edge-soft">
           <p className="text-caption text-text-muted">
             {t("Waiting for confirmation:", "بانتظار التأكيد:")}{" "}
-            <span dir="ltr" className="font-medium text-text">
+            <span dir="ltr" className="font-semibold text-text">
               {details.pendingEmail}
             </span>
             . {t("Until then you sign in with", "حتى ذلك الحين تسجّل الدخول بـ")} <span dir="ltr">{account.email}</span>.

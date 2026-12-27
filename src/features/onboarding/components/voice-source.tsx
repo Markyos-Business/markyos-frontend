@@ -42,7 +42,7 @@ export function VoicePaste({ lang, text, onText, onSubmit, onQuestions, onManual
         <Button variant="secondary" size="lg" onClick={onManual}>
           {p(c.manual)}
         </Button>
-        <Button variant="primary" size="lg" iconEnd={<Icon name="sparkles" size={18} />} onClick={() => (text.trim() && !over ? onSubmit() : setAsked(true))}>
+        <Button variant="primary" size="lg" iconEnd={<Icon name="sparkles" size={16} />} onClick={() => (text.trim() && !over ? onSubmit() : setAsked(true))}>
           {p(c.pasteButton)}
         </Button>
       </div>
@@ -98,7 +98,7 @@ export function VoiceQuestions({ lang, answers, onAnswers, onSubmit, onPaste, on
       <Question n={2} title={p(c.q2)}>
         <ChipSelector multiple tone="danger" label={p(c.q2)} options={options(VOICE_NEVER, lang)} value={answers.never} onChange={(never) => set({ never })} />
         {error && (
-          <p role="alert" className="text-caption font-medium text-danger">
+          <p role="alert" className="text-caption font-semibold text-danger">
             {error}
           </p>
         )}

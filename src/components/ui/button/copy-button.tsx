@@ -36,5 +36,5 @@ export const CopyButton = forwardRef<HTMLButtonElement, CopyButtonProps>(functio
     if (copiedMessage) toast?.showToast(copiedMessage, "success");
     onCopied?.();
   });
-  return <Button {...props} ref={ref} status={props.status ?? action.status} loadingText={props.loadingText ?? t.copy} successText={copiedLabel ?? t.copied} errorText={t.retry} icon={<Icon name="copy" size={18} />} onClick={() => void action.run()}>{label ?? t.copy}</Button>;
+  return <Button {...props} ref={ref} status={props.status ?? action.status} loadingText={props.loadingText ?? t.copy} successText={copiedLabel ?? t.copied} errorText={t.retry} icon={<Icon name="copy" size={16} />} onClick={() => void action.run()}>{label ?? t.copy}</Button>;
 });

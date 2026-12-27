@@ -64,7 +64,7 @@ export function ConnectedApps({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
             {apps.data.apps.map((app) => (
               <li key={app.id} className="flex items-center gap-space-5 rounded-card bg-surface-sunken p-space-6" data-connected-app>
                 <div className="flex min-w-0 flex-1 flex-col gap-space-1">
-                  <bdi dir="auto" className="text-body font-medium text-text">{app.app}</bdi>
+                  <bdi dir="auto" className="text-body font-semibold text-text">{app.app}</bdi>
                   <span className="text-caption text-text-muted">
                     {c.madeBy(`⁨${app.connectedBy ?? ""}⁩`, when(app.connectedAt))} · {app.lastUsedAt ? c.lastUsed(when(app.lastUsedAt)) : c.neverUsed}
                   </span>

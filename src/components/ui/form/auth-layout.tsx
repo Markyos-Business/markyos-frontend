@@ -34,7 +34,7 @@ const AuthLayout = ({ title, subtitle, brand, corner, step, footer, bottom, wide
   const heading = (
     <div className={`flex flex-col gap-space-2 ${wide ? "items-center text-center" : ""}`}>
       {/* On a phone the top bar has no room for it beside the logo and the language switch. */}
-      {step && <span className="text-caption font-medium text-text-muted sm:hidden">{step}</span>}
+      {step && <span className="text-caption font-semibold text-text-muted sm:hidden">{step}</span>}
       <h1 className={`font-bold ${wide ? "text-h2" : "text-h3"}`}>{title}</h1>
       {subtitle && <p className="text-body text-text-muted">{subtitle}</p>}
     </div>
@@ -44,7 +44,7 @@ const AuthLayout = ({ title, subtitle, brand, corner, step, footer, bottom, wide
       <div className="flex w-full max-w-6xl items-center justify-between gap-space-5 py-space-8">
         <div className="min-w-0">{brand}</div>
         <div className="flex shrink-0 items-center gap-space-6">
-          {step && <span className="text-caption font-medium text-text-muted max-sm:hidden">{step}</span>}
+          {step && <span className="text-caption font-semibold text-text-muted max-sm:hidden">{step}</span>}
           {corner}
         </div>
       </div>

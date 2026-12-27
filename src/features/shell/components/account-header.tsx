@@ -28,14 +28,14 @@ export function AccountHeader({ search }: { search?: ReactNode }) {
   const links = accountNavigation(accountTypeOf(account), API_ENABLED, isReviewerOnly(myWorkspaces, state.session));
   // A white bar with a hairline (Stitch b1): the lockup, the account's pages
   // as tabs (the current one a grey fill), then the bell and the account chip.
-  return <><header className="mk-no-hover flex min-h-16 shrink-0 flex-wrap items-center gap-space-6 bg-surface-0 px-space-6 py-space-3 shadow-rule-b sm:px-space-10">
-    <Link /* button-audit-ignore: the lockup linking home */ href="/brands" aria-label={isAr ? "العلامات" : "Brands"} className="mk-tap mk-shaped shrink-0 rounded-control"><MarkyosLogo variant="lockup" className="h-6" isAr={isAr} /></Link>
+  return <><header className="mk-no-hover shrink-0 bg-surface-0 shadow-rule-b"><div className="mx-auto flex min-h-16 w-full max-w-6xl flex-wrap items-center gap-space-6 px-space-6 py-space-3 sm:gap-space-10 sm:px-space-8">
+    <Link /* button-audit-ignore: the lockup linking home */ href="/brands" aria-label={isAr ? "العلامات" : "Brands"} className="mk-tap mk-shaped shrink-0 rounded-control"><MarkyosLogo variant="lockup" className="h-7" isAr={isAr} /></Link>
     <nav aria-label={isAr ? "تنقل الحساب" : "Account navigation"} className="hidden min-w-0 flex-1 flex-wrap items-center gap-space-2 md:flex">
       {links.map(link => <Link /* button-audit-ignore: a link in the account navigation */ key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}
-        className={`mk-tap flex h-ctl-md items-center rounded-control px-space-5 text-body ${pathname === link.href || pathname?.startsWith(`${link.href}/`) ? "bg-surface-2 font-semibold text-text" : "text-text-muted"}`}>{isAr ? link.arLabel : link.label}</Link>)}
+        className={`mk-tap flex h-9 items-center rounded-control px-space-6 text-body font-semibold ${pathname === link.href || pathname?.startsWith(`${link.href}/`) ? "bg-canvas text-text" : "text-text-muted"}`}>{isAr ? link.arLabel : link.label}</Link>)}
     </nav>
     {/* Shrinks on a phone instead of pushing the bell and avatar to a second row (it did in Arabic). */}
     {search && <div className="ms-auto min-w-0 max-w-48 flex-1 sm:w-48 sm:flex-none">{search}</div>}
     <div className={`flex items-center gap-space-3 ${search ? "" : "ms-auto"}`}><NotificationBell isAr={isAr} /><AccountMenu variant="chip" isAr={isAr} phoneLinks={links} /></div>
-  </header><BetaNotice /><TrialBar />{API_ENABLED && <OnboardingLayer />}</>;
+  </div></header><BetaNotice /><TrialBar />{API_ENABLED && <OnboardingLayer />}</>;
 }

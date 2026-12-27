@@ -27,7 +27,7 @@ export function SaveStatus({ saving, savedAt, error, isAr }: SaveStatusProps) {
           ? "كل شيء محفوظ"
           : "All saved";
   return (
-    <span role="status" aria-live="polite" className={`text-caption font-medium ${error ? "text-danger" : "text-text-muted"}`}>
+    <span role="status" aria-live="polite" className={`text-caption font-semibold ${error ? "text-danger" : "text-text-muted"}`}>
       {text}
     </span>
   );

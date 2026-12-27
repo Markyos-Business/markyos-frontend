@@ -38,7 +38,7 @@ export default function QuickActions({
             </span>
           )}
           <span className="min-w-0 flex-1">
-            <span className="block text-body font-medium text-text">
+            <span className="block text-body font-semibold text-text">
               {action.label}
             </span>
             <span className="mt-1 block text-caption text-text-muted">

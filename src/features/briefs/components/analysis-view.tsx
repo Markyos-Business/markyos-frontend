@@ -88,7 +88,7 @@ export function AnalysisView({ brandId, brandSlug, isAr, workspace }: AnalysisVi
         {analysis.status === "ready" && (
           <Button
             variant="secondary"
-            icon={<Icon name="file-export" size={18} />}
+            icon={<Icon name="file-export" size={16} />}
             onClick={() => window.open(`/print/analysis/${analysis.id}`, "_blank", "noopener")}
           >
             {t("Export PDF", "تصدير PDF")}
@@ -97,7 +97,7 @@ export function AnalysisView({ brandId, brandSlug, isAr, workspace }: AnalysisVi
         {data.canEdit && !workspace.isDemo && analysis.status === "ready" && <ShareWithClient analysis={analysis} isAr={isAr} />}
         {data.canEdit && data.configured && (
           <>
-            <Button variant="secondary" onClick={() => void run(analysis.language)} disabled={starting || running} icon={<Icon name="history" size={18} />}>
+            <Button variant="secondary" onClick={() => void run(analysis.language)} disabled={starting || running} icon={<Icon name="history" size={16} />}>
               {t("Run again", "تشغيل مجددًا")}
             </Button>
             {/* What's left of the month's re-runs, seen before the limit is hit. */}

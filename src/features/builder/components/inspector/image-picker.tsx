@@ -222,8 +222,8 @@ function UploadTab({
         className="h-[92px] rounded-card grid place-items-center gap-1.5 cursor-pointer border border-dashed border-hairline-strong text-text-muted disabled:cursor-wait"
         
       >
-        <Icon name="upload" size={18} style={{ color: "var(--accent-text)" }} />
-        <span className="text-[12px] font-medium">
+        <Icon name="upload" size={16} style={{ color: "var(--accent-text)" }} />
+        <span className="text-[12px] font-semibold">
           {busy ? (isAr ? "جارٍ الرفع…" : "Uploading…") : isAr ? "اختر صورة من جهازك" : "Choose an image"}
         </span>
       </button>

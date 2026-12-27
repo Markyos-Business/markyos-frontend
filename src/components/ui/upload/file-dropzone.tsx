@@ -78,7 +78,7 @@ const FileDropzone = ({ label, description, accept, acceptLabel, maxBytes, maxFi
         <span aria-hidden className="mb-space-5 flex size-control items-center justify-center rounded-lg bg-accent-soft text-accent-on-soft">
           <Icon name="upload" size={22} />
         </span>
-        <span className="text-body font-medium text-text">
+        <span className="text-body font-semibold text-text">
           {t.dragOrBrowse} <span className="text-accent-text underline">{t.browse}</span>
         </span>
         <span className="mt-space-2 text-caption text-text-muted">{hint}</span>
@@ -100,7 +100,7 @@ const FileDropzone = ({ label, description, accept, acceptLabel, maxBytes, maxFi
       </label>
       {rejections.length > 0 && (
         <div id={`${id}-refused`} role="alert" className="flex flex-col gap-space-1 px-space-5 text-caption text-danger">
-          <span className="font-medium">{t.filesRejected(rejections.length)}</span>
+          <span className="font-semibold">{t.filesRejected(rejections.length)}</span>
           <ul className="flex flex-col gap-space-1">
             {rejections.map((r) => (
               <li key={`${r.file.name}-${r.reason}`} className="flex items-start gap-space-2">

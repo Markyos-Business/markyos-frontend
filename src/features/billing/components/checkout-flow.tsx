@@ -78,7 +78,7 @@ export function CheckoutFlow({
   if (flow.state === "confirming") {
     return (
       <p role="status" className="flex items-center gap-space-3 text-body text-text">
-        <Icon name="clock" size={18} className="text-accent-text" />
+        <Icon name="clock" size={16} className="text-accent-text" />
         {copy.state.confirming}
       </p>
     );

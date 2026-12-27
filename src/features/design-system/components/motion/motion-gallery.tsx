@@ -13,7 +13,7 @@ function Demo({ name, spec, children }: { name: string; spec: string; children: 
     <section className="mk-surface flex flex-col gap-space-5 rounded-card bg-surface-1 p-space-8">
       <div className="flex flex-wrap items-start justify-between gap-space-4">
         <div className="flex flex-col gap-space-1">
-          <h2 className="text-h5 font-medium">{name}</h2>
+          <h2 className="text-h5 font-semibold">{name}</h2>
           <p dir="ltr" className="font-mono text-caption text-text-muted">
             {spec}
           </p>
@@ -27,7 +27,7 @@ function Demo({ name, spec, children }: { name: string; spec: string; children: 
   );
 }
 
-const box = "rounded-lg bg-surface-1 px-space-8 py-space-6 text-body font-medium shadow-edge";
+const box = "rounded-lg bg-surface-1 px-space-8 py-space-6 text-body font-semibold shadow-edge";
 
 /** A thing that enters on play and leaves on the second click, to see both halves. */
 function EnterExit({ enter, exit, exitMs, label }: { enter: string; exit: string; exitMs: number; label: string }) {
@@ -71,7 +71,7 @@ export function MotionGallery() {
   return (
     <div dir={rtl ? "rtl" : "ltr"} data-reduce-motion={reduce || undefined} className="min-h-screen bg-canvas text-text">
       <header className="sticky top-0 z-sticky flex flex-wrap items-center justify-between gap-space-5 bg-canvas px-space-6 py-space-4 shadow-rule-b sm:px-space-10">
-        <h1 className="text-h4 font-medium">Motion</h1>
+        <h1 className="text-h4 font-semibold">Motion</h1>
         <div className="flex flex-wrap items-center gap-space-5">
           <SegmentedToggle label="Theme" off={{ label: "Light", icon: "sun" }} on={{ label: "Dark", icon: "moon" }} value={resolved === "dark"} onChange={(d) => setChoice(d ? "dark" : "light")} />
           <SegmentedToggle label="Direction" off={{ label: "LTR" }} on={{ label: "RTL" }} value={rtl} onChange={setRtl} />

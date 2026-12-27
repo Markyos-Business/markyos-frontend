@@ -82,7 +82,7 @@ const ActionSheet = ({ open, title, items, onClose }: ActionSheetProps) => {
                   onClose();
                   item.onSelect();
                 }}
-                className={`flex min-h-14 w-full items-center gap-space-6 px-space-8 py-space-5 text-start text-body font-medium shadow-rule-b disabled:cursor-not-allowed disabled:opacity-50 ${danger ? "text-danger" : "text-text"}`}
+                className={`flex min-h-14 w-full items-center gap-space-6 px-space-8 py-space-5 text-start text-body font-semibold shadow-rule-b disabled:cursor-not-allowed disabled:opacity-50 ${danger ? "text-danger" : "text-text"}`}
               >
                 <Icon name={item.icon} size={22} className={`shrink-0 ${danger ? "text-danger" : "text-text-muted"}`} />
                 <span className="flex min-w-0 flex-col">

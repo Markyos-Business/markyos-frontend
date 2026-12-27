@@ -131,7 +131,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
           </div>
         </>}
         actions={<>
-        <Button variant="secondary" href={builderHref} icon={<Icon name="arrow-left" size={18} />}>
+        <Button variant="secondary" href={builderHref} icon={<Icon name="arrow-left" size={16} />}>
           {t("Questions", "الأسئلة")}
         </Button>
         {form.status !== "draft" && (
@@ -352,7 +352,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
             />
 
             <div className="flex justify-end">
-              <Button variant="primary" onClick={() => void send()} disabled={sending || form.status === "submitted"} disabledReason={sendOff} icon={<Icon name="envelope" size={18} />}>
+              <Button variant="primary" onClick={() => void send()} disabled={sending || form.status === "submitted"} disabledReason={sendOff} icon={<Icon name="envelope" size={16} />}>
                 {form.status === "draft" ? t("Send to client", "أرسل إلى العميل") : t("Send again", "أرسل مجددًا")}
               </Button>
             </div>

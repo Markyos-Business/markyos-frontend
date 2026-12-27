@@ -118,7 +118,7 @@ export function AlignmentPanel({ formId, isAr, answersHref }: { formId: string; 
 
       {writing && (
         <p role="status" className="flex items-center gap-space-3 text-body text-text">
-          <Icon name="clock" size={18} className="text-accent-text" />
+          <Icon name="clock" size={16} className="text-accent-text" />
           {t("Writing the report. This takes a few minutes; you can leave this page.", "يُكتب التقرير. يستغرق ذلك بضع دقائق، ويمكنك مغادرة هذه الصفحة.")}
         </p>
       )}
@@ -179,7 +179,7 @@ function Report({ report, isAr, answersHref }: { report: AlignmentReport; isAr: 
             </ul>
             {theme.decide && (
               <p className="flex items-start gap-space-3 text-body text-text">
-                <Icon name="bullseye" size={18} className="mt-0.5 shrink-0 text-accent-text" />
+                <Icon name="bullseye" size={16} className="mt-0.5 shrink-0 text-accent-text" />
                 <span dir="auto">{theme.decide}</span>
               </p>
             )}
@@ -192,7 +192,7 @@ function Report({ report, isAr, answersHref }: { report: AlignmentReport; isAr: 
           <ol className="flex list-decimal flex-col gap-space-3 ps-space-6">
             {content.decisions.map((d, i) => (
               <li key={i} className="text-body text-text">
-                <span dir="auto" className="font-medium">{d.title}</span>
+                <span dir="auto" className="font-semibold">{d.title}</span>
                 <span dir="auto" className="block text-text-muted">{d.why}</span>
               </li>
             ))}

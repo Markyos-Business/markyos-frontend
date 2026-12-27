@@ -34,7 +34,7 @@ export function ReportDocument({ brandName, language, finishedAt, sections, sour
       <header className="flex flex-col gap-space-2">
         <span className="text-overline uppercase text-text-faint">{t("Brief analysis", "تحليل الموجز")}</span>
         {/* The name keeps its own direction; the heading keeps the page's alignment. */}
-        <h1 className="text-h1 font-medium">
+        <h1 className="text-h1 font-semibold">
           <span dir="auto">{brandName}</span>
         </h1>
         {finishedAt && <p className="text-caption text-text-muted">{formatDay(finishedAt, isAr)}</p>}

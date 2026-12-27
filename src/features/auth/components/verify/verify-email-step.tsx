@@ -39,7 +39,7 @@ export function VerifyEmailStep({ pending, onVerified, onBack }: VerifyEmailStep
     >
       <form onSubmit={verify.submit} className="flex flex-col gap-field-stack" noValidate>
         <p className="text-caption text-text-muted">
-          {c.verify.sentTo} <span dir="ltr" className="font-medium text-text">{verify.email}</span>
+          {c.verify.sentTo} <span dir="ltr" className="font-semibold text-text">{verify.email}</span>
         </p>
         <AlertBanner message={verify.error} />
         <OtpField label={copy.label} value={verify.code} onChange={verify.setCode} />

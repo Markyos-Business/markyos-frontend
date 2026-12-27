@@ -40,7 +40,7 @@ export function UsersTable({ page, viewer, activeAdmins, actions, bulk, onInvite
         <div className="flex min-w-0 items-center gap-space-4">
           <Avatar initials={initialsOf(u.name || u.email)} src={u.avatarUrl} size={32} tone={u.isAdmin ? "accent" : "muted"} />
           <div className="min-w-0">
-            <div dir="auto" className="truncate font-medium text-text">
+            <div dir="auto" className="truncate font-semibold text-text">
               {u.name}
               {u.id === viewer.id && <span className="ms-space-3 text-caption text-text-muted">({t.you})</span>}
             </div>
@@ -115,7 +115,7 @@ export function UsersTable({ page, viewer, activeAdmins, actions, bulk, onInvite
       title={c.empty.noUsersTitle}
       description={c.empty.noUsersBody}
       action={
-        <Button variant="primary" size="sm" icon={<Icon name="user-plus" size={18} />} onClick={onInvite}>
+        <Button variant="primary" size="sm" icon={<Icon name="user-plus" size={16} />} onClick={onInvite}>
           {c.invite}
         </Button>
       }

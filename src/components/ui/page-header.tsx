@@ -41,7 +41,7 @@ const PageHeader = ({ headingLevel = 1, title, description, breadcrumb, eyebrow,
   <div className={`flex flex-col gap-space-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between ${className}`}>
     <div className="min-w-0 sm:min-w-64 sm:flex-1">
       {breadcrumb && <div className="mb-space-1 text-caption text-text-muted">{breadcrumb}</div>}
-      {eyebrow && <div className="mb-space-1 text-caption font-medium text-text-muted">{eyebrow}</div>}
+      {eyebrow && <div className="mb-space-1 text-caption font-semibold text-text-muted">{eyebrow}</div>}
       {!(nested && title === pageTitle) && <Heading className={`${nested ? "text-h3" : "text-h1"} font-bold text-text`}><bdi>{title}</bdi></Heading>}
       {description && <div className="max-w-[70ch] text-body text-text-muted">{description}</div>}
     </div>

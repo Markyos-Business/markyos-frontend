@@ -179,7 +179,7 @@ const Combobox = (props: ComboboxProps) => {
                     a.onSelect(search);
                     close(true);
                   }}
-                  className="flex h-control-sm items-center gap-space-3 rounded-md px-space-4 text-start text-body font-medium text-accent-text"
+                  className="flex h-control-sm items-center gap-space-3 rounded-md px-space-4 text-start text-body font-semibold text-accent-text"
                 >
                   <Icon name="plus" size={16} />
                   {a.label}

@@ -45,7 +45,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
   }
 
   return (
-    <div className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto">
+    <div className="flex-1 min-h-0 mk-column-wide pb-24 pt-space-8 flex flex-col gap-space-8 overflow-auto">
       <PageHeader
         title={isAr ? "الألوان" : "Colour"}
         description={isAr
@@ -60,11 +60,11 @@ export function ColorContent({ ws }: { ws: Workspace }) {
             title={hasArtwork ? (isAr ? "اقرأ الألوان الموجودة فعليًا في الشعار" : "Read the colours actually present in your logo") : undefined}
             // Says why on hover and focus, not only in a title nobody sees on a disabled button.
             disabledReason={hasArtwork ? undefined : isAr ? "ارفع شعارًا أولًا" : "Upload a logo first"}
-            icon={<Icon name="palette" size={18} className="text-accent-text" />}
+            icon={<Icon name="palette" size={16} className="text-accent-text" />}
           >
             {isAr ? "من الشعار" : "Pick from logo"}
           </Button>
-          <Button variant="primary" size="md" icon={<Icon name="plus" size={18} />} onClick={() => setEditor({ mode: "add" })}>
+          <Button variant="primary" size="md" icon={<Icon name="plus" size={16} />} onClick={() => setEditor({ mode: "add" })}>
             {isAr ? "أضف لونًا" : "Add colour"}
           </Button>
         </div>
@@ -117,7 +117,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                     {c.isPrimary && (
                       <span
                         // 12px minimum; tracked only in Latin (letter-spacing breaks Arabic joins).
-                        className="text-caption font-medium px-2 py-[5px] rounded-md"
+                        className="text-caption font-semibold px-2 py-[5px] rounded-md"
                         style={{ letterSpacing: isAr ? undefined : ".08em", background: "var(--accent-soft)", color: "var(--accent-on-soft)" }}
                       >
                         {isAr ? "أساسي" : "PRIMARY"}
@@ -178,7 +178,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
           
         >
           <Icon name="plus" size={22} />
-          <span className="text-[13px] font-medium">{isAr ? "أضف لونًا" : "Add colour"}</span>
+          <span className="text-[13px] font-semibold">{isAr ? "أضف لونًا" : "Add colour"}</span>
         </button>
       </div>
 
@@ -199,7 +199,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
             className="flex items-center gap-3 px-4 py-3.5 rounded-card cursor-pointer text-start bg-surface-1"
             
           >
-            <Icon name="adjust" size={18} style={{ color: "var(--accent-text)" }} />
+            <Icon name="adjust" size={16} style={{ color: "var(--accent-text)" }} />
             <span className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
               {accentSwatch?.name} on Canvas — contrast ratio {ratio.toFixed(2)}:1,{" "}
               {passesSmall
@@ -208,7 +208,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                 ? "passes WCAG AA for large text (≥18px) only."
                 : "fails WCAG AA."}
             </span>
-            <span className="ms-auto text-[13px] font-medium" style={{ color: "var(--accent-text)" }}>
+            <span className="ms-auto text-[13px] font-semibold" style={{ color: "var(--accent-text)" }}>
               {showReport ? "Hide" : "Full"} WCAG 2.2 matrix
             </span>
           </button>

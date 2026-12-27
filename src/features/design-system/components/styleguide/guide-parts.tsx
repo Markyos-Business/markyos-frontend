@@ -11,7 +11,7 @@ type GuideSectionProps = { id: string; title: string; children: ReactNode };
 /** One group of components, with an anchor the contents list links to. */
 const GuideSection = ({ id, title, children }: GuideSectionProps) => (
   <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-space-11 flex-col gap-5" data-guide-section={id}>
-    <h2 id={`${id}-title`} className="text-h3 font-medium text-text">
+    <h2 id={`${id}-title`} className="text-h3 font-semibold text-text">
       {title}
     </h2>
     {children}
@@ -23,7 +23,7 @@ type DemoProps = { name: string; children: ReactNode; className?: string };
 /** A component's name over its variants. */
 const Demo = ({ name, children, className = "" }: DemoProps) => (
   <div className="flex flex-col gap-space-5 rounded-card bg-surface-1 p-space-8 shadow-edge">
-    <h3 dir="ltr" className="text-caption font-medium text-text-muted">
+    <h3 dir="ltr" className="text-caption font-semibold text-text-muted">
       {name}
     </h3>
     <div className={className}>{children}</div>

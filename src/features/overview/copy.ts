@@ -15,10 +15,12 @@ type Copy = {
   stage: Record<PathStepKey | "complete", string>;
   steps: Record<PathStepKey, string>;
   stepState: { done: string; in_progress: string; skipped: string; not_started: string };
-  path: { label: string; current: string; skip: string; unskip: string; open: string; stepActions: (step: string) => string; stageOf: (n: number, total: number) => string };
+  path: { label: string; current: string; skip: (step: string) => string; unskip: (step: string) => string; open: string; stageOf: (n: number, total: number) => string };
   action: Record<MainActionKey, string>;
+  /** What the stage card says over the main action: the job, and why it's next. */
+  next: Record<MainActionKey, { title: string; body: string }>;
   handoff: { title: string; body: string; confirm: string; done: string };
-  header: { share: string; invite: string; openHub: string; published: string; notPublished: string; noTagline: string };
+  header: { share: string; settings: string; actions: string; invite: string; openHub: string; published: string; notPublished: string; noTagline: string };
   share: { guideLink: string; copyGuideLink: string; copied: string; notLive: string; access: string };
   attention: {
     title: string;
@@ -37,6 +39,8 @@ type Copy = {
     personas: (n: number) => string;
     empty: { positioning: string; voice: string; audience: string; colors: string; logos: string; typefaces: string };
     goTo: { strategy: string; identity: string };
+    /** The link beside the title, to the pages it is written on. */
+    edit: string;
     copyHex: (hex: string) => string;
     copiedHex: (hex: string) => string;
     latin: string;
@@ -56,6 +60,9 @@ type Copy = {
     contact: string;
     contactFromForm: string;
     team: string;
+    manage: string;
+    clientLink: string;
+    newForm: string;
     people: string;
     links: string;
     linkActions: (label: string) => string;
@@ -82,13 +89,12 @@ const en: Copy = {
   },
   stepState: { done: "Done", in_progress: "In progress", skipped: "Skipped", not_started: "Not started" },
   path: {
-    stageOf: (n, total) => `Stage ${n} of ${total}`,
+    stageOf: (n, total) => `Stage ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
     label: "Project path",
     current: "Current step",
-    skip: "Skip this step",
-    unskip: "Don't skip",
+    skip: (step) => `Skip ${step}`,
+    unskip: (step) => `Bring back ${step}`,
     open: "Open",
-    stepActions: (step) => `${step} actions`,
   },
   action: {
     send_form: "Send discovery form",
@@ -100,6 +106,16 @@ const en: Copy = {
     hand_off: "Hand off",
     open_guide: "Open the guide",
   },
+  next: {
+    send_form: { title: "Send the discovery questionnaire", body: "Your client's answers are what the analysis and the strategy are built on." },
+    read_answers: { title: "Read the client's answers", body: "The questionnaire is back. Read it through before you analyse it." },
+    run_analysis: { title: "Analyse the answers", body: "Turn the answers and call notes into findings you can build the strategy on." },
+    review_drafts: { title: "Review the waiting drafts", body: "Accept what fits the brand and edit the rest. Accepted drafts go straight into the brand." },
+    write_strategy: { title: "Write the brand strategy", body: "Settle the positioning and the voice, then move on to the visual direction." },
+    build_guide: { title: "Build the brand's guide", body: "The identity is in place. Arrange it into the guide your client will open." },
+    hand_off: { title: "Hand the brand over", body: "The guide is published. Mark the project as handed off when your client is ready." },
+    open_guide: { title: "The brand is handed off", body: "The guide and its links keep working. Open it any time." },
+  },
   handoff: {
     title: "Hand off this project?",
     body: "The project is marked as handed off today. The guideline and its links keep working.",
@@ -108,6 +124,8 @@ const en: Copy = {
   },
   header: {
     share: "Share with client",
+    settings: "Project settings",
+    actions: "Brand actions",
     invite: "Invite people",
     openHub: "Open the hub",
     published: "Published",
@@ -151,6 +169,7 @@ const en: Copy = {
       typefaces: "Shows here once typefaces are chosen in Visual identity.",
     },
     goTo: { strategy: "Go to Strategy", identity: "Go to Visual identity" },
+    edit: "Edit in Strategy",
     copyHex: (hex) => `Copy ${hex}`,
     copiedHex: (hex) => `${hex} copied.`,
     latin: "Latin",
@@ -181,7 +200,10 @@ const en: Copy = {
   side: {
     contact: "Client contact",
     contactFromForm: "From the discovery form",
-    team: "Team",
+    team: "Brand team",
+    manage: "Manage",
+    clientLink: "Client link",
+    newForm: "Send a new questionnaire",
     people: "People",
     links: "Shared links",
     linkActions: (label) => `${label} actions`,
@@ -222,18 +244,17 @@ const ar: Copy = {
     identity: "الهوية", kit: "ملفات العلامة", guide: "الدليل", handoff: "التسليم", complete: "تم التسليم",
   },
   steps: {
-    discover: "الاكتشاف", analyse: "التحليل", strategy: "الاستراتيجية", direction: "الاتجاه",
-    identity: "الهوية", kit: "ملفات العلامة", guide: "الدليل", handoff: "التسليم",
+    discover: "اكتشاف", analyse: "تحليل", strategy: "استراتيجية", direction: "توجه",
+    identity: "هوية", kit: "حزمة", guide: "الدليل", handoff: "التسليم",
   },
   stepState: { done: "مكتملة", in_progress: "قيد العمل", skipped: "تم تخطيها", not_started: "لم تبدأ" },
   path: {
-    stageOf: (n, total) => `المرحلة ${n} من ${total}`,
+    stageOf: (n, total) => `المرحلة ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
     label: "مسار المشروع",
     current: "الخطوة الحالية",
-    skip: "تخطي هذه الخطوة",
-    unskip: "إلغاء التخطي",
+    skip: (step) => `تخطي خطوة ${step}`,
+    unskip: (step) => `إعادة خطوة ${step}`,
     open: "فتح",
-    stepActions: (step) => `إجراءات ${step}`,
   },
   action: {
     send_form: "إرسال استبيان الاكتشاف",
@@ -245,6 +266,16 @@ const ar: Copy = {
     hand_off: "التسليم",
     open_guide: "فتح الدليل",
   },
+  next: {
+    send_form: { title: "أرسل استبيان الاكتشاف", body: "على إجابات العميل يُبنى التحليل ثم الاستراتيجية." },
+    read_answers: { title: "راجع إجابات العميل", body: "وصلت إجابات الاستبيان. اقرأها قبل تحليلها." },
+    run_analysis: { title: "حلّل الإجابات", body: "حوّل الإجابات وملاحظات المكالمات إلى نتائج تبني عليها الاستراتيجية." },
+    review_drafts: { title: "راجع المسودات المنتظرة", body: "اقبل ما يناسب العلامة وعدّل الباقي. ما تقبله يُضاف إلى العلامة مباشرة." },
+    write_strategy: { title: "اكتب استراتيجية العلامة", body: "ثبّت التموضع ونبرة الصوت، ثم انتقل إلى التوجه البصري." },
+    build_guide: { title: "ابنِ دليل العلامة", body: "الهوية جاهزة. رتّبها في الدليل الذي سيفتحه العميل." },
+    hand_off: { title: "سلّم العلامة", body: "الدليل منشور. سجّل المشروع كمُسلَّم حين يكون العميل جاهزًا." },
+    open_guide: { title: "سُلّمت العلامة", body: "يبقى الدليل وروابطه تعمل. افتحه متى شئت." },
+  },
   handoff: {
     title: "تسليم هذا المشروع؟",
     body: "يُسجَّل المشروع كمُسلَّم اليوم. يبقى الدليل وروابطه تعمل كما هي.",
@@ -253,6 +284,8 @@ const ar: Copy = {
   },
   header: {
     share: "مشاركة مع العميل",
+    settings: "إعدادات المشروع",
+    actions: "إجراءات العلامة",
     invite: "دعوة أشخاص",
     openHub: "فتح الدليل",
     published: "منشور",
@@ -280,11 +313,11 @@ const ar: Copy = {
     },
   },
   soFar: {
-    title: "العلامة حتى الآن",
+    title: "ملامح العلامة حتى الآن",
     glanceTitle: "العلامة بلمحة",
     positioning: "التموضع",
-    voice: "النبرة",
-    audience: "الجمهور",
+    voice: "نبرة الصوت",
+    audience: "الجمهور المستهدف",
     colors: "الألوان",
     logos: "الشعارات",
     typefaces: "الخطوط",
@@ -298,6 +331,7 @@ const ar: Copy = {
       typefaces: "تظهر هنا بعد اختيار الخطوط في الهوية البصرية.",
     },
     goTo: { strategy: "الذهاب إلى الاستراتيجية", identity: "الذهاب إلى الهوية البصرية" },
+    edit: "تحرير في الاستراتيجية",
     copyHex: (hex) => `نسخ ${hex}`,
     copiedHex: (hex) => `تم نسخ ${hex}.`,
     latin: "اللاتيني",
@@ -328,7 +362,10 @@ const ar: Copy = {
   side: {
     contact: "جهة التواصل لدى العميل",
     contactFromForm: "من استبيان الاكتشاف",
-    team: "الفريق",
+    team: "فريق العلامة",
+    manage: "إدارة",
+    clientLink: "رابط العميل",
+    newForm: "إرسال استبيان جديد",
     people: "الأشخاص",
     links: "الروابط المشتركة",
     linkActions: (label) => `إجراءات \u2068${label}\u2069`,
@@ -336,7 +373,7 @@ const ar: Copy = {
     linkCopied: "تم نسخ الرابط.",
     linkScope: { strategy: "الاستراتيجية", department: "قسم" },
     activity: "آخر النشاط",
-    role: { owner: "المالك", editor: "محرر", studio: "استوديو", viewer: "مشاهد", client: "عميل" },
+    role: { owner: "مالك", editor: "محرر", studio: "استوديو", viewer: "مشاهد", client: "عميل" },
   },
   activity: {
     form_sent: ({ title, by }) => (by ? `أُرسل استبيان «\u2068${title}\u2069» إلى \u2068${by}\u2069` : `أُرسل استبيان «\u2068${title}\u2069»`),

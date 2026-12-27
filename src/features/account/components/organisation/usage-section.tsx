@@ -21,12 +21,12 @@ export function UsageSection({ stats, richness }: AccountPageState["usage"]) {
         <span className="text-caption text-text-muted">{t("Content richness by brand", "ثراء المحتوى حسب العلامة")}</span>
         {richness.map((w) => (
           <div key={w.id} className="flex items-center gap-space-4">
-            <span dir="auto" className="bidi-auto text-caption font-medium w-35 truncate shrink-0">{w.name}</span>
+            <span dir="auto" className="bidi-auto text-caption font-semibold w-35 truncate shrink-0">{w.name}</span>
             {/* The spec's progress bar: a 6px track on the neutral tint. */}
             <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-ink-soft">
               <div className="h-full rounded-full bg-accent" style={{ width: `${w.share * 100}%` }} />
             </div>
-            <span className="text-caption font-medium tabular-nums w-6 text-end text-text-muted">{w.value}</span>
+            <span className="text-caption font-semibold tabular-nums w-6 text-end text-text-muted">{w.value}</span>
           </div>
         ))}
       </div>

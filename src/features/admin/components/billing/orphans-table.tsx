@@ -23,7 +23,7 @@ export function OrphansTable({ page }: { page: BillingPage }) {
       key: "subscription",
       header: o.subscription,
       cell: (row) => (
-        <span dir="ltr" className="font-medium text-text">
+        <span dir="ltr" className="font-semibold text-text">
           {row.subscriptionId}
         </span>
       ),

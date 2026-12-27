@@ -19,7 +19,7 @@ export function MobileRows<T>({ props, model, indices, paddingStart, paddingEnd,
       return <article key={row.id} ref={measure} data-index={index} data-mobile-row data-row-id={row.id} aria-label={name} tabIndex={0} data-selected={props.selectable ? row.getIsSelected() : undefined} className={`flex min-w-0 flex-col gap-space-3 rounded-card px-space-4 py-space-3 shadow-edge ${row.getIsSelected() ? "bg-accent-soft" : "bg-surface-1"}`} onKeyDown={e => { if (e.target === e.currentTarget && e.key === " " && props.selectable && row.getCanSelect()) { e.preventDefault(); row.toggleSelected(); } }}>
         <div className="flex min-h-8 items-center justify-between gap-space-3">
           {props.selectable && <span className="relative flex shrink-0"><CheckboxInput aria-label={name} checked={row.getIsSelected()} disabled={!row.getCanSelect()} onChange={row.getToggleSelectedHandler()} /></span>}
-          <h3 className="min-w-0 flex-1 truncate text-body font-medium">{primary ? renderValue(row.original, primary) : name}</h3>
+          <h3 className="min-w-0 flex-1 truncate text-body font-semibold">{primary ? renderValue(row.original, primary) : name}</h3>
           {row.getCanExpand() && <IconButton size="sm" icon={row.getIsExpanded() ? "angle-up" : "angle-down"} label={row.getIsExpanded() ? l.collapse(name) : l.expand(name)} aria-expanded={row.getIsExpanded()} onClick={row.getToggleExpandedHandler()} />}
           {props.rowActions && !["disabled", "locked"].includes(state) && props.rowActions(row.original).length > 0 && <ActionsDropdown iconOnly label={l.actions(name)} items={props.rowActions(row.original)} />}
         </div>

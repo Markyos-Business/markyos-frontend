@@ -27,7 +27,7 @@ export default function ChartLegend({ items, marker = "dot", className }: ChartL
         <li key={item.label} className="flex items-center gap-2 text-caption text-text-muted">
           <span aria-hidden="true" className={clsx("shrink-0", marker === "dot" ? "h-2.5 w-2.5 rounded-full" : "h-3 w-3 rounded-sm", CHART_BG[item.color])} />
           {item.label}
-          {item.value && <span className="tabular-nums font-medium text-text">{item.value}</span>}
+          {item.value && <span className="tabular-nums font-semibold text-text">{item.value}</span>}
         </li>
       ))}
     </ul>

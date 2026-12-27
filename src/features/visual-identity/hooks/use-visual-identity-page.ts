@@ -45,7 +45,9 @@ export function useVisualIdentityPage(slug: string) {
   }));
 
   return {
-    shell: { workspace: ws, section: PAGE_SECTION.en, arSection: PAGE_SECTION.ar, tabs, width: "full" as const },
+    isAr: page.isAr,
+    shell: { workspace: ws, section: PAGE_SECTION.en, arSection: PAGE_SECTION.ar,
+      intro: { en: "The logo system, the palette, the typefaces and a live type lab.", ar: "نظام الشعارات، لوحة الألوان، الخطوط، ومختبر المعاينة الحية." }, tabs, width: "full" as const },
     view: { ws, tab },
   };
 }

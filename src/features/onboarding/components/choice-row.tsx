@@ -25,7 +25,7 @@ export function ChoiceRow({
       </p>
       <ChipSelector label={label} options={options} value={value || null} onChange={onChange} />
       {error && (
-        <p role="alert" className="text-caption font-medium text-danger">
+        <p role="alert" className="text-caption font-semibold text-danger">
           {error}
         </p>
       )}

@@ -40,7 +40,7 @@ const ToggleField = ({ label, checked, onChange, description, disabled = false, 
         }`}
       >
         <span className="flex min-w-0 flex-col">
-          <span className="truncate text-body font-medium text-text">{label}</span>
+          <span className="truncate text-body font-semibold text-text">{label}</span>
           {line && <span className="truncate text-caption text-text-muted">{line}</span>}
         </span>
         <input

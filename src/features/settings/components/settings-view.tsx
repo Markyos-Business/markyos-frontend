@@ -1,4 +1,4 @@
-import { AlertBanner, AppFooter, PageHeader } from "@/components/ui";
+import { AlertBanner, PageHeader } from "@/components/ui";
 import { accountExperience } from "@/lib/data/accountExperience";
 import { PAGE_SECTION, SHOW_CUSTOM_DOMAINS, SHOW_UNFINISHED_SETTINGS } from "../constants";
 import type { SettingsView as SettingsViewProps } from "../hooks/use-settings-page";
@@ -25,26 +25,24 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
   const demo = !!ws.isDemo;
   if (tab === "billing" && isOwner) {
     return (
-      <div key={ws.id} className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-6 overflow-auto px-space-8 py-space-8">
+      <div key={ws.id} className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column pb-24 pt-space-8">
         <BrandBillingTab ws={ws} isAr={isAr} />
-        <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
       </div>
     );
   }
   if (tab === "activity") {
     return (
-      <div key={ws.id} className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-6 overflow-auto px-space-8 py-space-8">
+      <div key={ws.id} className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column pb-24 pt-space-8">
         <PageHeader
           title={isAr ? "النشاط" : "Activity"}
           description={isAr ? `النسخ المحفوظة من ${ws.name}، وكيف تعود إلى إحداها.` : `Saved versions of ${ws.name}, and how to go back to one.`}
         />
         <VersionHistorySection ws={ws} isAr={isAr} actorName={actorName} canEdit={canEdit} />
-        <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
       </div>
     );
   }
   return (
-    <div key={ws.id} className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-6 overflow-auto px-space-8 py-space-8">
+    <div key={ws.id} className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column pb-24 pt-space-8">
       <PageHeader title={isAr ? PAGE_SECTION.ar : PAGE_SECTION.en} description={(() => {
             const words = accountExperience(ws.ownerAccountType ?? "studio", isAr ? "ar" : "en");
             return (SHOW_UNFINISHED_SETTINGS ? words.settingsIntroFull : words.settingsIntro).replace("{name}", ws.name);
@@ -78,7 +76,6 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
       {isOwner && demo && <DeleteDemoSection ws={ws} isAr={isAr} />}
       {isOwner && !demo && !ws.companyFree && <AiConnectorSection ws={ws} isAr={isAr} />}
-      <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>
   );
 }

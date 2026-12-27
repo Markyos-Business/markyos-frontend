@@ -37,7 +37,7 @@ export const AccountMenu = memo(function AccountMenu({
    * `avatar` (top bar): the bell, then the avatar. `row` (sidebar bottom bar):
    * avatar, name and an ellipsis, without the bell, which stays in the top bar.
    * `chip` (the brand top bar, Stitch shell): a pill with the avatar and the
-   * first name, without the bell.
+   * name, without the bell.
    */
   variant?: "avatar" | "row" | "chip";
   /** In the collapsed rail the row is the avatar alone. */
@@ -89,25 +89,25 @@ export const AccountMenu = memo(function AccountMenu({
       // The trigger takes the shape of what it draws (the row's 8px corner,
       // the avatar's circle), so hover and the focus ring follow it: one shape.
       triggerClassName={variant === "row" && !compact ? "mk-shaped gap-space-4 rounded-lg py-space-2 text-start"
-        : variant === "chip" ? "mk-shaped flex h-ctl-sm items-center gap-space-3 rounded-full border border-hairline bg-surface-0 ps-space-1 pe-space-3"
+        : variant === "chip" ? "mk-shaped flex h-9 items-center gap-space-2 rounded-full border border-hairline bg-surface-0 ps-space-1 pe-space-3"
         : "mk-shaped rounded-full"}
       button={variant === "row" && !compact ? (
         <>
           <Avatar initials={initials} src={account?.avatarUrl} size={28} />
-          <span dir="auto" className="min-w-0 flex-1 truncate text-body font-medium text-text [text-align:match-parent]">{session?.name || session?.email}</span>
+          <span dir="auto" className="min-w-0 flex-1 truncate text-body font-semibold text-text [text-align:match-parent]">{session?.name || session?.email}</span>
         </>
       ) : variant === "chip" ? (
         <>
-          <Avatar initials={initials} src={account?.avatarUrl} size={24} />
-          {/* The first name only; the menu names the whole account. Hidden on a phone, where the avatar is enough. */}
-          <span dir="auto" className="max-w-32 truncate text-body font-medium text-text max-sm:hidden">{(session?.name || session?.email || "").split(/[\s@]/)[0]}</span>
+          <Avatar initials={initials} src={account?.avatarUrl} size={28} tone="accent" />
+          {/* Hidden on a phone, where the avatar is enough. */}
+          <span dir="auto" className="max-w-40 truncate text-body font-semibold text-text max-sm:hidden">{session?.name || (session?.email || "").split("@")[0]}</span>
         </>
       ) : <Avatar initials={initials} src={account?.avatarUrl} size={variant === "row" ? 28 : 40} />}
     >
       {(close) => (
         <div dir={isAr ? "rtl" : "ltr"} className="flex flex-col py-space-2">
           <div className="px-space-6 py-space-4 flex flex-col shadow-rule-b">
-            <span className="text-body font-medium truncate">{session?.name || (isAr ? "غير مسجل" : "Signed out")}</span>
+            <span className="text-body font-semibold truncate">{session?.name || (isAr ? "غير مسجل" : "Signed out")}</span>
             <span dir="ltr" className="text-caption truncate text-text-muted" style={{ textAlign: isAr ? "right" : "left" }}>
               {session?.email || "—"}
             </span>

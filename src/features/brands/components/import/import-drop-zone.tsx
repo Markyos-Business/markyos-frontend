@@ -41,7 +41,7 @@ export function ImportDropZone({ onFile }: { onFile: (file: File) => void }) {
         className="flex h-50 cursor-pointer flex-col items-center justify-center gap-3 rounded-card bg-surface-1 shadow-edge"
       >
         <Icon name="upload" size={26} className="text-text-muted" />
-        <span className="text-body font-medium">{t("Drop a PDF or .docx, or click to browse", "أفلت ملف PDF أو ‎.docx، أو انقر للاختيار")}</span>
+        <span className="text-body font-semibold">{t("Drop a PDF or .docx, or click to browse", "أفلت ملف PDF أو ‎.docx، أو انقر للاختيار")}</span>
         <span className="text-caption text-text-faint">{t("Read entirely in your browser — the file is never uploaded anywhere", "يُقرأ بالكامل في متصفحك، ولا يُرفع الملف إلى أي مكان")}</span>
       </div>
     </div>

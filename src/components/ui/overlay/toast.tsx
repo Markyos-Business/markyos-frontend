@@ -85,7 +85,7 @@ const ToastProvider = ({ children }: ToastProviderProps) => {
         {items.map((item) => (
           <SwipeToDismiss key={item.id} onDismiss={() => dismiss(item.id)}>
           <div
-            className={`max-w-sm rounded-lg bg-surface-2 px-space-6 py-space-5 text-body font-medium text-text ${variants[item.variant]} ${
+            className={`max-w-sm rounded-lg bg-surface-2 px-space-6 py-space-5 text-body font-semibold text-text ${variants[item.variant]} ${
               item.leaving ? "pointer-events-none animate-fade-out" : "pointer-events-auto animate-toast-in"
             }`}
           >

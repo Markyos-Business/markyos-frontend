@@ -28,7 +28,7 @@ export function PeopleTable({ page, onInvite, onRemoveEverywhere }: PeopleTableP
         <div className="flex min-w-0 items-center gap-space-4">
           <Avatar initials={initialsFor(p.name)} size={32} />
           <div className="min-w-0">
-            <div dir="auto" className="truncate font-medium text-text">
+            <div dir="auto" className="truncate font-semibold text-text">
               {p.name}
             </div>
             <div dir="ltr" className="truncate text-start text-caption text-text-muted">
@@ -82,7 +82,7 @@ export function PeopleTable({ page, onInvite, onRemoveEverywhere }: PeopleTableP
         title={c.empty.noPeopleTitle}
         description={c.empty.noPeopleBody}
         action={
-          <Button variant="primary" size="sm" icon={<Icon name="user-plus" size={18} />} onClick={onInvite}>
+          <Button variant="primary" size="sm" icon={<Icon name="user-plus" size={16} />} onClick={onInvite}>
             {c.invite}
           </Button>
         }

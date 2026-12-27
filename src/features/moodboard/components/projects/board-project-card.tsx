@@ -80,7 +80,7 @@ export function BoardProjectCard({ board, slug, assets, isAr, onRename, onDuplic
       <Link href={boardHref(slug, board.id)} className="flex flex-col focus-visible:outline-offset-[-2px]">
         <Preview board={board} assets={assets} />
         <span className="flex flex-col gap-space-1 p-space-6 pe-space-11">
-          <span dir="auto" className="bidi-auto truncate text-body font-medium text-text">
+          <span dir="auto" className="bidi-auto truncate text-body font-semibold text-text">
             {board.title}
           </span>
           {chosen && (

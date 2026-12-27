@@ -91,7 +91,7 @@ const DialogHost = ({ request, closing = false, onSettle }: DialogHostProps) => 
                 ) : (
                   <>
                     {isAr ? "اكتب " : "Type "}
-                    <span className="font-medium text-text">
+                    <span className="font-semibold text-text">
                       {confirmPhrase}
                     </span>
                     {isAr ? " للتأكيد" : " to confirm"}

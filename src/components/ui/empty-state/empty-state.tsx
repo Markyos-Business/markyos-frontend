@@ -19,7 +19,7 @@ const EmptyState = ({ icon, title, description, action, titleAs: Title = undefin
   // Type and an icon, no illustration (spec §7).
   <div className="mk-surface flex flex-col items-center gap-space-3 rounded-card bg-surface-1 px-space-10 py-space-11 text-center">
     <Icon name={icon} size={22} className="text-text-muted" />
-    {Title ? <Title className="text-body font-medium text-text">{title}</Title> : <div className="text-body font-medium text-text">{title}</div>}
+    {Title ? <Title className="text-body font-semibold text-text">{title}</Title> : <div className="text-body font-semibold text-text">{title}</div>}
     <p className="max-w-105 text-body text-text-muted">{description}</p>
     {action && <div className="mt-space-3">{action}</div>}
   </div>

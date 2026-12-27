@@ -3,7 +3,7 @@
 import { revealInScroller } from "@/lib/scroll";
 import { ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Badge, Icon, IconButton } from "@/components/ui";
+import { Icon, IconButton } from "@/components/ui";
 import { useLocalPref } from "@/hooks/useLocalPref";
 import { useNarrowViewport } from "@/hooks/useNarrowViewport";
 import { useSidebarPlacement } from "./sidebar-drawer";
@@ -39,12 +39,12 @@ export interface SidebarSection {
 /*
  * The nav (Stitch shell c0, 25 Dec 2026): 240px open, 64px as a rail, on the
  * canvas itself with no edge. On top the Markyos wordmark and the collapse
- * control, then the brand in a white box with its switcher; then 36px rows
- * (a 20px icon and the label; the page you're on is a white row with a
- * hairline), in groups that carry a small heading (`headings`) or are split
+ * control, then the brand in a white box with its switcher; then the rows
+ * (an icon and the label; the page you're on is a white row with a
+ * hairline, 34px high with a 16px icon), in groups that carry a small heading (`headings`) or are split
  * by a rule; at the bottom, rows such as Team and Settings.
  */
-const OPEN = "w-sidebar px-space-3";
+const OPEN = "w-sidebar px-space-2";
 const RAIL = "w-rail px-space-3";
 
 /**
@@ -90,7 +90,7 @@ export function AppSidebar({
   footerIcons?: SidebarItem[];
   /** Show each labelled group's name above it, instead of a bare rule between groups. */
   headings?: boolean;
-  /** Under the title, e.g. the brand's plan. */
+  /** Said with the title on hover, e.g. the brand's plan. */
   subtitle?: string;
   /** In place of the Markyos mark: the brand's logo or its letter. */
   avatar?: ReactNode;
@@ -181,21 +181,19 @@ export function AppSidebar({
         // approvals" becomes an unexplained dot.
         title={badge !== undefined ? `${name} — ${badge}` : status ? `${name} — ${status.label}` : name}
         aria-label={collapsed ? (status ? `${name}, ${status.label}` : name) : undefined}
-        className={`relative flex h-9 shrink-0 items-center rounded-control border transition-colors ${
-          collapsed ? "mx-auto w-10 justify-center" : `gap-space-5 px-space-5 ${extra ? "pe-11" : ""}`
+        className={`relative flex min-h-8.5 shrink-0 items-center rounded-control border transition-colors pointer-coarse:min-h-11 ${
+          collapsed ? "mx-auto size-10 justify-center" : `gap-space-3 px-space-3 ${extra ? "pe-11" : ""}`
         } ${active ? "border-hairline bg-surface-0 text-text" : "border-transparent text-text-muted"}`}
       >
         {/* No hover tint: the rail is `mk-no-hover`. */}
-        <Icon name={item.icon} size={20} className="shrink-0" />
+        <Icon name={item.icon} size={collapsed ? 20 : 16} className="shrink-0" />
         {!collapsed && (
           <>
             {/* Slide in as the rail opens; on collapse they're gone at once, before the width finishes. */}
-            <span className={`min-w-0 truncate text-body font-medium ${opened ? "animate-label-in" : ""}`}>{name}</span>
+            <span className={`min-w-0 truncate text-body font-semibold ${opened ? "animate-label-in" : ""}`}>{name}</span>
             {/* The count sits at the row's end (Stitch shell). */}
             {badge !== undefined && (
-              <span className={`ms-auto ${opened ? "animate-label-in" : ""}`}>
-                <Badge tone="neutral">{badge}</Badge>
-              </span>
+              <span className={`ms-auto font-mono text-caption tabular-nums text-text-faint ${opened ? "animate-label-in" : ""}`}>{badge}</span>
             )}
             {status && (
               <>
@@ -248,7 +246,7 @@ export function AppSidebar({
   /** Between groups: a rule, or with `headings` the group's name (the rail has no room for words, so it keeps the rule). */
   const rule = <div aria-hidden className="mx-space-3 my-space-3 h-px shrink-0 bg-hairline-strong" />;
   const heading = (text: string) => (
-    <div aria-hidden className="truncate px-space-5 pb-space-2 pt-space-6 text-caption font-medium text-text-faint">{text}</div>
+    <div aria-hidden className="truncate px-space-3 py-space-1 text-caption font-semibold text-text-faint">{text}</div>
   );
 
   return (
@@ -262,13 +260,13 @@ export function AppSidebar({
       // On the canvas with no edge of its own (Stitch shell): the page beside
       // it is a framed card, which draws the separation.
       className={`mk-no-hover flex shrink-0 flex-col overflow-hidden ${
-        inDrawer ? "h-full w-sidebar max-w-full px-space-3" : `bg-sidebar ${collapsed ? RAIL : OPEN}`
+        inDrawer ? "h-full w-sidebar max-w-full px-space-2" : `bg-sidebar ${collapsed ? RAIL : OPEN}`
       }`}
     >
       {/* Markyos and the collapse control. */}
-      <div className={`flex shrink-0 items-center gap-space-3 pb-space-5 pt-space-6 ${collapsed ? "flex-col" : "justify-between ps-space-3"}`}>
+      <div className={`flex shrink-0 items-center gap-space-3 pb-space-6 pt-space-4 ${collapsed ? "flex-col" : "justify-between px-space-2"}`}>
         <Link href="/brands" className="mk-tap mk-shaped rounded-control">
-          <MarkyosLogo variant={collapsed ? "mark" : "lockup"} className="h-6" isAr={isAr} hideBeta={collapsed} />
+          <MarkyosLogo variant={collapsed ? "mark" : "lockup"} className={collapsed ? "h-6" : "h-7"} isAr={isAr} hideBeta />
         </Link>
         {/* No expand control while the viewport is what's forcing the rail — a button that does nothing is worse than none. */}
         {!inDrawer && !(collapsed && narrow) && (
@@ -278,7 +276,7 @@ export function AppSidebar({
 
       {/* Who this is: the brand (or area) in a white box, its plan, and a way to another brand. */}
       <div className={`flex shrink-0 items-center gap-space-3 rounded-control border border-hairline bg-surface-0 ${collapsed ? "mx-auto justify-center p-space-1" : "px-space-3 py-space-3"}`}>
-        <Link href={titleHref} title={collapsed ? title : undefined} className={`mk-tap mk-shaped min-w-0 gap-space-4 rounded-md ${collapsed ? "justify-center" : "flex-1"}`}>
+        <Link href={titleHref} title={subtitle ? `${title} — ${subtitle}` : title} className={`mk-tap mk-shaped min-w-0 gap-space-4 rounded-md ${collapsed ? "justify-center" : "flex-1"}`}>
           {/* Letters on the accent; a brand's own logo on a quiet tile. */}
           <span className={`grid size-6 shrink-0 place-items-center overflow-hidden rounded-sm text-caption font-semibold ${avatar === undefined || typeof avatar === "string" ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
             {avatar ?? title.slice(0, 1)}
@@ -290,7 +288,6 @@ export function AppSidebar({
                 <span dir="auto" className="truncate text-body font-semibold text-text [text-align:match-parent]">{title}</span>
                 {titleBadge}
               </span>
-              {subtitle && <span className="truncate text-caption text-text-muted">{subtitle}</span>}
             </span>
           )}
         </Link>
@@ -300,9 +297,9 @@ export function AppSidebar({
       {card && !collapsed && <div className="shrink-0 pt-space-5">{card}</div>}
 
       {/* The bottom fade says the list goes on when it runs under the bar. */}
-      <div ref={listRef} className="flex min-h-0 flex-1 flex-col overflow-y-auto pb-space-6 pt-space-5 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">
+      <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-space-6 overflow-y-auto pb-space-6 pt-space-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">
         {sections.map((section, i) => (
-          <div key={section.key} role="group" aria-label={section.label} className="flex flex-col gap-space-1">
+          <div key={section.key} role="group" aria-label={section.label} className="flex flex-col gap-0.5">
             {headings && !collapsed ? section.label && !section.hideHeading && heading(section.label) : i > 0 && rule}
             {section.items.map((item) => renderItem(item))}
           </div>
@@ -312,7 +309,7 @@ export function AppSidebar({
 
       {/* Pinned to the bottom over a rule (Stitch shell): Team, Settings. */}
       {footer.length > 0 && (
-        <div className="flex shrink-0 flex-col gap-space-1 py-space-5 shadow-rule-t">
+        <div className="flex shrink-0 flex-col gap-0.5 border-t border-hairline py-space-3">
           {footer.map((item) => renderItem(item))}
         </div>
       )}
@@ -357,7 +354,7 @@ function CollapseButton({
       title={`${label} — [`}
       className="grid size-ctl-xs shrink-0 place-items-center rounded-control text-text-faint transition-colors"
     >
-      <Icon name="sidebar" size={20} />
+      <Icon name="sidebar" size={16} />
     </button>
   );
 }

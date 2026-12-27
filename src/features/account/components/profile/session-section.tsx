@@ -54,8 +54,8 @@ export function SessionSection({ account, sessions }: SessionSectionProps) {
       width: 220,
       cell: (s) => (
         <div className="flex flex-wrap items-center gap-space-4">
-          <Icon name={s.mobile ? "mobile" : "laptop"} size={18} className="text-text-muted" />
-          <span className="font-medium text-text">{sessions.deviceName(s)}</span>
+          <Icon name={s.mobile ? "mobile" : "laptop"} size={16} className="text-text-muted" />
+          <span className="font-semibold text-text">{sessions.deviceName(s)}</span>
           {s.current && <Tag tone="primary">{t("This browser", "هذا المتصفح")}</Tag>}
         </div>
       ),

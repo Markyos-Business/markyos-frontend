@@ -124,7 +124,7 @@ export function AiConnectorSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
               <li key={link.id} className="flex items-center gap-space-5 rounded-card bg-surface-sunken p-space-6" data-connector-link>
                 <div className="flex min-w-0 flex-1 flex-col gap-space-1">
                   <span className="flex items-center gap-space-3">
-                    <bdi dir="auto" className="text-body font-medium text-text">{link.label}</bdi>
+                    <bdi dir="auto" className="text-body font-semibold text-text">{link.label}</bdi>
                     <span dir="ltr" className="text-caption text-text-muted">…{link.hint}</span>
                   </span>
                   <span className="text-caption text-text-muted">

@@ -44,7 +44,7 @@ export const darkTokens = {
    * Latin line heights. `html:lang(ar)` in base.js sets 15/13px at 1.7.
    */
   "--fs-body": "0.875rem",
-  "--lh-body": "1.3125rem",
+  "--lh-body": "1.375rem",
   "--fs-caption": "0.8125rem",
   "--lh-caption": "1.125rem",
   /* Inter's alternate glyphs the spec asks for. Arabic faces ignore them. */
@@ -255,11 +255,11 @@ export const darkTokens = {
   // button keeps 28px with a 44px hit area around it.
   "--control-height-xs": "28px",
   "--control-height-sm": "32px",
-  "--control-height-md": "40px",
-  "--control-height-lg": "46px",
+  "--control-height-md": "38px",
+  "--control-height-lg": "42px",
   "--control-padding-x-sm": "10px",
-  "--control-padding-x-md": "14px",
-  "--control-padding-x-lg": "18px",
+  "--control-padding-x-md": "16px",
+  "--control-padding-x-lg": "24px",
   "--focus-ring-width": "2px",
   "--focus-ring-offset": "2px",
   "--focus-ring-color": "var(--accent)",
@@ -269,9 +269,9 @@ export const darkTokens = {
    * between fields in a form. Compact is for dense panels — inspectors,
    * moodboard cards, table rows — where 18px between fields wastes the panel.
    */
-  "--control-gap": "8px",
+  "--control-gap": "6px",
   "--control-padding-y-sm": "5px",
-  "--control-padding-y-md": "9px",
+  "--control-padding-y-md": "7px",
   "--field-label-gap": "5px",
   "--field-label-gap-sm": "4px",
   "--control-row-gap": "8px",

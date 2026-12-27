@@ -41,7 +41,7 @@ const FeedbackSection = ({ c, isAr }: { c: StyleGuideCopy; isAr: boolean }) => {
   return (
     <GuideSection id="feedback" title={c.sections.feedback}>
       <Demo name="FormDialog · FormSheet · confirm · Toast" className="flex flex-wrap gap-space-4">
-        <Button variant="primary" icon={<Icon name="user-plus" size={18} />} onClick={() => setOpen("dialog")}>
+        <Button variant="primary" icon={<Icon name="user-plus" size={16} />} onClick={() => setOpen("dialog")}>
           {c.form}
         </Button>
         <Button variant="secondary" onClick={() => setOpen("sheet")}>
@@ -69,7 +69,7 @@ const FeedbackSection = ({ c, isAr }: { c: StyleGuideCopy; isAr: boolean }) => {
       </Demo>
 
       <Demo name="Button · disabledReason" className="flex flex-wrap gap-space-4">
-        <Button variant="danger" icon={<Icon name="trash" size={18} />} disabledReason={c.table.lastAdmin}>
+        <Button variant="danger" icon={<Icon name="trash" size={16} />} disabledReason={c.table.lastAdmin}>
           {c.confirm}
         </Button>
         <Button variant="secondary" disabledReason={c.table.lastAdmin}>

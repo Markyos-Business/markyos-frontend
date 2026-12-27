@@ -46,7 +46,7 @@ export default function CategoryColumnChart({ data: inputData, highlightKey, for
           const full = `${text}${unit ? ` ${unit}` : ""}`;
           return (
             <li key={d.key} tabIndex={0} aria-label={`${d.label}: ${full}`} onFocus={() => setFocus(d.key)} onBlur={() => setFocus(null)} onMouseEnter={() => setFocus(d.key)} onMouseLeave={() => setFocus(null)} className="relative flex h-full min-w-0 flex-1 flex-col items-center justify-end rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-accent">
-              <span aria-hidden="true" className={clsx("tabular-nums absolute z-10 -translate-y-full whitespace-nowrap rounded-lg border px-2 py-0.5 text-caption font-medium", active ? "border-transparent bg-solid text-solid-ink" : "border-hairline bg-surface-1 text-text")} style={{ bottom: `${d.value / max * 100}%` }}>
+              <span aria-hidden="true" className={clsx("tabular-nums absolute z-10 -translate-y-full whitespace-nowrap rounded-lg border px-2 py-0.5 text-caption font-semibold", active ? "border-transparent bg-solid text-solid-ink" : "border-hairline bg-surface-1 text-text")} style={{ bottom: `${d.value / max * 100}%` }}>
                 {text}
               </span>
               <span aria-hidden="true" className={clsx("w-full max-w-10 rounded-t-lg transition-[height,background-color] duration-slow ease-out motion-reduce:transition-none", active ? "bg-accent" : "bg-ink-soft")} style={{ height: `${d.value ? Math.max(4, (d.value / max) * 100) : 0}%` }} />

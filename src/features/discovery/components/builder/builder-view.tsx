@@ -235,7 +235,7 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
             onChange={setModeChoice}
           />
         )}
-        <Button variant="primary" href={sendHref} icon={<Icon name="arrow-right" size={18} />}>
+        <Button variant="primary" href={sendHref} icon={<Icon name="arrow-right" size={16} />}>
           {form.status === "draft" ? t("Theme and send", "التصميم والإرسال") : t("Theme and link", "التصميم والرابط")}
         </Button>
         </>}

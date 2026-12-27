@@ -21,8 +21,8 @@ export function SessionsTab({ user, sessions, actions }: SessionsTabProps) {
       sortable: false,
       cell: (row) => (
         <div className="flex items-center gap-space-4">
-          <Icon name={row.mobile ? "mobile" : "laptop"} size={18} className="text-text-muted" />
-          <span className="font-medium text-text">{sessions.deviceName(row)}</span>
+          <Icon name={row.mobile ? "mobile" : "laptop"} size={16} className="text-text-muted" />
+          <span className="font-semibold text-text">{sessions.deviceName(row)}</span>
           {row.mobile && <Tag>{s.mobile}</Tag>}
         </div>
       ),

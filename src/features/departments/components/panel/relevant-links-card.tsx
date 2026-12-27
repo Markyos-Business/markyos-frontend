@@ -59,7 +59,7 @@ function LinkedItem({ ws, item, isAr, onRemove }: { ws: Workspace; item: DeptIte
     <div className="mk-surface flex items-start gap-ctl-row rounded-card bg-surface-2 p-3.5">
       <Icon name={icon} size={15} className="mt-0.5 shrink-0 text-accent-text" />
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-medium">{title}</div>
+        <div className="text-[13px] font-semibold">{title}</div>
         <div className="mt-0.5 text-[12px] text-text-secondary">{body}</div>
         {item.relevanceNote && <div className="mt-1 text-caption text-text-faint">Why: {item.relevanceNote}</div>}
       </div>

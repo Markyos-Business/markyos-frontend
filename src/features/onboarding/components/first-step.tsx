@@ -101,11 +101,11 @@ export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
             {pick(c.privateNote, lang)}
           </p>
         )}
-        <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy === "start"} disabled={other("start")} iconEnd={<Icon name="arrow-right" size={18} />}>
+        <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy === "start"} disabled={other("start")} iconEnd={<Icon name="arrow-right" size={16} />}>
           {pick(task.cta, lang)}
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-ctl-row">
-          <Button variant="ghost" icon={<Icon name="arrow-left" size={18} />} loading={busy === "back"} disabled={other("back")} onClick={() => void run("back", move.back)}>
+          <Button variant="ghost" icon={<Icon name="arrow-left" size={16} />} loading={busy === "back"} disabled={other("back")} onClick={() => void run("back", move.back)}>
             {pick(c.back, lang)}
           </Button>
           <div className="flex items-center gap-ctl-row">

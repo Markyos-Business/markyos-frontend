@@ -191,7 +191,7 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
   }
 
   return (
-    <div className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto">
+    <div className="flex-1 min-h-0 mk-column-wide pb-24 pt-space-8 flex flex-col gap-space-8 overflow-auto">
       {/* A plain <style>, not styled-jsx.
           `<style jsx global>{`${css}`}</style>` with a *fully dynamic* body
           compiles to nothing here, so the @font-face rules never reached the
@@ -224,7 +224,7 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
             />
             <Tag>en-US · BODY</Tag>
           </div>
-          <div dir="ltr" className="font-medium" style={{ fontSize: 76, lineHeight: 1, letterSpacing: "-.03em", fontFamily: latinFamily }}>
+          <div dir="ltr" className="font-semibold" style={{ fontSize: 76, lineHeight: 1, letterSpacing: "-.03em", fontFamily: latinFamily }}>
             Aa Bb
           </div>
           <div dir="ltr" className="text-[15px]" style={{ lineHeight: 1.55, color: "var(--text-secondary)", fontFamily: latinFamily }}>
@@ -628,7 +628,7 @@ function FamilyName({
         onKeyDown={(e) => {
           if (e.key === "Enter") onCommit();
         }}
-        className="mk-field mk-field-sm font-medium"
+        className="mk-field mk-field-sm font-semibold"
       />
     );
   }
@@ -648,7 +648,7 @@ function FamilyName({
 function Tag({ children }: { children: React.ReactNode }) {
   return (
     <span
-      className="text-caption font-medium px-2 py-[5px] rounded-md"
+      className="text-caption font-semibold px-2 py-[5px] rounded-md"
       style={{ letterSpacing: ".08em", background: "var(--accent-soft)", color: "var(--accent-on-soft)" }}
     >
       {children}

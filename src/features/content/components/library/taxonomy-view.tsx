@@ -31,7 +31,7 @@ export function TaxonomyView() {
       <PageHeader
         title={t.title}
         description={t.description}
-        actions={canAdd && <Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={() => setAdding(true)}>{addLabel}</Button>}
+        actions={canAdd && <Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={() => setAdding(true)}>{addLabel}</Button>}
       />
       <Tabs {...ids} variant="segmented" label={t.title} tabs={TABS.map((key) => ({ key, label: t.tabs[key] }))} active={tab} onChange={(key) => {
           setAdding(false);
@@ -60,7 +60,7 @@ function AuthorsTable({ adding, onAdded }: AddProps) {
   };
   const canEdit = !!me.data?.canContribute;
   const columns: DataColumn<Author>[] = [
-    { key: "name", header: t.name, cell: (a) => <span dir="auto" className="font-medium">{a.name}</span> },
+    { key: "name", header: t.name, cell: (a) => <span dir="auto" className="font-semibold">{a.name}</span> },
     { key: "role", header: lang === "ar" ? t.roleAr : t.roleEn, cell: (a) => <span dir="auto">{(lang === "ar" ? a.roleAr : a.roleEn) || "—"}</span> },
   ];
   const actions = (a: Author): ActionItem[] => [
@@ -137,7 +137,7 @@ function LabelsTable({ kind, adding, onAdded }: { kind: "categories" | "tags" } 
   // Grouping is a taxonomy decision, not a writing one: admins only.
   const canEdit = !!me.data?.canPublish;
   const columns: DataColumn<Category>[] = [
-    { key: "label", header: lang === "ar" ? t.labelAr : t.labelEn, cell: (x) => <span dir="auto" className="font-medium">{lang === "ar" ? x.labelAr : x.labelEn}</span> },
+    { key: "label", header: lang === "ar" ? t.labelAr : t.labelEn, cell: (x) => <span dir="auto" className="font-semibold">{lang === "ar" ? x.labelAr : x.labelEn}</span> },
     { key: "slug", header: t.slug, cell: (x) => <span dir="ltr" className="text-text-muted">{x.slug}</span> },
   ];
   return (

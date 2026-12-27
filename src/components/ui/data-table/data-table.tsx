@@ -55,7 +55,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
     {props.state === "stale" && <p role="status" className="bg-warning-soft p-space-4 text-body text-text">{l.stale}</p>}
     {!denied && <TableToolbar props={props} model={model} />}
     {model.count > 0 && props.selectable && <div role="region" aria-label={l.selected(model.count)} aria-busy={!!bulk} className="flex flex-wrap items-center gap-space-3 bg-accent-soft p-space-4">
-      <span className="text-body font-medium">{l.selected(model.count)}</span>
+      <span className="text-body font-semibold">{l.selected(model.count)}</span>
       <fieldset disabled={!!bulk} className="flex min-w-0 flex-wrap items-center gap-space-3">
         {!model.scope.allMatching && model.count < model.selectableTotal && <Button size="sm" variant="secondary" onClick={model.selectMatching}>{l.selectAllMatching(model.selectableTotal)}</Button>}
         {Array.isArray(props.bulkActions) ? props.bulkActions.map(action => <Button key={action.label} size="sm" onClick={() => runBulk(action)}>{action.label}</Button>) : props.bulkActions?.(model.ids, model.resetSelection, model.bulkContext)}
@@ -75,7 +75,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
             {props.selectable && <th scope="col" className="w-12 px-space-4"><CheckboxInput aria-label={l.selectAll} checked={table.getIsAllPageRowsSelected()} indeterminate={table.getIsSomePageRowsSelected()} onChange={table.getToggleAllPageRowsSelectedHandler()} disabled={loading} /></th>}
             {(props.expandable || props.getSubRows || props.groupBy) && <th className="w-12"><span className="sr-only">{l.expand(props.label ?? "")}</span></th>}
             {columns.map((column, i) => { const definition = props.columns.find(c => c.key === column.id)!; const sorted = column.getIsSorted(); return <th key={column.id} scope="col" aria-sort={sorted ? sorted === "asc" ? "ascending" : "descending" : undefined} style={columnStyle(definition, i, props, column.getSize())}
-              className={`relative bg-canvas px-space-4 py-space-3 text-start text-caption font-medium text-text ${definition.className ?? ""}`}
+              className={`relative bg-canvas px-space-4 py-space-3 text-start text-caption font-semibold text-text ${definition.className ?? ""}`}
               draggable={props.reorderColumns} onDragStart={event => event.dataTransfer.setData("markyos-column", column.id)} onDragOver={event => { if (props.reorderColumns) event.preventDefault(); }} onDrop={event => { const id = event.dataTransfer.getData("markyos-column"); const order = table.getAllLeafColumns().map(c => c.id); if (id && props.reorderColumns) { event.preventDefault(); table.setColumnOrder(moveItem(order, order.indexOf(id), order.indexOf(column.id))); } }}>
               {column.getCanSort() ? <button type="button" onClick={column.getToggleSortingHandler()} className="mk-tap inline-flex min-h-8 items-center gap-space-2 text-start">{definition.header}<Icon name={sorted ? "sort-up" : "sort"} size={16} className={sorted === "desc" ? "rotate-180" : ""} />{sorted && table.getState().sorting.length > 1 && <span>{column.getSortIndex() + 1}</span>}</button> : definition.hideHeader ? <span className="sr-only">{definition.header}</span> : definition.header}
               {props.resizable && <span role="separator" aria-orientation="vertical" aria-label={l.resize(definition.header)} aria-valuenow={column.getSize()} aria-valuemin={column.columnDef.minSize} tabIndex={0}
@@ -88,7 +88,7 @@ export function DataTable<T>(props: DataTableProps<T>) {
             {props.virtualized && first > 0 && <tr aria-hidden><td colSpan={colSpan} style={{ height: first, padding: 0 }} /></tr>}
             {indices.map(index => rows[index] && <TableRow key={rows[index].id} index={index} row={rows[index]} props={props} model={model} measure={props.virtualized ? virtual.measureElement : undefined} />)}
             {props.virtualized && virtual.getTotalSize() - last > 0 && <tr aria-hidden><td colSpan={colSpan} style={{ height: virtual.getTotalSize() - last, padding: 0 }} /></tr>}
-            {pending && <tr><td colSpan={colSpan} className="p-space-4"><span role="status" className="inline-flex items-center gap-space-3 text-body"><Icon name="circle-notch" size={18} className="animate-spin motion-reduce:animate-none" />{l.loadingMore}</span></td></tr>}
+            {pending && <tr><td colSpan={colSpan} className="p-space-4"><span role="status" className="inline-flex items-center gap-space-3 text-body"><Icon name="circle-notch" size={16} className="animate-spin motion-reduce:animate-none" />{l.loadingMore}</span></td></tr>}
           </>}</tbody>
         </table>}
         {props.infinite && !denied && !error && <div ref={sentinel} className="flex justify-center p-space-4"><Button variant="secondary" disabled={pending || !more} onClick={load}>{pending ? l.loadingMore : l.loadMore}</Button></div>}

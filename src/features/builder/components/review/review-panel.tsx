@@ -80,7 +80,7 @@ export function ReviewChip({
   const section = (title: string, rows: Row[], isError: boolean, close: () => void) =>
     rows.length > 0 && (
       <div className="py-1">
-        <div className="px-3.5 pt-2 pb-1 text-caption font-medium" style={{ color: isError ? "var(--danger)" : "var(--text-muted)" }}>{title}</div>
+        <div className="px-3.5 pt-2 pb-1 text-caption font-semibold" style={{ color: isError ? "var(--danger)" : "var(--text-muted)" }}>{title}</div>
         {rows.map((row) => {
           const f = row.kind === "one" ? row.finding : row.first;
           return (
@@ -100,7 +100,7 @@ export function ReviewChip({
                 style={{ color: isError ? "var(--danger)" : "var(--warning)", marginTop: 1, flexShrink: 0 }}
               />
               <span className="min-w-0 flex-1">
-                <span className="block text-[11.5px] font-medium">
+                <span className="block text-[11.5px] font-semibold">
                   {row.kind === "group"
                     ? row.group === "en-missing"
                       ? count(isAr, row.count, { one: "{n} field with no English yet", other: "{n} fields with no English yet" }, { one: "حقل واحد بلا نص إنجليزي", two: "حقلان بلا نص إنجليزي", few: "{n} حقول بلا نص إنجليزي", many: "{n} حقلًا بلا نص إنجليزي", other: "{n} حقل بلا نص إنجليزي" })

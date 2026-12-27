@@ -30,7 +30,7 @@ export function SocialSignIn({ google, disabled = false }: { google: GoogleSignI
         className="w-full"
         disabled={google.busy || disabled}
         onClick={google.start}
-        icon={<Icon name="google" size={18} />}
+        icon={<Icon name="google" size={16} />}
       >
         {google.busy ? c.google.waiting : c.google.start}
       </Button>

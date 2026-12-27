@@ -15,7 +15,7 @@ export function ConnectSteps({ isAr, mode }: { isAr: boolean; mode: ConnectMode 
   return (
     <div className="flex flex-col gap-space-4" data-connect-steps={mode}>
       <div className="flex flex-wrap items-center justify-between gap-ctl-row">
-        <h4 className="text-body font-medium text-text">{c.title}</h4>
+        <h4 className="text-body font-semibold text-text">{c.title}</h4>
         <SegmentedControl
           label={c.switchLabel}
           value={app}
@@ -27,7 +27,7 @@ export function ConnectSteps({ isAr, mode }: { isAr: boolean; mode: ConnectMode 
         />
       </div>
       <p className="text-caption text-text-muted" data-connect-needs>
-        <span className="font-medium text-text">{c.needs}: </span>
+        <span className="font-semibold text-text">{c.needs}: </span>
         {c.needsText[app]}
       </p>
       <ol className="flex list-decimal flex-col gap-space-2 ps-space-8 text-body text-text" data-connect-app={app}>
@@ -38,7 +38,7 @@ export function ConnectSteps({ isAr, mode }: { isAr: boolean; mode: ConnectMode 
         ))}
       </ol>
       <p className="text-caption text-text-muted">
-        <span className="font-medium text-text">{c.checkTitle}: </span>
+        <span className="font-semibold text-text">{c.checkTitle}: </span>
         {c.check[app][mode]}
       </p>
     </div>

@@ -37,7 +37,7 @@ export function ArticlesView() {
         const primary = lang === "ar" ? a.titleAr || a.titleEn : a.titleEn || a.titleAr;
         return (
           <div className="min-w-0">
-            <div dir="auto" className="truncate font-medium text-text">{primary || t.untitled}</div>
+            <div dir="auto" className="truncate font-semibold text-text">{primary || t.untitled}</div>
             <div dir="ltr" className="truncate text-caption text-text-muted">/{a.slug}</div>
           </div>
         );
@@ -59,7 +59,7 @@ export function ArticlesView() {
         description={t.description}
         actions={
           writable.length > 0 ? (
-            <Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={() => setCreating(true)}>
+            <Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={() => setCreating(true)}>
               {t.newArticle}
             </Button>
           ) : undefined

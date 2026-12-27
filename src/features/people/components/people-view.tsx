@@ -25,7 +25,7 @@ export function PeopleView({ page }: { page: PeoplePage }) {
         description={c.description}
         actions={
           page.owned.length > 0 && (
-            <Button variant="primary" icon={<Icon name="user-plus" size={18} />} onClick={() => invite.start()}>
+            <Button variant="primary" icon={<Icon name="user-plus" size={16} />} onClick={() => invite.start()}>
               {c.invite}
             </Button>
           )

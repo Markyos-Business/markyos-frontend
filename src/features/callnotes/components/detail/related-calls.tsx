@@ -30,7 +30,7 @@ export function RelatedCalls({ brandId, brandSlug, formId, isAr }: RelatedCallsP
                 <Icon name="phone" size={16} />
               </span>
               <span className="flex min-w-0 flex-col items-start">
-                <Link href={callHref(brandSlug, n.id)} className="bidi-plain max-w-full truncate text-body font-medium text-text hover:text-accent-text">
+                <Link href={callHref(brandSlug, n.id)} className="bidi-plain max-w-full truncate text-body font-semibold text-text hover:text-accent-text">
                   {n.title}
                 </Link>
                 <span className="text-caption text-text-muted">

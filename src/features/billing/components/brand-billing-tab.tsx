@@ -270,13 +270,13 @@ function BillingBody({
         )}
         {view.comp && (
           <p className="flex items-start gap-space-3 text-body text-text" data-billing-comp>
-            <Icon name="check-circle" size={18} className="mt-0.5 shrink-0 text-accent-text" />
+            <Icon name="check-circle" size={16} className="mt-0.5 shrink-0 text-accent-text" />
             {view.compUntil ? t.compUntil(date(view.compUntil)!) : t.compName}
           </p>
         )}
         {discount && (
           <p className="flex items-start gap-space-3 text-body text-text" data-billing-discount>
-            <Icon name="tag" size={18} className="mt-0.5 shrink-0 text-accent-text" />
+            <Icon name="tag" size={16} className="mt-0.5 shrink-0 text-accent-text" />
             <span>{discount}</span>
           </p>
         )}
@@ -338,7 +338,7 @@ function History({ isAr, history }: { isAr: boolean; history: BillingHistoryItem
     {
       key: "amount",
       header: h.amount,
-      cell: (row) => <span className="tabular-nums font-medium text-text">{formatMoney(row.amount / 100, row.currency.toUpperCase(), lang)}</span>,
+      cell: (row) => <span className="tabular-nums font-semibold text-text">{formatMoney(row.amount / 100, row.currency.toUpperCase(), lang)}</span>,
       sortValue: (row) => row.amount,
     },
     {

@@ -29,12 +29,12 @@ export function AdminUsersView() {
         title={c.title}
         description={c.description}
         secondaryActions={
-          <Button variant="secondary" icon={<Icon name="file-export" size={18} />} onClick={page.exportCsv} disabled={page.exporting}>
+          <Button variant="secondary" icon={<Icon name="file-export" size={16} />} onClick={page.exportCsv} disabled={page.exporting}>
             {c.export}
           </Button>
         }
         actions={
-          <Button variant="primary" icon={<Icon name="user-plus" size={18} />} onClick={() => invite.setOpen(true)}>
+          <Button variant="primary" icon={<Icon name="user-plus" size={16} />} onClick={() => invite.setOpen(true)}>
             {c.invite}
           </Button>
         }

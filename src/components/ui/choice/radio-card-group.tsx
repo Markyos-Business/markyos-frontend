@@ -80,7 +80,7 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
             >
               {inline ? (
                 <>
-                  <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${active ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}><Icon name={icon} size={18} /></span>
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${active ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}><Icon name={icon} size={16} /></span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-body font-semibold text-text">{name}</span>
                     <span className="block text-caption text-text-muted">{hint}</span>

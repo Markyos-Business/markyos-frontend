@@ -56,7 +56,7 @@ export function AdminBillingView() {
           <div className="flex flex-col gap-space-5">
             <div className="flex flex-wrap items-center justify-between gap-space-3">
               <p className="min-w-0 max-w-prose flex-1 text-body text-text-muted">{p.intro}</p>
-              <Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={() => promo.setGenerating(true)}>
+              <Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={() => promo.setGenerating(true)}>
                 {p.generate}
               </Button>
             </div>

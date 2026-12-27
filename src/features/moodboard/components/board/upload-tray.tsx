@@ -18,7 +18,7 @@ export function MoodboardUploadTray({ rows, isAr, onRetry, onDismiss }: { rows: 
       aria-live="polite"
       className="fixed bottom-space-6 end-space-6 z-toast flex w-72 max-w-[calc(100%-2rem)] flex-col gap-space-3 rounded-card bg-surface-1 p-space-4 shadow-raised"
     >
-      <span className="text-caption font-medium text-text">
+      <span className="text-caption font-semibold text-text">
         {going > 0 ? (isAr ? `جارٍ رفع ${going} من ${rows.length}` : `Uploading ${going} of ${rows.length}`) : isAr ? "الرفع" : "Uploads"}
       </span>
       {rows.map((r) => (

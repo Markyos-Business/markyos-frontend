@@ -6,7 +6,7 @@ type AvatarTone = "muted" | "accent";
 type AvatarPresence = "online" | "busy" | "away" | "offline";
 
 const tones: Record<AvatarTone, string> = {
-  muted: "bg-surface-2 text-text-muted",
+  muted: "border border-hairline bg-canvas text-text",
   accent: "bg-accent text-accent-ink",
 };
 
@@ -77,8 +77,8 @@ const Avatar = ({ initials = "", src, size = 30, tone = "muted", presence, prese
   return (
   <span className={`relative inline-grid shrink-0 ${className}`} style={{ width: size, height: size }}>
     <span
-      className={`grid place-items-center overflow-hidden rounded-full font-medium ${tones[tone]}`}
-      style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.36)) }}
+      className={`grid place-items-center overflow-hidden rounded-full font-semibold ${tones[tone]}`}
+      style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.44)) }}
     >
       {src ? (
         <AvatarImage src={src} />

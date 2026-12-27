@@ -268,7 +268,7 @@ export function DesignInspector({
       <Group label={isAr ? "الحجم" : "Size"}>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-ctl-row text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+            <span className="flex items-center gap-ctl-row text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
               {isAr ? "المقياس" : "Scale"}
               <OverrideDot isAr={isAr} {...overrideProps("scale")} />
             </span>
@@ -544,7 +544,7 @@ function OptionsPanel({
             const on = options.formats ?? COLOR_FORMATS;
             return (
               <div key={key} className="flex flex-col gap-1.5">
-                <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+                <span className="text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
                   {isAr ? "صيغ القيم" : "Value formats"}
                 </span>
                 <div className="flex flex-wrap gap-ctl-row">
@@ -637,7 +637,7 @@ function OptionsPanel({
             const ar = key === "sampleTextAr";
             return (
               <label key={key} className="flex flex-col gap-field-stack-compact">
-                <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+                <span className="text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
                   {ar ? (isAr ? "نص العيّنة (عربي)" : "Sample sentence (Arabic)") : isAr ? "نص العيّنة" : "Sample sentence"}
                 </span>
                 <input
@@ -778,7 +778,7 @@ function Choice<T extends string | number>({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-ctl-row text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+      <span className="flex items-center gap-ctl-row text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
         {label}
         <OverrideDot scopes={scopes} activeScope={activeScope} onReset={onReset} isAr={isAr} />
       </span>
@@ -818,7 +818,7 @@ function PaletteColor({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>{label}</span>
+      <span className="text-caption font-semibold" style={{ color: "var(--text-faint)" }}>{label}</span>
       <div className="flex items-center gap-ctl-row flex-wrap">
         <ToggleButton
           variant="secondary"

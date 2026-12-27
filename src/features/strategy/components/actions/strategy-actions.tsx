@@ -25,7 +25,7 @@ export function StrategyActions({ ws, isAr, mode, canEdit, onMode, onImport }: S
         trigger="pill"
         button={
           <>
-            <Icon name="link" size={16} />
+            <Icon name="share-alt" size={16} />
             {isAr ? "مشاركة" : "Share"}
           </>
         }
@@ -38,8 +38,8 @@ export function StrategyActions({ ws, isAr, mode, canEdit, onMode, onImport }: S
       </Popover>
       <SegmentedToggle
         label={isAr ? "وضع العرض" : "Mode"}
-        off={{ label: isAr ? "تحرير" : "Edit", icon: "pen" }}
-        on={{ label: isAr ? "قراءة" : "Read", icon: "book" }}
+        off={{ label: isAr ? "تعديل" : "Edit" }}
+        on={{ label: isAr ? "قراءة" : "Read" }}
         value={mode === "read"}
         onChange={(read) => onMode(read ? "read" : "edit")}
       />

@@ -23,7 +23,7 @@ export function FilterBar({ search, children, active = false, onClear, filterCou
   return <div role="search" aria-label={title} data-filter-bar className={`flex min-w-0 flex-col gap-space-3 ${className}`}>
     <div className="flex min-w-0 flex-wrap items-center gap-space-3">
       {search && <div className="min-w-0 flex-1 [&>label]:h-control-sm [&>label]:w-full">{search}</div>}
-      {!!filters.length && <Button variant="secondary" size="lg" icon={<Icon name="filter" size={18} />} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen(true)} className="shrink-0 sm:hidden">
+      {!!filters.length && <Button variant="secondary" size="lg" icon={<Icon name="filter" size={16} />} aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? panelId : undefined} onClick={() => setOpen(true)} className="shrink-0 sm:hidden">
         {title}{filterCount > 0 && <span className="rounded-md bg-accent-soft px-space-2 text-caption tabular-nums">{filterCount}</span>}
       </Button>}
       {inline && <div data-filter-controls className="hidden min-w-0 shrink-0 items-center gap-space-3 sm:flex">

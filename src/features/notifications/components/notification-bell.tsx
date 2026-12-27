@@ -21,11 +21,11 @@ export function NotificationCenter({isAr}:{isAr:boolean}){
   return <>
     <span className="relative inline-flex shrink-0">
       <IconButton ref={trigger} icon="bell" label={label} title={title} aria-haspopup="dialog" aria-expanded={open} aria-controls={open?panelId:undefined} onClick={()=>setOpen(true)}/>
-      {n.count!==null&&n.count>0&&<span aria-hidden className="pointer-events-none absolute end-0.5 top-0.5 min-w-4 rounded-md bg-accent px-space-1 text-center text-caption leading-4 font-medium tabular-nums text-accent-ink">{n.count>99?"99+":n.count}</span>}
+      {n.count!==null&&n.count>0&&<span aria-hidden className="pointer-events-none absolute end-2 top-2 size-2 rounded-full bg-accent shadow-ring-status"/>}
     </span>
     <Popup id={panelId} open={open} onOpenChange={setOpen} title={title} description={t("Account and brand updates, saved for you.","تحديثات حسابك وعلاماتك، محفوظة لك.")} variant="sheet" size="md" dir={isAr?"rtl":"ltr"} returnFocusRef={trigger} busy={n.busy}>
       <InboxContent n={n} isAr={isAr} unread={unread} setUnread={setUnread} onOpenItem={async item=>{if(await n.markOpened(item)){setOpen(false);router.push(notificationHref(item.targetUrl));}}}/>
-      <div className="mt-space-5 flex justify-center"><Link href="/notifications" onClick={()=>setOpen(false)} className="text-body font-medium text-accent-text">{t("See all notifications","عرض كل الإشعارات")}</Link></div>
+      <div className="mt-space-5 flex justify-center"><Link href="/notifications" onClick={()=>setOpen(false)} className="text-body font-semibold text-accent-text">{t("See all notifications","عرض كل الإشعارات")}</Link></div>
     </Popup>
   </>;
 }

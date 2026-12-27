@@ -153,7 +153,7 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
               : "Bilingual questionnaires your client answers without an account. Answers land on the brand."
         }
         actions={
-          <Button variant="primary" href={newFormHref} icon={<Icon name="plus" size={18} />}>
+          <Button variant="primary" href={newFormHref} icon={<Icon name="plus" size={16} />}>
             {isAr ? "استبيان جديد" : "New questionnaire"}
           </Button>
         }
@@ -202,7 +202,7 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
               : "Start from a template or pick questions from the library, then send your client the link."
           }
           action={
-            <Button variant="primary" href={newFormHref} icon={<Icon name="plus" size={18} />}>
+            <Button variant="primary" href={newFormHref} icon={<Icon name="plus" size={16} />}>
               {isAr ? "استبيان جديد" : "New questionnaire"}
             </Button>
           }
@@ -240,7 +240,7 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
               return (
                 <tr key={form.id} className={rowClasses}>
                   <td className={cellClasses}>
-                    <Link /* button-audit-ignore: the form's name, a text link in its table row */ href={formHref(form)} className="mk-tap font-medium text-text hover:text-accent-text">
+                    <Link /* button-audit-ignore: the form's name, a text link in its table row */ href={formHref(form)} className="mk-tap font-semibold text-text hover:text-accent-text">
                       {form.name}
                     </Link>
                   </td>
@@ -267,7 +267,7 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
                       </span>
                     </div>
                   </td>
-                  <td className={`${cellClasses} hidden text-caption font-medium text-text-muted md:table-cell`}>
+                  <td className={`${cellClasses} hidden text-caption font-semibold text-text-muted md:table-cell`}>
                     {formatAgo(form.lastActivityAt, isAr)}
                   </td>
                   <td className={`${cellClasses} text-end`}>

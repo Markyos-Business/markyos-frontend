@@ -14,8 +14,8 @@ export function PlanCard({ name, price, period, description, action }: PlanCardP
   return (
     <div className="flex flex-col gap-space-4 rounded-card bg-surface-2 p-space-6">
       <div>
-        <div className="text-body font-medium text-text">{name}</div>
-        <div className="text-h3 font-medium text-text">
+        <div className="text-body font-semibold text-text">{name}</div>
+        <div className="text-h3 font-semibold text-text">
           {price}
           <span className="text-caption font-normal text-text-muted"> {period}</span>
         </div>

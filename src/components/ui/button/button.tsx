@@ -76,7 +76,7 @@ const variants: Record<ButtonVariant, string> = {
  * variant and size exactly.
  */
 export function buttonLook(variant: ButtonVariant = "secondary", size: ButtonSize = "sm"): string {
-  return `mk-btn mk-family-button relative inline-flex shrink-0 items-center justify-center rounded-control font-medium leading-none whitespace-nowrap cursor-pointer ${sizes[size]} ${variants[variant]}`;
+  return `mk-btn mk-family-button relative inline-flex shrink-0 items-center justify-center rounded-control font-semibold leading-none whitespace-nowrap cursor-pointer ${sizes[size]} ${variants[variant]}`;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({
@@ -109,12 +109,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const content = <>
     <span className="inline-grid items-center gap-[inherit]">
     <span className={`col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit] ${stateText ? "invisible" : ""}`} aria-hidden={!!stateText || undefined}>
-      {locked ? <Icon name="lock" size={18} /> : icon}{original}{iconEnd}
+      {locked ? <Icon name="lock" size={16} /> : icon}{original}{iconEnd}
     </span>
     {original && showsStates && [loadingText, successText, errorText].map((text, index) => <span key={index} aria-hidden="true" className="invisible col-start-1 row-start-1 inline-flex items-center justify-center gap-ctl-icon"><span className="w-[18px] shrink-0" />{text}</span>)}
     </span>
     {stateText && <span className="absolute inset-0 inline-flex items-center justify-center gap-ctl-icon">
-      <Icon name={busy ? "clock" : status === "success" ? "check" : "exclamation-circle"} size={18} />{original && stateText}
+      <Icon name={busy ? "clock" : status === "success" ? "check" : "exclamation-circle"} size={16} />{original && stateText}
     </span>}
     <span className="sr-only" role="status" aria-live="polite">{stateText}</span>
   </>;
@@ -129,7 +129,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     data-active={active || undefined}
     data-size={size}
     data-variant={variant}
-    className={`mk-btn mk-family-button relative inline-flex shrink-0 items-center justify-center rounded-control font-medium leading-none whitespace-nowrap ${sizes[size]} ${variants[variant]} ${active ? "is-active" : ""} ${block ? "w-full" : ""} ${blocked ? "cursor-not-allowed" : "cursor-pointer"} ${className}`}
+    className={`mk-btn mk-family-button relative inline-flex shrink-0 items-center justify-center rounded-control font-semibold leading-none whitespace-nowrap ${sizes[size]} ${variants[variant]} ${active ? "is-active" : ""} ${block ? "w-full" : ""} ${blocked ? "cursor-not-allowed" : "cursor-pointer"} ${className}`}
     onClickCapture={(event) => {
       if (blocked) { event.preventDefault(); event.stopPropagation(); return; }
       onClickCapture?.(event as React.MouseEvent<HTMLButtonElement>);

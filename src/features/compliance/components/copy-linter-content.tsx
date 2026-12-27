@@ -77,7 +77,7 @@ export function CopyLinterContent({ ws }: { ws: Workspace }) {
         />);
 
   return (
-    <div className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto">
+    <div className="flex-1 min-h-0 mk-column-wide pb-24 pt-space-8 flex flex-col gap-space-8 overflow-auto">
       <PageHeader
         title={isAr ? "مدقّق النصوص" : "Copy linter"}
         description={isAr
@@ -103,7 +103,7 @@ export function CopyLinterContent({ ws }: { ws: Workspace }) {
           {ws.strategy.voiceTraits.map((t) => (
             <span
               key={t.id}
-              className="px-2.5 py-1 rounded-lg font-medium bg-accent-soft text-accent-on-soft"
+              className="px-2.5 py-1 rounded-lg font-semibold bg-accent-soft text-accent-on-soft"
               
               title={isAr ? `افعل: ${t.doExample}\nلا تفعل: ${t.dontExample}` : `Do: ${t.doExample}\nDon't: ${t.dontExample}`}
             >
@@ -148,7 +148,7 @@ export function CopyLinterContent({ ws }: { ws: Workspace }) {
       {touched && (
         <div className="flex flex-wrap items-center gap-ctl-row">
           <span className="text-body text-text-muted">{sc.score}</span>
-          <bdi dir="ltr" className="text-h4 font-medium tabular-nums text-text">{sc.scoreOf(outcome.score)}</bdi>
+          <bdi dir="ltr" className="text-h4 font-semibold tabular-nums text-text">{sc.scoreOf(outcome.score)}</bdi>
           <Button variant="secondary" size="sm" loading={saving} onClick={() => void saveCheck()} className="ms-auto">
             {sc.button}
           </Button>

@@ -59,7 +59,7 @@ export function RunPanel({ overview, isAr, running, onRun }: RunPanelProps) {
                 ]}
               />
             </div>
-            <Button variant="primary" onClick={() => onRun(language)} disabled={running || nothing} icon={<Icon name="chart-line" size={18} />}>
+            <Button variant="primary" onClick={() => onRun(language)} disabled={running || nothing} icon={<Icon name="chart-line" size={16} />}>
               {t("Run analysis", "تشغيل التحليل")}
             </Button>
           </div>

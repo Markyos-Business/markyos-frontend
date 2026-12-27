@@ -22,7 +22,7 @@ const KeyValueList = ({ items, layout = "rows", className = "" }: KeyValueListPr
         }
       >
         <dt className="text-caption text-text-muted">{item.label}</dt>
-        <dd dir="auto" className="bidi-auto min-w-0 text-body font-medium text-text">
+        <dd dir="auto" className="bidi-auto min-w-0 text-body font-semibold text-text">
           {item.value}
         </dd>
       </div>

@@ -47,7 +47,7 @@ export function SearchSelect(props: SearchSelectProps) {
         {props.multiple && chosen.length > (props.maxVisibleTags ?? 3) && <span className="text-caption">{field.labels.overflow(chosen.length - (props.maxVisibleTags ?? 3))}</span>}
         <Popover.Trigger asChild><button {...field.accessible} ref={trigger} type="button" role="combobox" aria-expanded={open} aria-controls={open ? `${field.id}-options` : undefined} aria-haspopup="listbox" disabled={props.disabled} onBlur={props.onBlur} className={`${controlClasses} min-w-16 flex-1`}>
           {!props.multiple && chosen[0] ? <OptionContent option={chosen[0]} /> : <span className="truncate text-text-muted">{props.multiple && chosen.length ? field.labels.selected(chosen.length) : props.placeholder ?? field.labels.placeholder}</span>}
-          <Icon name="angle-down" size={18} className="ms-auto shrink-0" />
+          <Icon name="angle-down" size={16} className="ms-auto shrink-0" />
         </button></Popover.Trigger>
       </div>
       {props.name && props.values.map(value => <input key={value} type="hidden" name={props.name} value={value} />)}

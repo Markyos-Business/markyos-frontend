@@ -68,7 +68,7 @@ const Table = ({ columns, label, footer, children }: TableProps) => {
                     key={c.key}
                     scope="col"
                     // The spec's column header: 12px muted on the raised fill.
-                    className={`bg-canvas px-space-6 py-space-4 text-start text-caption font-medium text-text ${c.className ?? ""}`}
+                    className={`bg-canvas px-space-6 py-space-4 text-start text-caption font-semibold text-text ${c.className ?? ""}`}
                   >
                     {c.label}
                   </th>
@@ -111,7 +111,7 @@ type TableEmptyRowProps = {
 const TableEmptyRow = ({ colSpan, title, description }: TableEmptyRowProps) => (
   <tr className={rowClasses}>
     <td colSpan={colSpan} className="px-space-6 py-space-11 text-center">
-      <div dir="auto" className="bidi-auto text-body font-medium text-text-secondary">
+      <div dir="auto" className="bidi-auto text-body font-semibold text-text-secondary">
         {title}
       </div>
       <div dir="auto" className="bidi-auto mt-space-1 text-caption text-text-faint">
@@ -169,12 +169,12 @@ const TableErrorRow = ({ colSpan, message, onRetry }: TableErrorRowProps) => {
     <td colSpan={colSpan} className="px-space-6 py-space-11 text-center">
       <div role="alert" className="flex flex-col items-center gap-space-3">
         <IconBadge icon="exclamation-circle" tone="danger" />
-        <p className="text-body font-medium text-text">{t.errorTitle}</p>
+        <p className="text-body font-semibold text-text">{t.errorTitle}</p>
         <p dir="auto" className="bidi-auto text-caption text-text-muted">
           {message ?? t.loadFailed}
         </p>
         {onRetry && (
-          <Button variant="secondary" size="sm" className="mt-space-3" icon={<Icon name="sync" size={18} />} onClick={onRetry}>
+          <Button variant="secondary" size="sm" className="mt-space-3" icon={<Icon name="sync" size={16} />} onClick={onRetry}>
             {t.retry}
           </Button>
         )}

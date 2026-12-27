@@ -115,7 +115,7 @@ function ScaleInput({ question, value, onChange, lang, describedBy }: ClientInpu
               role="radio"
               aria-checked={on}
               onClick={() => onChange(n)}
-              className={`grid size-11 place-items-center rounded-lg text-body font-medium tabular-nums transition-[background-color,box-shadow,color] ${
+              className={`grid size-11 place-items-center rounded-lg text-body font-semibold tabular-nums transition-[background-color,box-shadow,color] ${
                 on ? "bg-[var(--f-accent)] text-[var(--f-accent-ink)]" : "bg-[var(--f-raised)] text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)]"
               }`}
             >
@@ -158,17 +158,17 @@ function RankingInput({ question, value, onChange, lang, describedBy }: ClientIn
             onDrop={() => dragging && move(order.indexOf(dragging), i)}
             className="flex min-h-11 items-center gap-space-3 rounded-lg bg-[var(--f-raised)] ps-space-4 pe-space-2 shadow-[inset_0_0_0_1px_var(--f-line)]"
           >
-            <span className="w-5 text-caption font-medium tabular-nums text-[var(--f-muted)]">{i + 1}</span>
+            <span className="w-5 text-caption font-semibold tabular-nums text-[var(--f-muted)]">{i + 1}</span>
             <Icon name="grip-vertical" size={16} className="cursor-grab text-[var(--f-muted)]" />
             <span dir="auto" className="min-w-0 flex-1 text-body text-[var(--f-text)]">
               {item ? textIn(item.label, lang) : v}
             </span>
             {/* The keyboard (and thumb) twin of dragging. */}
             <button type="button" aria-label={t(lang, "Move up", "تحريك للأعلى")} disabled={i === 0} onClick={() => move(i, i - 1)} className="grid size-11 place-items-center rounded-lg text-[var(--f-text)] disabled:opacity-40">
-              <Icon name="angle-up" size={18} />
+              <Icon name="angle-up" size={16} />
             </button>
             <button type="button" aria-label={t(lang, "Move down", "تحريك للأسفل")} disabled={i === order.length - 1} onClick={() => move(i, i + 1)} className="grid size-11 place-items-center rounded-lg text-[var(--f-text)] disabled:opacity-40">
-              <Icon name="angle-down" size={18} />
+              <Icon name="angle-down" size={16} />
             </button>
           </li>
         );
@@ -244,12 +244,12 @@ function UploadInput({ question, value, onChange, lang, onUpload, files, describ
     <div className="flex flex-col gap-space-3" aria-describedby={describedBy}>
       {ids.map((id) => (
         <div key={id} className="flex min-h-11 items-center gap-space-3 rounded-lg bg-[var(--f-raised)] ps-space-5 pe-space-2 shadow-[inset_0_0_0_1px_var(--f-line)]">
-          <Icon name="file-alt" size={18} className="text-[var(--f-muted)]" />
+          <Icon name="file-alt" size={16} className="text-[var(--f-muted)]" />
           <span dir="auto" className="min-w-0 flex-1 truncate text-body text-[var(--f-text)]">
             {files[id]?.name ?? t(lang, "Uploaded file", "ملف مرفوع")}
           </span>
           <button type="button" aria-label={t(lang, "Remove file", "إزالة الملف")} onClick={() => onChange(ids.filter((x) => x !== id))} className="grid size-11 place-items-center rounded-lg text-[var(--f-text)]">
-            <Icon name="times" size={18} />
+            <Icon name="times" size={16} />
           </button>
         </div>
       ))}
@@ -258,9 +258,9 @@ function UploadInput({ question, value, onChange, lang, onUpload, files, describ
           type="button"
           disabled={!onUpload || busy}
           onClick={() => input.current?.click()}
-          className="flex min-h-11 items-center justify-center gap-space-3 rounded-lg border border-dashed border-[var(--f-line)] px-space-5 py-space-5 text-body font-medium text-[var(--f-accent-text)] disabled:opacity-60"
+          className="flex min-h-11 items-center justify-center gap-space-3 rounded-lg border border-dashed border-[var(--f-line)] px-space-5 py-space-5 text-body font-semibold text-[var(--f-accent-text)] disabled:opacity-60"
         >
-          <Icon name="upload" size={18} />
+          <Icon name="upload" size={16} />
           {busy ? t(lang, "Uploading…", "جارٍ الرفع…") : onUpload ? t(lang, "Choose files", "اختر ملفات") : t(lang, "Uploads work on the live questionnaire", "الرفع متاح في الاستبيان الفعلي")}
         </button>
       )}
@@ -293,8 +293,8 @@ function LinkInput({ question, value, onChange, lang, describedBy }: ClientInput
         />
       ))}
       {rows.length < max && (
-        <button type="button" onClick={() => onChange([...rows, ""])} className="flex min-h-11 items-center gap-space-3 self-start text-body font-medium text-[var(--f-accent-text)]">
-          <Icon name="plus" size={18} />
+        <button type="button" onClick={() => onChange([...rows, ""])} className="flex min-h-11 items-center gap-space-3 self-start text-body font-semibold text-[var(--f-accent-text)]">
+          <Icon name="plus" size={16} />
           {t(lang, "Add another link", "إضافة رابط آخر")}
         </button>
       )}

@@ -23,7 +23,7 @@ export function GeneratedCodesModal({ actions, onShowBatch }: { actions: PromoAc
       key: "code",
       header: p.table.code,
       cell: (row) => (
-        <span dir="ltr" className="font-mono font-medium text-text">
+        <span dir="ltr" className="font-mono font-semibold text-text">
           {row.code}
         </span>
       ),

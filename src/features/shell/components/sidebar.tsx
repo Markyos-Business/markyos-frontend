@@ -25,29 +25,29 @@ type Item = { key: string; label: string; arLabel: string; icon: string; path: s
  */
 const groups = [
   { key: "top", label: "Brand", arLabel: "العلامة", heading: false, items: [
-    { key: "overview", label: "Overview", arLabel: "نظرة عامة", icon: "th-large", path: "overview" },
+    { key: "overview", label: "Overview", arLabel: "نظرة عامة", icon: "home", path: "overview" },
     // One review queue for suggestions from every stage (brief, AI, imports, palettes), with its count.
-    { key: "drafts", label: "Drafts", arLabel: "المسودات", icon: "inbox", path: "drafts" },
+    { key: "drafts", label: "Drafts", arLabel: "المسودات", icon: "drafts", path: "drafts" },
   ] },
   { key: "discover", label: "Discover and think", arLabel: "اكتشف وفكّر", heading: true, items: [
     // Holds Analysis as a tab (Questionnaire, Call notes, Analysis).
-    { key: "discovery", label: "Discovery", arLabel: "الاكتشاف", icon: "clipboard-list", path: "discovery", api: true },
-    { key: "strategy", label: "Strategy", arLabel: "الاستراتيجية", icon: "bullseye", path: "strategy" },
+    { key: "discovery", label: "Discovery", arLabel: "الاكتشاف", icon: "quiz", path: "discovery", api: true },
+    { key: "strategy", label: "Strategy", arLabel: "الاستراتيجية", icon: "strategy", path: "strategy" },
     // Hidden until the moodboard is part of the launch (SHOW_MOODBOARD).
     ...(SHOW_MOODBOARD ? [{ key: "moodboard", label: "Moodboard", arLabel: "لوحة الإلهام", icon: "image", path: "moodboard" }] : []),
   ] },
   { key: "build", label: "Build and deliver", arLabel: "ابنِ وسلّم", heading: true, items: [
-    { key: "assets", label: "Assets", arLabel: "الأصول", icon: "file-alt", path: "assets" },
+    { key: "assets", label: "Assets", arLabel: "الأصول", icon: "folder", path: "assets" },
     // Holds the type sandbox as a tab beside Typography.
-    { key: "visual-identity", label: "Visual identity", arLabel: "الهوية البصرية", icon: "shapes", path: "visual-identity" },
+    { key: "visual-identity", label: "Visual identity", arLabel: "الهوية البصرية", icon: "palette", path: "visual-identity" },
     // Opens the editor; the dot and the arrow are the public site.
-    { key: "builder", label: "Guideline site", arLabel: "موقع الدليل", icon: "globe", path: "builder" },
+    { key: "builder", label: "Guideline site", arLabel: "موقع الدليل", icon: "web", path: "builder" },
     // Templates drawn from the approved logo, colours and fonts (phase 1).
-    { key: "mockups", label: "Mockups", arLabel: "صانع النماذج", icon: "id-badge", path: "mockups" },
+    { key: "mockups", label: "Mockups", arLabel: "النماذج", icon: "devices", path: "mockups" },
   ] },
-  { key: "run", label: "Run", arLabel: "أدِر", heading: true, items: [
-    { key: "departments", label: "Departments", arLabel: "الأقسام", icon: "sitemap", path: "departments" },
-    { key: "compliance", label: "Check", arLabel: "التدقيق", icon: "shield-alt", path: "compliance" },
+  { key: "run", label: "Run", arLabel: "شغّل", heading: true, items: [
+    { key: "departments", label: "Departments", arLabel: "الأقسام", icon: "groups", path: "departments" },
+    { key: "compliance", label: "Check", arLabel: "الفحص", icon: "verified", path: "compliance" },
   ] },
 ] satisfies { key: string; label: string; arLabel: string; heading: boolean; items: Item[] }[];
 

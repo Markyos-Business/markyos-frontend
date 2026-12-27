@@ -213,7 +213,7 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
                       <Icon name={meta.icon} size={16} />
                     </span>
                     <span className="flex flex-col">
-                      <span className="text-body font-medium">{meta[lang]}</span>
+                      <span className="text-body font-semibold">{meta[lang]}</span>
                       <span className="text-caption text-text-muted">
                         {formatDayTime(e.at, isAr)}
                         {e.actor ? ` · ${e.actor}` : ""}

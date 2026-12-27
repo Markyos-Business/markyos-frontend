@@ -31,7 +31,7 @@ export function SignupEmailSentStep({ setup, onBack }: SignupEmailSentStepProps)
     >
       <div className="flex flex-col gap-4">
         <p className="text-caption text-text-muted">
-          {c.sent.sentTo} <span dir="ltr" className="font-medium text-text">{mail.email}</span>
+          {c.sent.sentTo} <span dir="ltr" className="font-semibold text-text">{mail.email}</span>
         </p>
         <AlertBanner message={mail.error} />
         <p className="text-center text-caption text-text-faint">

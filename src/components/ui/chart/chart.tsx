@@ -146,11 +146,11 @@ const Chart = ({ kind = "bar", data, series, height = 220, format = (n) => Strin
           className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg bg-surface-1 px-space-4 py-space-3 text-caption shadow-raised"
           style={{ left: x(hover) }}
         >
-          <div className="mb-space-1 font-medium text-text">{data[hover].label}</div>
+          <div className="mb-space-1 font-semibold text-text">{data[hover].label}</div>
           {data[hover].values.map((v, s) => (
             <div key={s} className="flex items-center justify-between gap-space-5 text-text-muted">
               <span>{series[s]}</span>
-              <span className="font-medium text-text">{format(v)}</span>
+              <span className="font-semibold text-text">{format(v)}</span>
             </div>
           ))}
         </div>

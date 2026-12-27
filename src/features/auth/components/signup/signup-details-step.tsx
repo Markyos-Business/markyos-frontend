@@ -19,7 +19,7 @@ export function SignupDetailsStep({ form, google }: { form: SignupFormState; goo
       {type && (
         // The chosen account type in a grey strip with Change (Stitch a3).
         <p className="flex items-center justify-between gap-ctl-row rounded-control border border-hairline bg-surface-2 ps-space-5 pe-space-2 text-body">
-          <span className="flex items-center gap-space-3 font-medium text-text"><Icon name={type.icon} size={18} />{c.signup.typeLine(lang === "ar" ? type.arLabel : type.label)}</span>
+          <span className="flex items-center gap-space-3 font-semibold text-text"><Icon name={type.icon} size={16} />{c.signup.typeLine(lang === "ar" ? type.arLabel : type.label)}</span>
           <Button type="button" variant="ghost" size="sm" onClick={form.toType}>
             {c.signup.change}
           </Button>

@@ -53,7 +53,7 @@ export function HelpArticlesView() {
       sortValue: title,
       cell: (r) => (
         <div className="min-w-0">
-          <div dir="auto" className="truncate font-medium text-text">{title(r)}</div>
+          <div dir="auto" className="truncate font-semibold text-text">{title(r)}</div>
           <div dir="auto" className="truncate text-caption text-text-muted md:hidden">{categoryName(r)}</div>
         </div>
       ),
@@ -117,7 +117,7 @@ export function HelpArticlesView() {
       <PageHeader
         title={a.title}
         description={a.description}
-        actions={canWrite && <Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={() => setCreating(true)}>{a.add}</Button>}
+        actions={canWrite && <Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={() => setCreating(true)}>{a.add}</Button>}
       />
       <div className="mk-field-row flex flex-wrap items-end gap-ctl-row">
         <div className="min-w-0 flex-1"><SearchField fullWidth label={a.search} value={q} onChange={(e) => setQ(e.target.value)} placeholder={a.search} /></div>

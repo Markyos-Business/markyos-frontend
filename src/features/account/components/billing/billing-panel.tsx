@@ -174,14 +174,14 @@ function BrandPlansPanel({ workspaces }: { workspaces: Workspace[] }) {
                   <Link /* button-audit-ignore: the brand's name, a text link in its billing row */
                     href={`/w/${w.slug}/overview`}
                     dir="auto"
-                    className="mk-tap bidi-auto w-full sm:w-auto sm:flex-1 min-w-0 truncate text-body font-medium"
+                    className="mk-tap bidi-auto w-full sm:w-auto sm:flex-1 min-w-0 truncate text-body font-semibold"
                   >
                     {w.name}
                   </Link>
                   <span className="text-caption w-30 shrink-0 text-text-muted">
                     {w.billing.purchasedAt ? formatRelative(w.billing.purchasedAt) : "—"}
                   </span>
-                  <span className={`text-caption font-medium w-17.5 shrink-0 text-end ${interval ? "text-text" : "text-text-faint"}`}>
+                  <span className={`text-caption font-semibold w-17.5 shrink-0 text-end ${interval ? "text-text" : "text-text-faint"}`}>
                     {interval ?? "—"}
                   </span>
                   <span className="w-27.5 shrink-0 flex justify-end">

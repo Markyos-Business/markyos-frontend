@@ -254,7 +254,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
             className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-hairline-strong py-10"
           >
             <Icon name="file-alt" size={22} className="text-text-muted" />
-            <span className="text-body font-medium">{t("Choose a .docx, .pdf, .md or .txt file", "اختر ملفًا")}</span>
+            <span className="text-body font-semibold">{t("Choose a .docx, .pdf, .md or .txt file", "اختر ملفًا")}</span>
           </button>
         </div>
       )}
@@ -292,7 +292,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
                   <label key={r.id} className="flex cursor-pointer items-start gap-ctl-icon rounded-card bg-surface-2 p-space-5" data-review-row={r.id}>
                     <input type="checkbox" className="mt-1" checked={chosen.has(r.id)} onChange={(e) => toggle(r.id, e.target.checked)} />
                     <span className="flex min-w-0 flex-col gap-space-1">
-                      <bdi dir="auto" className="text-body font-medium text-text">
+                      <bdi dir="auto" className="text-body font-semibold text-text">
                         {r.label}
                       </bdi>
                       {r.preview && (

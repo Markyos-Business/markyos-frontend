@@ -48,7 +48,7 @@ export function IdentityEditor({ ws, lang, edit, onPreview }: { ws: Workspace; l
                 <BrandMark src={logo.url} lightSrc={logo.lightUrl} alt="" onDark={false} plate style={{ maxWidth: 32, maxHeight: 32 }} />
               </span>
               <span className="flex min-w-0 flex-1 flex-col">
-                <bdi dir="ltr" className="truncate text-start text-caption font-medium text-text rtl:text-end">{logo.fileName}</bdi>
+                <bdi dir="ltr" className="truncate text-start text-caption font-semibold text-text rtl:text-end">{logo.fileName}</bdi>
                 <span dir="ltr" className="text-start text-caption text-text-muted rtl:text-end">{logo.fileSizeKB ? formatBytes(logo.fileSizeKB) : ""}</span>
               </span>
               {upload(p(c.replace))}
@@ -60,7 +60,7 @@ export function IdentityEditor({ ws, lang, edit, onPreview }: { ws: Workspace; l
             </div>
           )}
           {edit.logoError && (
-            <p role="alert" className="text-caption font-medium text-danger">
+            <p role="alert" className="text-caption font-semibold text-danger">
               {p(edit.logoError)}
             </p>
           )}
@@ -99,7 +99,7 @@ export function IdentityEditor({ ws, lang, edit, onPreview }: { ws: Workspace; l
 
         <div className="flex flex-col gap-space-4">
           {missing && (
-            <p role="alert" className="text-caption font-medium text-danger">
+            <p role="alert" className="text-caption font-semibold text-danger">
               {p(c.needOne)}
             </p>
           )}

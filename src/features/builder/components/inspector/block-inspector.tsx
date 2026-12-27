@@ -38,7 +38,7 @@ export function BlockInspector({
 
   return (
     <div className="flex flex-col gap-field-stack">
-      <span className="text-caption font-medium tracking-[.08em] text-text-faint uppercase">
+      <span className="text-caption font-semibold tracking-[.08em] text-text-faint uppercase">
         {isAr ? "إعدادات العنصر" : "Block settings"}
       </span>
 
@@ -242,7 +242,7 @@ export function BlockInspector({
 
       {block.kind === "spacer" && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-caption font-medium text-text-faint">{isAr ? "الحجم" : "Size"}</span>
+          <span className="text-caption font-semibold text-text-faint">{isAr ? "الحجم" : "Size"}</span>
           <ChipPicker
             tone="accent"
             options={(["sm", "md", "lg"] as const).map((s) => ({ value: s, label: s.toUpperCase() }))}

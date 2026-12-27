@@ -119,7 +119,7 @@ export function AssetTable({ simulateError = false, simulateEmpty = false }: Ass
             <tr key={a.id} className={rowClasses}>
               <td className={cellClasses}>
                 <span className="flex flex-col">
-                  <span className="font-medium text-text" lang={isAr ? "ar" : "en"}>
+                  <span className="font-semibold text-text" lang={isAr ? "ar" : "en"}>
                     {isAr ? a.nameAr : a.name}
                   </span>
                   <span className="text-caption text-text-muted">{c.type[a.type]}</span>

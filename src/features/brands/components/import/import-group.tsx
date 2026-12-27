@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function ImportGroup({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-caption font-medium">{title}</span>
+      <span className="text-caption font-semibold">{title}</span>
       <p className="max-w-[62ch] text-caption text-text-faint">{hint}</p>
       <div className="mt-1">{children}</div>
     </div>

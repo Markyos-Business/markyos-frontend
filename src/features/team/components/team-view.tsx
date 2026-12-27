@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { AppFooter, Badge, Button, Icon, PageHeader } from "@/components/ui";
+import { Badge, Button, Icon, PageHeader } from "@/components/ui";
 import type { TeamPageView } from "../hooks/use-team-page";
 import { PAGE_SECTION, ROLE_LABELS, ROLE_TONE } from "../constants";
 import { ApprovalSection } from "./approvals/approval-section";
@@ -15,13 +15,13 @@ export function TeamView(view: TeamPageView) {
   const { ws, isAr, myRole, canGovern, canEdit } = view;
   const [adding, setAdding] = useState(false);
   return (
-    <div className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-6 overflow-auto px-space-8 py-space-8">
-      <PageHeader title={isAr ? PAGE_SECTION.ar : PAGE_SECTION.en} description={<>{isAr
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column pb-24 pt-space-10">
+      <PageHeader title={isAr ? "الفريق والصلاحيات" : "Team and access"} description={<>{isAr
             ? "من يستطيع تغيير ماذا، ومن اعتمده. دورك في هذه العلامة:"
             : "Who can change what, and who approved it. You're signed in on this brand as"}{" "}
           <Badge tone={ROLE_TONE[myRole]}>{ROLE_LABELS[myRole][isAr ? "ar" : "en"]}</Badge></>}
         actions={canGovern && (
-          <Button variant={adding ? "secondary" : "primary"} icon={adding ? undefined : <Icon name="user-plus" size={18} />} aria-expanded={adding} disabledReason={demoOff(ws, isAr)} onClick={() => setAdding((v) => !v)}>
+          <Button variant={adding ? "secondary" : "primary"} icon={adding ? undefined : <Icon name="user-plus" size={16} />} aria-expanded={adding} disabledReason={demoOff(ws, isAr)} onClick={() => setAdding((v) => !v)}>
             {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "دعوة" : "Invite"}
           </Button>
         )} />
@@ -32,7 +32,6 @@ export function TeamView(view: TeamPageView) {
         {accountCapabilities(ws.ownerAccountType ?? "studio").clientRole && <SignOffSection ws={ws} canGovern={canGovern} isAr={isAr} />}
         <ApprovalSection ws={ws} canGovern={canGovern} canPropose={canEdit} isAr={isAr} />
       </div>
-      <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>
   );
 }

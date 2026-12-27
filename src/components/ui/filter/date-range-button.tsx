@@ -40,7 +40,7 @@ const DateRangeButton = ({ value, onChange, label, placeholder }: DateRangeButto
       // The field shape (MARKYOS_UI §2.6), drawn on the trigger itself, like
       // the filter selects beside it; an active range takes the accent tint
       // and underline.
-      triggerClassName={`text-body font-medium ${active ? "text-accent-on-soft" : "text-text"}`}
+      triggerClassName={`text-body font-semibold ${active ? "text-accent-on-soft" : "text-text"}`}
       triggerData={{ "data-filter-control": true, "data-active": active || undefined }}
       describedBy={active ? valueId : undefined}
       onOpen={() => setDraft(value)}

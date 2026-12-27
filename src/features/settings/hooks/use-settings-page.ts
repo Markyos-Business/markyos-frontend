@@ -46,7 +46,9 @@ export function useSettingsPage(slug: string) {
       : []),
   ];
   return {
-    shell: { workspace: ws, section: PAGE_SECTION.en, arSection: PAGE_SECTION.ar, width: "full" as const, tabs },
+    shell: { workspace: ws, section: PAGE_SECTION.en, arSection: PAGE_SECTION.ar,
+      title: { en: "Project settings", ar: "إعدادات المشروع" },
+      intro: { en: "The brand's details, client access, the AI connector and private links.", ar: "تحكّم في بيانات العلامة، صلاحية وصول العميل، موصل الذكاء الاصطناعي، والروابط السرية." }, width: "full" as const, column: "reading" as const, tabs },
     view: {
       ws, isAr: page.isAr, typeLabel, tab, isOwner,
       canGovern: capabilities.canGovern,

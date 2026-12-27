@@ -73,7 +73,7 @@ export function StrategySectionNav({
 
   return (
     <nav aria-label={c.nav} className="min-w-0 lg:sticky lg:top-0 lg:self-start lg:rounded-card lg:border lg:border-hairline lg:bg-canvas lg:p-space-3">
-      <span aria-hidden className="hidden px-space-4 pb-space-3 pt-space-2 text-caption font-medium text-text-muted lg:block">{c.nav} ({sections.length})</span>
+      <span aria-hidden className="hidden px-space-3 pb-space-3 pt-space-2 text-caption font-semibold text-text-faint lg:block">{c.nav} ({sections.length})</span>
       <SelectInput
         className="lg:hidden"
         aria-label={c.nav}
@@ -94,11 +94,11 @@ export function StrategySectionNav({
                 href={strategySectionHref(slug, t.key)}
                 aria-current={on ? "page" : undefined}
                 // button-audit-ignore: a link in the sections list, drawn as a nav item
-                className={`flex min-h-ctl-md items-center gap-space-3 rounded-control border px-space-4 py-space-2 text-body ${
-                  on ? "border-hairline bg-surface-0 font-semibold text-text" : "border-transparent text-text-muted"
+                className={`flex min-h-ctl-md items-center gap-space-2 rounded-control border px-space-3 py-space-2 text-body font-semibold ${
+                  on ? "border-hairline bg-surface-0 text-text" : "border-transparent text-text-muted"
                 }`}
               >
-                <span aria-hidden className="w-5 shrink-0 text-caption tabular-nums text-text-faint">{i + 1}</span>
+                <span aria-hidden className="shrink-0 tabular-nums">{i + 1}.</span>
                 {/* Wrapped, never cut ("Target audience & perso…"). */}
                 <span dir="auto" className="bidi-auto min-w-0 flex-1">{label(t)}</span>
                 {(toWrite[t.key] ?? 0) > 0 && (

@@ -31,7 +31,7 @@ export function TeamTable({ ws, isAr, canGovern, editorsFull, editorsFullNote, i
         <div className="flex min-w-0 items-center gap-space-4">
           <Avatar initials={initialsFor(m.name || m.email)} size={32} />
           <div className="min-w-0">
-            <div dir="auto" className="truncate font-medium text-text">{m.name || m.email}</div>
+            <div dir="auto" className="truncate font-semibold text-text">{m.name || m.email}</div>
             <div dir="ltr" className="truncate text-start text-caption text-text-muted">{m.email}</div>
           </div>
         </div>

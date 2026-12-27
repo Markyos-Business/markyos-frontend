@@ -44,7 +44,7 @@ export function CompareVersions({ current, versions, isAr }: { current: Analysis
 
   return (
     <>
-      <Button variant="secondary" icon={<Icon name="layer-group" size={18} />} onClick={() => setOpen(true)}>
+      <Button variant="secondary" icon={<Icon name="layer-group" size={16} />} onClick={() => setOpen(true)}>
         {t("Compare versions", "مقارنة الإصدارات")}
       </Button>
       <Popup
@@ -71,7 +71,7 @@ export function CompareVersions({ current, versions, isAr }: { current: Analysis
             changed?.map((section) => (
               <section key={section.key} className="flex flex-col gap-space-4 rounded-card bg-surface-sunken p-space-6 shadow-edge-soft">
                 <h3 className="flex items-center gap-space-3 text-body font-medium text-text">
-                  <Icon name={SECTION_META[section.key].icon} size={18} className="text-text-muted" />
+                  <Icon name={SECTION_META[section.key].icon} size={16} className="text-text-muted" />
                   {SECTION_META[section.key][isAr ? "ar" : "en"]}
                 </h3>
                 <ul className="flex flex-col gap-space-4">

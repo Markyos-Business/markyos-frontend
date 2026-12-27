@@ -34,7 +34,7 @@ export function SignupTypeStep({ form }: { form: SignupFormState }) {
           />
         </div>
         <p className="flex items-center gap-space-3 text-body text-text-muted">
-          <Icon name="info-circle" size={18} />
+          <Icon name="info-circle" size={16} />
           {c.signup.ownBrand}
         </p>
         {/* Waits for a choice, so the cards read as the thing to do first. */}

@@ -94,7 +94,7 @@ export function PositioningOptionsTab({ ws, lang }: { ws: Workspace; lang: Lang 
                     value={text(o, "name")}
                     isAr={isAr}
                     placeholder={isAr ? "اسم الخيار" : "Option name"}
-                    className="flex-1 text-h5 font-medium"
+                    className="flex-1 text-h5 font-semibold"
                     onCommit={(next) => setText(o, "name", next)}
                   />
                   {inUse && <Tag tone="primary">{isAr ? "مستخدم" : "In use"}</Tag>}

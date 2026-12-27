@@ -20,7 +20,7 @@ type BoardToolbarProps = {
 export function BoardToolbar({ board, view, isAr, hidden, shortlistOnly, onView, onShortlistOnly, onRename, onAddZone, onDelete }: BoardToolbarProps) {
   return (
     <div className={`shrink-0 flex-wrap items-center gap-ctl-row ${hidden ? "hidden" : "flex"}`}>
-      <h1 dir="auto" className="bidi-auto min-w-0 truncate text-h4 font-medium">
+      <h1 dir="auto" className="bidi-auto min-w-0 truncate text-h4 font-semibold">
         {board.title}
       </h1>
       <IconButton icon="pen" label={isAr ? "أعد تسمية اللوح" : "Rename board"} onClick={onRename} className="cursor-pointer text-text-faint" />
