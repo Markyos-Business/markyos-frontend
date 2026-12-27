@@ -99,3 +99,23 @@ test("a brand published while free shows Not live, and its link agrees", async (
   await page.goto(`/v/${brand.slug}`);
   await expect(page.getByText("Not published yet")).toBeVisible();
 });
+
+test("a paid brand that was never published doesn't say Published on its card, and its Arabic name starts where the page does", async ({ page }) => {
+  const studio = await newStudio();
+  const brand = await newBrand(studio, "مقهى نجد", { publishable: true });
+  pay(brand.id);
+
+  await signIn(page, studio);
+  await page.goto("/brands");
+  const card = page.locator(`main a[href="/w/${brand.slug}/overview"].mk-card`);
+  await expect(card.getByText("In progress", { exact: true })).toBeVisible();
+  await expect(card.getByText("Published", { exact: true })).toHaveCount(0);
+
+  // The words themselves, not their box: the box fills the card either way.
+  const gap = await card.getByText("مقهى نجد", { exact: true }).last().evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return range.getBoundingClientRect().left - el.getBoundingClientRect().left;
+  });
+  expect(gap).toBeLessThan(2);
+});

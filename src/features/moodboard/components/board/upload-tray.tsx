@@ -26,7 +26,7 @@ export function MoodboardUploadTray({ rows, isAr, onRetry, onDismiss }: { rows: 
           <div className="flex items-center gap-ctl-row">
             <Icon name={r.status === "failed" ? "exclamation-circle" : r.status === "done" ? "check-circle" : "image"} size={16}
               className={r.status === "failed" ? "text-danger" : r.status === "done" ? "text-success" : "text-text-muted"} />
-            <span dir="auto" className="min-w-0 flex-1 truncate text-caption text-text [text-align:match-parent]">{r.name}</span>
+            <span dir="auto" className="min-w-0 flex-1 truncate text-caption text-text">{r.name}</span>
             {r.status === "failed" && (
               <>
                 <Button size="sm" variant="secondary" onClick={() => onRetry(r.id)}>{isAr ? "إعادة المحاولة" : "Retry"}</Button>

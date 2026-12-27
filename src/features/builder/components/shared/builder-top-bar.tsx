@@ -61,7 +61,7 @@ export function BuilderTopBar(b: BuilderPageState) {
         <IconButton href={`/w/${ws.slug}/overview`} icon="arrow-left" size="sm" label={back} />
         <h1 className="min-w-0">
           <span className="sr-only">{isAr ? "محرر الدليل: " : "Guideline editor: "}</span>
-          <span dir="auto" className="block truncate text-body font-semibold text-text [text-align:match-parent]">{ws.name}</span>
+          <span dir="auto" className="block truncate text-body font-semibold text-text">{ws.name}</span>
         </h1>
         {narrow ? (
           <span title={status.text} className="shrink-0"><Badge tone={status.tone} dot><span className="sr-only">{status.text}</span></Badge></span>

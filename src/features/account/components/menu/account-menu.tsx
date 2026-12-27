@@ -94,7 +94,7 @@ export const AccountMenu = memo(function AccountMenu({
       button={variant === "row" && !compact ? (
         <>
           <Avatar initials={initials} src={account?.avatarUrl} size={28} />
-          <span dir="auto" className="min-w-0 flex-1 truncate text-body font-semibold text-text [text-align:match-parent]">{session?.name || session?.email}</span>
+          <span dir="auto" className="min-w-0 flex-1 truncate text-body font-semibold text-text">{session?.name || session?.email}</span>
         </>
       ) : variant === "chip" ? (
         <>

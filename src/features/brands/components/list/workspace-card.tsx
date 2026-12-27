@@ -6,7 +6,7 @@ import { TeamRole, Workspace } from "@/types";
 import { formatRelative } from "@/lib/utils";
 import type { Lang } from "@/types/lang";
 import { brandSetup, brandTile } from "@/lib/data/brandSetup";
-import { isShared } from "@/lib/data/publication";
+import { isLive } from "@/lib/data/publication";
 import { BRANDS_COPY } from "../../copy";
 
 /**
@@ -33,7 +33,8 @@ export function WorkspaceCard({
   const complete = setup.filter(step => step.done).length;
   const symbol = workspace.logo.symbol;
   const hasSymbol = symbol.phase === "attached" && symbol.url;
-  const shared = isShared(workspace);
+  // The site is really out: `sharedStatus` only says the brand has a paid plan.
+  const published = isLive(workspace);
 
   const t = (en: string, ar: string) => lang === "ar" ? ar : en;
   return (
@@ -48,11 +49,11 @@ export function WorkspaceCard({
           <Badge dot tone="neutral">{c.demo}</Badge>
         ) : (
           // Someone else's brand, one that is out, or one still being built.
-          role && role !== "owner" ? <Badge dot tone="info">{c.shared}</Badge> : shared ? <Badge dot tone="success">{c.published}</Badge> : <Badge dot tone="indigo">{c.draft}</Badge>
+          role && role !== "owner" ? <Badge dot tone="info">{c.shared}</Badge> : published ? <Badge dot tone="success">{c.published}</Badge> : <Badge dot tone="indigo">{c.draft}</Badge>
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-space-1">
-        <span dir="auto" className="truncate text-h5 font-semibold text-text [text-align:match-parent]">{workspace.name}</span>
+        <span dir="auto" className="truncate text-h5 font-semibold text-text">{workspace.name}</span>
         <span className="text-caption font-semibold text-text-faint">
           {c.edited(formatRelative(workspace.updatedAt, undefined, lang))} · {c.roles[role ?? ""] ?? "—"}
         </span>

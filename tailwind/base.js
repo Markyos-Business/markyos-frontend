@@ -73,6 +73,18 @@ export const baseStyles = [
     },
   },
   /*
+   * A one-line label under `dir="auto"` or in a `<bdi>` (a brand or a person's name) starts
+   * where the page does, not where its own script would: an Arabic name in the
+   * English interface otherwise jumps to the row's far end, away from its
+   * avatar. Chrome and Safari only know the prefixed value. `:where` keeps
+   * `text-center` and friends able to override it.
+   */
+  {
+    ":where(.truncate[dir=\"auto\"], bdi.truncate:not([dir]))": {
+      "text-align": ["-webkit-match-parent", "match-parent"],
+    },
+  },
+  /*
    * A one-line label in either script (a title, a person's name), ordered by
    * its own first strong character. Its start edge follows its text too, so
    * give it a box sized to its content (`items-start` on the column) and the

@@ -52,7 +52,7 @@ export function BrandSwitcher({ currentId, isAr }: { currentId: string; isAr: bo
                 >
                   <BrandAvatar ws={ws} size="md" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span dir="auto" className="truncate text-body font-semibold text-text [text-align:match-parent]">{ws.name}</span>
+                    <span dir="auto" className="truncate text-body font-semibold text-text">{ws.name}</span>
                     <span className="truncate text-caption text-text-muted">{plan(ws)}</span>
                   </span>
                   {current && <Icon name="check" size={16} className="shrink-0 text-accent" />}

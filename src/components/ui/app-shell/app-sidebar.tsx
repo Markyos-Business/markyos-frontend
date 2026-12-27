@@ -325,7 +325,7 @@ export function AppSidebar({
             <span className="flex min-w-0 flex-1 flex-col">
               {/* The name sets its own direction, so a Latin name in an Arabic sidebar is cut at its end. */}
               <span className="flex min-w-0 items-center gap-space-3">
-                <span dir="auto" className="truncate text-body font-semibold text-text [text-align:match-parent]">{title}</span>
+                <span dir="auto" className="truncate text-body font-semibold text-text">{title}</span>
                 {titleBadge}
               </span>
               {subtitleShown && subtitle && <span className="truncate text-caption text-text-faint">{subtitle}</span>}
