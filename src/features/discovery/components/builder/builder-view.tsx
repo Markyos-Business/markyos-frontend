@@ -39,6 +39,15 @@ type Placed = { question: FormQuestion; sectionId: string; number: string };
 const flatten = (form: DiscoveryForm): Placed[] =>
   form.sections.flatMap((s, i) => s.questions.map((question, q) => ({ question, sectionId: s.id, number: `${i + 1}.${q + 1}` })));
 
+const NOTE_KEY = "mk.forms.draftNoteSeen";
+const noteSeen = () => {
+  try {
+    return typeof window !== "undefined" && localStorage.getItem(NOTE_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
 /**
  * The form builder (Stitch b8): the list of sections on one side, and the
  * sections themselves beside it, one open at a time. A question is one line
@@ -57,7 +66,15 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
   const [dragging, setDragging] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);
+  // Said until dismissed, once per browser. Nothing here renders on the server: the form loads first.
+  const [noteOpen, setNoteOpen] = useState(() => !noteSeen());
   const t = (en: string, ar: string) => (isAr ? ar : en);
+  const hideNote = () => {
+    setNoteOpen(false);
+    try {
+      localStorage.setItem(NOTE_KEY, "1");
+    } catch {}
+  };
 
   const placed = useMemo(() => (form ? flatten(form) : []), [form]);
 
@@ -228,6 +245,12 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
       <AlertBanner message={editor.error} />
       {readOnly ? (
         <AlertBanner message={t("This questionnaire was submitted. Reopen it from its answers to change questions.", "سُلِّم هذا الاستبيان. أعد فتحه من صفحة الإجابات لتعديل الأسئلة.")} />
+      ) : form.status === "draft" ? (
+        <AlertBanner
+          tone="info"
+          message={noteOpen ? t("Your edits are saved as a draft. Nobody else sees them until you send the link.", "تُحفظ تعديلاتك كمسودة. لا يراها غيرك حتى ترسل الرابط.") : undefined}
+          action={<IconButton icon="times" size="sm" label={t("Dismiss", "إخفاء")} onClick={hideNote} />}
+        />
       ) : (
         locked && (
           <p className="rounded-lg bg-warning-soft px-space-6 py-space-5 text-body text-warning shadow-edge">

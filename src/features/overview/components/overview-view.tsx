@@ -13,6 +13,7 @@ import { BrandGlanceCard } from "./brand-glance-card";
 import { OverviewHeader } from "./overview-header";
 import { PathRail } from "./path-rail";
 import { ActivityCard, ContactCard, LinksCard, PeopleCard } from "./side-cards";
+import { StartCards } from "./start-cards";
 import { VoiceCard } from "./voice-card";
 
 type OverviewViewProps = {
@@ -192,7 +193,12 @@ function ProjectOverview({ data, slug, isAr, copy, site, onSkip, onHandOff, onRe
             action={canEdit ? <MainAction data={data} slug={slug} site={site} copy={copy} onHandOff={onHandOff} /> : undefined} />
         </div>
       )}
-      {/* A brand with nothing started shows the header, the path and the main action: no empty widgets. */}
+      {/* A brand with nothing started shows the header, the path and where to start: no empty widgets. */}
+      {fresh && canEdit && (
+        <div className={`${wide} ${at(4)}`}>
+          <StartCards slug={slug} copy={copy} discovery />
+        </div>
+      )}
       {!fresh && (
         <>
           <div className={column}>
@@ -274,6 +280,11 @@ function BrandHome({ data, slug, isAr, copy, site, onRetry }: OverviewViewProps 
     return (
       <div className={page}>
         <div className={wide}>{header}</div>
+        {fresh && canEdit && !data.trimmed && (
+          <div className={wide}>
+            <StartCards slug={slug} copy={copy} discovery={false} />
+          </div>
+        )}
         {quickBlock && <div className={wide}>{quickBlock}</div>}
         <Block block="glance" data={data} title={copy.soFar.glanceTitle} copy={copy} onRetry={onRetry} show={!!data.glance} className={wide}>
           {glance}

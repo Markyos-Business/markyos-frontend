@@ -10,6 +10,7 @@ import { useAppActions, useCurrentAccount, useSession } from "@/contexts/AppCont
 import { ThemeToggle } from "@/components/ui";
 import { useInterfaceLang } from "@/contexts/useInterfaceLang";
 import { api, API_ENABLED } from "@/lib/api/client";
+import { useHiddenFirstSteps } from "@/features/onboarding";
 import type { MenuLink } from "../../types";
 
 /**
@@ -47,6 +48,7 @@ export const AccountMenu = memo(function AccountMenu({
   const isAr = isArProp ?? interfaceLang.isAr;
   const account = useCurrentAccount();
   const router = useRouter();
+  const showFirstSteps = useHiddenFirstSteps();
   const session = useSession();
   // One letter of the signed-in name (or email); never a made-up stand-in.
   const initials = initialsFor(account?.name || session?.name || session?.email || "");
@@ -152,6 +154,20 @@ export const AccountMenu = memo(function AccountMenu({
               {isAr ? item.arLabel : item.label}
             </Link>
           ))}
+
+          {showFirstSteps && (
+            <button /* button-audit-ignore: a menu item in the account menu, drawn like its neighbours */
+              type="button"
+              onClick={() => {
+                close();
+                showFirstSteps();
+              }}
+              className="mk-nav-item flex cursor-pointer items-center gap-space-4 px-space-6 py-space-4 text-start text-body text-text-secondary"
+            >
+              <Icon name="clipboard-list" size={16} style={{ color: "var(--text-muted)" }} />
+              {isAr ? "استعادة خطوات البداية" : "Show first steps again"}
+            </button>
+          )}
 
           <button /* button-audit-ignore: a menu item in the account menu, drawn like its neighbours */
             type="button"

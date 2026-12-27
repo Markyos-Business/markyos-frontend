@@ -2,13 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import { Button, Icon, Progress } from "@/components/ui";
+import { usePathname, useRouter } from "next/navigation";
+import { Badge, Button, Icon, IconButton, useToast } from "@/components/ui";
 import { useApp } from "@/contexts/AppContext";
 import { useInterfaceLang } from "@/contexts/useInterfaceLang";
-import { CHECKLIST, ONBOARDING_COPY as c, pick } from "../copy";
+import { CHECKLIST, GOALS, ONBOARDING_COPY as c, pick } from "../copy";
 import { useOnboarding } from "../hooks/use-onboarding";
-import type { ChecklistItemId } from "../types";
+import { TASK_PAGE, stepBrand, stepHref } from "../utils/steps";
 
 const OPEN_KEY = "mk.onboarding.checklistOpen";
 const DONE_KEY = "mk.onboarding.doneSeen";
@@ -21,33 +21,13 @@ function stored(key: string): string | null {
   }
 }
 
-/** Where each item is done, on the person's first brand. */
-function hrefFor(id: ChecklistItemId, slug: string | null): string {
-  if (!slug) return "/brands/new";
-  const base = `/w/${slug}`;
-  switch (id) {
-    case "send_form":
-    case "studio_theme":
-    case "read_answers":
-      return `${base}/discovery`;
-    case "brand_kit":
-    case "files":
-      return `${base}/assets`;
-    case "voice":
-      return `${base}/voice-setup`;
-    case "tone_check":
-      return `${base}/compliance?tab=tone&first=1`;
-    case "publish":
-      return `${base}/builder`;
-    default:
-      return `${base}/team`;
-  }
-}
+/** On a phone the open card would cover the page, so it starts as its one line there. */
+const startsOpen = () => typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches;
 
 /**
  * The first-steps card (spec 6.1), pinned above Nabeeh's launcher on the end
  * side. Items tick only from real events, re-read on each page change. Open
- * on the first visit, one line after that; "Hide" puts it away for good.
+ * until collapsed; "Hide" puts it away until the account menu brings it back.
  * When everything is done it says so once, then stays gone.
  */
 export function OnboardingChecklist() {
@@ -55,10 +35,13 @@ export function OnboardingChecklist() {
   const { state } = useApp();
   const { lang } = useInterfaceLang();
   const path = usePathname();
+  const router = useRouter();
+  const { showToast } = useToast();
+  const [busy, setBusy] = useState(false);
   const active = !!onboarding?.active && onboarding.step === "done";
   // The card only draws after the onboarding state has loaded in the browser,
   // so reading storage here can't differ from a server render.
-  const [open, setOpen] = useState(() => stored(OPEN_KEY) !== "0");
+  const [open, setOpen] = useState(() => (stored(OPEN_KEY) ?? (startsOpen() ? "1" : "0")) === "1");
   const [doneSeen] = useState(() => stored(DONE_KEY) === "1");
 
   useEffect(() => {
@@ -76,16 +59,31 @@ export function OnboardingChecklist() {
   }, [completed]);
 
   if (!active || !onboarding?.active || onboarding.checklistHidden || doneSeen) return null;
+  if (TASK_PAGE.test(path)) return null;
   const items = onboarding.checklist;
   if (!items.length) return null;
   const done = items.filter((i) => i.done).length;
-  const slug = state.workspaces.find((w) => w.ownerAccountId === state.session?.accountId)?.slug ?? null;
+  const next = items.find((i) => !i.done);
+  const slug = stepBrand(state.workspaces.filter((w) => w.ownerAccountId === state.session?.accountId), path)?.slug ?? null;
+  const goal = Object.values(GOALS[onboarding.side]).find((g) => g.value === onboarding.goal);
 
-  function toggle(next: boolean) {
-    setOpen(next);
+  function toggle(to: boolean) {
+    setOpen(to);
     try {
-      localStorage.setItem(OPEN_KEY, next ? "1" : "0");
+      localStorage.setItem(OPEN_KEY, to ? "1" : "0");
     } catch {}
+  }
+
+  async function changeGoal() {
+    setBusy(true);
+    try {
+      await save({ step: "about" });
+      router.push("/start/about");
+    } catch {
+      showToast(pick(c.prepareFailed, lang), "danger");
+    } finally {
+      setBusy(false);
+    }
   }
 
   const title = pick(c.checklistTitle, lang);
@@ -94,49 +92,58 @@ export function OnboardingChecklist() {
   return (
     <aside
       aria-label={title}
-      className="fixed bottom-24 end-space-8 z-sticky w-80 max-w-[calc(100vw-2rem)] rounded-card border border-hairline bg-surface-0 shadow-edge-pop max-sm:bottom-20 max-sm:end-space-6"
+      className="fixed bottom-24 end-space-8 z-sticky w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-hairline bg-surface-0 shadow-edge-pop max-sm:bottom-20 max-sm:end-space-6"
     >
-      <div className="p-space-3">
-        <Button
-          variant="ghost"
-          size="md"
-          block
-          aria-expanded={open}
-          aria-label={`${title} · ${count}. ${pick(open ? c.checklistClose : c.checklistOpen, lang)}`}
-          onClick={() => toggle(!open)}
-          iconEnd={<Icon name={open ? "angle-down" : "angle-up"} size={16} />}
-          className="justify-between"
-        >
-          {title} · {count}
-        </Button>
-      </div>
-      <div className="px-space-5">
-        <Progress value={(done / items.length) * 100} label={count} />
+      <div className={`flex items-center justify-between gap-space-3 bg-surface-1 px-space-6 py-space-4 ${open ? "border-b border-hairline" : ""}`}>
+        <div className="flex min-w-0 flex-col">
+          <h2 className="truncate text-body font-semibold text-text">{title}</h2>
+          <span className="text-caption text-text-muted">{count}</span>
+        </div>
+        <div className="flex shrink-0 items-center gap-space-1">
+          <IconButton icon={open ? "angle-down" : "angle-up"} size="sm" label={pick(open ? c.checklistClose : c.checklistOpen, lang)} aria-expanded={open} onClick={() => toggle(!open)} />
+          <Button variant="ghost" size="sm" onClick={() => void save({ checklistHidden: true }).catch(() => {})}>
+            {pick(c.checklistHide, lang)}
+          </Button>
+        </div>
       </div>
       {open && (
-        <div className="flex flex-col gap-space-3 p-space-5">
+        <div className="flex flex-col gap-space-5 p-space-6">
           {completed ? (
             <p className="text-body font-medium text-text">{pick(c.checklistDone, lang)}</p>
           ) : (
-            <ol className="flex flex-col gap-space-2">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <Link
-                    href={hrefFor(item.id, slug)}
-                    className={`flex items-center gap-space-3 rounded-control px-space-2 py-space-2 text-body ${item.done ? "text-text-muted line-through" : "font-medium text-text"}`}
-                  >
-                    <Icon name={item.done ? "check-circle" : "circle"} size={18} className={item.done ? "text-success" : "text-text-muted"} />
-                    <span className="min-w-0 flex-1">{pick(CHECKLIST[item.id], lang)}</span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
+            <>
+              {goal && (
+                <div className="flex items-center justify-between gap-space-4 text-caption">
+                  <span className="text-text-muted">{pick(c.checklistPath, lang)}</span>
+                  <Badge>{pick(goal, lang)}</Badge>
+                </div>
+              )}
+              <ol className="flex flex-col gap-space-1">
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <Link /* button-audit-ignore: a line in the first-steps list */
+                      href={stepHref(item.id, slug)}
+                      aria-current={item === next ? "step" : undefined}
+                      className={`mk-tap flex min-h-8 items-center gap-space-4 rounded-control text-body ${item.done ? "text-text-muted line-through" : item === next ? "font-semibold text-text" : "text-text-secondary"}`}
+                    >
+                      <Icon name={item.done ? "check-circle" : "circle"} size={18} className={item.done ? "text-success" : item === next ? "text-text" : "text-text-faint"} />
+                      <span className="min-w-0 flex-1">{pick(CHECKLIST[item.id], lang)}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ol>
+              <div className="flex items-center gap-ctl-row">
+                {next && (
+                  <Button variant="primary" className="flex-1" href={stepHref(next.id, slug)}>
+                    {pick(c.checklistNext, lang)}
+                  </Button>
+                )}
+                <Button variant="secondary" loading={busy} onClick={() => void changeGoal()}>
+                  {pick(c.checklistChange, lang)}
+                </Button>
+              </div>
+            </>
           )}
-          <div className="flex justify-end">
-            <Button variant="ghost" size="sm" onClick={() => void save({ checklistHidden: true })}>
-              {pick(c.checklistHide, lang)}
-            </Button>
-          </div>
         </div>
       )}
     </aside>

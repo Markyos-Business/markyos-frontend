@@ -74,6 +74,10 @@ const sweep = () =>
 
 const PAGES = [
   "overview",
+  "first-identity",
+  "first-files",
+  "handover",
+  "voice-setup",
   "forms",
   "moodboard",
   "drafts",

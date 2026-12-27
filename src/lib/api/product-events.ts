@@ -12,13 +12,18 @@ export type ProductEventName =
   | "voice_accepted"
   | "tone_check_completed"
   | "language_switched"
-  | "wizard_back";
+  | "wizard_back"
+  | "identity_previewed"
+  | "guide_opened"
+  | "file_opened"
+  | "handover_copied"
+  | "welcome_seen";
 
 /**
  * Report a funnel event. Fire and forget: a lost event must never block or
- * break what the person is doing. Lives in lib so any feature can report one.
+ * break what the person is doing, so it never rejects. Lives in lib so any feature can report one.
  */
-export function trackProductEvent(name: ProductEventName, props: Record<string, unknown> = {}, workspaceId = ""): void {
-  if (!API_ENABLED) return;
-  void api<void>("/auth/me/onboarding/events/", { method: "POST", body: { name, props, workspaceId } }).catch(() => {});
+export function trackProductEvent(name: ProductEventName, props: Record<string, unknown> = {}, workspaceId = ""): Promise<void> {
+  if (!API_ENABLED) return Promise.resolve();
+  return api<void>("/auth/me/onboarding/events/", { method: "POST", body: { name, props, workspaceId } }).catch(() => {});
 }

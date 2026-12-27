@@ -30,6 +30,7 @@ export function AppLayout({
   dir,
   style,
   paneRef,
+  notices = true,
 }: {
   /** Usually an `AppSidebar`; omit or pass `false` for a full-width page. */
   sidebar?: ReactNode;
@@ -39,6 +40,8 @@ export function AppLayout({
   style?: CSSProperties;
   /** The column beside the sidebar, for a shell that listens to it. */
   paneRef?: Ref<HTMLDivElement>;
+  /** The beta and trial bars on top; off on a page that is one short task. */
+  notices?: boolean;
 }) {
   const hasSidebar = Boolean(sidebar);
   return (
@@ -54,8 +57,8 @@ export function AppLayout({
             shell c0): 8px in from the edges, a hairline and the frame corner.
             On a phone it fills the screen. */}
         <div ref={paneRef} className={`flex min-h-0 min-w-0 flex-1 flex-col ${hasSidebar ? "md:my-space-3 md:me-space-3 md:overflow-hidden md:rounded-frame md:border md:border-hairline md:bg-surface-0" : ""}`}>
-          <BetaNotice />
-          <TrialBar />
+          {notices && <BetaNotice />}
+          {notices && <TrialBar />}
           {topbar}
           {children}
         </div>

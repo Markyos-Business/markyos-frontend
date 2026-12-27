@@ -7,6 +7,7 @@ const pages: Record<string, Name> = {
   "/confirm-email": ["Confirm email", "تأكيد البريد الإلكتروني"],
   "/brands": ["Brands", "العلامات"], "/brands/new": ["New brand", "علامة جديدة"],
   "/start": ["Get started", "لنبدأ"], "/start/about": ["About you", "عنك وعن عملك"], "/start/first": ["Your first step", "الخطوة الأولى"],
+  "/welcome": ["Welcome", "أهلاً بك"],
   "/studio/board": ["Brand board", "لوحة العلامات"], "/account": ["Account", "الحساب"],
   "/notifications": ["Notifications", "الإشعارات"],
   "/people": ["People", "الأشخاص"], "/forms": ["Questionnaires", "الاستبيانات"], "/forms/new": ["New questionnaire", "استبيان جديد"],
@@ -28,7 +29,8 @@ const brandPages: Record<string, Name> = {
   moodboard: ["Moodboards", "الألواح الإلهامية"], brief: ["Brand brief", "ملخص العلامة"], team: ["Team", "الفريق"],
   compliance: ["Check", "التدقيق"], mockups: ["Mockups", "صانع النماذج"], departments: ["Departments", "الأقسام"], discovery: ["Discovery", "الاكتشاف"],
   forms: ["Questionnaires", "الاستبيانات"], drafts: ["Drafts", "المسودات"], nabeeh: ["Nabeeh", "نبيه"],
-  settings: ["Settings", "الإعدادات"], "voice-setup": ["Brand voice", "صوت العلامة"],
+  settings: ["Settings", "الإعدادات"], "voice-setup": ["Brand voice", "نبرة العلامة"],
+  "first-identity": ["First identity", "الهوية الأولى"], "first-files": ["First files", "الملفات الأولى"], handover: ["Handover", "التسليم"],
 };
 
 /** No record IDs, tokens, question text or private public-share content in titles. */
