@@ -179,6 +179,8 @@ export interface AdminCheckout {
   id: string;
   /** Null once the brand was deleted. */
   brand: { id: string; name: string; slug: string } | null;
+  /** What a brand deleted since was called. */
+  deletedBrand?: string | null;
   owner: { id: string; email: string; name: string } | null;
   provider: AdminCheckoutProvider;
   plan: string;

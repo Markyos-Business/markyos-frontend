@@ -286,7 +286,7 @@ interface AppContextValue {
    *  they have, or a new one stored by the server. Null when it can't open. */
   openDemo: () => Promise<Workspace | null>;
   /** Deletes that demo brand. Rejects with the request's error when it couldn't. */
-  deleteDemo: (workspaceId: string) => Promise<void>;
+  deleteBrand: (workspaceId: string) => Promise<void>;
   /** The brand's own language — what the client sees first. */
   setPrimaryLocale: (workspaceId: string, primaryLocale: Lang) => void;
   /** The signed-in person's interface language. `null` follows the brand. */
@@ -854,11 +854,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               },
               "default"
             ),
-          // Taken off the team: the brand leaves this browser too.
-          onLost: (ws) => {
+          // Taken off the team, or deleted elsewhere: the brand leaves this browser too.
+          onLost: (ws, owned) => {
             setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== ws.id) }));
             // A demo deleted in another tab just goes.
             if (ws.isDemo) return;
+            if (owned) {
+              notify({
+                en: `"${ws.name}" is no longer in your account. It was deleted or handed over from another tab or device, and edits made since weren't saved.`,
+                ar: `لم تعد «${ws.name}» في حسابك. حُذفت أو نُقلت ملكيتها من تبويب أو جهاز آخر، ولم يُحفظ ما عدّلته بعدها.`,
+              });
+              return;
+            }
             notify({ en: `You no longer have access to "${ws.name}".`, ar: `لم يعد بإمكانك الوصول إلى «${ws.name}».` });
           },
         })
@@ -1611,13 +1618,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return stored;
   }, [repo]);
 
-  const deleteDemo = useCallback(
+  /** Takes a brand that is gone off the screen, and out of undo's reach. */
+  const forgetBrand = useCallback((workspaceId: string) => {
+    const without = (list: Workspace[]) => list.filter((w) => w.id !== workspaceId);
+    undoStack.current = undoStack.current.map(without);
+    redoStack.current = redoStack.current.map(without);
+    setState((prev) => ({ ...prev, workspaces: without(prev.workspaces) }));
+  }, []);
+
+  const deleteBrand = useCallback(
     async (workspaceId: string) => {
       if (!isApiAdapter(repo)) return;
-      await repo.deleteDemo(workspaceId);
-      setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== workspaceId) }));
+      await repo.deleteBrand(workspaceId);
+      forgetBrand(workspaceId);
     },
-    [repo]
+    [repo, forgetBrand]
   );
 
   /** The brand's own language. Owner-level: it changes what the client sees. */
@@ -3921,7 +3936,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       resetPassword,
       createWorkspace,
       openDemo,
-      deleteDemo,
+      deleteBrand,
       setPrimaryLocale,
       setAdminLang,
       uiLang,
@@ -4080,7 +4095,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       resetPassword,
       createWorkspace,
       openDemo,
-      deleteDemo,
+      deleteBrand,
       setPrimaryLocale,
       setAdminLang,
       uiLang,

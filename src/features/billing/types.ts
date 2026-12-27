@@ -266,6 +266,8 @@ export type PromoRedemption = {
   /** reserved / active / ended / released. */
   status: string;
   brand: { id: string; name: string; slug: string } | null;
+  /** What a brand deleted since was called. */
+  deletedBrand?: string | null;
   owner: PromoPerson | null;
   checkoutId: string;
   subscriptionStatus: string;
