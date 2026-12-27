@@ -240,7 +240,7 @@ test("a Studio plan bought before account plans shows as that brand's own plan, 
   await signIn(page, studio);
   await page.goto("/account?tab=billing");
   await expect(page.getByText("Brand plans from before")).toBeVisible();
-  await expect(page.getByText("1 brand has a plan of its own, managed from its Billing tab.")).toBeVisible();
+  await expect(page.getByText("1 brand has a plan of its own, managed from its Plan and billing tab.")).toBeVisible();
   await expect(page.getByText("Own plan", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Choose a plan" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Manage billing" })).toHaveAttribute("href", new RegExp(brand.slug));

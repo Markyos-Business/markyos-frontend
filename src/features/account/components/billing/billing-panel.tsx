@@ -113,7 +113,8 @@ function AccountPlanPanel({ workspaces }: { workspaces: Workspace[] }) {
                   <Link /* button-audit-ignore: the brand's name, a text link to its billing */ href={`/w/${w.slug}/settings?tab=billing`} dir="auto" className="mk-tap bidi-auto block truncate text-body font-semibold text-text">{w.name}</Link>
                   <span className="block text-caption text-text-faint">{labelOf(w)}</span>
                 </div>
-                <Badge tone={STATUS_TONE[statusOf(w.billing, null, now)]}>{copy.tab.statuses[statusOf(w.billing, null, now)]}</Badge>
+                {/* The line under the name already says trial, or no plan. */}
+                {statusOf(w.billing, null, now) !== "none" && <Badge tone={STATUS_TONE[statusOf(w.billing, null, now)]}>{copy.tab.statuses[statusOf(w.billing, null, now)]}</Badge>}
               </li>
             ))}
           </ul>

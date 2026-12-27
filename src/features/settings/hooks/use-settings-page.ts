@@ -28,7 +28,9 @@ export function useSettingsPage(slug: string) {
   const hasBilling = isOwner && !ws?.isDemo;
   // PayPal sends a pack's buyer back to /settings?pack=…; the packs, which
   // record the payment, are on the plan tab, so that link opens there.
-  const backFromPack = useSearchParams().has("pack");
+  // Kept for the visit: the address drops ?pack once the payment is recorded.
+  const params = useSearchParams();
+  const [backFromPack] = useState(() => params.has("pack"));
   const [tab, setTab] = useUrlTab<SettingsTab>(hasBilling ? TABS : SHARED_TABS, hasBilling && backFromPack ? "billing" : "general");
 
   useEffect(() => {
@@ -51,7 +53,7 @@ export function useSettingsPage(slug: string) {
   return {
     shell: { workspace: ws, section: PAGE_SECTION.en, arSection: PAGE_SECTION.ar,
       title: { en: `Project settings — \u2068${ws.name}\u2069`, ar: `إعدادات المشروع — \u2068${ws.name}\u2069` },
-      intro: { en: "The brand's details, client access, the AI connector and private links.", ar: "تحكّم في بيانات العلامة، صلاحية وصول العميل، موصل الذكاء الاصطناعي، والروابط السرية." }, width: "full" as const, column: "reading" as const, tabs },
+      intro: { en: "The brand's details, client access, the AI connector, private links and the plan.", ar: "تحكّم في بيانات العلامة، صلاحية وصول العميل، موصل الذكاء الاصطناعي، والروابط السرية، والخطة." }, width: "full" as const, column: "reading" as const, tabs },
     view: {
       ws, isAr: page.isAr, typeLabel, tab, isOwner,
       canGovern: capabilities.canGovern,

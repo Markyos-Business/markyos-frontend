@@ -85,6 +85,8 @@ export function BrandBillingTab({ ws, isAr, children }: { ws: Workspace; isAr: b
         <BillingBody ws={ws} isAr={isAr} answer={answer} onCancel={() => setCancelling(true)} reload={request.reload} />
       )}
       {children}
+      {/* Last on the page, after the AI use and packs (Stitch c28). */}
+      {answer && <History isAr={isAr} history={answer.history} />}
       {cancelling && answer && (
         <CancelPlanDialog
           ws={ws}
@@ -294,9 +296,6 @@ function BillingBody({
       </section>
 
       {answer.addons && answer.addons.length > 0 && <AddOnsSection ws={ws} isAr={isAr} addons={answer.addons} onPage={() => reload()} />}
-
-      {/* Last on the page, after the AI use and packs the page adds (Stitch c28). */}
-      <div className="order-last"><History isAr={isAr} history={answer.history} /></div>
     </>
   );
 }
