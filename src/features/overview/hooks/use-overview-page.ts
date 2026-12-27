@@ -1,5 +1,6 @@
 "use client";
 
+import { demoOff } from "@/lib/data/demo";
 import { useEffect, useRef, useState } from "react";
 import { useApp, useAppActions } from "@/contexts/AppContext";
 import { useBrandPage } from "@/contexts/pageGuards";
@@ -50,7 +51,7 @@ export function useOverviewPage(slug: string) {
   const copy = overviewCopy(isAr, company);
 
   async function handOff() {
-    if (!ws) return;
+    if (!ws || ws.isDemo) return;
     const ok = await confirm({ title: copy.handoff.title, body: copy.handoff.body, confirmLabel: copy.handoff.confirm });
     if (!ok) return;
     setHandoff(ws.id, state.session?.name || state.session?.email || "");
@@ -63,6 +64,7 @@ export function useOverviewPage(slug: string) {
       slug,
       isAr,
       company,
+      offInDemo: demoOff(ws, isAr),
       copy,
       data,
       loading: request.loading && !data,

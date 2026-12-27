@@ -44,7 +44,7 @@ export function useMemberActions(ws: Workspace, isAr: boolean) {
     // The account's plan moves to another of its brands on a hand-over; with
     // none, it has nowhere to go and the server refuses (carries_account_plan).
     // Cancelling wouldn't help: the paid time still sits on this brand.
-    const another = myWorkspaces.some((w) => w.id !== ws.id && w.ownerAccountId === ws.ownerAccountId);
+    const another = myWorkspaces.some((w) => w.id !== ws.id && !w.isDemo && w.ownerAccountId === ws.ownerAccountId);
     if (carriesAccountPlan(ws.billing) && !another) {
       const words = billingCopy(isAr).carries;
       const go = await confirm({ title: words.title, body: words.body(ws.name), confirmLabel: words.action, cancelLabel: words.close, isAr });

@@ -20,6 +20,8 @@ type OverviewViewProps = {
   slug: string;
   isAr: boolean;
   company: boolean;
+  /** On the demo brand, why inviting and handing over are off. */
+  offInDemo?: string;
   copy: OverviewCopy;
   data: OverviewData | null;
   loading: boolean;
@@ -106,7 +108,7 @@ function Block({ block, data, title, copy, onRetry, show, className, children }:
 }
 
 /** The page's one primary button, from the stage (worked out on the server). */
-function MainAction({ data, slug, site, copy, onHandOff }: Pick<OverviewViewProps, "slug" | "site" | "copy" | "onHandOff"> & { data: OverviewData }) {
+function MainAction({ data, slug, site, copy, offInDemo, onHandOff }: Pick<OverviewViewProps, "slug" | "site" | "copy" | "offInDemo" | "onHandOff"> & { data: OverviewData }) {
   const action = data.mainAction;
   if (!action) return null;
   const href = actionHref(slug, action, site);
@@ -116,7 +118,7 @@ function MainAction({ data, slug, site, copy, onHandOff }: Pick<OverviewViewProp
       {copy.action[action]}
     </Button>
   ) : (
-    <Button variant="primary" onClick={onHandOff}>
+    <Button variant="primary" onClick={onHandOff} disabledReason={offInDemo}>
       {copy.action[action]}
     </Button>
   );
@@ -148,7 +150,7 @@ function SharePopover({ data, slug, site, copy, isAr }: { data: OverviewData; sl
   );
 }
 
-function ProjectOverview({ data, slug, isAr, copy, site, onSkip, onHandOff, onRetry }: OverviewViewProps & { data: OverviewData }) {
+function ProjectOverview({ data, slug, isAr, copy, site, offInDemo, onSkip, onHandOff, onRetry }: OverviewViewProps & { data: OverviewData }) {
   const canEdit = canEditRole(data.role);
   const fresh = isNewBrand(data);
   const stage = data.stage ?? null;
@@ -163,7 +165,7 @@ function ProjectOverview({ data, slug, isAr, copy, site, onSkip, onHandOff, onRe
         canEdit ? (
           <>
             <SharePopover data={data} slug={slug} site={site} copy={copy} isAr={isAr} />
-            {!data.steps && <MainAction data={data} slug={slug} site={site} copy={copy} onHandOff={onHandOff} />}
+            {!data.steps && <MainAction data={data} slug={slug} site={site} copy={copy} offInDemo={offInDemo} onHandOff={onHandOff} />}
           </>
         ) : data.site.live ? (
           <OpenSite href={site} label={copy.action.open_guide} />
@@ -190,7 +192,7 @@ function ProjectOverview({ data, slug, isAr, copy, site, onSkip, onHandOff, onRe
       {data.steps && (
         <div className={`${wide} ${at(3)}`}>
           <PathRail steps={data.steps} stage={stage} slug={slug} copy={copy} canEdit={canEdit} onSkip={onSkip}
-            action={canEdit ? <MainAction data={data} slug={slug} site={site} copy={copy} onHandOff={onHandOff} /> : undefined} />
+            action={canEdit ? <MainAction data={data} slug={slug} site={site} copy={copy} offInDemo={offInDemo} onHandOff={onHandOff} /> : undefined} />
         </div>
       )}
       {/* A brand with nothing started shows the header, the path and where to start: no empty widgets. */}
@@ -229,7 +231,7 @@ function ProjectOverview({ data, slug, isAr, copy, site, onSkip, onHandOff, onRe
   );
 }
 
-function BrandHome({ data, slug, isAr, copy, site, onRetry }: OverviewViewProps & { data: OverviewData }) {
+function BrandHome({ data, slug, isAr, copy, site, offInDemo, onRetry }: OverviewViewProps & { data: OverviewData }) {
   const canEdit = canEditRole(data.role);
   const owner = data.role === "owner";
   const fresh = isNewBrand(data);
@@ -238,7 +240,7 @@ function BrandHome({ data, slug, isAr, copy, site, onRetry }: OverviewViewProps 
 
   const actions = (
     <>
-      {owner && (
+      {owner && !offInDemo && (
         <Button variant="secondary" href={`/w/${slug}/team`} icon={<Icon name="user-plus" size={16} />}>
           {copy.header.invite}
         </Button>

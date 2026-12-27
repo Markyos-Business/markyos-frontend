@@ -50,8 +50,9 @@ export function useAccountPage() {
 
   // Billing and the organisation stats are about this account, so they count
   // the brands it owns — not every brand in the browser, and not the ones it
-  // was only invited onto, which someone else pays for.
-  const workspaces = myWorkspaces.filter((w) => w.ownerAccountId === state.session?.accountId);
+  // was only invited onto, which someone else pays for,
+  // and not the demo, which can't have a plan.
+  const workspaces = myWorkspaces.filter((w) => !w.isDemo && w.ownerAccountId === state.session?.accountId);
   const maxRichness = Math.max(1, ...workspaces.map(richnessOf));
 
   function exportAuditLog() {

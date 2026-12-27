@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
 import { useToast, Icon, Button, CopyButton } from "@/components/ui";
 import { ShareScope, Workspace } from "@/types";
+import { demoOff } from "@/lib/data/demo";
 import { formatRelative } from "@/lib/utils";
 import { strategyReading } from "@/features/guideline-site";
 
@@ -92,7 +93,7 @@ export function ShareLinksPanel({
           </div>
           {scope === "strategy" && <OneLanguageNote ws={ws} isAr={isAr} />}
         </div>
-        <Button variant="secondary" size="sm" onClick={handleCreate}>
+        <Button variant="secondary" size="sm" onClick={handleCreate} disabledReason={demoOff(ws, isAr)}>
           {isAr ? "إنشاء رابط" : "Create link"}
         </Button>
       </div>

@@ -32,6 +32,8 @@ type ThemeSendViewProps = {
   accountType?: AccountType;
   /** Whether this brand's forms show no "Made with Markyos" badge (a plan or a trial). */
   badgeHidden?: boolean;
+  /** Why it can't be sent, on the demo brand. */
+  sendOff?: string;
 };
 
 /** Where the client's link lives. */
@@ -64,7 +66,7 @@ const asPublic = (form: DiscoveryForm, logos: LogoChoice[], studioName: string):
 });
 
 /** Theme the client form with the studio's brand, then send the link. */
-export function ThemeSendView({ formId, logos, swatches, studioName, answersHref, builderHref, isAr, accountType = "studio", badgeHidden = false }: ThemeSendViewProps) {
+export function ThemeSendView({ formId, logos, swatches, studioName, answersHref, builderHref, isAr, accountType = "studio", badgeHidden = false, sendOff }: ThemeSendViewProps) {
   const words = accountExperience(accountType, isAr ? "ar" : "en");
   const editor = useFormEditor(formId, isAr);
   const { form, run } = editor;
@@ -350,7 +352,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
             />
 
             <div className="flex justify-end">
-              <Button variant="primary" onClick={() => void send()} disabled={sending || form.status === "submitted"} icon={<Icon name="envelope" size={18} />}>
+              <Button variant="primary" onClick={() => void send()} disabled={sending || form.status === "submitted"} disabledReason={sendOff} icon={<Icon name="envelope" size={18} />}>
                 {form.status === "draft" ? t("Send to client", "أرسل إلى العميل") : t("Send again", "أرسل مجددًا")}
               </Button>
             </div>

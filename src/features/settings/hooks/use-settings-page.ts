@@ -24,7 +24,9 @@ export function useSettingsPage(slug: string) {
   const { label: typeLabel } = ACCOUNT_TYPES[accountTypeOf(account)];
   const [origin, setOrigin] = useState("");
   const isOwner = ws ? roleOn(ws, state.session) === "owner" : false;
-  const [tab, setTab] = useUrlTab<SettingsTab>(isOwner ? TABS : SHARED_TABS, "general");
+  // The demo has no plan, so nothing to show there.
+  const hasBilling = isOwner && !ws?.isDemo;
+  const [tab, setTab] = useUrlTab<SettingsTab>(hasBilling ? TABS : SHARED_TABS, "general");
 
   useEffect(() => {
     // Reads the browser's origin to build the client link — not derivable
@@ -39,7 +41,7 @@ export function useSettingsPage(slug: string) {
     { key: "general", label: "General", arLabel: "عام", active: tab === "general", onSelect: () => setTab("general") },
     // Saved versions and restoring one; it used to sit at the foot of Team & history.
     { key: "activity", label: "Activity", arLabel: "النشاط", active: tab === "activity", onSelect: () => setTab("activity") },
-    ...(isOwner
+    ...(hasBilling
       ? [{ key: "billing", label: billingCopy(false).tab.label, arLabel: billingCopy(true).tab.label, active: tab === "billing", onSelect: () => setTab("billing") }]
       : []),
   ];

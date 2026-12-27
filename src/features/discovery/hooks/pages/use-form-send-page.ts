@@ -2,6 +2,7 @@
 
 import { useApp } from "@/contexts/AppContext";
 import { hasPlan } from "@/features/billing";
+import { demoOff } from "@/lib/data/demo";
 import { useBrandPage } from "@/contexts/pageGuards";
 import { LOGO_LABELS, PAGE_SECTIONS } from "../../constants";
 import type { LogoChoice } from "../../components/send/theme-send-view";
@@ -31,6 +32,7 @@ export function useFormSendPage(slug: string, formId: string) {
       accountType: workspace.ownerAccountType ?? "studio",
       // As the server decides it: a plan or a trial hides it unless the brand gives the credit.
       badgeHidden: (hasPlan(workspace.billing) || workspace.billing?.plan === "trial") && !workspace.brandingCredit,
+      sendOff: demoOff(workspace, isAr),
     },
   };
 }

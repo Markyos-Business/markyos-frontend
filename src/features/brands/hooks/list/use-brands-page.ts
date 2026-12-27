@@ -57,7 +57,7 @@ export function useBrandsPage() {
       title: reviewer ? (lang === "ar" ? "العلامات المشاركة معك" : "Brands shared with you") : account?.isAdmin ? c.yourBrands : home.title,
       description: reviewer
         ? lang === "ar" ? "افتح علامة لمراجعة دليلها." : "Open a brand to review its guideline."
-        : c.summary(myWorkspaces.length, sharedCount, owned, brandLimit),
+        : c.summary(myWorkspaces.filter((w) => !w.isDemo).length, sharedCount, owned, brandLimit),
       reviewer,
       sort,
       c,

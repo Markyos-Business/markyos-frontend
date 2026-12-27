@@ -21,7 +21,7 @@ export function usePeoplePage() {
   const [openEmail, setOpenEmail] = useState<string | null>(null);
 
   const owned = useMemo(
-    () => (account ? myWorkspaces.filter((w) => w.ownerAccountId === account.id) : []),
+    () => (account ? myWorkspaces.filter((w) => !w.isDemo && w.ownerAccountId === account.id) : []),
     [myWorkspaces, account]
   );
   const people = useMemo(

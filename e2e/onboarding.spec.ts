@@ -297,6 +297,19 @@ test("a studio tries the example first, and it stays out of its own brands", asy
   await expect(page.getByRole("button", { name: /handed over/i })).toHaveCount(0);
   expect(EVENTS(studio)).not.toContain("guide_opened");
 
+  // What a demo can't do is off and says why, not tried and refused.
+  const off = (name: string) => page.getByRole("button", { name, exact: true }).first();
+  await page.goto(`/w/${demo}/builder`);
+  await expect(off("Publish")).toBeDisabled();
+  await page.goto(`/w/${demo}/team`);
+  await expect(off("Invite")).toBeDisabled();
+  await page.goto(`/w/${demo}/overview`);
+  await page.getByRole("button", { name: /^Share/ }).first().click();
+  await expect(off("Create link")).toBeDisabled();
+  await page.goto(`/w/${demo}/settings`);
+  await expect(page.getByRole("heading", { name: "Settings" }).first()).toBeVisible();
+  await expect(page.getByRole("tab", { name: /billing/i })).toHaveCount(0);
+
   // On the board it carries "Demo", and opening it again returns the same one.
   await page.goto("/brands");
   await expect(page.getByText("Demo", { exact: true })).toBeVisible();

@@ -94,7 +94,7 @@ export function AnalysisView({ brandId, brandSlug, isAr, workspace }: AnalysisVi
             {t("Export PDF", "تصدير PDF")}
           </Button>
         )}
-        {data.canEdit && analysis.status === "ready" && <ShareWithClient analysis={analysis} isAr={isAr} />}
+        {data.canEdit && !workspace.isDemo && analysis.status === "ready" && <ShareWithClient analysis={analysis} isAr={isAr} />}
         {data.canEdit && data.configured && (
           <>
             <Button variant="secondary" onClick={() => void run(analysis.language)} disabled={starting || running} icon={<Icon name="history" size={18} />}>
