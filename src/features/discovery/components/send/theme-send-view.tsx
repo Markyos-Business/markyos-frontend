@@ -3,7 +3,7 @@
 import { accountExperience } from "@/lib/data/accountExperience";
 import { useEffect, useState } from "react";
 import { AlertBanner, Badge, Button, CopyButton, EmptyState, Icon, Row, Section, Skeleton, Switch, useDialog, useToast, PageHeader } from "@/components/ui";
-import { InputField, SegmentedToggle, SelectInput } from "@/components/ui";
+import { InputField, SegmentedToggle, SelectInput, TextareaField } from "@/components/ui";
 import type { AccountType, Lang } from "@/types";
 import { STATUS_META } from "../../constants";
 import { useFormEditor } from "../../hooks/builder/use-form-editor";
@@ -37,18 +37,18 @@ type ThemeSendViewProps = {
 /** Where the client's link lives. */
 export const publicUrl = (token: string) => `${typeof window === "undefined" ? "" : window.location.origin}/f/${token}`;
 
-/** A WhatsApp share link with a ready message, in the form's own language. */
-export const whatsappUrl = (link: string, lang: Lang, accountType: AccountType) => {
-  const message =
-    accountType === "company"
-      ? lang === "ar"
-        ? "مرحباً، هذا استبيان قصير عن علامتنا، رأيك يهمنا:"
-        : "Hi, here's a short questionnaire about our brand. Your view matters:"
-      : lang === "ar"
-        ? "مرحباً، هذا استبيان قصير يساعدنا على فهم علامتكم قبل أن نبدأ:"
-        : "Hi, here's a short form that helps us understand your brand before we start:";
-  return `https://wa.me/?text=${encodeURIComponent(`${message} ${link}`)}`;
-};
+/** The message that goes with the link until someone writes their own, in the form's own language. */
+const readyMessage = (lang: Lang, accountType: AccountType) =>
+  accountType === "company"
+    ? lang === "ar"
+      ? "مرحباً، هذا استبيان قصير عن علامتنا، رأيك يهمنا:"
+      : "Hi, here's a short questionnaire about our brand. Your view matters:"
+    : lang === "ar"
+      ? "مرحباً، هذا استبيان قصير يساعدنا على فهم علامتكم قبل أن نبدأ:"
+      : "Hi, here's a short form that helps us understand your brand before we start:";
+
+/** A WhatsApp share link with the message and the form's link. */
+export const whatsappUrl = (link: string, message: string) => `https://wa.me/?text=${encodeURIComponent(`${message.trim()} ${link}`.trim())}`;
 
 const asPublic = (form: DiscoveryForm, logos: LogoChoice[], studioName: string): PublicForm => ({
   name: form.name,
@@ -73,6 +73,8 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
   const [previewLang, setPreviewLang] = useState<Lang | null>(null);
   const [previewAnswers, setPreviewAnswers] = useState<Record<string, AnswerValue>>({});
   const [hex, setHex] = useState("");
+  // Null until they change it: it follows the form's language.
+  const [message, setMessage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const t = (en: string, ar: string) => (isAr ? ar : en);
 
@@ -87,6 +89,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
   const save = (patch: FormPatch) => run(() => updateForm(form.id, patch));
   const { warnings } = formPalette(form.theme);
   const lang = previewLang ?? form.primaryLanguage;
+  const note = message ?? readyMessage(form.primaryLanguage, accountType);
   const link = form.publicToken ? publicUrl(form.publicToken) : null;
   const status = STATUS_META[form.status];
   const closes = form.settings.closesAt ? form.settings.closesAt.slice(0, 10) : "";
@@ -262,7 +265,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
                   />
                   <Button asChild variant="secondary" icon={<Icon name="share-alt" />}>
                     <a
-                      href={whatsappUrl(link, form.primaryLanguage, accountType)}
+                      href={whatsappUrl(link, note)}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => trackProductEvent("brief_shared", { method: "whatsapp" }, form.workspaceId)}
@@ -271,6 +274,15 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
                     </a>
                   </Button>
                 </div>
+                <TextareaField
+                  label={t("Message to send with it", "نص جاهز للإرسال")}
+                  hint={t("Goes with the link on WhatsApp. Change it as you like.", "يُرسل مع الرابط عبر واتساب. عدّله كما تشاء.")}
+                  dir="auto"
+                  rows={3}
+                  maxLength={600}
+                  value={note}
+                  onChange={(e) => setMessage(e.target.value)}
+                />
                 <div className="flex flex-wrap gap-ctl-row">
                   <Button variant="ghost" onClick={() => run(() => changeLink(form.id, "regenerate"))}>
                     {t("New link", "رابط جديد")}

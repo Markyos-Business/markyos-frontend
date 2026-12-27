@@ -7,7 +7,7 @@ import { useToast, useDialog, Icon, EmptyHint, EmptyState, Modal } from "@/compo
 import { AssetThumb } from "@/components/ui";
 import { Asset, AssetStatus, AssetType, SlotKind, Workspace } from "@/types";
 import { fileToDataUrl, formatBytes, formatRelative } from "@/lib/utils";
-import { fontMetaFromFileName, isFontFile } from "../../utils/font-file";
+import { assetFromFile } from "../../utils/asset-file";
 import { BulkBar, downloadFiles } from "./bulk-bar";
 import { FOLDERS, FolderCards, type FolderKey, folderOf, formatsOf } from "./asset-folders";
 
@@ -38,15 +38,6 @@ const EDITABLE_TYPES: AssetType[] = [
   "pdf",
   "export",
 ];
-
-function inferType(file: File): AssetType {
-  const name = file.name.toLowerCase();
-  if (file.type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
-  if (isFontFile(file)) return "font";
-  if (name.includes("icon")) return "icon";
-  if (file.type.startsWith("image/")) return "photo";
-  return "export";
-}
 
 /**
  * Only approved files reach a published guideline, an export or a public
@@ -235,22 +226,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
     // would report 0 even though the upload itself already succeeded.
     const list = Array.from(files);
     for (const file of list) {
-      const url = await fileToDataUrl(file);
-      const type = inferType(file);
-      addAsset(ws.id, {
-        type,
-        fileName: file.name,
-        url,
-        sizeKB: file.size / 1024,
-        tags: [],
-        // Without this, every weight of a family uploaded as its own unrelated
-        // entry and `font-weight: 600` was faked by the browser instead of
-        // reaching the semibold file. See lib/fontFile.ts on why the name is
-        // the source and why the studio can correct it.
-        ...(type === "font"
-          ? { font: { ...fontMetaFromFileName(file.name), source: "upload" as const } }
-          : {}),
-      });
+      addAsset(ws.id, await assetFromFile(file));
     }
     showToast(
       isAr ? `تم رفع ${list.length} ملفًا.` : `${list.length} asset${list.length === 1 ? "" : "s"} uploaded.`,

@@ -128,6 +128,10 @@ for (const theme of ["dark", "light"]) {
 
   const PAGES = [
     "overview",
+    "first-identity",
+    "first-files",
+    "handover",
+    "voice-setup",
     "forms",
     "moodboard",
     "drafts",

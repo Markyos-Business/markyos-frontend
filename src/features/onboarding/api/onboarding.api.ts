@@ -1,5 +1,6 @@
 import { api, API_ENABLED } from "@/lib/api/client";
-import type { VoiceProfileDraft } from "@/types";
+import type { ToneFlag } from "@/features/compliance";
+import type { Lang, VoiceProfileDraft } from "@/types";
 import type { Onboarding, OnboardingPatch } from "../types";
 
 export function getOnboarding(): Promise<Onboarding> {
@@ -20,4 +21,11 @@ export type VoiceSetupResult = { profile: VoiceProfileDraft; free: boolean; free
 /** Onboarding's voice draft, from pasted guidelines or five answers. Nothing is saved. */
 export function draftVoice(brandId: string, body: VoiceSetupBody): Promise<VoiceSetupResult> {
   return api<VoiceSetupResult>(`/brands/${encodeURIComponent(brandId)}/ai/voice-setup/`, { method: "POST", body });
+}
+
+export type ToneAnswer = { label: string; verdict?: string; text?: string; flags: ToneFlag[] };
+
+/** One quick tone check against the brand's saved voice. The text isn't stored. */
+export function checkTone(brandId: string, body: { text: string; channel: string; language: Lang }): Promise<ToneAnswer> {
+  return api<ToneAnswer>(`/brands/${encodeURIComponent(brandId)}/ai/tone-check/`, { method: "POST", body });
 }

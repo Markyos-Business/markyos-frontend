@@ -1,3 +1,4 @@
+import type { Page } from "@playwright/test";
 import { expect, test, newStudio, newBrand, sentForm, signIn, djangoShell, type Studio } from "./fixtures";
 
 /*
@@ -15,47 +16,125 @@ function stored(studio: Studio, field: string) {
   return djangoShell(`from apps.accounts.models import OnboardingProgress as P; print(P.objects.get(user__email=${JSON.stringify(studio.email)}).${field})`);
 }
 
-test("a new studio names itself, then prepares its first form", async ({ page }) => {
+const EVENTS = (studio: Studio) => djangoShell(`from apps.accounts.models import ProductEvent as E; print(sorted(set(E.objects.filter(user__email=${JSON.stringify(studio.email)}).values_list("name", flat=True))))`);
+const brandField = (studio: Studio, expr: string) => djangoShell(`from apps.brands.models import Workspace as W; w=W.objects.filter(owner__email=${JSON.stringify(studio.email)}).first(); print(w and (${expr}))`);
+
+/** The wizard's question about what to do first, answered. */
+async function chooseGoal(page: Page, workspace: string, goal: RegExp) {
+  await page.waitForURL(/\/start\/about/);
+  await page.getByLabel("Workspace name").fill(workspace);
+  await page.getByRole("radio", { name: goal }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.waitForURL(/\/start\/first/);
+}
+
+test("a new studio says what it wants first, then prepares its questionnaire", async ({ page }) => {
   test.setTimeout(120_000);
   const studio = await newStudio("Layla Haddad", { trial: true });
   startOnboarding(studio);
   await signIn(page, studio);
   await page.waitForURL(/\/start\/about/);
-  await expect(page.getByRole("heading", { name: "Tell us about your studio." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What would you like to do first?" })).toBeVisible();
 
   // The name and a goal are required.
   await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Add a name.")).toBeVisible();
-  await expect(page.getByText("Pick one.")).toBeVisible();
+  await expect(page.getByText("Enter a workspace name to continue.")).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Choose a starting point." })).toBeVisible();
 
-  await page.getByLabel("Studio name").fill("Noon Studio");
-  await page.getByRole("radio", { name: "Guideline sites that build themselves" }).click();
-  await page.getByRole("radio", { name: "2 to 5" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL(/\/start\/first/);
+  await chooseGoal(page, "Noon Studio", /Start a new brand/);
   expect(stored(studio, "org_name")).toBe("Noon Studio");
-  expect(stored(studio, "goal")).toBe("sites");
+  expect(stored(studio, "goal")).toBe("discovery");
 
   // Leaving the app mid-wizard comes back to the same step.
   await page.goto("/brands");
   await page.waitForURL(/\/start\/first/);
 
-  await expect(page.getByRole("heading", { name: "Let's send your first discovery form." })).toBeVisible();
-  await page.getByLabel("Client or project name").fill("Ward Café");
+  await expect(page.getByRole("heading", { name: "What kind of project is it?" })).toBeVisible();
+  await page.getByLabel("Project or client name").fill("Ward Café");
   await page.getByRole("radio", { name: "Rebrand" }).click();
-  await page.getByRole("button", { name: "Prepare the form" }).click();
+  await page.getByRole("button", { name: "Prepare the questionnaire" }).click();
   await page.waitForURL(/\/w\/[^/]+\/forms\/[^/]+\/edit/, { timeout: 30_000 });
   expect(stored(studio, "step")).toBe("done");
   expect(djangoShell(`from apps.discovery.models import DiscoveryForm as F; f=F.objects.get(workspace__owner__email=${JSON.stringify(studio.email)}); print(f.template_key, f.name)`)).toBe("rebrand Ward Café");
+  await expect(page.getByText("Your edits are saved as a draft.", { exact: false })).toBeVisible();
 
-  // The first-steps card, with the goal's order: the brand kit moves up to second.
+  // The first-steps card starts with the goal's own task; hiding it isn't for good.
   const card = page.getByRole("complementary", { name: "Your first steps" });
   await expect(card).toBeVisible();
-  await expect(card.getByRole("listitem").nth(0)).toHaveText("Send your first discovery form");
-  await expect(card.getByRole("listitem").nth(1)).toHaveText("Upload a brand kit, and watch the guideline site build");
+  await expect(card.getByRole("listitem").nth(0)).toHaveText("Share the questionnaire");
   await card.getByRole("button", { name: "Hide" }).click();
   await expect(card).toBeHidden();
-  expect(stored(studio, "checklist_hidden_at")).not.toBe("None");
+  await expect.poll(() => stored(studio, "checklist_hidden_at")).not.toBe("None");
+  await page.getByRole("button", { name: "Account" }).click();
+  await page.getByRole("button", { name: "Show first steps again" }).click();
+  await expect(card).toBeVisible();
+});
+
+test("a studio making guidelines gets a private draft from one colour, then changes its goal", async ({ page }) => {
+  test.setTimeout(120_000);
+  const studio = await newStudio("Layla Haddad", { trial: true });
+  startOnboarding(studio);
+  await signIn(page, studio);
+  await chooseGoal(page, "Noon Studio", /Create guidelines/);
+  await page.getByLabel("Guide project name").fill("Najd Coffee");
+  await page.getByRole("button", { name: "Add the identity" }).click();
+  await page.waitForURL(/\/first-identity/, { timeout: 30_000 });
+
+  // One thing is enough, and nothing isn't.
+  await page.getByRole("button", { name: "Preview the guide" }).click();
+  await expect(page.getByText("Add a logo, a colour or a font first.")).toBeVisible();
+  await page.getByRole("button", { name: "Add a colour" }).click();
+  await page.getByRole("textbox", { name: "Primary" }).fill("#0F4C5C");
+  await page.getByRole("textbox", { name: "Primary" }).blur();
+  await expect.poll(() => brandField(studio, '(w.data.get("colors") or [{}])[0].get("hex", "").upper()'), { timeout: 15_000 }).toBe("#0F4C5C");
+
+  await page.getByRole("button", { name: "Preview the guide" }).click();
+  await expect(page.locator("[data-identity-draft]")).toContainText("Private draft, not published");
+  await page.getByRole("button", { name: "Save the draft" }).click();
+  await expect(page.locator("[data-identity-saved]")).toContainText("Najd Coffee");
+  await expect.poll(() => EVENTS(studio)).toContain("identity_previewed");
+
+  // The card ticks what's done, points at what's next, and the goal can change.
+  await page.getByRole("link", { name: "Open the brand" }).click();
+  await page.waitForURL(/\/overview/);
+  const card = page.getByRole("complementary", { name: "Your first steps" });
+  await expect(card).toContainText("2 of 5 done");
+  await expect(card.locator("[aria-current=step]")).toHaveText("Set the brand voice");
+  await card.getByRole("button", { name: "Change goal" }).click();
+  await chooseGoal(page, "Noon Studio", /Manage a brand/);
+  await page.getByRole("button", { name: "Open the files" }).click();
+  await page.waitForURL(/\/first-files/, { timeout: 30_000 });
+
+  // A file goes in, opens in its own tab and has a link for the team.
+  await page.locator("input[type=file]").setInputFiles({ name: "guide.pdf", mimeType: "application/pdf", buffer: Buffer.from("%PDF-1.4\n%%EOF") });
+  await expect(page.locator("[data-first-file]")).toContainText("guide.pdf");
+  await expect(page.locator("[data-first-file]")).toHaveCount(1);
+  await page.getByRole("button", { name: "guide.pdf: actions" }).click();
+  const [tab] = await Promise.all([page.waitForEvent("popup"), page.getByRole("menuitem", { name: "View the file" }).click()]);
+  await tab.close();
+  await expect.poll(() => EVENTS(studio)).toContain("file_opened");
+});
+
+test("a studio handing over sees what's ready and copies the summary", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const studio = await newStudio("Layla Haddad", { trial: true });
+  startOnboarding(studio);
+  const brand = await newBrand(studio, "Wadi Rum Coffee", { publishable: true });
+  await signIn(page, studio);
+  await chooseGoal(page, "Noon Studio", /Deliver a brand/);
+  // Their brand is offered, not asked for again.
+  await page.getByRole("button", { name: "Review the handover" }).click();
+  await page.waitForURL(new RegExp(`/w/${brand.slug}/handover`), { timeout: 30_000 });
+  await expect(page.locator("[data-handover=identity]")).toContainText("Ready");
+  await expect(page.locator("[data-handover=files]")).toContainText("Missing");
+  await expect(page.getByText("Ownership doesn't move now")).toBeVisible();
+  await page.getByRole("button", { name: "Copy the handover summary" }).click();
+  await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain("Wadi Rum Coffee");
+  await expect.poll(() => EVENTS(studio)).toContain("handover_copied");
+  await page.getByRole("button", { name: "Mark as handed over" }).click();
+  await page.getByRole("button", { name: "Hand over", exact: true }).click();
+  await expect(page.getByText("Handed over", { exact: true })).toBeVisible();
 });
 
 test("a new company starts in Arabic and goes to its voice", async ({ page }) => {
@@ -65,63 +144,95 @@ test("a new company starts in Arabic and goes to its voice", async ({ page }) =>
   await signIn(page, studio);
   await page.waitForURL(/\/start\/about/);
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { name: "عرّفنا بشركتك." })).toBeVisible();
-  await page.getByLabel("اسم الشركة").fill("مخبز السنابل");
-  await page.getByRole("radio", { name: "محتوى يتحدث بصوت علامتنا" }).click();
+  await expect(page.getByRole("heading", { name: "ما أول شيء تريد إنجازه؟" })).toBeVisible();
+  await page.getByLabel("اسم مساحة العمل").fill("مخبز السنابل");
+  await page.getByRole("radio", { name: /مراجعة نص/ }).click();
   await page.getByRole("button", { name: "متابعة" }).click();
   await page.waitForURL(/\/start\/first/);
-  await expect(page.getByRole("heading", { name: "لنعرّف ماركيوس بصوت علامتك." })).toBeVisible();
-  await page.getByRole("radio", { name: /ليس لدينا شيء مكتوب/ }).click();
+  await expect(page.getByRole("heading", { name: "هل لديك إرشادات للنبرة؟" })).toBeVisible();
+  await page.getByRole("radio", { name: /أحتاج مساعدة لتأسيسها/ }).click();
+  await page.getByRole("button", { name: "متابعة" }).click();
   await page.waitForURL(/\/w\/[^/]+\/voice-setup\?source=questions/, { timeout: 30_000 });
-  // The brand saves in the background.
-  await expect
-    .poll(() => djangoShell(`from apps.brands.models import Workspace as W; print(W.objects.filter(owner__email=${JSON.stringify(studio.email)}).values_list("name", flat=True).first())`), { timeout: 15_000 })
-    .toBe("مخبز السنابل");
-  await expect(page.getByRole("complementary", { name: "خطواتك الأولى" })).toBeVisible();
+  // The brand saves in the background, under the workspace's own name.
+  await expect.poll(() => brandField(studio, "w.name"), { timeout: 15_000 }).toBe("مخبز السنابل");
 
-  // Five questions: three traits, then the Brand Brain drafts (the test backend's stand-in).
-  await expect(page.getByRole("heading", { name: "خمسة أسئلة عن صوت علامتك." })).toBeVisible();
-  await page.getByRole("button", { name: "اكتب صوت علامتي" }).click();
+  // Five questions: up to three qualities, never one of them in both lists.
+  await expect(page.getByRole("heading", { name: "صف لنا أسلوب علامتك" })).toBeVisible();
+  await page.getByRole("button", { name: "اقتراح نبرة" }).click();
   await expect(page.getByText("اختر صفة واحدة على الأقل.")).toBeVisible();
-  for (const trait of ["دافئ", "واثق", "بسيط"]) await page.getByRole("button", { name: trait, exact: true }).click();
-  await page.getByRole("radio", { name: "الخليجية" }).click();
-  await page.getByRole("button", { name: "اكتب صوت علامتي" }).click();
+  const qualities = page.getByRole("group", { name: "اختر حتى ثلاث صفات" });
+  for (const trait of ["دافئ", "واثق", "رسمي"]) await qualities.getByRole("button", { name: trait, exact: true }).click();
+  await expect(qualities.getByRole("button", { name: "هادئ", exact: true })).toBeDisabled();
+  const avoided = page.getByRole("group", { name: "ما الأسلوب الذي تتجنبه؟" });
+  await avoided.getByRole("button", { name: "رسمي", exact: true }).click();
+  await expect(page.getByText("رسمي في القائمتين.", { exact: false })).toBeVisible();
+  await avoided.getByRole("button", { name: "رسمي", exact: true }).click();
+  await page.getByRole("button", { name: "اقتراح نبرة" }).click();
 
-  // The review: editable cards, then "Use this voice" saves into Personality & tone.
-  await expect(page.getByRole("heading", { name: "هذا ما فهمناه عن صوتك." })).toBeVisible({ timeout: 25_000 });
+  // The review: editable cards, then approving saves into Personality & tone.
+  await expect(page.getByRole("heading", { name: "هل تشبه هذه النبرة علامتك؟" })).toBeVisible({ timeout: 25_000 });
   await expect(page.locator("[data-voice-review=draft]")).toBeVisible();
   await expect(page.locator("[data-voice-trait]")).toHaveCount(3);
   await page.locator("[data-voice-trait]").first().getByLabel("السمة").fill("دافئون بلا تكلّف");
-  await page.getByRole("button", { name: "اعتمد هذا الصوت" }).click();
-  await page.waitForURL(/\/compliance\?tab=tone&first=1/, { timeout: 15_000 });
+  await page.getByRole("button", { name: "اعتماد النبرة" }).click();
   await expect
-    .poll(() => djangoShell(`from apps.brands.models import Workspace as W; w=W.objects.get(owner__email=${JSON.stringify(studio.email)}); t=(w.data.get("strategy") or {}).get("voiceTraits") or [{}]; print(len(t), t[0].get("traitAr"))`), { timeout: 15_000 })
+    .poll(() => brandField(studio, '(lambda t: f"{len(t)} {t[0].get(\'traitAr\') if t else None}")((w.data.get("strategy") or {}).get("voiceTraits") or [])'), { timeout: 15_000 })
     .toBe("3 دافئون بلا تكلّف");
 
-  // The guided first check: a sample text, the result, then the next step.
-  await page.getByRole("button", { name: "استخدم نصاً تجريبياً" }).click();
-  await expect(page.getByRole("textbox").first()).toHaveValue(/تشكيلتنا الجديدة/);
-  await page.getByRole("button", { name: "افحص النبرة" }).click();
-  await expect(page.locator("[data-tone-result]")).toBeVisible({ timeout: 25_000 });
-  await expect(page.getByRole("link", { name: "ادعُ فريقك" })).toBeVisible();
-  await expect
-    .poll(() => djangoShell(`from apps.accounts.models import ProductEvent as E; print(sorted(set(E.objects.filter(user__email=${JSON.stringify(studio.email)}).values_list("name", flat=True))))`))
-    .toContain("tone_check_completed");
+  // Then the voice on a text: an example, the review of it, and the way on.
+  await expect(page.locator("[data-voice-try]")).toContainText("دافئون بلا تكلّف");
+  await page.getByRole("button", { name: "استخدم مثالاً" }).click();
+  await expect(page.getByRole("textbox")).toHaveValue(/تشكيلتنا الجديدة/);
+  await page.getByRole("button", { name: "فحص النص" }).click();
+  await expect(page.locator("[data-voice-result]")).toBeVisible({ timeout: 25_000 });
+  await expect.poll(() => EVENTS(studio)).toContain("tone_check_completed");
+  await page.getByRole("link", { name: "فتح العلامة" }).click();
+  await page.waitForURL(/\/overview/);
+  await expect(page.getByRole("complementary", { name: "خطواتك الأولى" })).toBeVisible();
 });
 
-test("skipping is allowed and lands on the studio board", async ({ page }) => {
+test("a studio writes a client's voice by hand", async ({ page }) => {
+  const studio = await newStudio("Layla Haddad", { trial: true });
+  const brand = await newBrand(studio);
+  await signIn(page, studio);
+  await page.goto(`/w/${brand.slug}/voice-setup`);
+  // Nabeeh's draft and the tone check are a company's: straight to the cards.
+  await expect(page.locator("[data-voice-review=manual]")).toBeVisible();
+  await page.getByRole("button", { name: "Approve the voice" }).click();
+  await expect(page.getByText("Name at least one trait.")).toBeVisible();
+  await page.locator("[data-voice-trait]").first().getByLabel("Trait").fill("Plain and warm");
+  await page.getByRole("button", { name: "Approve the voice" }).click();
+  await page.waitForURL(/\/overview/);
+  await expect.poll(() => brandField(studio, '((w.data.get("strategy") or {}).get("voiceTraits") or [{}])[0].get("trait")'), { timeout: 15_000 }).toBe("Plain and warm");
+});
+
+test("skipping is allowed and lands on the brands page", async ({ page }) => {
   const studio = await newStudio("Omar Aziz", { trial: true });
   startOnboarding(studio);
   await signIn(page, studio);
-  await page.waitForURL(/\/start\/about/);
-  await page.getByLabel("Studio name").fill("Aziz Studio");
-  await page.getByRole("radio", { name: "Better client discovery" }).click();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await page.waitForURL(/\/start\/first/);
-  await page.getByRole("button", { name: "Skip to the studio board" }).click();
+  await chooseGoal(page, "Aziz Studio", /Start a new brand/);
+  await page.getByRole("button", { name: "Later" }).click();
   await page.waitForURL(/\/brands$/);
   expect(stored(studio, "first_move")).toBe("skip");
   await expect(page.getByRole("complementary", { name: "Your first steps" })).toBeVisible();
+});
+
+test("someone who joined on an invitation is welcomed once", async ({ page }) => {
+  const owner = await newStudio("Layla Haddad", { trial: true, type: "company" });
+  const brand = await newBrand(owner, "Sanabel Bakery", { client: false });
+  const guest = await newStudio("Omar Aziz", { trial: true });
+  djangoShell(
+    `from apps.accounts.models import User; from apps.accounts import onboarding as o; from apps.brands.models import Membership, Workspace; from django.conf import settings as s; u=User.objects.get(email=${JSON.stringify(guest.email)}); w=Workspace.objects.get(pk=${JSON.stringify(brand.id)}); w.data["team"]=[{"id":"guest","name":"Omar Aziz","email":u.email,"role":"viewer"}]; w.save(); Membership.objects.get_or_create(workspace=w, email=u.email, defaults={"role":"viewer"}); s.ONBOARDING_AUTOSTART=True; print(o.start(u))`
+  );
+  await signIn(page, guest);
+  await page.waitForURL(/\/welcome/);
+  await expect(page.locator("[data-welcome=company]")).toContainText("Sanabel Bakery");
+  await page.getByRole("link", { name: /Get the logo/ }).click();
+  await page.waitForURL(/\/visual-identity\?tab=logo/);
+  await expect.poll(() => EVENTS(guest)).toContain("welcome_seen");
+  await page.goto("/brands");
+  await expect(page.getByText("Sanabel Bakery").first()).toBeVisible();
+  await expect(page).toHaveURL(/\/brands$/);
 });
 
 test("an account without onboarding never sees the wizard", async ({ page }) => {
@@ -142,7 +253,9 @@ test("the send panel shares on WhatsApp and counts the share", async ({ page, co
   await page.goto(`/w/${brand.slug}/forms/${form.id}/send`);
   const share = page.getByRole("link", { name: "Share on WhatsApp" });
   await expect(share).toBeVisible();
+  await page.getByLabel("Message to send with it").fill("Hello Omar, ten minutes for these?");
   const href = decodeURIComponent((await share.getAttribute("href")) ?? "");
+  expect(href).toContain("Hello Omar, ten minutes for these?");
   expect(href).toContain("https://wa.me/?text=");
   expect(href).toContain(`/f/${form.publicToken}`);
 
