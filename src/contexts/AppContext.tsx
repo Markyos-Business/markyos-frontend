@@ -1589,6 +1589,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const openDemo = useCallback(async (): Promise<Workspace | null> => {
+    // Asked for as the page loads, this runs before the ref below has the
+    // session that just arrived; a tick later it does.
+    await Promise.resolve();
     const current = stateRef.current;
     const me = current.session?.accountId;
     if (!me || !isApiAdapter(repo)) return null;

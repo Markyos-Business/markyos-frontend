@@ -342,7 +342,7 @@ test("a company tries the example in Arabic", async ({ page }) => {
   await signIn(page, company);
   await page.waitForURL(/\/start\/about/);
   await page.getByLabel("اسم مساحة العمل").fill("مخبز السنابل");
-  await page.getByRole("radio").nth(1).click();
+  await page.getByRole("radio", { name: /تأسيس نبرة علامتنا/ }).click();
   await page.getByRole("button", { name: "متابعة" }).click();
   await page.waitForURL(/\/start\/first/);
   await page.getByRole("button", { name: "تجربة مثال" }).click();
