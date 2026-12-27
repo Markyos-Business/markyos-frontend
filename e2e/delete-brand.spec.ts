@@ -1,4 +1,4 @@
-import { call, djangoShell, expect, newBrand, newStudio, payBrand, signIn, test, type Studio } from "./fixtures";
+import { call, djangoShell, expect, newBrand, newStudio, payAccount, payBrand, signIn, test, type Studio } from "./fixtures";
 
 /*
  * Deleting a brand from its settings: only its owner, by typing its name,
@@ -13,6 +13,7 @@ test("an owner deletes a brand by typing its name, and no browser brings it back
   test.setTimeout(120_000);
   const studio = await newStudio("Rana Saleh", { trial: true });
   const brand = await newBrand(studio, "Najd Coffee");
+  payAccount(brand.id);
   await newBrand(studio, "Wadi Rum");
   // A second device, open on the brand.
   const other = await browser.newContext();
@@ -47,14 +48,14 @@ test("an owner deletes a brand by typing its name, and no browser brings it back
 
 test("a brand that can still charge asks to cancel first", async ({ page }) => {
   const company = await newStudio("Nour Haddad", { type: "company" });
-  const brand = await newBrand(company, "Hijaz Dates");
+  const brand = await newBrand(company, "Hijaz Dates", { client: false });
   payBrand(brand.id);
   await signIn(page, company);
   await page.goto(`/w/${brand.slug}/settings`);
   await page.getByRole("button", { name: "Delete the brand" }).click();
   const dialog = page.getByRole("dialog").or(page.getByRole("alertdialog"));
   await expect(dialog.getByRole("heading", { name: "Cancel the subscription first" })).toBeVisible();
-  await dialog.getByRole("button", { name: "Cancel at period end" }).click();
+  await dialog.getByRole("button", { name: "Cancel the subscription" }).click();
   await page.waitForURL(/tab=billing/);
   expect(brandsOf(company)).toBe("['Hijaz Dates']");
 });

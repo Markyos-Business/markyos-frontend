@@ -861,8 +861,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             if (ws.isDemo) return;
             if (owned) {
               notify({
-                en: `"${ws.name}" is no longer in your account. It was deleted or handed over from another tab or device.`,
-                ar: `لم تعد «${ws.name}» في حسابك. حُذفت أو نُقلت ملكيتها من تبويب أو جهاز آخر.`,
+                en: `"${ws.name}" is no longer in your account. It was deleted or handed over from another tab or device, and edits made since weren't saved.`,
+                ar: `لم تعد «${ws.name}» في حسابك. حُذفت أو نُقلت ملكيتها من تبويب أو جهاز آخر، ولم يُحفظ ما عدّلته بعدها.`,
               });
               return;
             }
@@ -1618,13 +1618,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return stored;
   }, [repo]);
 
+  /** Takes a brand that is gone off the screen, and out of undo's reach. */
+  const forgetBrand = useCallback((workspaceId: string) => {
+    const without = (list: Workspace[]) => list.filter((w) => w.id !== workspaceId);
+    undoStack.current = undoStack.current.map(without);
+    redoStack.current = redoStack.current.map(without);
+    setState((prev) => ({ ...prev, workspaces: without(prev.workspaces) }));
+  }, []);
+
   const deleteBrand = useCallback(
     async (workspaceId: string) => {
       if (!isApiAdapter(repo)) return;
       await repo.deleteBrand(workspaceId);
-      setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== workspaceId) }));
+      forgetBrand(workspaceId);
     },
-    [repo]
+    [repo, forgetBrand]
   );
 
   /** The brand's own language. Owner-level: it changes what the client sees. */
