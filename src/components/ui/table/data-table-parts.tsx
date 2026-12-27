@@ -40,9 +40,9 @@ const BulkBar = ({ count, onClear, children }: BulkBarProps) => {
   return (
     // Rises 8px into place as it fades in, the first time something is selected.
     <div role="region" aria-label={t.selected(count)} className="flex animate-fade-up flex-wrap items-center gap-space-4 bg-accent-soft px-space-6 py-space-3">
-      <span className="text-body font-medium text-accent-on-soft">{t.selected(count)}</span>
+      <span className="text-body font-semibold text-accent-on-soft">{t.selected(count)}</span>
       <div className="flex flex-wrap items-center gap-space-3">{children}</div>
-      <button type="button" onClick={onClear} className="ms-auto text-caption font-medium text-accent-on-soft hover:underline">
+      <button type="button" onClick={onClear} className="ms-auto text-caption font-semibold text-accent-on-soft hover:underline">
         {t.clearSelection}
       </button>
     </div>

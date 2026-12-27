@@ -40,6 +40,7 @@ export function ClientGuideView({ slug, page }: { slug: string; page?: string })
   if (v.notPublished) {
     return (
       <CenteredMessage
+        kind="pending"
         icon="clock"
         title="Not published yet"
         arTitle="لم يُنشر بعد"
@@ -53,6 +54,7 @@ export function ClientGuideView({ slug, page }: { slug: string; page?: string })
   if (!v.ws) {
     return (
       <CenteredMessage
+        kind="missing"
         icon="unlink"
         title="This link isn't valid"
         arTitle="هذا الرابط غير صالح"

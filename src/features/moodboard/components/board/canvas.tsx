@@ -76,8 +76,8 @@ const ZOOM_MAX = 2.5;
  * ZOOM_MIN.
  */
 const OPEN_ZOOM_MIN = 0.75;
-/** The strip at the foot of the board the floating toolbar covers. */
-const TOOLBAR_RESERVE = 72;
+/** What floats over the board: the tool rail at the start, the title and view boxes on top, the zoom box below. */
+const RESERVE = { start: 72, top: 72, bottom: 72 };
 /** Anything smaller stops being a card and starts being a bug. */
 const CARD_MIN = 80;
 const ZONE_MIN_W = 240;
@@ -416,25 +416,23 @@ export function Canvas(props: CanvasProps) {
     const host = hostRef.current;
     if (!host) return;
     const bounds = boardBounds(placed);
-    // The usable height stops where the toolbar starts, or "fit the whole
-    // board" fits the last row of it behind the toolbar.
-    const usableH = Math.max(120, host.clientHeight - TOOLBAR_RESERVE);
-    const zoom = Math.min(
-      ZOOM_MAX,
-      Math.max(floor, Math.min(host.clientWidth / bounds.w, usableH / bounds.h)),
-    );
-    const spareX = host.clientWidth - bounds.w * zoom;
-    const spareY = host.clientHeight - bounds.h * zoom;
+    // Framed inside the floating controls, or "fit the whole board" fits its
+    // edges behind them. The rail is at the reading start, so its side follows
+    // the language while the board's own coordinates stay physical.
+    const usableW = Math.max(120, host.clientWidth - RESERVE.start);
+    const usableH = Math.max(120, host.clientHeight - RESERVE.top - RESERVE.bottom);
+    const zoom = Math.min(ZOOM_MAX, Math.max(floor, Math.min(usableW / bounds.w, usableH / bounds.h)));
+    const spareX = usableW - bounds.w * zoom;
+    const spareY = usableH - bounds.h * zoom;
     setView({
       zoom,
-      x: (spareX > 0 ? spareX / 2 : GAP) - bounds.x * zoom,
-      // Centred vertically in the space above the toolbar, not in the whole
-      // pane: the toolbar floats over the board, and framing the board behind it
-      // puts a strip of content permanently under the one thing that never
-      // moves.
-      y: (spareY > TOOLBAR_RESERVE ? (spareY - TOOLBAR_RESERVE) / 2 : GAP) - bounds.y * zoom,
+      x: (isAr ? 0 : RESERVE.start) +
+        // Too wide to show whole: start from the side reading starts on.
+        (spareX > 0 ? spareX / 2 : isAr ? spareX : 0) -
+        bounds.x * zoom,
+      y: RESERVE.top + (spareY > 0 ? spareY / 2 : 0) - bounds.y * zoom,
     });
-  }, [placed]);
+  }, [placed, isAr]);
 
   /*
    * Fit once, when the board first has something in it.
@@ -1014,11 +1012,8 @@ export function Canvas(props: CanvasProps) {
         data-tool={tool}
         role="application"
         aria-label={isAr ? `لوح ${board.title}` : `${board.title} board`}
-        className={`relative flex-1 min-h-0 overflow-hidden ${
-          // Full screen means edge to edge: a rounded card with a border inside
-          // a window that has nothing else in it is a frame around nothing.
-          fullscreen ? "" : "rounded-card mk-surface"
-        }`}
+        // Edge to edge inside the page panel, which already draws the frame.
+        className="relative min-h-0 flex-1 overflow-hidden"
         style={{
           background: "var(--surface-0)",
           // The dot grid is what tells you the surface is infinite and that
@@ -1083,8 +1078,8 @@ export function Canvas(props: CanvasProps) {
       >
         {filesOver && (
           <div aria-hidden className="pointer-events-none absolute inset-space-4 z-30 grid place-items-center rounded-card border-2 border-dashed border-accent bg-accent-soft">
-            <span className="flex items-center gap-space-3 rounded-lg bg-surface-1 px-space-5 py-space-3 text-body font-medium text-text shadow-raised">
-              <Icon name="upload" size={18} className="text-accent" />
+            <span className="flex items-center gap-space-3 rounded-lg bg-surface-1 px-space-5 py-space-3 text-body font-semibold text-text shadow-raised">
+              <Icon name="upload" size={16} className="text-accent" />
               {isAr ? "أفلت الصور لإضافتها" : "Drop images to add them"}
             </span>
           </div>
@@ -1336,20 +1331,13 @@ const TOOL_BY_KEY: Record<string, Tool> = Object.fromEntries(
 );
 
 /**
- * The tools, along the bottom of the board.
+ * The tools down the start edge, the zoom in the bottom start corner (Stitch c15).
  *
- * Bottom-centre rather than in the page header, and floating over the canvas
- * rather than above it, for three reasons that all point the same way. It is
- * where every canvas tool puts them, so it is where people look (Jakob's Law).
- * It stays with the board into full screen, where there is no page header left
- * to put anything in. And the distance from the board to its controls is the
- * distance the pointer travels between deciding and doing — Fitts's Law says
- * that is the number to shrink, and the bottom edge of the thing being worked on
- * is as close as it gets without covering it.
- *
- * Every button carries its own one-line explanation. A row of fourteen glyphs
- * with no words is a row nobody can read the first time, and this one has to
- * teach three gestures that have no other signpost.
+ * Both float over the canvas rather than sitting above it, so they stay with
+ * the board into full screen, where there is no page header left to put
+ * anything in. Every button carries its own one-line explanation: a column of
+ * glyphs with no words is one nobody can read the first time, and this one has
+ * to teach gestures that have no other signpost.
  */
 /**
  * The toolbar shows the tool and the zoom, and neither changes while a card is
@@ -1358,6 +1346,9 @@ const TOOL_BY_KEY: Record<string, Tool> = Object.fromEntries(
  * markup. Every prop below is either a value or a callback the canvas holds
  * still, so the default shallow comparison is enough here.
  */
+/** The white box every control floating over the board sits in. */
+const FLOATING_BOX = "pointer-events-auto flex gap-space-1 rounded-card border border-hairline bg-card p-space-2 shadow-pop";
+
 const BoardToolbar = memo(function BoardToolbar({
   isAr,
   tool,
@@ -1409,27 +1400,35 @@ const BoardToolbar = memo(function BoardToolbar({
   return (
     <div
       data-board-toolbar
-      role="toolbar"
-      aria-label={isAr ? "أدوات اللوح" : "Board tools"}
       // The board's own pointer handlers must not see these clicks, or pressing
       // "Note" would also place a note under the toolbar.
       onPointerDown={(e) => e.stopPropagation()}
-      className="absolute bottom-4 flex items-center gap-0.5 rounded-lg px-1.5 py-1 max-w-[calc(100%-32px)] overflow-x-auto"
-      style={{
-        // Centred logically, so it stays centred in Arabic without a second
-        // rule and without a physical `left`.
-        insetInline: 0,
-        marginInline: "auto",
-        width: "fit-content",
-        background: "var(--surface-0)",
-        boxShadow: "inset 0 0 0 1px var(--hairline-strong), var(--shadow-modal)",
-      }}
+      className="pointer-events-none absolute inset-0 z-20 flex flex-col items-start justify-between gap-space-5 p-space-5"
     >
-      {MODE_TOOLS.map(toolButton)}
-      <Separator />
-      {PLACE_SPECS.map(toolButton)}
-      <Separator />
-
+      <div
+        role="toolbar"
+        aria-orientation="vertical"
+        aria-label={isAr ? "أدوات اللوح" : "Board tools"}
+        className={`${FLOATING_BOX} min-h-0 flex-col overflow-y-auto`}
+      >
+        {MODE_TOOLS.map(toolButton)}
+        <Separator />
+        {PLACE_SPECS.map(toolButton)}
+        <Separator />
+      <IconButton
+        size="sm"
+        icon="th-large"
+        iconSize={16}
+        onClick={onTidy}
+        label={isAr ? "ترتيب اللوح" : "Tidy the board"}
+        title={
+          isAr
+            ? "ترتيب — تعود كل البطاقات إلى ترتيبها التلقائي"
+            : "Tidy up — every card goes back to its automatic place"
+        }
+      />
+      </div>
+      <div role="group" aria-label={isAr ? "التكبير" : "Zoom"} className={`${FLOATING_BOX} items-center`}>
       <IconButton
         size="sm"
         icon="minus"
@@ -1470,20 +1469,6 @@ const BoardToolbar = memo(function BoardToolbar({
         title={isAr ? "إظهار اللوح كاملًا (F)" : "Fit the whole board on screen (F)"}
       />
 
-      <Separator />
-
-      <IconButton
-        size="sm"
-        icon="th-large"
-        iconSize={16}
-        onClick={onTidy}
-        label={isAr ? "ترتيب اللوح" : "Tidy the board"}
-        title={
-          isAr
-            ? "ترتيب — تعود كل البطاقات إلى ترتيبها التلقائي"
-            : "Tidy up — every card goes back to its automatic place"
-        }
-      />
       <IconButton
         // Pressed reads as the soft secondary fill, apart from the chosen
         // tool's accent: it is a view state, not a tool.
@@ -1504,12 +1489,13 @@ const BoardToolbar = memo(function BoardToolbar({
               : "Full screen — hides the page chrome and shrinks the sidebar"
         }
       />
+      </div>
     </div>
   );
 });
 
 function Separator() {
-  return <span aria-hidden className="w-px h-5 mx-1 shrink-0" style={{ background: "var(--hairline-strong)" }} />;
+  return <span aria-hidden className="my-space-1 h-px w-5 shrink-0 self-center bg-hairline" />;
 }
 
 // ---------------------------------------------------------------- frame ----

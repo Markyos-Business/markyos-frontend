@@ -17,7 +17,7 @@ const OPTIONS = [
 
 const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="mk-surface flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-10" data-gallery-section={title}>
-    <h2 className="text-h5 font-medium text-text">{title}</h2>
+    <h2 className="text-h5 font-semibold text-text">{title}</h2>
     {children}
   </section>
 );
@@ -62,7 +62,7 @@ const UiGallery = () => {
   return (
     <div dir={dir} className="min-h-screen bg-canvas text-text">
       <header className="sticky top-0 z-sticky flex flex-wrap items-center justify-between gap-3 bg-canvas px-5 py-3 shadow-rule-b">
-        <h1 className="text-h3 font-medium">UI gallery</h1>
+        <h1 className="text-h3 font-semibold">UI gallery</h1>
         <Button href="/design-system/dashboard" size="sm" variant="secondary">Dashboard widgets</Button>
         <Button href="/design-system/filters" size="sm" variant="secondary">Filters</Button>
         <Button href="/design-system/popups" size="sm" variant="secondary">Popups</Button>
@@ -79,7 +79,7 @@ const UiGallery = () => {
         <ButtonsGallery />
         <Section title="Legacy buttons">
           <div className="flex flex-wrap items-center gap-space-4">
-            <Button variant="primary" icon={<Icon name="plus" size={18} />}>
+            <Button variant="primary" icon={<Icon name="plus" size={16} />}>
               Save
             </Button>
             <Button variant="secondary">Add task</Button>
@@ -239,7 +239,7 @@ const UiGallery = () => {
           <AsyncStateView status="loading" skeleton={<Skeleton className="h-10 w-full rounded-lg" />} emptyTitle="" emptyDescription="">
             <span />
           </AsyncStateView>
-          <div className="overflow-hidden rounded-card bg-surface-0 shadow-edge">
+          <div className="overflow-hidden rounded-card bg-card shadow-edge">
             <ModalHeader title="Transfer brand" description="Move it to another studio." icon="share-alt" tone="info" onClose={() => showToast("Closed")} />
           </div>
         </Section>

@@ -39,7 +39,6 @@ export function CustomSectionTab({ ws, lang, section }: { ws: Workspace; lang: L
     <Section
       lead
       title={name}
-      icon="file-alt"
       right={
         <ActionsDropdown
           iconOnly
@@ -60,7 +59,7 @@ export function CustomSectionTab({ ws, lang, section }: { ws: Workspace; lang: L
         value={shown.title}
         isAr={isAr}
         placeholder={c.name}
-        className="text-body font-medium"
+        className="text-body font-semibold"
         onCommit={(next) => {
           // A section always has a name in one language or the other: the
           // server refuses one with neither, which would stop the whole save.

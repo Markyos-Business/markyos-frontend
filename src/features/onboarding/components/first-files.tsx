@@ -88,12 +88,12 @@ function Body({ ws }: { ws: Workspace }) {
           {ws.assets.length === 0 ? (
             <p className="text-body text-text-muted">{p(c.none)}</p>
           ) : (
-            <ul className="overflow-hidden rounded-card border border-hairline">
+            <ul className="overflow-hidden rounded-frame border border-hairline">
               {ws.assets.slice(0, SHOWN).map((asset) => (
                 <li key={asset.id} className="flex items-center gap-space-5 border-b border-hairline px-space-6 py-space-4 last:border-b-0" data-first-file>
-                  <Icon name={asset.type === "font" ? "font" : asset.type === "pdf" || asset.type === "export" ? "file-alt" : "image"} size={18} className="shrink-0 text-text-muted" />
+                  <Icon name={asset.type === "font" ? "font" : asset.type === "pdf" || asset.type === "export" ? "file-alt" : "image"} size={16} className="shrink-0 text-text-muted" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <bdi dir="auto" className="max-w-full self-start truncate text-body font-medium text-text">{asset.fileName}</bdi>
+                    <bdi dir="auto" className="max-w-full self-start truncate text-body font-semibold text-text">{asset.fileName}</bdi>
                     <span className="text-caption text-success">
                       {p(c.kept)} · <bdi dir="ltr">{formatBytes(asset.sizeKB)}</bdi>
                     </span>

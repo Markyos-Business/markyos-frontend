@@ -63,7 +63,7 @@ export function MoodboardView({ ws, isAr, board, view, onView, compact, immersiv
     // underneath it as well would mean two things moving under one gesture.
     <div
       className={`flex min-h-0 flex-1 flex-col ${
-        immersive ? "gap-0 overflow-hidden p-0" : compact ? "gap-3 overflow-hidden px-7 py-4" : "gap-5 overflow-auto px-space-8 py-space-8"
+        compact ? "relative gap-0 overflow-hidden p-0" : "gap-5 overflow-auto px-space-8 py-space-8"
       }`}
     >
       {/* The way back sits above the title, as everywhere else. The title
@@ -71,7 +71,7 @@ export function MoodboardView({ ws, isAr, board, view, onView, compact, immersiv
           immersive, or no board — the page still needs its heading. */}
       <Link
         href={allBoards}
-        className={`mk-linkbtn min-h-6 min-w-6 shrink-0 items-center gap-ctl-icon self-start text-caption font-medium text-text-muted ${immersive ? "hidden" : "flex"}`}
+        className={`mk-linkbtn min-h-6 min-w-6 shrink-0 items-center gap-ctl-icon self-start text-caption font-semibold text-text-muted ${compact ? "hidden" : "flex"}`}
       >
         <Icon name="angle-left" size={16} />
         {isAr ? "كل الألواح" : "All boards"}
@@ -107,6 +107,8 @@ export function MoodboardView({ ws, isAr, board, view, onView, compact, immersiv
             view={view}
             isAr={isAr}
             hidden={immersive}
+            floating={compact}
+            backHref={allBoards}
             shortlistOnly={shortlistOnly}
             onView={onView}
             onShortlistOnly={setShortlistOnly}
@@ -178,7 +180,7 @@ export function MoodboardView({ ws, isAr, board, view, onView, compact, immersiv
             ))
           )}
 
-          <MoodboardFootnote slug={ws.slug} isAr={isAr} hidden={immersive} />
+          <MoodboardFootnote slug={ws.slug} isAr={isAr} hidden={compact} />
         </>
       )}
       <MoodboardUploadTray rows={actions.uploads.rows} isAr={isAr} onRetry={actions.uploads.retry} onDismiss={actions.uploads.dismiss} />

@@ -268,7 +268,7 @@ export function DesignInspector({
       <Group label={isAr ? "الحجم" : "Size"}>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-ctl-row text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+            <span className="flex items-center gap-ctl-row text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
               {isAr ? "المقياس" : "Scale"}
               <OverrideDot isAr={isAr} {...overrideProps("scale")} />
             </span>
@@ -354,7 +354,7 @@ export function DesignInspector({
             className="cursor-pointer"
             style={{ accentColor: "var(--accent)" }}
           />
-          <span className="flex items-center gap-1.5 text-[12px]">
+          <span className="flex items-center gap-1.5 text-caption">
             {view.scope
               ? isAr
                 ? `إخفاء في عرض ${SCOPE_LABEL[view.scope].ar}`
@@ -474,7 +474,7 @@ function LayoutPicker({
               }}
             >
               <span className="flex items-center gap-1.5">
-                <span className="text-[12px] font-semibold">{isAr ? v.arLabel : v.label}</span>
+                <span className="text-caption font-semibold">{isAr ? v.arLabel : v.label}</span>
                 {i === 0 && (
                   <span className="text-caption font-semibold" style={{ opacity: 0.7 }}>
                     {isAr ? "(الافتراضي)" : "(DEFAULT)"}
@@ -482,7 +482,7 @@ function LayoutPicker({
                 )}
               </span>
               <span
-                className="text-[10.5px] leading-[1.45]"
+                className="text-caption leading-[1.45]"
                 style={{ color: on ? "var(--accent-on-soft)" : "var(--text-faint)", opacity: on ? 0.85 : 1 }}
               >
                 {isAr ? v.arHint : v.hint}
@@ -544,7 +544,7 @@ function OptionsPanel({
             const on = options.formats ?? COLOR_FORMATS;
             return (
               <div key={key} className="flex flex-col gap-1.5">
-                <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+                <span className="text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
                   {isAr ? "صيغ القيم" : "Value formats"}
                 </span>
                 <div className="flex flex-wrap gap-ctl-row">
@@ -637,7 +637,7 @@ function OptionsPanel({
             const ar = key === "sampleTextAr";
             return (
               <label key={key} className="flex flex-col gap-field-stack-compact">
-                <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+                <span className="text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
                   {ar ? (isAr ? "نص العيّنة (عربي)" : "Sample sentence (Arabic)") : isAr ? "نص العيّنة" : "Sample sentence"}
                 </span>
                 <input
@@ -679,7 +679,7 @@ function OptionsPanel({
                   className="cursor-pointer"
                   style={{ accentColor: "var(--accent)" }}
                 />
-                <span className="text-[12px]">{isAr ? label.ar : label.en}</span>
+                <span className="text-caption">{isAr ? label.ar : label.en}</span>
               </label>
             );
           }
@@ -691,8 +691,8 @@ function OptionsPanel({
 
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 pt-3.5" style={{ boxShadow: "inset 0 1px 0 var(--hairline)" }}>
-      <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+    <div className="flex flex-col gap-space-3 border-t border-hairline pt-space-6">
+      <span className="text-caption font-semibold text-text-faint">
         {label}
       </span>
       {children}
@@ -778,7 +778,7 @@ function Choice<T extends string | number>({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-ctl-row text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+      <span className="flex items-center gap-ctl-row text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
         {label}
         <OverrideDot scopes={scopes} activeScope={activeScope} onReset={onReset} isAr={isAr} />
       </span>
@@ -818,7 +818,7 @@ function PaletteColor({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>{label}</span>
+      <span className="text-caption font-semibold" style={{ color: "var(--text-faint)" }}>{label}</span>
       <div className="flex items-center gap-ctl-row flex-wrap">
         <ToggleButton
           variant="secondary"

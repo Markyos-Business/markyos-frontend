@@ -18,7 +18,7 @@ export function Select(props: SelectProps) {
     open={open} onOpenChange={next => { if (!(props.readOnly || props.locked)) { setDirection(getComputedStyle(trigger.current!).direction === "rtl" ? "rtl" : "ltr"); setOpen(next); } }}
     onValueChange={next => { if (!(props.readOnly || props.locked)) { setOwn(next); props.onValueChange?.(next); } }}>
     <Radix.Trigger {...field.accessible} ref={trigger} className={controlClasses} onBlur={props.onBlur}>
-      <Radix.Value placeholder={props.placeholder ?? field.labels.placeholder} /><Radix.Icon className="ms-auto"><Icon name="angle-down" size={18} /></Radix.Icon>
+      <Radix.Value placeholder={props.placeholder ?? field.labels.placeholder} /><Radix.Icon className="ms-auto"><Icon name="angle-down" size={16} /></Radix.Icon>
     </Radix.Trigger>
     <Radix.Portal><Radix.Content position="popper" sideOffset={6} className={panelClasses} dir={dir}>
       <Radix.Viewport>{props.options.length === 0 ? <p className="p-space-4 text-body text-text-muted">{field.labels.noOptions}</p> : optionGroups(props.options).map(({ group, options }) => <Radix.Group key={group}>

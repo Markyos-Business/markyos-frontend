@@ -38,7 +38,7 @@ export function SectionVisibility({ ws, isAr }: { ws: Workspace; isAr: boolean }
      * many are off without opening it.
      */
     <details className="flex shrink-0 flex-col gap-1.5">
-      <summary className="flex cursor-pointer list-none items-center gap-ctl-icon px-1 text-[10.5px] font-semibold tracking-[0.08em] text-text-faint uppercase select-none">
+      <summary className="flex cursor-pointer list-none items-center gap-ctl-icon px-1 text-caption font-semibold text-text-faint select-none">
         <Icon name="angle-right" size={10} className="mk-disclosure" />
         {isAr ? "أقسام الصفحة" : "Page sections"}
         <span className="ms-auto font-normal tracking-normal">
@@ -54,7 +54,7 @@ export function SectionVisibility({ ws, isAr }: { ws: Workspace; isAr: boolean }
               type="button"
               onClick={() => setParked(s.id, !hidden)}
               title={hidden ? (isAr ? "إظهار القسم" : "Show section") : isAr ? "إخفاء القسم" : "Hide section"}
-              className={`flex h-9 cursor-pointer items-center gap-2 px-3 text-start text-[12px] ${hidden ? "text-text-faint" : "text-text"}`}
+              className={`flex h-9 cursor-pointer items-center gap-2 px-3 text-start text-caption ${hidden ? "text-text-faint" : "text-text"}`}
             >
               <Icon name={hidden ? "times" : "check"} size={12} className={hidden ? "text-text-faint" : "text-accent"} />
               <span className={`flex-1 truncate ${hidden ? "line-through" : ""}`}>{isAr ? s.arLabel : s.label}</span>

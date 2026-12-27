@@ -148,7 +148,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
     ? byImportance(selected === null ? checked.flags : checked.flags.filter((f) => sentenceOf(f)[0] >= selected && sentenceOf(f)[0] < (groups.find((g) => g.start === selected)?.end ?? selected + 1)))
     : [];
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto px-space-10 py-space-9" data-tone-check>
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column-wide pb-24 pt-space-8" data-tone-check>
       <PageHeader title={c.title} description={c.description} />
       {traits.length === 0 ? (
         <AlertBanner tone="info" message={c.noVoice} />
@@ -234,11 +234,11 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
           <p dir="auto" className="whitespace-pre-wrap text-body text-text">{answer.text.text}</p>
           {answer.text.changes.length > 0 && (
             <div className="flex flex-col gap-space-4">
-              <h4 className="text-body font-medium text-text">{c.changes}</h4>
+              <h4 className="text-body font-semibold text-text">{c.changes}</h4>
               <ul className="flex flex-col gap-space-3">
                 {answer.text.changes.map((change, i) => (
                   <li key={i} className="flex flex-col gap-space-1 rounded-card bg-surface-sunken p-space-6">
-                    <bdi dir="auto" className="text-body font-medium text-text">{change.what}</bdi>
+                    <bdi dir="auto" className="text-body font-semibold text-text">{change.what}</bdi>
                     <span className="text-body text-text-muted">{change.why}</span>
                   </li>
                 ))}
@@ -300,7 +300,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
                         <Badge tone={SEVERITY_TONE[severity]}>{c.severity[severity]}</Badge>
                         <Badge tone="neutral">{c.kinds[f.kind]}</Badge>
                       </div>
-                      <bdi dir="auto" className="text-body font-medium text-text">{c.quote(f.excerpt)}</bdi>
+                      <bdi dir="auto" className="text-body font-semibold text-text">{c.quote(f.excerpt)}</bdi>
                       {/* A Glossary word's rule below says it all; other notes say what's wrong first. */}
                       {!(f.kind === "term" && f.word) && f.issue && <p dir="auto" className="text-body text-text-muted">{f.issue}</p>}
                       <p className="text-body text-text" data-tone-rule>

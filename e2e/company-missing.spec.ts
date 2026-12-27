@@ -13,7 +13,7 @@ test("a company invites one studio, and then the Studio role is gone from the in
   payBrand(brand.id);
   await signIn(page, company);
   await page.goto(`/w/${brand.slug}/team`);
-  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await page.getByRole("button", { name: /^Invite a member/ }).click();
   await expect(page.getByRole("button", { name: "Studio", exact: true })).toBeVisible();
   await page.getByLabel("Name").fill("Layla Haddad");
   await page.getByLabel("Email").fill(`studio-${brand.id}@example.com`);
@@ -26,7 +26,7 @@ test("a company invites one studio, and then the Studio role is gone from the in
   expect(stored.data.team.find((m: { email: string }) => m.email === `studio-${brand.id}@example.com`)?.role).toBe("studio");
 
   await page.reload();
-  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await page.getByRole("button", { name: /^Invite a member/ }).click();
   await expect(page.getByRole("button", { name: "Editor", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Studio", exact: true })).toHaveCount(0);
 });
@@ -37,7 +37,7 @@ test("a studio brand has no Studio role", async ({ page }) => {
   payBrand(brand.id);
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/team`);
-  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await page.getByRole("button", { name: /^Invite a member/ }).click();
   await expect(page.getByRole("button", { name: "Editor", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Studio", exact: true })).toHaveCount(0);
 });
@@ -80,7 +80,7 @@ test("settings show this month's AI use, and a company owner sees each viewer's 
     `from apps.ai.models import AiRun; from apps.accounts.models import User; from apps.brands.models import Workspace; w=Workspace.objects.get(pk=${JSON.stringify(brand.id)}); u,_=User.objects.get_or_create(email=${JSON.stringify(viewer)}, defaults={"full_name": "Omar Aziz"}); [AiRun.objects.create(workspace=w, user=u, feature="tone_quick", status="succeeded") for _ in range(3)]`,
   );
   await signIn(page, company);
-  await page.goto(`/w/${brand.slug}/settings`);
+  await page.goto(`/w/${brand.slug}/settings?tab=billing`);
   const usage = page.getByRole("region", { name: "AI use this month" }).or(page.locator("section", { has: page.getByRole("heading", { name: "AI use this month" }) }));
   await expect(usage.first()).toBeVisible();
   await expect(usage.first().getByText("Quick tone checks")).toBeVisible();

@@ -81,7 +81,7 @@ function FieldArray<V extends FieldValues, N extends ArrayPath<V>>({ name, legen
 
   return (
     <fieldset className="flex min-w-0 flex-col gap-space-4">
-      <legend className="flex flex-col gap-space-1 text-h5 font-medium text-text">
+      <legend className="flex flex-col gap-space-1 text-h5 font-semibold text-text">
         {legend}
         {description && <span className="text-caption font-normal text-text-muted">{description}</span>}
       </legend>
@@ -115,7 +115,7 @@ function FieldArray<V extends FieldValues, N extends ArrayPath<V>>({ name, legen
                     onKeyDown={(e) => onGripKey(e, index)}
                     className="mt-space-8 grid size-ctl-sm shrink-0 cursor-grab place-items-center rounded-md text-text-muted hover:text-text active:cursor-grabbing"
                   >
-                    <Icon name="grip-vertical" size={18} />
+                    <Icon name="grip-vertical" size={16} />
                   </button>
                 )}
                 <div className="min-w-0 flex-1">{renderRow({ index, field, label })}</div>

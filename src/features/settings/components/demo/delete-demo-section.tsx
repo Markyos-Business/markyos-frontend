@@ -40,7 +40,7 @@ export function DeleteDemoSection({ ws, isAr }: { ws: Workspace; isAr: boolean }
   }
 
   return (
-    <Section title={t("Delete the demo", "حذف التجربة")} icon="trash">
+    <Section title={t("Delete the demo", "حذف التجربة")}>
       <Row
         label={t("Done looking around?", "انتهيت من الاستكشاف؟")}
         hint={t("Removes this demo from your brands. Your own work isn't touched.", "يزيل هذه التجربة من علاماتك، ولا يمس عملك.")}

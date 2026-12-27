@@ -72,13 +72,11 @@ const FileDropzone = ({ label, description, accept, acceptLabel, maxBytes, maxFi
         {...dropHandlers}
         // `relative` keeps the hidden file input inside the zone.
         className={`relative flex cursor-pointer flex-col items-center justify-center rounded-card border border-dashed px-space-8 py-space-10 text-center transition-[background-color,border-color] has-disabled:cursor-not-allowed has-disabled:opacity-58 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
-          isDragging ? "border-accent bg-accent-soft" : rejections.length ? "border-danger bg-surface-1" : "border-line-strong bg-surface-1 hover:border-accent"
+          isDragging ? "border-accent bg-accent-soft" : rejections.length ? "border-danger bg-canvas" : "border-line-strong/40 bg-canvas hover:border-accent"
         }`}
       >
-        <span aria-hidden className="mb-space-5 flex size-control items-center justify-center rounded-lg bg-accent-soft text-accent-on-soft">
-          <Icon name="upload" size={22} />
-        </span>
-        <span className="text-body font-medium text-text">
+        <Icon name="cloud-upload" size={28} className="mb-space-3 text-text-faint" />
+        <span className="text-body font-semibold text-text">
           {t.dragOrBrowse} <span className="text-accent-text underline">{t.browse}</span>
         </span>
         <span className="mt-space-2 text-caption text-text-muted">{hint}</span>
@@ -100,7 +98,7 @@ const FileDropzone = ({ label, description, accept, acceptLabel, maxBytes, maxFi
       </label>
       {rejections.length > 0 && (
         <div id={`${id}-refused`} role="alert" className="flex flex-col gap-space-1 px-space-5 text-caption text-danger">
-          <span className="font-medium">{t.filesRejected(rejections.length)}</span>
+          <span className="font-semibold">{t.filesRejected(rejections.length)}</span>
           <ul className="flex flex-col gap-space-1">
             {rejections.map((r) => (
               <li key={`${r.file.name}-${r.reason}`} className="flex items-start gap-space-2">

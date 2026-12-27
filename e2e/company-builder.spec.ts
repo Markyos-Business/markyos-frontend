@@ -41,10 +41,10 @@ test("a company brand shows Leadership alignment and none of the builder's tools
 
   // People: no Client role to invite.
   await page.goto("/people");
-  await page.getByRole("button", { name: "Invite people" }).first().click();
+  await page.getByRole("button", { name: "Invite a person" }).first().click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("radio", { name: "Viewer: reads it, changes nothing." })).toBeVisible();
+  await expect(dialog.getByRole("radio", { name: /^Viewer/ })).toBeVisible();
   await expect(dialog.getByRole("radio", { name: /^Client/ })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Questionnaires" })).toHaveCount(0);
 
@@ -74,13 +74,13 @@ test("a studio brand keeps Discovery, its templates and the client role, without
   // Check keeps the local checkers only; a link to Tone check opens the first tab.
   await page.goto(`/w/${brand.slug}/compliance?tab=tone`);
   await expect(page.getByRole("tab", { name: "Asset colours" })).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Copy linter" })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Copy and tone of voice" })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Tone check" })).toHaveCount(0);
   await expect(page.getByRole("tab", { name: "Ask the Brand" })).toHaveCount(0);
 
   await page.goto("/people");
-  await page.getByRole("button", { name: "Invite people" }).first().click();
-  await expect(page.getByRole("dialog").getByRole("radio", { name: "Client: reviews and signs off." })).toBeVisible();
+  await page.getByRole("button", { name: "Invite a person" }).first().click();
+  await expect(page.getByRole("dialog").getByRole("radio", { name: /^Client/ })).toBeVisible();
 });
 
 test("the Organisation tab shows no SSO or audit log until Enterprise is sold", async ({ browser }) => {

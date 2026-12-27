@@ -12,42 +12,36 @@ const SectionNumberContext = createContext<number | null>(null);
 
 type SectionProps = {
   title: string;
-  icon: string;
+  /** One line under a lead section's title: what belongs here. */
+  hint?: ReactNode;
   /** Beside the title, e.g. a count or a toggle. */
   right?: ReactNode;
-  /** The page's main section: a larger title, with its number in place of the icon when it has one. */
+  /** The page's main section: a larger title, with its number before it when it has one. */
   lead?: boolean;
   children: ReactNode;
 };
 
-const Section = ({ title, icon, right, lead = false, children }: SectionProps) => {
+const Section = ({ title, hint, right, lead = false, children }: SectionProps) => {
   const number = useContext(SectionNumberContext);
+  // Inside a numbered sheet (the strategy editor) the sheet is the card: the
+  // lead section sits straight on it and the others are quiet cards within it.
+  const sheet = number !== null;
   return (
   // A white card with a real hairline (Stitch, Dec 2026): the border is the
   // edge in both themes, so the panel never relies on its fill to be found.
-  <section className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+  <section className={`flex flex-col gap-space-6 ${sheet && lead ? "" : `rounded-card border border-hairline p-space-8 ${sheet ? "bg-canvas" : "bg-surface-0"}`}`}>
     <div className="flex flex-wrap items-center gap-space-4">
-      {lead && number !== null ? (
-        <span aria-hidden className="grid h-6 min-w-8 place-items-center rounded-md border border-hairline bg-surface-2 px-space-2 font-mono text-caption text-text">
-          {String(number).padStart(2, "0")}
-        </span>
-      ) : (
-        <Icon name={icon} size={18} className="text-accent-text" />
-      )}
       {/*
-       * An `h2`, not a `span`.
-       *
-       * These are the panels every settings, strategy and governance page is
-       * built from, and they were styled as headings without being headings —
-       * so a screen reader got one landmark per page and no way to move
-       * between the sections of it. This is the structure sighted readers are
-       * already being shown; the markup just did not say so.
+       * An `h2`, not a `span`: a screen reader moves between a page's
+       * sections by these headings.
        */}
-      <h2 dir="auto" className={`bidi-auto min-w-40 flex-1 font-bold ${lead ? "text-h3" : "text-h4"}`}>
+      <h2 dir="auto" className={`bidi-auto min-w-40 flex-1 ${sheet && lead ? "text-h2 font-bold" : `font-semibold ${lead ? "text-h3" : "text-h4"}`}`}>
+        {sheet && lead && <span aria-hidden>{number}. </span>}
         {title}
       </h2>
       {right}
     </div>
+    {hint && <p dir="auto" className="bidi-auto -mt-space-5 text-pretty text-body text-text-muted">{hint}</p>}
     {children}
   </section>
   );
@@ -65,7 +59,7 @@ const Row = ({ label, hint, right }: RowProps) => (
         its own base direction so a Latin hint keeps Latin layout — and its
         trailing full stop — inside the Arabic UI. */}
     <div className="min-w-0 flex-1 basis-48">
-      <div dir="auto" className="bidi-auto text-body font-medium [overflow-wrap:anywhere]">
+      <div dir="auto" className="bidi-auto text-body font-semibold [overflow-wrap:anywhere]">
         {label}
       </div>
       {hint && (

@@ -11,7 +11,7 @@ export default function StudioNewFormPage() {
   return (
     <div dir={page.isAr ? "rtl" : "ltr"} className="flex h-screen flex-col bg-surface-0">
       <StudioHeader isAr={page.isAr} end={<AccountMenu isAr={page.isAr} />} />
-      <PageContainer spaced width="narrow" offline={<NeedsServer isAr={page.isAr} />}>
+      <PageContainer spaced width="form" offline={<NeedsServer isAr={page.isAr} />}>
         <NewFormView {...page.view} />
       </PageContainer>
     </div>

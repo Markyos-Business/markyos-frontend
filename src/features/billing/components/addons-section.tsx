@@ -58,7 +58,7 @@ export function AddOnsSection({ ws, isAr, addons, onPage }: { ws: Workspace; isA
   };
 
   return (
-    <Section title={c.title} icon="layer-group">
+    <Section title={c.title}>
       <p className="text-body text-text-muted">{c.description}</p>
       <div className="flex flex-col gap-space-6">
         {addons.map((addon) => (
@@ -129,7 +129,7 @@ function AddOnRow({
     <div className="flex flex-col gap-space-3" data-addon={addon.kind}>
       <div className="flex flex-wrap items-center justify-between gap-space-3">
         <div className="flex min-w-0 flex-col gap-space-1">
-          <span className="text-body font-medium text-text">{c.names[addon.kind]}</span>
+          <span className="text-body font-semibold text-text">{c.names[addon.kind]}</span>
           <span className="text-caption text-text-muted">
             {c.each[addon.kind](addon.adds)} · <span className="tabular-nums">{c.unitPrice(money(addon.unitPrice))}</span>
           </span>
@@ -228,7 +228,7 @@ function AddOnBuyModal({ ws, isAr, addon, onClose, onDone }: { ws: Workspace; is
     if (state === "confirming")
       return (
         <p role="status" className="flex items-center gap-space-3 text-body text-text">
-          <Icon name="clock" size={18} className="text-accent-text" />
+          <Icon name="clock" size={16} className="text-accent-text" />
           {c.confirming}
         </p>
       );

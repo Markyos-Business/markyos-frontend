@@ -15,16 +15,16 @@ type CheckboxInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "
   ref?: Ref<HTMLInputElement>;
 };
 
-const RING: Record<CheckboxState, string> = { default: "shadow-edge", error: "shadow-edge-danger", success: "shadow-edge-success" };
+const RING: Record<CheckboxState, string> = { default: "shadow-[inset_0_0_0_1px_var(--text-faint)]", error: "shadow-edge-danger", success: "shadow-edge-success" };
 
 /**
- * The checkbox mark (spec §6.6): a 20px box with a 4px radius, filled with
+ * The checkbox mark (spec §6.6): an 18px box with a 4px radius, filled with
  * the accent and its ink tick when checked, a dash when indeterminate. Still
  * a real checkbox underneath (its native `indeterminate` is what assistive
  * tech reads as "mixed"); put it inside a `<label>`.
  */
 const CheckboxInput = ({ indeterminate = false, state = "default", ref, ...props }: CheckboxInputProps) => (
-  <span className="relative flex size-5 shrink-0">
+  <span className="relative flex size-4.5 shrink-0">
     <input
       {...props}
       type="checkbox"
@@ -35,9 +35,9 @@ const CheckboxInput = ({ indeterminate = false, state = "default", ref, ...props
         else if (ref) ref.current = input;
       }}
       data-indeterminate={indeterminate || undefined}
-      className={`peer size-5 cursor-pointer appearance-none rounded-sm bg-surface-2 transition-colors checked:bg-accent checked:shadow-none data-indeterminate:bg-accent data-indeterminate:shadow-none disabled:cursor-not-allowed ${RING[state]}`}
+      className={`peer size-4.5 cursor-pointer appearance-none rounded-sm bg-surface-0 transition-colors checked:bg-accent checked:shadow-none data-indeterminate:bg-accent data-indeterminate:shadow-none disabled:cursor-not-allowed ${RING[state]}`}
     />
-    <Icon name={indeterminate ? "minus" : "check"} size={16} className={`pointer-events-none absolute inset-0.5 text-accent-ink ${indeterminate ? "block" : "hidden peer-checked:block"}`} />
+    <Icon name={indeterminate ? "minus" : "check"} size={14} className={`pointer-events-none absolute inset-0.5 text-accent-ink ${indeterminate ? "block" : "hidden peer-checked:block"}`} />
   </span>
 );
 
@@ -47,6 +47,8 @@ type CheckboxFieldProps = CheckboxInputProps & {
   description?: ReactNode;
   error?: string;
   success?: string;
+  /** A small bordered chip, for a short list side by side (Stitch b5). */
+  chip?: boolean;
 };
 
 /**
@@ -54,12 +56,14 @@ type CheckboxFieldProps = CheckboxInputProps & {
  * muted to heading when checked. An error or success note sits under it and
  * is tied to the box, so it is read with it.
  */
-const CheckboxField = ({ label, description, error, success, state, ...inputProps }: CheckboxFieldProps) => {
+const CheckboxField = ({ label, description, error, success, state, chip = false, ...inputProps }: CheckboxFieldProps) => {
   const noteId = `${useId()}-note`;
   const note = error ?? success;
   return (
     <span className="inline-flex flex-col gap-space-1">
-      <label className="inline-flex min-h-6.5 cursor-pointer select-none items-start gap-space-4 text-body text-text-muted has-checked:text-text has-disabled:cursor-not-allowed has-disabled:text-text-disabled">
+      <label className={chip
+        ? "inline-flex cursor-pointer select-none items-center gap-space-2 rounded-control border border-hairline bg-surface-0 px-space-3 py-space-1 text-caption font-semibold text-text has-disabled:cursor-not-allowed has-disabled:text-text-disabled"
+        : "inline-flex min-h-6.5 cursor-pointer select-none items-start gap-space-4 text-body text-text-muted has-checked:text-text has-disabled:cursor-not-allowed has-disabled:text-text-disabled"}>
         <span className="flex min-h-6.5 items-center">
           <CheckboxInput
             {...inputProps}

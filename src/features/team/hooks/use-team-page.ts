@@ -56,6 +56,7 @@ export function useTeamPage(slug: string) {
       section: PAGE_SECTION.en,
       arSection: PAGE_SECTION.ar,
       width: "full" as const,
+      column: "reading" as const,
     },
     view: {
       ws,

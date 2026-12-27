@@ -7,6 +7,10 @@ const en = {
   sections: {
     nav: "Strategy sections",
     sequence: "Previous and next section",
+    previous: "Previous",
+    next: "Next",
+    nabeehAsk: "Want to refine this section first? Talk it through with Nabeeh.",
+    nabeehTalk: "Talk to Nabeeh",
     empty: "Nothing here yet",
     /** A section written in one language with fields still missing in the one being edited. */
     toWrite: (n: number, language: string) => `${n} ${n === 1 ? "field" : "fields"} still to write in ${language}`,
@@ -104,6 +108,10 @@ const ar: StrategyCopy = {
   sections: {
     nav: "أقسام الاستراتيجية",
     sequence: "القسم السابق والتالي",
+    previous: "السابق",
+    next: "التالي",
+    nabeehAsk: "هل تحتاج لصقل هذا القسم قبل اعتماده؟ تحدّث مع نبيه.",
+    nabeehTalk: "تحدّث مع نبيه",
     empty: "لا يوجد محتوى بعد",
     toWrite: (n: number, language: string) => (n === 1 ? `حقل واحد بقي لكتابته ب${language}` : n === 2 ? `حقلان بقيا لكتابتهما ب${language}` : `${n} حقول بقيت لكتابتها ب${language}`),
     toWriteTotal: (n: number, sections: number, language: string) =>

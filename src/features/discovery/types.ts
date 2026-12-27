@@ -301,3 +301,6 @@ export type AlignmentView = {
   allowance: { tool: string; onPlan: boolean; limit: number | null; used: number; left: number | null; renewsOn: string; enforced: boolean; allowed: boolean; demo?: boolean };
   report: AlignmentReport | null;
 };
+
+/** A logo the form can carry: one of the brand's logo files. */
+export type LogoChoice = { id: string; label: string; url: string };

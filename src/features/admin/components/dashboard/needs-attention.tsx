@@ -24,7 +24,7 @@ export function NeedsAttention({ stats, loading }: { stats: AdminStats | null; l
               title={item.title}
               meta={item.body}
               action={<div className="flex items-center gap-space-3">
-                <span className="text-body font-medium tabular-nums text-text">{item.count.toLocaleString("en-US")}</span>
+                <span className="text-body font-semibold tabular-nums text-text">{item.count.toLocaleString("en-US")}</span>
                 {item.count > 0 && <CardLinkButton
                   href={`/admin/users?status=${item.status}`}
                   label={`${t("Review", "مراجعة")} ${item.title}: ${item.count}`}

@@ -19,6 +19,8 @@ export type FormPalette = {
   text: string;
   muted: string;
   line: string;
+  /** Saved, and a finished section. */
+  success: string;
   /** The chosen side of a "choose one" control: lighter than `raised`. */
   segmentOn: string;
   /** Its label: the accent in light (or text where the accent can't be read), white in dark. */
@@ -32,8 +34,8 @@ export type FormPalette = {
 };
 
 const BASE = {
-  light: { background: "#f5f5f7", surface: "#ffffff", raised: "#f0f0f4", text: "#0d0d0f", muted: "#45454d", line: "rgba(9, 9, 11, 0.16)", accent: "#0062b8" },
-  dark: { background: "#000000", surface: "#111111", raised: "#1a1a1a", text: "#ffffff", muted: "#c4c4c4", line: "rgba(255, 255, 255, 0.14)", accent: "#0099ff" },
+  light: { background: "#f7f7f8", surface: "#ffffff", raised: "#f7f7f8", text: "#111318", muted: "#4b505b", line: "#e5e7eb", accent: "#111318", success: "#007533" },
+  dark: { background: "#000000", surface: "#111111", raised: "#1a1a1a", text: "#ffffff", muted: "#c4c4c4", line: "rgba(255, 255, 255, 0.14)", accent: "#ffffff", success: "#4ade80" },
 } as const;
 
 export const MIN_CONTRAST = 4.5;
@@ -59,6 +61,7 @@ export const formPalette = (theme: Pick<FormTheme, "accent" | "background">): { 
       text: base.text,
       muted: base.muted,
       line: base.line,
+      success: base.success,
       segmentOn: theme.background === "dark" ? "rgba(255, 255, 255, 0.12)" : base.surface,
       segmentOnText: theme.background === "dark" ? base.text : asText >= MIN_CONTRAST ? accent : base.text,
       accent,
@@ -77,6 +80,7 @@ export const paletteVars = (p: FormPalette): Record<string, string> => ({
   "--f-text": p.text,
   "--f-muted": p.muted,
   "--f-line": p.line,
+  "--f-success": p.success,
   "--f-segment-on": p.segmentOn,
   "--f-segment-on-text": p.segmentOnText,
   "--f-accent": p.accent,

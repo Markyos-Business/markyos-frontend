@@ -11,14 +11,8 @@ export function SiteTab({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   const { setSiteMode } = useAppActions();
   return (
     <div className="flex flex-col gap-2.5">
-      <p className="px-1 pb-1 text-[11.5px] text-text-faint">
-        {isAr
-          ? "الأرضية التي يُبنى عليها موقع العميل. القالب نفسه يُختار من تبويب «القالب»."
-          : "The ground the client's site is set on. The template itself is chosen on the Template tab."}
-      </p>
-
       <div className="flex flex-col gap-1.5">
-        <span className="px-1 text-[10.5px] font-semibold tracking-[0.08em] text-text-faint uppercase">{isAr ? "أرضية الموقع" : "Site ground"}</span>
+        <span className="px-1 text-caption font-semibold text-text-faint">{isAr ? "وضع المظهر" : "Appearance"}</span>
         <SegmentedControl
           fullWidth
           label={isAr ? "مظهر الموقع" : "Site appearance"}
@@ -35,7 +29,7 @@ export function SiteTab({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
 
       {/* Switching the ground is the change most likely to break legibility,
           so the consequences sit right under the control that causes them. */}
-      <div className="mk-surface rounded-card bg-surface-1 p-3.5">
+      <div className="rounded-control border border-hairline bg-canvas p-space-5">
         <ContrastReport ws={ws} isAr={isAr} compact />
       </div>
     </div>

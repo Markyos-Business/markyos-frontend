@@ -101,10 +101,10 @@ const FileField = ({
           aria-hidden
           className={`flex size-9.5 shrink-0 items-center justify-center rounded-lg ${file ? "bg-success-soft text-success" : "bg-surface-2 text-text-muted"}`}
         >
-          <Icon name={uploading ? "circle-notch" : file ? "check-circle" : "upload"} size={18} className={uploading ? "animate-spin-quick text-accent-text" : ""} />
+          <Icon name={uploading ? "circle-notch" : file ? "check-circle" : "upload"} size={16} className={uploading ? "animate-spin-quick text-accent-text" : ""} />
         </span>
         <span className="min-w-0 flex-1">
-          <label htmlFor={id} className="block truncate text-body font-medium text-text">
+          <label htmlFor={id} className="block truncate text-body font-semibold text-text">
             {label}
             {required && (
               <span aria-hidden className="ms-0.5 text-danger">
@@ -149,7 +149,7 @@ const FileField = ({
         <span aria-hidden className="mb-space-5 flex size-control items-center justify-center rounded-lg bg-accent-soft text-accent-on-soft">
           <Icon name="upload" size={22} />
         </span>
-        <span className="text-body font-medium text-text">
+        <span className="text-body font-semibold text-text">
           {t.dragOrBrowse} <span className="text-accent-text underline">{t.browse}</span>
         </span>
         <span className="mt-space-2 text-caption text-text-muted">{fallback}</span>
@@ -160,7 +160,7 @@ const FileField = ({
           <div className="flex items-center justify-between gap-space-4">
             <span className="truncate text-body text-text-secondary">{file.name}</span>
             {!uploading && (
-              <Button variant="secondary" size="sm" icon={<Icon name="trash" size={18} />} onClick={onRemove}>
+              <Button variant="secondary" size="sm" icon={<Icon name="trash" size={16} />} onClick={onRemove}>
                 {t.removeFile}
               </Button>
             )}

@@ -28,7 +28,7 @@ export function TaskListItem({ title, meta, icon, iconTone = "brand", dueInDays,
     <li className={clsx("flex items-center gap-3 py-3 first:pt-0 last:pb-0", className)}>
       {icon && <IconTile icon={icon} tone={iconTone} size="sm" />}
       <div className="min-w-0 flex-1">
-        <p className="break-words text-body font-medium text-text">{title}</p>
+        <p className="break-words text-body font-semibold text-text">{title}</p>
         {meta && <p className="break-words text-caption text-text-muted">{meta}</p>}
       </div>
       {typeof dueInDays === "number" && <Tag tone={dueInDays < 0 ? "danger" : dueInDays === 0 ? "warning" : "neutral"}>{dueInDays < 0 ? t(`${Math.abs(dueInDays)} days overdue`, `متأخر ${Math.abs(dueInDays)} يومًا`) : dueInDays === 0 ? t("Due today", "مستحق اليوم") : t(`Due in ${dueInDays} days`, `مستحق خلال ${dueInDays} يومًا`)}</Tag>}

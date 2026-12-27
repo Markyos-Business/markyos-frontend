@@ -13,10 +13,10 @@ export default function BrandsPage() {
         <BrandsView
           {...page.view}
           search={<BrandsSearch {...page.header} />}
-          welcome={<BrandsWelcome c={page.view.c} lang={page.view.lang} reviewer={page.view.reviewer} brands={page.view.brands} />}
+          welcome={<BrandsWelcome c={page.view.c} lang={page.view.lang} reviewer={page.view.reviewer} brands={page.view.allBrands} />}
         />
       </main>
-      <AppFooter lang={page.view.lang} className="mx-auto w-full max-w-[1240px] px-space-6 pb-space-8 sm:px-space-10" />
+      <AppFooter lang={page.view.lang} />
     </div>
   );
 }

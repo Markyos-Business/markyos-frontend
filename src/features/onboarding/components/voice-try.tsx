@@ -128,7 +128,7 @@ function VoiceResult({ ws, lang, result, channel, onEdit }: { ws: Workspace; lan
                 <span className="text-caption font-semibold text-danger">{p(c.note)}</span>
                 <Badge>{ruleOf(f)}</Badge>
               </div>
-              <bdi dir="auto" className="text-body font-medium text-text">{ar ? `«${f.excerpt}»` : `“${f.excerpt}”`}</bdi>
+              <bdi dir="auto" className="text-body font-semibold text-text">{ar ? `«${f.excerpt}»` : `“${f.excerpt}”`}</bdi>
               {f.issue && <p dir="auto" className="text-body text-text-muted">{f.issue}</p>}
             </li>
           ))}

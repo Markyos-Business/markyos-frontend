@@ -19,7 +19,7 @@ const ContentCard = ({ title, legend, controls, footer, flush = false, className
     {(title || legend || controls) && (
       <header className="flex flex-wrap items-center justify-between gap-space-4 px-space-8 pt-space-8">
         <div className="flex min-w-0 flex-wrap items-center gap-space-5">
-          {title && <h2 className="text-title-sm font-medium text-text">{title}</h2>}
+          {title && <h2 className="text-title-sm font-semibold text-text">{title}</h2>}
           {legend}
         </div>
         {controls && <div className="flex shrink-0 items-center gap-space-3">{controls}</div>}

@@ -90,7 +90,7 @@ export function AssetTypeGrid({
   }
 
   return (
-    <div className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto">
+    <div className="flex-1 min-h-0 mk-column-wide pb-24 pt-space-8 flex flex-col gap-space-8 overflow-auto">
       <PageHeader
         title={isAr ? arTitle : title}
         description={hint}
@@ -106,7 +106,7 @@ export function AssetTypeGrid({
             e.target.value = "";
           }}
         />
-        <Button variant="primary" size="md" icon={<Icon name="upload" size={18} />} onClick={() => inputRef.current?.click()}>
+        <Button variant="primary" size="md" icon={<Icon name="upload" size={16} />} onClick={() => inputRef.current?.click()}>
           {isAr ? "رفع ملف" : "Upload"}
         </Button>
         </>}
@@ -129,7 +129,7 @@ export function AssetTypeGrid({
           icon="image"
           title={isAr ? `لا ملفات في «${arTitle}» بعد.` : `No ${title.toLowerCase()} yet.`}
           description={isAr ? "ارفع صورة لتظهر هنا وفي الدليل." : "Upload an image and it shows here and in the guideline."}
-          action={<Button variant="secondary" icon={<Icon name="upload" size={18} />} onClick={() => inputRef.current?.click()}>{isAr ? "رفع ملف" : "Upload"}</Button>}
+          action={<Button variant="secondary" icon={<Icon name="upload" size={16} />} onClick={() => inputRef.current?.click()}>{isAr ? "رفع ملف" : "Upload"}</Button>}
         />
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
@@ -199,7 +199,7 @@ export function AssetTypeGrid({
                 </button>
               </div>
               <div className="p-2.5 flex flex-col gap-0.5">
-                <span className="text-caption font-medium truncate">{a.fileName}</span>
+                <span className="text-caption font-semibold truncate">{a.fileName}</span>
                 <span className="text-caption flex items-center gap-1.5" style={{ color: "var(--text-faint)" }}>
                   <span style={{ fontFamily: "ui-monospace, Menlo, monospace" }}>{formatBytes(a.sizeKB)}</span>
                   {/* Only the states that change what happens on publish are

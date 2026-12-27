@@ -47,10 +47,10 @@ export function AnswerRow({
   return (
     <div
       id={`q-${question.id}`}
-      className={`flex scroll-mt-space-10 flex-col print:break-inside-avoid-page gap-space-3 ${paper ? "py-space-6 shadow-rule-t first:shadow-none" : "rounded-card border border-hairline bg-surface-0 px-space-8 py-space-6"} transition-colors duration-base ease-standard motion-reduce:transition-none ${question.visible ? "" : "opacity-60"}`}
+      className={`flex scroll-mt-space-10 flex-col print:break-inside-avoid-page gap-space-3 ${paper ? "py-space-6 shadow-rule-t first:shadow-none" : "rounded-card border border-hairline bg-card p-space-8"} transition-colors duration-base ease-standard motion-reduce:transition-none ${question.visible ? "" : "opacity-60"}`}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-space-3">
-        <h3 className="text-body font-semibold text-text" dir="auto">
+        <h3 className="text-h5 font-semibold text-text" dir="auto">
           {textIn(question.title, lang)}
         </h3>
         {!question.visible && <span className="text-caption text-text-muted">{t("Hidden by the client's answers", "مخفي بحسب إجابات العميل")}</span>}

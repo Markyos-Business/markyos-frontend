@@ -27,7 +27,7 @@ const ActivityFeed = ({ items, className = "" }: ActivityFeedProps) => (
       <li key={item.id} className="flex min-h-widget-row items-center gap-space-5 py-space-3 shadow-rule-t first:shadow-none">
         <IconBadge icon={item.icon} tone={item.tone ?? "accent"} />
         <div className="min-w-0 flex-1">
-          <p dir="auto" className="bidi-auto truncate text-body font-medium text-text">
+          <p dir="auto" className="bidi-auto truncate text-body font-semibold text-text">
             {item.title}
           </p>
           {item.meta && (
@@ -36,7 +36,7 @@ const ActivityFeed = ({ items, className = "" }: ActivityFeedProps) => (
             </p>
           )}
         </div>
-        <time dateTime={item.dateTime} title={item.dateTime} className="shrink-0 text-caption font-medium text-text-muted">
+        <time dateTime={item.dateTime} title={item.dateTime} className="shrink-0 text-caption font-semibold text-text-muted">
           {item.time}
         </time>
       </li>

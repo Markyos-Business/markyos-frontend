@@ -56,14 +56,10 @@ export const AR_PLAN_LABELS: Record<string, string> = {
 /** The platform part of the admin sidebar, in both languages; the CMS part comes from the content feature. Each new admin page adds its link here. */
 export const ADMIN_NAV = [
   {
-    key: "overview",
-    label: { en: "Overview", ar: "نظرة عامة" },
-    items: [{ key: "dashboard", label: { en: "Dashboard", ar: "لوحة المعلومات" }, icon: "chart-line", href: "/admin" }],
-  },
-  {
     key: "manage",
-    label: { en: "Manage", ar: "الإدارة" },
+    label: { en: "Operations", ar: "التشغيل والمراقبة" },
     items: [
+      { key: "dashboard", label: { en: "Overview", ar: "النظرة العامة" }, icon: "chart-line", href: "/admin" },
       { key: "users", label: { en: "Users", ar: "المستخدمون" }, icon: "users", href: "/admin/users" },
       { key: "billing", label: { en: "Billing", ar: "الفوترة" }, icon: "credit-card", href: "/admin/billing" },
     ],
@@ -73,7 +69,7 @@ export const ADMIN_NAV = [
 /** The admin shell's own words. */
 export const SHELL_COPY = {
   en: { area: "Admin", back: "Back to studio", language: "Interface language" },
-  ar: { area: "الإدارة", back: "العودة إلى الاستوديو", language: "لغة الواجهة" },
+  ar: { area: "الإدارة", back: "العودة لمساحة العمل", language: "لغة الواجهة" },
 } as const;
 
 /** Brand stages in the order a brand moves through them. */

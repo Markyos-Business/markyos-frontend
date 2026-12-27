@@ -3,7 +3,7 @@
 import { colorRoleName, colorUsage } from "@/lib/data/colorRoles";
 import { useRef, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { useToast, Icon, EmptyHint, EmptyState, Button, PageHeader, Section } from "@/components/ui";
+import { useToast, Badge, Icon, EmptyHint, EmptyState, Button, Section } from "@/components/ui";
 import { DominantColor, colorDistance, extractDominantColors } from "../utils/color-extract";
 import { formatRelative } from "@/lib/utils";
 import { ColorSwatch, Workspace } from "@/types";
@@ -61,164 +61,139 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
     }
   }
 
-  // One header for both states, so adding the first colour doesn't make the heading jump.
-  const header = (
-    <PageHeader
-      title={t("Asset colours", "ألوان الأصول")}
-      description={t(
-        "Upload a finished asset and check its dominant colours against this brand's approved palette — catches drift before it ships, not after.",
-        "ارفع أصلًا جاهزًا وافحص ألوانه الغالبة مقابل الألوان المعتمدة لهذه العلامة، لتكتشف الانحراف قبل النشر لا بعده."
-      )}
-    />
-  );
+  const COLUMN = "flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column-wide mk-large-cards pb-24 pt-space-8";
 
   if (ws.colors.length === 0) return (
-    // The same frame as the checker below, so the empty page doesn't shift.
-    <div className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-field-stack overflow-auto max-w-[1240px]">
-      {header}
-      <EmptyState icon="palette" title={t("Add your brand colours first", "أضف ألوان علامتك أولًا")}
-        description={t("The checker needs your palette before it can compare an image.", "يحتاج الفاحص إلى ألوان علامتك قبل مقارنة صورة بها.")}
-        action={<Button href={`/w/${ws.slug}/visual-identity?tab=color`}>{t("Add colours", "أضف الألوان")}</Button>} />
+    <div className={COLUMN}>
+      <div className="rounded-card border border-hairline bg-card p-space-10">
+        <EmptyState icon="palette" title={t("Add your brand colours first", "أضف ألوان العلامة أولًا")}
+          description={t("A design's colours are checked against the approved palette, so the palette comes first.", "لا يمكن فحص ألوان التصاميم قبل تعريف لوحة الألوان المعتمدة في الهوية البصرية.")}
+          action={<Button variant="primary" href={`/w/${ws.slug}/visual-identity?tab=color`}>{t("Add colours", "إضافة الألوان")}</Button>} />
+      </div>
     </div>
   );
 
-  return (
-    <div className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto max-w-[1240px]">
-      {header}
+  const rows = (result ?? []).map((c) => {
+    const { swatch, distance } = nearestSwatch(c.hex);
+    return { ...c, swatch, matched: Boolean(swatch) && distance <= MATCH_THRESHOLD };
+  });
+  const off = rows.filter((r) => !r.matched).length;
+  // How much of the picture is on palette, by the area each colour covers.
+  const total = rows.reduce((sum, r) => sum + r.weight, 0) || 1;
+  const share = Math.round((rows.filter((r) => r.matched).reduce((sum, r) => sum + r.weight, 0) / total) * 100);
 
+  return (
+    <div className={COLUMN}>
       <input
         ref={inputRef}
         type="file"
         accept="image/*"
         className="hidden"
+        aria-label={t("Choose an asset image", "اختر صورة للأصل")}
         onChange={(e) => {
           const file = e.target.files?.[0];
-          if (file) handleFile(file);
+          if (file) void handleFile(file);
           e.target.value = "";
         }}
       />
 
-      <div role="button" tabIndex={0} aria-label={t("Choose an asset image", "اختر صورة للأصل")}
-        onKeyDown={event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); inputRef.current?.click(); } }}
-        onClick={() => inputRef.current?.click()}
-        onDragOver={(e) => e.preventDefault()}
-        onDrop={(e) => {
-          e.preventDefault();
-          const file = e.dataTransfer.files?.[0];
-          if (file) handleFile(file);
-        }}
-        className="flex cursor-pointer items-center gap-5 rounded-card border border-hairline bg-surface-0 p-6"
-      >
-        {previewUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={previewUrl} alt="" style={{ width: 90, height: 90, objectFit: "cover", borderRadius: 12 }} />
-        ) : (
-          <div
-            className="mk-surface w-[90px] h-[90px] rounded-card grid place-items-center shrink-0"
-            style={{ background: "var(--surface-2)" }}
-          >
-            <Icon name="upload" size={24} style={{ color: "var(--text-muted)" }} />
+      <div className={`grid grid-cols-1 items-start gap-space-8 ${result || analyzing ? "lg:grid-cols-12" : ""}`}>
+        <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const file = e.dataTransfer.files?.[0];
+            if (file) void handleFile(file);
+          }}
+          className="flex flex-col items-center gap-space-6 rounded-card border border-dashed border-line-strong bg-card p-space-10 text-center lg:col-span-5"
+        >
+          {previewUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={previewUrl} alt="" className="max-h-40 max-w-full rounded-lg object-contain" />
+          ) : (
+            <span className="grid size-12 place-items-center rounded-full bg-surface-2 text-text">
+              <Icon name="upload-file" size={18} />
+            </span>
+          )}
+          <div className="flex flex-col gap-space-1">
+            <h2 className="text-h4 font-semibold text-text">{t("Upload a design to check its colours", "ارفع تصميمًا لفحص ألوانه")}</h2>
+            <p className="text-pretty text-caption text-text-muted">
+              {isAr
+                ? <>PNG أو JPG أو SVG. نستخرج الألوان السائدة على جهازك ونقارنها بلوحة <bdi>{ws.name}</bdi>.</>
+                : <>PNG, JPG or SVG. The main colours are read on your device and compared with <bdi>{ws.name}</bdi>&apos;s palette.</>}
+            </p>
           </div>
-        )}
-        <div>
-          <div className="font-semibold text-[14px] mb-1">{fileName || t("Drop an image, or click to browse", "أفلت صورة، أو انقر للاختيار")}</div>
-          <div className="text-[12px]" style={{ color: "var(--text-faint)" }}>
-            {t("Runs entirely in your browser — colours are sampled from the pixels, nothing is uploaded anywhere.", "يعمل بالكامل في متصفحك؛ تؤخذ الألوان من البكسلات ولا يُرفع شيء إلى أي مكان.")}
-          </div>
+          <Button variant="primary" loading={analyzing} loadingText={t("Reading colours…", "جارٍ قراءة الألوان…")} onClick={() => inputRef.current?.click()}>
+            {previewUrl ? t("Check another file", "فحص ملف آخر") : t("Choose a file", "اختيار ملف للفحص")}
+          </Button>
         </div>
+
+        {(result || analyzing) && (
+          <section aria-label={t("Colour check", "نتيجة مقارنة الألوان")} aria-busy={analyzing} className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8 lg:col-span-7" data-colour-result>
+            <div className="flex flex-wrap items-center justify-between gap-space-4 border-b border-hairline pb-space-4">
+              <div className="flex min-w-0 flex-col">
+                <h2 className="truncate text-h4 font-semibold text-text"><bdi>{fileName}</bdi></h2>
+                <span className="text-caption tabular-nums text-text-muted">
+                  {analyzing ? t("Reading colours…", "جارٍ قراءة الألوان…") : isAr
+                    ? `نسبة التوافق اللوني ${share}% · ${rows.length - off} مطابقة · ${off} خارج اللوحة`
+                    : `${share}% on palette · ${rows.length - off} matched · ${off} off palette`}
+                </span>
+              </div>
+              {!analyzing && <Badge tone={off === 0 ? "success" : share >= 50 ? "warning" : "danger"}>{off === 0 ? t("On palette", "مطابق للوحة") : share >= 50 ? t("Needs a small change", "يحتاج تعديلًا بسيطًا") : t("Off palette", "خارج اللوحة")}</Badge>}
+            </div>
+            {!analyzing && (
+              <ul className="flex flex-col gap-space-4">
+                {rows.map((r) => (
+                  <li key={r.hex} className={`flex flex-wrap items-center gap-space-4 rounded-control border p-space-4 ${r.matched ? "border-hairline" : "border-warning bg-warning-soft"}`}>
+                    <span className="size-8 shrink-0 rounded-control border border-hairline" style={{ background: r.hex }} />
+                    <span className="flex w-32 shrink-0 flex-col">
+                      <bdi dir="ltr" className="self-start font-mono text-caption text-text">{r.hex.toUpperCase()}</bdi>
+                      <span className="text-caption tabular-nums text-text-muted">{t(`${Math.round((r.weight / total) * 100)}% of the design`, `${Math.round((r.weight / total) * 100)}% من التصميم`)}</span>
+                    </span>
+                    <span className="min-w-32 flex-1 text-caption text-text">
+                      {r.matched ? (
+                        <>
+                          <bdi>{r.swatch!.name}</bdi>
+                          {/* What the matched colour is for, when the brand wrote it (13 Dec 2026). */}
+                          {[colorRoleName(r.swatch!.role, isAr), colorUsage(r.swatch!, isAr)].filter(Boolean).map((part) => ` · ${part}`).join("")}
+                        </>
+                      ) : (
+                        <>{t("Closest approved: ", "أقرب بديل معتمد: ")}<bdi>{r.swatch?.name}</bdi> <bdi dir="ltr" className="font-mono">{r.swatch?.hex.toUpperCase()}</bdi></>
+                      )}
+                    </span>
+                    <Badge tone={r.matched ? "success" : "warning"}>{r.matched ? t("Matches", "مطابق") : t("Off palette", "خارج اللوحة")}</Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        )}
       </div>
 
-      {analyzing && (
-        <div className="flex items-center gap-2.5 text-[13px]" style={{ color: "var(--text-muted)" }}>
-          <Icon name="circle-notch" size={16} className="animate-spin" style={{ color: "var(--accent-text)" }} />
-          {t("Sampling pixels…", "جارٍ أخذ عينات البكسلات…")}
-        </div>
-      )}
-
-      {result && !analyzing && (
-        <div className="rounded-card p-5 flex flex-col gap-3.5" style={{ background: "var(--surface-1)" }}>
-          <span className="font-semibold text-[13px]">{t("Dominant colors found", "الألوان الغالبة")}</span>
-          <div className="flex flex-col gap-2">
-            {result.map((c) => {
-              const { swatch, distance } = nearestSwatch(c.hex);
-              const matched = swatch && distance <= MATCH_THRESHOLD;
-              return (
-                <div key={c.hex} className="flex items-center gap-3">
-                  <div
-                    className="w-8 h-8 rounded-md shrink-0"
-                    style={{ background: c.hex, boxShadow: "inset 0 0 0 1px var(--hairline-strong)" }}
-                  />
-                  <span
-                    dir="ltr"
-                    className="text-[12px] w-[70px] shrink-0"
-                    style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-muted)" }}
-                  >
-                    {c.hex.toUpperCase()}
-                  </span>
-                  <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ background: "var(--surface-2)" }}>
-                    <div className="h-full" style={{ width: `${Math.round(c.weight * 100)}%`, background: "var(--surface-3)" }} />
-                  </div>
-                  {matched ? (
-                    <span
-                      className="text-caption font-semibold px-2.5 py-1 rounded-md shrink-0"
-                      style={{ background: "var(--success-soft)", color: "var(--success)" }}
-                    >
-                      {isAr ? `يطابق ${swatch!.name}` : `Matches ${swatch!.name}`}
-                      {/* What the matched colour is for, when the brand wrote it (13 Dec 2026). */}
-                      {[colorRoleName(swatch!.role, isAr), colorUsage(swatch!, isAr)].filter(Boolean).map((part) => ` · ${part}`).join("")}
-                    </span>
-                  ) : (
-                    <span
-                      className="text-caption font-semibold px-2.5 py-1 rounded-md shrink-0"
-                      style={{ background: "var(--danger-soft)", color: "var(--danger)" }}
-                    >
-                      {t("Off-palette", "خارج الألوان المعتمدة")}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      <Section title={t("Past checks", "الفحوص السابقة")} icon="history">
+      <Section title={t("Past checks", "سجل الفحوصات المحفوظة")}>
         {ws.complianceChecks.length === 0 ? (
           <EmptyHint>{t("No checks run yet.", "لم يُجرَ أي فحص بعد.")}</EmptyHint>
         ) : (
-          <div className="flex flex-col divide-y divide-hairline">
+          <ul className="flex flex-col divide-y divide-hairline">
             {ws.complianceChecks.map((c) => (
-              <div key={c.id} className="flex items-center gap-3 flex-wrap text-body py-space-4">
-                <span className="flex-1 min-w-[10rem]" style={{ color: "var(--text-secondary)" }}>
-                  {c.fileName}
-                </span>
-                {/*
-                 * The colours that were flagged, not just how many.
-                 *
-                 * The row used to say "1 flagged" and stop, so the only way to
-                 * find out *which* colour had drifted was to upload the file
-                 * again and re-run the check — a history that records the
-                 * answer and then withholds it. The numbers were already
-                 * stored; only the pixels were missing.
-                 */}
+              <li key={c.id} className="flex flex-wrap items-center gap-space-4 py-space-4 text-body first:pt-0 last:pb-0">
+                <span className="min-w-40 flex-1 truncate text-text"><bdi>{c.fileName}</bdi></span>
+                {/* The colours that were flagged, not just how many, so nobody
+                    has to upload the file again to find out which one drifted. */}
                 {c.flaggedColors.length > 0 && (
-                  <span className="flex items-center gap-1 shrink-0">
+                  <span className="flex shrink-0 items-center gap-space-2">
                     {c.flaggedColors.slice(0, 6).map((hex) => (
-                      <span
-                        key={hex}
-                        title={`${t("Off-palette", "خارج الألوان المعتمدة")}: ${hex.toUpperCase()}`}
-                        className="w-4 h-4 rounded-sm"
-                        style={{ background: hex, boxShadow: "inset 0 0 0 1px var(--hairline-strong)" }}
-                      />
+                      <span key={hex} title={`${t("Off palette", "خارج اللوحة")}: ${hex.toUpperCase()}`} className="size-4 rounded-sm border border-hairline" style={{ background: hex }} />
                     ))}
                   </span>
                 )}
-                <span className="shrink-0 ms-auto" style={{ color: "var(--text-faint)" }}>
-                  {formatRelative(c.createdAt, undefined, isAr ? "ar" : "en")} · {c.matchedSwatchIds.length} {t("matched", "مطابق")} · {c.flaggedColors.length} {t("flagged", "مُعلَّم")}
-                </span>
-              </div>
+                <Badge tone={c.flaggedColors.length === 0 ? "success" : "warning"}>
+                  {c.flaggedColors.length === 0 ? t("On palette", "مطابق للوحة") : t(`${c.flaggedColors.length} off palette`, `${c.flaggedColors.length} خارج اللوحة`)}
+                </Badge>
+                <span className="shrink-0 text-caption text-text-muted">{formatRelative(c.createdAt, undefined, isAr ? "ar" : "en")}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         )}
       </Section>
     </div>

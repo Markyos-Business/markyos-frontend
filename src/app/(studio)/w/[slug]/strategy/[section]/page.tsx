@@ -11,7 +11,7 @@ export default function StrategyPage() {
   return (
     <PageShell {...page.shell} right={<StrategyActions {...page.actions} />}>
       {page.importOpen && <ImportStrategyModal ws={page.ws} onClose={page.onCloseImport} />}
-      {page.mode === "read" ? <StrategyReadView ws={page.ws} isAr={page.isAr} lang={page.lang} /> : <StrategyEditView {...page.edit} />}
+      {page.mode === "read" ? <StrategyReadView ws={page.ws} isAr={page.isAr} lang={page.lang} edit={page.edit} /> : <StrategyEditView {...page.edit} />}
     </PageShell>
   );
 }

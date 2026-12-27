@@ -89,7 +89,7 @@ const fieldClasses = (size: FieldSize = "md") => (size === "sm" ? "mk-field w-fu
 
 /** A field's title: 12px, muted, weight 400, at the value's inset. */
 // Flush with the box and in the text colour (Stitch, 25 Dec 2026): the underline-era inset is gone.
-const labelClasses = "cursor-pointer text-caption font-medium text-text";
+const labelClasses = "cursor-pointer text-caption font-semibold text-text";
 
 /** The note's tone, in order of precedence. */
 function noteOf({ error, warning, success, hint, locked, lockedReason }: FieldState) {
@@ -215,7 +215,7 @@ const Field = ({
           {optional && <span className="text-caption text-text-faint">{strings?.optional ?? t.optional}</span>}
           {info && (
             <Tooltip content={info}>
-              <button type="button" aria-label={t.moreAbout(label)} className="mk-tap flex text-text-faint">
+              <button type="button" aria-label={t.moreAbout(label)} className="mk-tap -my-1 flex text-text-faint">
                 <Icon name="info-circle" size={16} />
               </button>
             </Tooltip>
@@ -284,7 +284,7 @@ const COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" };
 /** A titled group of fields: a real `<fieldset>` and `<legend>`, so the group is announced. */
 const Fieldset = ({ legend, description, columns = 1, density = "default", disabled, className = "", children }: FieldsetProps) => (
   <fieldset disabled={disabled} className={`flex min-w-0 flex-col ${density === "compact" ? "gap-field-stack-compact" : "gap-field-stack"} ${className}`}>
-    <legend className="flex flex-col gap-space-1 text-h5 font-medium text-text">
+    <legend className="flex flex-col gap-space-1 text-h5 font-semibold text-text">
       {legend}
       {description && <span className="text-caption font-normal text-text-muted">{description}</span>}
     </legend>

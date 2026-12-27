@@ -75,7 +75,7 @@ export function PreviewPanel({ preview, error, kind, language, participants, onK
                     return (
                       <li key={s.label} className="flex flex-col gap-field-stack-compact">
                         <span className="flex items-center gap-ctl-row text-caption text-text-muted">
-                          <span className="bidi-plain font-medium text-text-secondary">
+                          <span className="bidi-plain font-semibold text-text-secondary">
                             {s.label}
                           </span>
                           <span>

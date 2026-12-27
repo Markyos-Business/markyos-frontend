@@ -74,9 +74,9 @@ export function QuestionCard(props: QuestionCardProps) {
               <span className="tabular-nums">{number}</span>
               <span className="min-w-0" dir="auto">{title}</span>
             </span>
-            <Badge icon={<Icon name={type.icon} size={16} />}>{type[lang]}</Badge>
-            {question.required && <Badge tone="info">{t("Required", "إلزامي")}</Badge>}
-            {conditional && <Badge tone="warning">{t("Conditional", "مشروط")}</Badge>}
+            <Badge shape="tag">{type[lang]}</Badge>
+            {question.required && <Badge shape="tag" tone="info">{t("Required", "إلزامي")}</Badge>}
+            {conditional && <Badge shape="tag" tone="warning">{t("Conditional", "مشروط")}</Badge>}
           </span>
           {other && other !== title && (
             <span className="text-caption text-text-muted">

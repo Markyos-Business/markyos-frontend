@@ -60,7 +60,7 @@ export function DeleteBrandSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
   }
 
   return (
-    <Section title={t("Delete this brand", "حذف هذه العلامة")} icon="trash">
+    <Section title={t("Delete this brand", "حذف هذه العلامة")}>
       <Row
         label={t("Delete it for good", "حذفها نهائيًا")}
         hint={t("Removes the brand and everything in it, for you and everyone on it.", "يزيل العلامة وكل ما فيها، لك ولكل من يعمل عليها.")}

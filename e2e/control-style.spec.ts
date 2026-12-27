@@ -25,13 +25,20 @@ async function check(page: Page, where: string): Promise<Problem[]> {
   return page.evaluate(({ where, SKIP }) => {
     const problems: string[] = [];
     // The reference: a bare kit field drawn on this page, in this theme.
-    const probe = document.createElement("div");
-    probe.className = "mk-field";
-    document.body.appendChild(probe);
-    const ref = getComputedStyle(probe);
-    const refBg = ref.backgroundColor;
-    const refLine = ref.borderBottomColor;
-    probe.remove();
+    // Settings and account forms draw theirs on the quiet grey ground (.mk-quiet-fields).
+    const reference = (quiet: boolean) => {
+      const probe = document.createElement("div");
+      probe.className = "mk-field";
+      const wrap = document.createElement("div");
+      if (quiet) wrap.className = "mk-quiet-fields";
+      wrap.appendChild(probe);
+      document.body.appendChild(wrap);
+      const ref = getComputedStyle(probe);
+      const found = { bg: ref.backgroundColor, line: ref.borderBottomColor };
+      wrap.remove();
+      return found;
+    };
+    const refs = { plain: reference(false), quiet: reference(true) };
 
     const name = (el: Element) =>
       `${where} › ${el.tagName.toLowerCase()} "${(el.getAttribute("aria-label") || (el as HTMLInputElement).placeholder || el.textContent || "").trim().slice(0, 30)}"`;
@@ -58,6 +65,7 @@ async function check(page: Page, where: string): Promise<Problem[]> {
       if (shell.matches(":focus, :focus-within, [aria-expanded=true], [data-state], [data-readonly], [data-filter-control][data-active]") || shell.closest("[data-filter-control][data-active]")) continue; // a state, drawn on purpose
       if (shell.querySelector("[aria-invalid=true]")) continue;
       const cs = getComputedStyle(shell);
+      const { bg: refBg, line: refLine } = shell.closest(".mk-quiet-fields") ? refs.quiet : refs.plain;
       const [tl, tr, br, bl] = [cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius];
       if ([tl, tr, br, bl].some((c) => c !== "6px")) problems.push(`${name(shell)} corners ${tl} ${tr} ${br} ${bl}`);
       if (cs.backgroundColor !== refBg) problems.push(`${name(shell)} ground ${cs.backgroundColor} ≠ ${refBg}`);
@@ -78,7 +86,8 @@ async function check(page: Page, where: string): Promise<Problem[]> {
       const ok = joined ? [...corners].every((c) => c === "6px" || c === "0px") : corners.size === 1 && corners.has("6px");
       if (!ok) problems.push(`${name(el)} button corners ${[...corners].join(" ")}`);
       const h = Math.round(el.getBoundingClientRect().height);
-      if (![28, 32, 40, 44, 46].includes(h)) problems.push(`${name(el)} button is ${h}px`);
+      // 26px is a text button inside a line (size "inline").
+      if (![26, 28, 32, 38, 42, 44].includes(h)) problems.push(`${name(el)} button is ${h}px`);
     }
     return problems;
   }, { where, SKIP });
@@ -95,7 +104,7 @@ for (const lang of ["en", "ar"] as const) {
     const b = `/w/${brand.slug}`;
     const screens: [string, string, ((p: Page) => Promise<unknown>)?][] = [
       ["/people", "people"],
-      ["/people", "invite dialog", (p) => p.getByRole("button", { name: lang === "en" ? "Invite people" : /دعوة/ }).first().click()],
+      ["/people", "invite dialog", (p) => p.getByRole("button", { name: lang === "en" ? "Invite a person" : /دعوة/ }).first().click()],
       ["/account", "account"],
       [`${b}/settings`, "brand settings"],
       [`${b}/overview`, "overview"],

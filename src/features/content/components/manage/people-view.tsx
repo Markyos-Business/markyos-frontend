@@ -27,7 +27,7 @@ export function PeopleView() {
       header: t.title,
       cell: (p) => (
         <div className="min-w-0">
-          <div dir="auto" className="truncate font-medium">
+          <div dir="auto" className="truncate font-semibold">
             {p.name || p.email}
             {isMe(p) && <span className="ms-space-3 text-caption text-text-muted">({t.you})</span>}
           </div>
@@ -40,7 +40,7 @@ export function PeopleView() {
   ];
   return (
     <div className="flex flex-col gap-space-8">
-      <PageHeader title={t.title} description={t.description} actions={<Button icon={<Icon name="user-plus" size={18} />} onClick={() => setEditing({ role: "editor", sections: [] })}>{t.add}</Button>} />
+      <PageHeader title={t.title} description={t.description} actions={<Button icon={<Icon name="user-plus" size={16} />} onClick={() => setEditing({ role: "editor", sections: [] })}>{t.add}</Button>} />
       <DataTable
         label={t.title}
         columns={columns}

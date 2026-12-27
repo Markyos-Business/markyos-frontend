@@ -12,18 +12,25 @@ type EmptyStateProps = {
   action?: ReactNode;
   /** The title's element, when the empty state is the whole page (then it is the page's `h1`). Default: plain text. */
   titleAs?: "h1" | "h2" | "h3";
+  /** `lg` when it stands in for a page's whole list (Stitch b1); `md` inside a tab or a card. */
+  size?: "md" | "lg";
 };
 
 /** What a page or card shows when it has nothing to list yet. */
-const EmptyState = ({ icon, title, description, action, titleAs: Title = undefined }: EmptyStateProps) => (
-  // Type and an icon, no illustration (spec §7).
-  <div className="mk-surface flex flex-col items-center gap-space-3 rounded-card bg-surface-1 px-space-10 py-space-11 text-center">
-    <Icon name={icon} size={22} className="text-text-muted" />
-    {Title ? <Title className="text-body font-medium text-text">{title}</Title> : <div className="text-body font-medium text-text">{title}</div>}
-    <p className="max-w-105 text-body text-text-muted">{description}</p>
-    {action && <div className="mt-space-3">{action}</div>}
-  </div>
-);
+const EmptyState = ({ icon, title, description, action, titleAs, size = "md" }: EmptyStateProps) => {
+  const Title = titleAs ?? "div";
+  return (
+    // Type and an icon, no illustration (spec §7).
+    <div className="flex flex-col items-center gap-space-6 rounded-card border border-hairline bg-card px-space-10 py-space-11 text-center">
+      <span aria-hidden className="grid size-14 place-items-center rounded-full bg-surface-2 text-text-faint"><Icon name={icon} size={28} /></span>
+      <div className="flex flex-col items-center gap-space-3">
+        <Title className={`text-balance text-text ${size === "lg" ? "text-h2 font-bold" : "text-h4 font-semibold"}`}>{title}</Title>
+        <p className="max-w-prose text-pretty text-body text-text-muted">{description}</p>
+      </div>
+      {action}
+    </div>
+  );
+};
 
 export { EmptyState };
 export type { EmptyStateProps };

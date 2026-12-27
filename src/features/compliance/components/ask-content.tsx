@@ -103,7 +103,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
 
   const allowance = answer?.allowance;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto px-space-10 py-space-9" data-ask>
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column-wide pb-24 pt-space-8" data-ask>
       <PageHeader title={c.title} description={c.description} />
 
       {/* Asking edits nothing of the brand, so viewers type here too. */}
@@ -167,7 +167,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
               {gaps.map((gap) => (
                 <li key={gap.id} className="flex items-center gap-space-5 rounded-card bg-surface-sunken p-space-6" data-ask-gap>
                   <div className="flex min-w-0 flex-1 flex-col gap-space-1">
-                    <bdi dir="auto" className="text-body font-medium text-text">{gap.question}</bdi>
+                    <bdi dir="auto" className="text-body font-semibold text-text">{gap.question}</bdi>
                     <span className="text-caption text-text-muted">
                       {gap.askedBy ? c.askedBy(gap.askedBy, formatDayMonth(new Date(gap.askedAt), lang, true)) : formatDayMonth(new Date(gap.askedAt), lang, true)}
                     </span>

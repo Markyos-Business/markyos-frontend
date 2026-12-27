@@ -39,7 +39,6 @@ export function ObjectivesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
     <Section
       lead
       title={isAr ? "الأهداف" : "Objectives"}
-      icon="bullseye"
       right={
         <Button variant={adding ? "secondary" : "primary"} size="sm" onClick={() => setAdding((v) => !v)}>
           {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}
@@ -80,7 +79,7 @@ export function ObjectivesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
           if (items.length === 0) return null;
           return (
             <div key={group.value} className="flex flex-col gap-space-3">
-              <h3 className="text-caption font-medium text-text-muted">{isAr ? group.arLabel : group.label}</h3>
+              <h3 className="text-caption font-semibold text-text-muted">{isAr ? group.arLabel : group.label}</h3>
               <ul className="flex flex-col gap-space-3">
                 {items.map((o) => {
                   const shown = (isAr ? o.textAr : o.text) ?? "";
@@ -93,7 +92,7 @@ export function ObjectivesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
                           isAr={isAr}
                           multiline
                           placeholder={isAr ? "اكتب الهدف" : "Write the objective"}
-                          className="text-body font-medium"
+                          className="text-body font-semibold"
                           onCommit={(next) => updateObjective(ws.id, o.id, isAr ? { textAr: next } : { text: next })}
                         />
                         {isAr && o.text && (

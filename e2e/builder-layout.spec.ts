@@ -70,8 +70,9 @@ test("layer names get the row, and the tools panel resizes from the keyboard", a
   await expect(label).toBeVisible();
   const row = page.locator('[role="treeitem"]').first();
   const [labelWidth, rowWidth] = await Promise.all([label.evaluate((e) => e.getBoundingClientRect().width), row.evaluate((e) => e.getBoundingClientRect().width)]);
-  // The move and show/hide buttons no longer hold 72px beside the name.
-  expect(labelWidth).toBeGreaterThan(rowWidth - 60);
+  // The move and show/hide buttons no longer hold 72px beside the name: only
+  // its icon and the Live or Block mark (Stitch c19) sit with it.
+  expect(labelWidth).toBeGreaterThan(rowWidth - 110);
   await expect(label).toHaveAttribute("title", /.+/);
 
   const handle = page.getByRole("separator", { name: "Resize the tools panel" });

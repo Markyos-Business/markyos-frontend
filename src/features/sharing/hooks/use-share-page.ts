@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { usePublicPageLocale } from "@/components/ui";
 import { strategyReading } from "@/features/guideline-site";
-import { useDocumentLang } from "@/contexts/useInterfaceLang";
+import { useDocumentLang, useInterfaceLang } from "@/contexts/useInterfaceLang";
 import type { Lang } from "@/types";
 import { readLinkLang } from "@/lib/i18n/interfaceLang";
 import { useShareLink } from "./use-share-link";
@@ -16,12 +16,14 @@ import { useShareLink } from "./use-share-link";
  */
 export function useSharePage(token: string) {
   const { loaded, found } = useShareLink(token);
+  // A link that opens nothing has no brand to take a language from: the reader's own.
+  const reader = useInterfaceLang().lang;
   // The brand's own language unless the link names one (?lang=); the toggle
   // overrides both. The page, the document's lang/dir and the badge all
   // follow that one choice. Read after load, so the server pass agrees.
   const [chosen, setLang] = useState<Lang | null>(null);
   const asked = loaded ? readLinkLang() : null;
-  const wanted: Lang = chosen ?? asked ?? found?.ws.primaryLocale ?? "en";
+  const wanted: Lang = chosen ?? asked ?? found?.ws.primaryLocale ?? (loaded ? reader : "en");
   // A strategy link offers the switch only when the strategy is complete in
   // both languages; otherwise it opens in the one that is, whatever ?lang= or
   // the brand's main language say. Department links keep the switch: it

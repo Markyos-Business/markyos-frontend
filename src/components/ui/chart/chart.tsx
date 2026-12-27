@@ -62,6 +62,8 @@ const Chart = ({ kind = "bar", data, series, height = 220, format = (n) => Strin
   const x = (i: number) => PAD.start + (i + 0.5) * band;
   const y = (v: number) => PAD.top + plotH - (v / top) * plotH;
   const axisX = PAD.start - 6;
+  // Labels keep about 44px each; with more points than fit, every nth is drawn.
+  const every = band > 0 ? Math.max(1, Math.ceil(44 / band)) : 1;
 
   return (
     <div ref={ref} dir="ltr" className="relative w-full" style={{ height }}>
@@ -75,7 +77,7 @@ const Chart = ({ kind = "bar", data, series, height = 220, format = (n) => Strin
               </text>
             </g>
           ))}
-          {data.map((p, i) => (
+          {data.map((p, i) => (data.length - 1 - i) % every === 0 && (
             <text key={p.label} x={x(i)} y={height - 8} textAnchor="middle" className="fill-text-muted text-ui-2xs">
               {p.label}
             </text>
@@ -146,11 +148,11 @@ const Chart = ({ kind = "bar", data, series, height = 220, format = (n) => Strin
           className="pointer-events-none absolute top-0 z-10 -translate-x-1/2 rounded-lg bg-surface-1 px-space-4 py-space-3 text-caption shadow-raised"
           style={{ left: x(hover) }}
         >
-          <div className="mb-space-1 font-medium text-text">{data[hover].label}</div>
+          <div className="mb-space-1 font-semibold text-text">{data[hover].label}</div>
           {data[hover].values.map((v, s) => (
             <div key={s} className="flex items-center justify-between gap-space-5 text-text-muted">
               <span>{series[s]}</span>
-              <span className="font-medium text-text">{format(v)}</span>
+              <span className="font-semibold text-text">{format(v)}</span>
             </div>
           ))}
         </div>

@@ -209,7 +209,7 @@ type CurrencyFieldProps = Omit<NumberFieldProps, "prefix" | "grouping" | "steppe
  * number; the currency is the caller's.
  */
 const CurrencyField = ({ currency = "SAR", decimals = 2, min = 0, ...rest }: CurrencyFieldProps) => (
-  <NumberField {...rest} decimals={decimals} min={min} grouping stepper={false} prefix={<span className="font-medium text-text-muted">{currency}</span>} />
+  <NumberField {...rest} decimals={decimals} min={min} grouping stepper={false} prefix={<span className="font-semibold text-text-muted">{currency}</span>} />
 );
 
 /** A percentage, 0 to 100 unless told otherwise, with % after the value. */

@@ -5,7 +5,7 @@ import { WelcomeMessage } from "@/features/account";
 import type { TeamRole, Workspace } from "@/types";
 import type { BRANDS_COPY } from "../../copy";
 import type { Lang } from "@/types/lang";
-import { brandInitials } from "@/lib/data/brandSetup";
+import { brandTile } from "@/lib/data/brandSetup";
 import { nextSetup } from "../../utils/next-setup";
 
 type BrandsWelcomeProps = {
@@ -28,19 +28,22 @@ export function BrandsWelcome({ c, lang, reviewer = false, brands = [] }: Brands
   if (next) {
     const step = isAr ? next.step.arLabel : next.step.label;
     return (
-      <section aria-label={c.nextStep} className="flex flex-wrap items-center gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
-          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-control border border-hairline bg-surface-2 text-body font-semibold text-text">{brandInitials(next.workspace.name)}</span>
+      <section aria-label={c.nextStep} className="flex flex-col gap-space-8 rounded-card border border-hairline bg-card p-space-8 md:flex-row md:items-center">
+        <div className="flex min-w-0 flex-1 items-start gap-space-6">
+          <span aria-hidden className="grid size-12 shrink-0 place-items-center rounded-card border border-hairline bg-canvas text-h5 font-semibold text-text">{brandTile(next.workspace)}</span>
           <div className="flex min-w-0 flex-1 flex-col gap-space-2">
-            <span className="flex flex-wrap items-center gap-space-3 text-caption font-medium text-text">
+            <span className="flex flex-wrap items-center gap-space-3 text-caption font-semibold text-text">
               {c.nextStep}
-              <Badge tone="neutral"><bdi>{next.workspace.name}</bdi></Badge>
+              <Badge dot tone="indigo"><bdi>{next.workspace.name}</bdi></Badge>
             </span>
-            <span className="text-h5 font-bold text-text">{step}</span>
+            <h2 className="text-h3 font-semibold text-text">{step}</h2>
+            <p className="text-pretty text-body text-text-muted">{c.nextLine(next.done, next.total)}</p>
           </div>
+        </div>
           <Button
             variant="primary"
             size="lg"
-            icon={<Icon name="arrow-right" size={18} />}
+            iconEnd={<Icon name="arrow-right" size={16} />}
             href={next.step.href}
             aria-label={c.continueSetupLabel(next.workspace.name, next.done, next.total, step)}
           >

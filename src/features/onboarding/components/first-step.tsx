@@ -96,23 +96,23 @@ export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
           />
         )}
         {(goal === "sites" || goal === "hub") && (
-          <p className="flex items-center gap-space-3 rounded-lg border border-hairline bg-surface-1 px-space-5 py-space-4 text-caption text-text-muted">
+          <p className="flex items-center gap-space-3 rounded-frame border border-hairline bg-canvas px-space-5 py-space-4 text-caption text-text-muted">
             <Icon name="lock" size={16} className="shrink-0" />
             {pick(c.privateNote, lang)}
           </p>
         )}
-        <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy === "start"} disabled={other("start")} iconEnd={<Icon name="arrow-right" size={18} />}>
+        <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy === "start"} disabled={other("start")} iconEnd={<Icon name="arrow-right" size={16} />}>
           {pick(task.cta, lang)}
         </Button>
         <div className="flex flex-wrap items-center justify-between gap-ctl-row">
-          <Button variant="ghost" icon={<Icon name="arrow-left" size={18} />} loading={busy === "back"} disabled={other("back")} onClick={() => void run("back", move.back)}>
+          <Button variant="ghost" className="text-text-muted" icon={<Icon name="arrow-left" size={16} />} loading={busy === "back"} disabled={other("back")} onClick={() => void run("back", move.back)}>
             {pick(c.back, lang)}
           </Button>
           <div className="flex items-center gap-ctl-row">
             <Button variant="ghost" loading={busy === "demo"} disabled={other("demo")} onClick={() => void run("demo", move.tryDemo)}>
               {pick(c.tryDemo, lang)}
             </Button>
-            <Button variant="ghost" loading={busy === "skip"} disabled={other("skip")} onClick={skip}>
+            <Button variant="ghost" className="text-text-muted" loading={busy === "skip"} disabled={other("skip")} onClick={skip}>
               {pick(c.later, lang)}
             </Button>
           </div>

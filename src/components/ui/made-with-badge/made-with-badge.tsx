@@ -100,7 +100,7 @@ const Badge = ({ locale, pageType, theme = "auto", signupUrl, websiteUrl, onEven
           aria-labelledby={copyId}
           className={`fixed inset-x-3 bottom-[calc(var(--mk-badge-offset)+48px)] z-sticky flex flex-col gap-space-4 rounded-card bg-surface-1 p-space-6 text-text shadow-edge-pop sm:inset-x-auto sm:end-4 sm:bottom-[calc(var(--mk-badge-offset)+56px)] sm:w-[280px] motion-reduce:animate-none ${variants.fadeUp.enter}`}
         >
-          <p id={copyId} className="text-body font-medium">
+          <p id={copyId} className="text-body font-semibold">
             {s.invite[pageType]}
           </p>
           <Button asChild variant="primary" size="sm" block>
@@ -126,7 +126,7 @@ const Badge = ({ locale, pageType, theme = "auto", signupUrl, websiteUrl, onEven
         // A 40px touch target around a 32px pill (28px on a phone), the pill 16px (12px) from the edges.
         className="fixed bottom-[calc(var(--mk-badge-offset)+12px)] end-4 z-sticky flex min-h-10 items-center rounded-full max-sm:bottom-[calc(var(--mk-badge-offset)+6px)] max-sm:end-3"
       >
-        <span className="flex h-8 items-center gap-2 rounded-full bg-surface-1 px-space-4 text-caption font-medium text-text shadow-edge-pop transition-colors duration-fast motion-reduce:transition-none max-sm:h-7 max-sm:px-space-3">
+        <span className="flex h-8 items-center gap-2 rounded-full bg-surface-1 px-space-4 text-caption font-semibold text-text shadow-edge-pop transition-colors duration-fast motion-reduce:transition-none max-sm:h-7 max-sm:px-space-3">
           <MarkyosLogo variant="mark" hideBeta className="size-4" />
           <span className="whitespace-nowrap">{s.badge}</span>
         </span>

@@ -52,10 +52,10 @@ export function InviteMemberForm({ ws, isAr, canGovern, editorsFull, editorsFull
   if (!canGovern) return null;
 
   return (
-    <form onSubmit={submit} className="mk-surface flex flex-col gap-field-stack-compact rounded-card bg-surface-2 p-4">
-      <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-        <InputField size="sm" aria-label={t("Name", "الاسم")} dir="auto" value={name} onChange={(e) => setName(e.target.value)} placeholder={t("Name", "الاسم")} />
-        <InputField size="sm" aria-label={t("Email", "البريد الإلكتروني")} type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
+    <form onSubmit={submit} className="flex shrink-0 flex-col gap-space-6 rounded-card border border-accent bg-canvas p-space-6">
+      <div className="grid grid-cols-1 gap-space-6 sm:grid-cols-2">
+        <InputField label={t("Name", "الاسم")} dir="auto" value={name} onChange={(e) => setName(e.target.value)} />
+        <InputField label={t("Email", "البريد الإلكتروني")} type="email" dir="ltr" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="name@company.com" />
       </div>
       <ChipPicker
         value={inviteRole}
@@ -81,7 +81,7 @@ export function InviteMemberForm({ ws, isAr, canGovern, editorsFull, editorsFull
           )}
         </div>
       )}
-      <Button type="submit" variant="primary" size="sm" className="self-start">
+      <Button type="submit" variant="primary" className="self-start">
         {t("Add to team", "إضافة إلى الفريق")}
       </Button>
     </form>

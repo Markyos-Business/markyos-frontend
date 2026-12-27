@@ -10,12 +10,7 @@ import { isAccountTab } from "../constants";
 import type { AccountTab } from "../types";
 import { useAccountLang } from "./shared/use-account-lang";
 
-const richnessOf = (w: Workspace) =>
-  w.colors.length +
-  Object.values(w.logo).filter((s) => s.phase === "attached").length * 2 +
-  (w.overviewHtml.length > 60 ? 2 : 0) +
-  w.signOffPins.length +
-  w.approvals.length;
+const logoFiles = (w: Workspace) => Object.values(w.logo).filter((s) => s.phase === "attached").length;
 
 /**
  * The account page: which tab is open (`?tab=`, so a pasted link opens on
@@ -53,7 +48,6 @@ export function useAccountPage() {
   // was only invited onto, which someone else pays for,
   // and not the demo, which can't have a plan.
   const workspaces = myWorkspaces.filter((w) => !w.isDemo && w.ownerAccountId === state.session?.accountId);
-  const maxRichness = Math.max(1, ...workspaces.map(richnessOf));
 
   function exportAuditLog() {
     const blob = new Blob([JSON.stringify(state.auditLog, null, 2)], { type: "application/json" });
@@ -77,11 +71,11 @@ export function useAccountPage() {
         workspaces: workspaces.length,
         shared: workspaces.filter(isShared).length,
         colors: workspaces.reduce((n, w) => n + w.colors.length, 0),
-        logos: workspaces.reduce((n, w) => n + Object.values(w.logo).filter((s) => s.phase === "attached").length, 0),
+        logos: workspaces.reduce((n, w) => n + logoFiles(w), 0),
         signOffs: workspaces.reduce((n, w) => n + w.signOffPins.length, 0),
         approvals: workspaces.reduce((n, w) => n + w.approvals.length, 0),
       },
-      richness: workspaces.map((w) => ({ id: w.id, name: w.name, value: richnessOf(w), share: richnessOf(w) / maxRichness })),
+      brands: workspaces.map((w) => ({ id: w.id, name: w.name, colors: w.colors.length, assets: w.assets.length + logoFiles(w) })),
     },
     sso: {
       enabled: state.sso.enabled,

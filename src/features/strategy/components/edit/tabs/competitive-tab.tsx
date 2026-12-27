@@ -114,7 +114,6 @@ export function CompetitiveTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
     <Section
       lead
       title={isAr ? "تحليل المنافسين" : "Competitive analysis"}
-      icon="chart-line"
       right={
         <div className="flex items-center gap-ctl-row">
           <Button variant="ghost" size="sm" onClick={() => setPasteOpen(true)}>
@@ -129,7 +128,7 @@ export function CompetitiveTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
         </div>
       }
     >
-      <p className="text-[13px] -mt-1" style={{ color: "var(--text-muted)" }}>
+      <p className="-mt-space-3 text-body text-text-muted">
         {isAr
           ? "أضف الأعمدة التي يُقارَن عليها هذا السوق فعلًا — السعر، دعم العربية، قناة البيع — ثم املأ الشبكة."
           : "Add the columns this market is actually compared on — price, Arabic support, channel — then fill the grid. Every cell is editable in place."}
@@ -255,7 +254,7 @@ function Cell({
         setDraft(null);
       }}
       // The compact kit field (MARKYOS_UI §2.6), like every other grid cell editor.
-      className={`mk-field mk-field-sm w-full ${bold ? "font-medium" : "font-normal text-text-secondary"}`}
+      className={`mk-field mk-field-sm w-full ${bold ? "font-semibold" : "font-normal text-text-secondary"}`}
     />
   );
 }

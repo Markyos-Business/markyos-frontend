@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { useToast, Icon, PageHeader, Button, IconButton, ToggleButton } from "@/components/ui";
+import { useToast, Badge, Icon, Button, IconButton, ToggleButton } from "@/components/ui";
 import { Asset, Workspace } from "@/types";
 import { brandFontStacks, familyFiles } from "@/features/guideline-site";
 import { FONT_ACCEPT, fontMetaFromFileName, isFontFile } from "../../utils/font-file";
@@ -176,8 +176,6 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
     latin: latinFamily,
     arabic: arabicFamily,
     css: fontFaceCss,
-    latinIsUploaded,
-    arabicIsUploaded,
   } = brandFontStacks(ws);
 
   /** The weights real files exist for, for whichever family is applied. */
@@ -191,7 +189,7 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
   }
 
   return (
-    <div className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto">
+    <div className="flex-1 min-h-0 mk-column-wide pb-24 pt-space-8 flex flex-col gap-space-8 overflow-auto">
       {/* A plain <style>, not styled-jsx.
           `<style jsx global>{`${css}`}</style>` with a *fully dynamic* body
           compiles to nothing here, so the @font-face rules never reached the
@@ -203,88 +201,28 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
           plain tag for exactly this (see BrandFonts); this now matches it. */}
       <style>{fontFaceCss}</style>
 
-      <PageHeader
-        title={isAr ? "الخطوط" : "Typography"}
-        description={isAr
-              ? "كتابتان، مقياس واحد. العربية تُصفّ بمقاييسها لا بمقاييس اللاتينية منقولة إليها. أفلِت ملفات خطوطك هنا أو استورد عائلة من Google Fonts أدناه؛ وما تطبّقه هنا يسري على موقع الدليل كله بالكتابتين."
-              : "Two scripts, one scale. Arabic is set natively — never a transliteration of the Latin metrics. Drop in your own font files or import a family from Google Fonts below; whatever you apply here sets the whole guideline site, in both scripts."}
-      />
-
-      <div dir={rowDir} className="grid grid-cols-1 lg:grid-cols-2 gap-4 shrink-0">
-        <div className="rounded-card border border-hairline bg-surface-0 p-[22px] flex flex-col gap-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <FamilyName
-              isAr={isAr}
-              value={ws.typography.latinFamily}
-              editing={editing === "latin"}
-              draft={draft}
-              onDraftChange={setDraft}
-              onStart={() => startEditing("latin")}
-              onCommit={commitEditing}
-            />
-            <Tag>en-US · BODY</Tag>
+      <h2 className="sr-only">{isAr ? "الخطوط" : "Typography"}</h2>
+      {/* One card a script, the Arabic first (Stitch c13): the family, a line set in it, its weights, then where its files come from. */}
+      <div className="grid shrink-0 grid-cols-1 gap-space-6 md:grid-cols-2">
+        <article className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8">
+          <div className="flex items-center justify-between gap-space-3">
+            <Badge shape="tag" tone="neutral">{isAr ? "الخط العربي" : "Arabic type"}</Badge>
+            <FontSource asset={ws.assets.find((a) => a.id === arabicAssetId)} isAr={isAr} />
           </div>
-          <div dir="ltr" className="font-medium" style={{ fontSize: 76, lineHeight: 1, letterSpacing: "-.03em", fontFamily: latinFamily }}>
-            Aa Bb
-          </div>
-          <div dir="ltr" className="text-[15px]" style={{ lineHeight: 1.55, color: "var(--text-secondary)", fontFamily: latinFamily }}>
-            Brand governance for studios that ship in two directions.
-          </div>
-          <WeightChips
-            suffix={
-              latinIsUploaded
-                ? isAr ? "أوزان حقيقية من العائلة المطبّقة" : "real weights from the applied family"
-                : isAr ? "يعود إلى خط النظام" : "falls back to system font"
-            }
-            weights={appliedWeights(latinAssetId)}
-          />
-          <FontFilePicker
-            assets={fontAssets}
-            activeId={latinAssetId}
+          <FamilyName
             isAr={isAr}
-            onApply={(id) => setFontAsset(ws.id, "latin", id)}
-            onClear={() => setFontAsset(ws.id, "latin", null)}
+            value={ws.typography.arabicFamily}
+            fontFamily={arabicFamily}
+            editing={editing === "arabic"}
+            draft={draft}
+            onDraftChange={setDraft}
+            onStart={() => startEditing("arabic")}
+            onCommit={commitEditing}
           />
-          <FontSources
-            script="latin"
-            isAr={isAr}
-            importing={importing === "latin"}
-            uploading={uploading === "latin"}
-            onImport={(family) => handleImport("latin", family)}
-            onUpload={(files) => handleUploadFont("latin", files)}
-          />
-        </div>
-        <div className="rounded-card border border-hairline bg-surface-0 p-[22px] flex flex-col gap-3.5">
-          <div className="flex items-center justify-between gap-2">
-            <FamilyName
-              isAr={isAr}
-              value={ws.typography.arabicFamily}
-              editing={editing === "arabic"}
-              draft={draft}
-              onDraftChange={setDraft}
-              onStart={() => startEditing("arabic")}
-              onCommit={commitEditing}
-            />
-            <Tag>ar-SA · BODY</Tag>
-          </div>
-          <div dir="rtl" style={{ fontFamily: arabicFamily, fontSize: 76, lineHeight: 1.1, fontWeight: 500 }}>
-            أبجد
-          </div>
-          <div
-            dir="rtl"
-            className="text-[15px]"
-            style={{ fontFamily: arabicFamily, lineHeight: 1.7, color: "var(--text-secondary)" }}
-          >
-            إدارة الهوية البصرية للاستوديوهات التي تعمل باتجاهين.
-          </div>
-          <WeightChips
-            suffix={
-              arabicIsUploaded
-                ? isAr ? "أوزان حقيقية من العائلة المطبّقة" : "real weights from the applied family"
-                : isAr ? "يعود إلى خط النظام" : "falls back to system font"
-            }
-            weights={appliedWeights(arabicAssetId)}
-          />
+          <p dir="rtl" className="text-h5 font-medium text-text-muted" style={{ fontFamily: arabicFamily }}>
+            أبجد هوز حطي كلمن — إدارة الهوية التي تعمل باتجاهين.
+          </p>
+          <WeightChips weights={appliedWeights(arabicAssetId)} />
           <FontFilePicker
             assets={fontAssets}
             activeId={arabicAssetId}
@@ -300,15 +238,50 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
             onImport={(family) => handleImport("arabic", family)}
             onUpload={(files) => handleUploadFont("arabic", files)}
           />
-        </div>
+        </article>
+        <article className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8">
+          <div className="flex items-center justify-between gap-space-3">
+            <Badge shape="tag" tone="neutral">{isAr ? "الخط اللاتيني" : "Latin type"}</Badge>
+            <FontSource asset={ws.assets.find((a) => a.id === latinAssetId)} isAr={isAr} />
+          </div>
+          <FamilyName
+            isAr={isAr}
+            value={ws.typography.latinFamily}
+            fontFamily={latinFamily}
+            editing={editing === "latin"}
+            draft={draft}
+            onDraftChange={setDraft}
+            onStart={() => startEditing("latin")}
+            onCommit={commitEditing}
+          />
+          <p dir="ltr" className="text-h5 font-medium text-text-muted" style={{ fontFamily: latinFamily }}>
+            Aa Bb — Brand governance that works in both directions, 0123456789.
+          </p>
+          <WeightChips weights={appliedWeights(latinAssetId)} />
+          <FontFilePicker
+            assets={fontAssets}
+            activeId={latinAssetId}
+            isAr={isAr}
+            onApply={(id) => setFontAsset(ws.id, "latin", id)}
+            onClear={() => setFontAsset(ws.id, "latin", null)}
+          />
+          <FontSources
+            script="latin"
+            isAr={isAr}
+            importing={importing === "latin"}
+            uploading={uploading === "latin"}
+            onImport={(family) => handleImport("latin", family)}
+            onUpload={(files) => handleUploadFont("latin", files)}
+          />
+        </article>
       </div>
-      <p className="text-[12px] -mt-2" style={{ color: "var(--text-faint)" }}>
+      <p className="text-caption text-text-faint">
         {isAr
           ? "تُقرأ أسماء العائلات من اسم الملف وهي إعداد خاص بهذه العلامة، اضغط على أحدها لتصحيحه. وإلى أن يُطبَّق ملف، فالاسم وحده يطلب من المتصفح أقرب خط مطابق فقط."
           : "Family names are read from the file name and are this brand's own setting. Click one to correct it. Until a file is applied, a name alone only asks the browser for its closest match."}
       </p>
 
-      <div className="flex-1 min-h-0 rounded-card border border-hairline bg-surface-0 flex flex-col overflow-hidden">
+      <div className="flex-1 min-h-0 rounded-card border border-hairline bg-card flex flex-col overflow-hidden">
         <div
           className="shrink-0 flex items-center justify-between px-5 py-3.5"
           style={{ boxShadow: "inset 0 -1px 0 var(--hairline)" }}
@@ -600,8 +573,16 @@ function GoogleFontImport({
   );
 }
 
+/** Where the applied files came from, in green as in the comp; without files, that a system font stands in. */
+function FontSource({ asset, isAr }: { asset?: Asset; isAr: boolean }) {
+  if (!asset) return <span className="text-caption font-semibold text-text-faint">{isAr ? "يعود إلى خط النظام" : "Falls back to system font"}</span>;
+  const google = asset.font?.source === "google";
+  return <span className="text-caption font-semibold text-success">{google ? "Google Fonts" : isAr ? "ملف مرفوع" : "Uploaded file"}</span>;
+}
+
 function FamilyName({
   value,
+  fontFamily,
   editing,
   draft,
   onDraftChange,
@@ -610,6 +591,7 @@ function FamilyName({
   isAr,
 }: {
   value: string;
+  fontFamily: string;
   isAr: boolean;
   editing: boolean;
   draft: string;
@@ -628,7 +610,7 @@ function FamilyName({
         onKeyDown={(e) => {
           if (e.key === "Enter") onCommit();
         }}
-        className="mk-field mk-field-sm font-medium"
+        className="mk-field mk-field-sm font-semibold"
       />
     );
   }
@@ -636,23 +618,12 @@ function FamilyName({
     <button /* button-audit-ignore: click-to-edit family name, drawn as the heading it renames */
       type="button"
       onClick={onStart}
-      title={`Rename ${value}`}
-      className="mk-tap gap-2 cursor-pointer text-start min-w-0"
+      title={isAr ? `إعادة تسمية \u2068${value}\u2069` : `Rename ${value}`}
+      className="mk-tap min-w-0 max-w-full cursor-pointer gap-space-3 self-start text-start"
     >
-      <span className="font-semibold text-[13px] truncate">{value}</span>
-      <Icon name="pen" size={12} style={{ color: "var(--text-faint)", flexShrink: 0 }} />
+      <span dir="ltr" className="truncate text-h1 font-bold text-text" style={{ fontFamily }}>{value}</span>
+      <Icon name="pen" size={16} className="shrink-0 text-text-faint" />
     </button>
-  );
-}
-
-function Tag({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      className="text-caption font-medium px-2 py-[5px] rounded-md"
-      style={{ letterSpacing: ".08em", background: "var(--accent-soft)", color: "var(--accent-on-soft)" }}
-    >
-      {children}
-    </span>
   );
 }
 
@@ -663,24 +634,13 @@ function Tag({ children }: { children: React.ReactNode }) {
  * else the browser fakes by smearing the nearest one, and listing five weights
  * for a two-weight family would promise type the guideline can't set.
  */
-function WeightChips({ suffix, weights }: { suffix: string; weights?: number[] }) {
+function WeightChips({ weights }: { weights?: number[] }) {
   const shown = weights && weights.length > 0 ? weights.map(String) : WEIGHTS;
   return (
-    <div className="flex gap-1.5 flex-wrap">
+    <div dir="ltr" className="flex flex-wrap gap-1.5 rtl:justify-end">
       {shown.map((w) => (
-        <span
-          key={w}
-          className="text-caption px-2.5 py-1.5 rounded-md"
-          style={{ fontFamily: "ui-monospace, Menlo, monospace", background: "var(--surface-2)", color: "var(--text-muted)" }}
-        >
-          {w}
-        </span>
+        <span key={w} className="rounded-control border border-hairline px-space-3 py-space-1 font-mono text-caption tabular-nums text-text">{w}</span>
       ))}
-      {/* A sentence, in either language: the interface face, not the mono
-          the weight numbers use. Mono set Arabic letter by letter. */}
-      <span className="text-caption px-2.5 py-1.5 rounded-md" style={{ background: "var(--surface-2)", color: "var(--text-faint)" }}>
-        {suffix}
-      </span>
     </div>
   );
 }

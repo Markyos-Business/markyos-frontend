@@ -27,8 +27,7 @@ test("the voice is drafted, reviewed in Drafts and accepted into Personality & t
   await expect(card.getByText("Instagram")).toBeVisible();
 
   const saved = page.waitForResponse((r) => r.request().method() === "PUT" && r.url().includes(`/brands/${brand.id}/`) && r.ok());
-  await card.getByRole("button", { name: /draft actions/ }).click();
-  await page.getByRole("menuitem", { name: "Accept" }).click();
+  await card.getByRole("button", { name: /^Approve and add/ }).click();
   await saved;
 
   await page.goto(`/w/${brand.slug}/strategy/tone`);

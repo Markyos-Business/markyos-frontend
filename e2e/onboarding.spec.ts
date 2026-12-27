@@ -302,7 +302,7 @@ test("a studio tries the example first, and it stays out of its own brands", asy
   await page.goto(`/w/${demo}/builder`);
   await expect(off("Publish")).toBeDisabled();
   await page.goto(`/w/${demo}/team`);
-  await expect(off("Invite")).toBeDisabled();
+  await expect(page.getByRole("button", { name: /^Invite a member/ })).toBeDisabled();
   await page.goto(`/w/${demo}/overview`);
   await page.getByRole("button", { name: /^Share/ }).first().click();
   await expect(off("Create link")).toBeDisabled();

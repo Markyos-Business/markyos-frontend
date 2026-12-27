@@ -6,7 +6,6 @@ import { useApp, useCurrentAccount } from "@/contexts/AppContext";
 import { ACCOUNT_TYPES, accountTypeOf } from "@/constants/accountTypes";
 import { useFreeBrandGate, useLimits } from "@/features/billing";
 import { isReviewerOnly, roleOn } from "@/lib/data/access";
-import { isShared } from "@/lib/data/publication";
 import { useInterfaceLang } from "@/contexts/useInterfaceLang";
 import type { BrandSort } from "../../constants";
 import { brandsCopyFor } from "../../copy";
@@ -16,6 +15,7 @@ export function useBrandsPage() {
   const { state, hydrated, myWorkspaces } = useApp();
   const router = useRouter();
   const [query, setQuery] = useState("");
+  const [only, setOnly] = useState<"owned" | "shared" | null>(null);
   const [sort, setSort] = useState<BrandSort>("updated");
   const { lang } = useInterfaceLang();
   const account = useCurrentAccount();
@@ -33,8 +33,6 @@ export function useBrandsPage() {
     const filtered = myWorkspaces.filter((w) => w.name.toLowerCase().includes(query.trim().toLowerCase()));
     return [...filtered].sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : b.updatedAt - a.updatedAt));
   }, [myWorkspaces, query, sort]);
-
-  const sharedCount = myWorkspaces.filter(isShared).length;
 
   // The account type names what a brand is here ("client brands" for a
   // studio, "your brand" for a company) and how many this account may own.
@@ -54,10 +52,10 @@ export function useBrandsPage() {
   return {
     header: { query, onQuery: setQuery, c },
     view: {
-      title: reviewer ? (lang === "ar" ? "العلامات المشاركة معك" : "Brands shared with you") : account?.isAdmin ? c.yourBrands : home.title,
+      title: reviewer ? (lang === "ar" ? "العلامات المشاركة معك" : "Brands shared with you") : c.title,
       description: reviewer
         ? lang === "ar" ? "افتح علامة لمراجعة دليلها." : "Open a brand to review its guideline."
-        : c.summary(myWorkspaces.filter((w) => !w.isDemo).length, sharedCount, owned, brandLimit),
+        : c.subtitle,
       reviewer,
       sort,
       c,
@@ -69,7 +67,13 @@ export function useBrandsPage() {
         if (atLimit) return router.push("/brands/new");
         gate(() => router.push("/brands/new"));
       },
-      brands: workspaces.map((ws) => ({ workspace: ws, role: roleOn(ws, state.session) })),
+      brands: workspaces.map((ws) => ({ workspace: ws, role: roleOn(ws, state.session) })).filter(({ role }) => !only || (role === "owner") === (only === "owned")),
+      counts: { owned, shared: myWorkspaces.filter((w) => roleOn(w, state.session) !== "owner").length },
+      only,
+      onOnly: setOnly,
+      allBrands: myWorkspaces.map((ws) => ({ workspace: ws, role: roleOn(ws, state.session) })),
+      onClearSearch: query.trim() && workspaces.length === 0 ? () => setQuery("") : null,
+      empty: !reviewer && !atLimit && myWorkspaces.length === 0,
       atLimit,
       limitNote,
     },

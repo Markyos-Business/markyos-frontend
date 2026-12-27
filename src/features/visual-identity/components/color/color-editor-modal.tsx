@@ -126,14 +126,14 @@ export function ColorEditorModal({
               type="button"
               variant={isPrimary ? "primary" : "secondary"}
               size="sm"
-              icon={<Icon name={isPrimary ? "check-circle" : "palette"} size={18} />}
+              icon={<Icon name={isPrimary ? "check-circle" : "palette"} size={16} />}
               onClick={onSetPrimary}
               disabled={isPrimary}
             >
               {isPrimary ? (isAr ? "هذا هو اللون الأساسي" : "This is the primary colour") : isAr ? "اجعله أساسيًا" : "Set as primary"}
             </Button>
             {onDelete && (
-              <Button type="button" variant="danger" size="sm" icon={<Icon name="trash" size={18} />} onClick={onDelete} className="ms-auto">
+              <Button type="button" variant="danger" size="sm" icon={<Icon name="trash" size={16} />} onClick={onDelete} className="ms-auto">
                 {isAr ? "احذف" : "Delete"}
               </Button>
             )}

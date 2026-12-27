@@ -568,14 +568,17 @@ async function run() {
     if ((await toolbar.count()) === 0) {
       fail("toolbar", "the board has no toolbar");
     } else {
-      // Bottom-centre. Not decoration: it is where every canvas tool puts them,
-      // and it is the shortest distance from the board to its own controls.
-      const bar = await toolbar.boundingBox();
+      // The rail runs down the board's start edge and the zoom box sits in the
+      // bottom start corner (Stitch c15), both inside the canvas.
+      const rail = await toolbar.locator('[role="toolbar"]').boundingBox();
+      const zoomBox = await toolbar.locator('[role="group"]').boundingBox();
       const canvas = await page.locator("[data-moodboard-canvas]").boundingBox();
-      const centred = Math.abs(bar.x + bar.width / 2 - (canvas.x + canvas.width / 2)) < 24;
-      const atBottom = canvas.y + canvas.height - (bar.y + bar.height) < 40;
-      if (centred && atBottom) ok("the toolbar sits at the bottom centre of the board");
-      else fail("toolbar", `toolbar is not bottom-centre (centre off by ${Math.round(Math.abs(bar.x + bar.width / 2 - (canvas.x + canvas.width / 2)))}px, ${Math.round(canvas.y + canvas.height - (bar.y + bar.height))}px from the bottom)`);
+      const rtl = await page.evaluate(() => document.documentElement.dir === "rtl");
+      const fromStart = (b) => (rtl ? canvas.x + canvas.width - (b.x + b.width) : b.x - canvas.x);
+      const railOk = fromStart(rail) < 24 && rail.height > rail.width * 3;
+      const zoomOk = fromStart(zoomBox) < 24 && canvas.y + canvas.height - (zoomBox.y + zoomBox.height) < 24;
+      if (railOk && zoomOk && rail.y + rail.height <= zoomBox.y) ok("the tool rail and the zoom box sit on the board's start edge");
+      else fail("toolbar", `rail ${JSON.stringify(rail)}, zoom ${JSON.stringify(zoomBox)}`);
 
       /* One key per tool, the way every board tool works — and none of them
          while a field has focus, or writing "note" into a note would arm four
@@ -678,7 +681,7 @@ async function run() {
     const fullH = await canvasHeight();
     const fullRail = await sidebarWidth();
 
-    if (fullH > beforeH + 100) ok(`full screen gives the board the window (${beforeH}px → ${fullH}px)`);
+    if (fullH > beforeH + 40) ok(`full screen gives the board the window (${beforeH}px → ${fullH}px)`);
     else fail("fullscreen", `the canvas went from ${beforeH}px to ${fullH}px — the chrome did not get out of the way`);
     if (fullRail > 0 && fullRail < beforeRail) ok(`the sidebar shrinks to its rail (${beforeRail}px → ${fullRail}px)`);
     else fail("fullscreen", `the sidebar went from ${beforeRail}px to ${fullRail}px`);

@@ -1,6 +1,7 @@
 "use client";
 
-import { ActionsDropdown, Badge, Icon } from "@/components/ui";
+import { useState } from "react";
+import { AppDate, Badge, Button } from "@/components/ui";
 import type { Draft } from "@/types";
 import { sourceName } from "@/lib/i18n/brand-sources";
 import { formatRelative } from "@/lib/utils";
@@ -15,6 +16,8 @@ type DraftCardProps = {
   isAr: boolean;
   onAccept: (d: Draft) => void;
   onReject: (d: Draft) => void;
+  /** Where an accepted draft landed, e.g. its Strategy page. */
+  strategyHref?: string;
 };
 
 /** One proposal: where it came from, what it says verbatim, and the decision. */
@@ -26,9 +29,13 @@ const ORIGIN_NAME = {
   dev: { en: "Developer check", ar: "فحص المطوّر" },
 } as const;
 
-export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps) {
+export function DraftCard({ draft: d, isAr, onAccept, onReject, strategyHref }: DraftCardProps) {
+  // A decided draft is one line (Stitch c3); its text and reasoning open under it.
+  const [open, setOpen] = useState(false);
+  const decided = d.status !== "pending";
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const status = STATUS_LABEL[d.status][isAr ? "ar" : "en"];
+  const accept = d.targetType === "strategyImport" ? t("Review and add", "راجع وأضف") : t("Approve and add", "اعتماد وإضافة");
   const voice = voiceDraftOf(d);
   const p = d.provenance;
   const origin = p.origin && ORIGIN_NAME[p.origin];
@@ -40,34 +47,39 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
   // Named from the ids when the server sent them; the model's id stays out of the card (UX-D2).
   const inputs = (p.sourceIds ? p.sourceIds.map((id) => sourceName(id, isAr)) : p.inputs) ?? [];
   return (
-    <article className="flex flex-col gap-space-5 rounded-card border border-hairline bg-surface-0 p-space-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="flex items-center gap-space-2 rounded-lg bg-surface-2 px-space-3 py-space-1 text-caption font-medium text-text-secondary">
-            <Icon name={SOURCE_META[d.source].icon} size={16} />
-            {isAr ? SOURCE_META[d.source].arLabel : SOURCE_META[d.source].label}
+    <article className={`flex flex-col gap-space-6 rounded-card border border-hairline p-space-8 ${decided ? "bg-canvas" : "bg-card"}`}>
+      {decided ? (
+        <div className="flex flex-wrap items-center justify-between gap-space-6">
+          <div className="flex min-w-0 flex-col gap-space-1">
+            <div className="flex flex-wrap items-center gap-space-3">
+              <Badge tone={STATUS_TONE[d.status]}>{status}</Badge>
+              <h2 className="text-h5 font-semibold text-text"><bdi>{targetLabel(d, isAr)}</bdi></h2>
+            </div>
+            {d.decidedAt && (
+              <p className="text-body text-text-muted">
+                {status} {t("by", "بواسطة")} <bdi>{d.decidedBy ?? t("someone", "شخص ما")}</bdi> {t("on", "في")} <AppDate value={new Date(d.decidedAt)} format="long" locale={isAr ? "ar-u-nu-latn" : "en-GB"} />
+              </p>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-ctl-row">
+            <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? t("Hide details", "إخفاء التفاصيل") : t("Details", "التفاصيل")}</Button>
+            {d.status === "accepted" && strategyHref && <Button variant="secondary" size="sm" href={strategyHref}>{t("View in Strategy", "عرض في الاستراتيجية")}</Button>}
+          </div>
+        </div>
+      ) : (
+      <div className="flex flex-wrap items-center justify-between gap-space-3">
+        <div className="flex flex-wrap items-center gap-space-3">
+          <Badge tone={d.status === "pending" ? "indigo" : STATUS_TONE[d.status]}>{status}</Badge>
+          <span className="rounded-control bg-surface-2 px-space-3 py-px text-caption font-semibold text-text-muted">
+            {t("Source: ", "المصدر: ")}{isAr ? SOURCE_META[d.source].arLabel : SOURCE_META[d.source].label}
           </span>
-          <span className="text-h5 font-bold text-text">{targetLabel(d, isAr)}</span>
-          {d.status !== "pending" && <Badge tone={STATUS_TONE[d.status]}>{status}</Badge>}
+          <h2 className="text-h5 font-semibold text-text"><bdi>{targetLabel(d, isAr)}</bdi></h2>
         </div>
-        <div className="flex shrink-0 items-center gap-ctl-row">
-          <span className="text-caption text-text-faint">{formatRelative(d.createdAt)}</span>
-          {/* Accept and Reject in the ⋯ menu at the card's end, like every list's rows. */}
-          {d.status === "pending" && (
-            <ActionsDropdown
-              iconOnly
-              size="sm"
-              label={t(`${targetLabel(d, isAr)} draft actions`, `إجراءات مسودة ${targetLabel(d, isAr)}`)}
-              items={[
-                d.targetType === "strategyImport"
-                  ? { label: t("Review and add", "راجع وأضف"), icon: "check", tone: "success", onSelect: () => void onAccept(d) }
-                  : { label: t("Accept", "قبول"), icon: "check", tone: "success", onSelect: () => void onAccept(d) },
-                { label: t("Reject", "رفض"), icon: "times", tone: "danger", onSelect: () => onReject(d) },
-              ]}
-            />
-          )}
-        </div>
+        <span className="shrink-0 text-caption font-semibold text-text-faint">{formatRelative(d.createdAt)}</span>
       </div>
+      )}
+
+      {(!decided || open) && <>
 
       {/* The proposal, in the reviewer's hands verbatim. A draft
           summarised or trimmed is a draft nobody can judge. */}
@@ -78,12 +90,12 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
       ) : p.via === "ai_connector" && d.targetType === "strategyField" ? (
         <FieldChangeBody draft={d} isAr={isAr} />
       ) : (
-        <p dir="auto" className="bidi-auto whitespace-pre-wrap rounded-control border border-line-strong p-space-5 text-body text-text">
+        <p dir="auto" className="bidi-auto whitespace-pre-wrap rounded-control border border-line-strong p-space-6 text-body text-text">
           {d.content}
         </p>
       )}
 
-      <div className="flex flex-col gap-space-1 pt-space-4 text-caption text-text-faint shadow-rule-t">
+      <div className="flex flex-col gap-space-1 text-caption text-text-faint">
         <span dir="auto" className="bidi-auto">
           {summary}
         </span>
@@ -91,13 +103,16 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
           {t("From", "من")} {p.requestedBy}
           {inputs.length > 0 && ` · ${inputs.join(isAr ? "، " : ", ")}`}
         </span>
-        {d.decidedAt && (
-          <span>
-            {status} {t("by", "بواسطة")} {d.decidedBy ?? t("someone", "شخص ما")} {formatRelative(d.decidedAt)}
-          </span>
-        )}
       </div>
+      </>}
 
+      {/* The decision, at the card's foot (Stitch c3). */}
+      {d.status === "pending" && (
+        <div className="flex flex-wrap items-center justify-end gap-space-3 border-t border-hairline pt-space-6">
+          <Button variant="secondary" size="sm" className="!text-danger" aria-label={t(`Reject: ${targetLabel(d, isAr)}`, `رفض: ${targetLabel(d, isAr)}`)} onClick={() => onReject(d)}>{t("Reject", "رفض")}</Button>
+          <Button variant="primary" size="sm" aria-label={`${accept}: ${targetLabel(d, isAr)}`} onClick={() => void onAccept(d)}>{accept}</Button>
+        </div>
+      )}
     </article>
   );
 }
@@ -139,15 +154,15 @@ function FieldChangeBody({ draft: d, isAr }: { draft: Draft; isAr: boolean }) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const before = d.provenance.before ?? "";
   return (
-    <div className="grid grid-cols-1 gap-space-4 md:grid-cols-2" data-field-change>
-      <div className="flex flex-col gap-space-2 rounded-control border border-hairline bg-canvas p-space-5">
-        <span className="text-caption text-text-muted">{t("Now", "الآن")}</span>
+    <div className="grid grid-cols-1 gap-space-6 md:grid-cols-2" data-field-change>
+      <div className="flex flex-col gap-space-1 rounded-control border border-hairline bg-canvas p-space-6">
+        <span className="text-caption text-text-muted">{t("Current text", "النص الحالي")}</span>
         <p dir="auto" className="bidi-auto whitespace-pre-wrap text-body text-text-muted">
           {before || t("Empty", "فارغ")}
         </p>
       </div>
-      <div className="flex flex-col gap-space-2 rounded-control border border-line-strong p-space-5">
-        <span className="text-caption text-text-muted">{t("Proposed", "المقترح")}</span>
+      <div className="flex flex-col gap-space-1 rounded-control border border-line-strong p-space-6">
+        <span className="text-caption text-text-muted">{t("Proposed draft", "مقترح المسودة")}</span>
         <p dir="auto" className="bidi-auto whitespace-pre-wrap text-body text-text">
           {d.content}
         </p>

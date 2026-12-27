@@ -60,7 +60,6 @@ export function PositioningOptionsTab({ ws, lang }: { ws: Workspace; lang: Lang 
     <Section
       lead
       title={isAr ? "خيارات التموضع" : "Positioning options"}
-      icon="bullseye"
       right={
         <Button variant={adding ? "secondary" : "primary"} size="sm" onClick={() => setAdding((v) => !v)}>
           {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}
@@ -94,7 +93,7 @@ export function PositioningOptionsTab({ ws, lang }: { ws: Workspace; lang: Lang 
                     value={text(o, "name")}
                     isAr={isAr}
                     placeholder={isAr ? "اسم الخيار" : "Option name"}
-                    className="flex-1 text-h5 font-medium"
+                    className="flex-1 text-h5 font-semibold"
                     onCommit={(next) => setText(o, "name", next)}
                   />
                   {inUse && <Tag tone="primary">{isAr ? "مستخدم" : "In use"}</Tag>}

@@ -49,11 +49,11 @@ export function TaskBar({ screen, brand, brandHref, badge, state }: { screen: st
           <>
             <span aria-hidden className="text-text-faint">/</span>
             {brandHref ? (
-              <Link href={brandHref} dir="auto" className="min-w-0 truncate text-body font-medium text-text underline-offset-4 hover:underline">
+              <Link href={brandHref} dir="auto" className="min-w-0 truncate text-body font-semibold text-text underline-offset-4 hover:underline">
                 {brand}
               </Link>
             ) : (
-              <span dir="auto" className="min-w-0 truncate text-body font-medium text-text">{brand}</span>
+              <span dir="auto" className="min-w-0 truncate text-body font-semibold text-text">{brand}</span>
             )}
           </>
         )}

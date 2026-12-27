@@ -241,8 +241,8 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick, onBusy }: Omit<P
           footer={
             <>
               <span>
-                <kbd className="font-sans font-medium text-text">{c.keysSend[0]}</kbd> {c.keysSend[1]} ·{" "}
-                <kbd className="font-sans font-medium text-text">{c.keysLine[0]}</kbd> {c.keysLine[1]}
+                <kbd className="font-sans font-semibold text-text">{c.keysSend[0]}</kbd> {c.keysSend[1]} ·{" "}
+                <kbd className="font-sans font-semibold text-text">{c.keysLine[0]}</kbd> {c.keysLine[1]}
               </span>
               {left && <span>· {left}</span>}
             </>
@@ -370,13 +370,13 @@ export function History({ workspace, isAr, onPick, activeId }: HistoryProps) {
             className={`relative flex items-center gap-space-4 rounded-card p-space-5 ${chat.id === activeId ? "bg-accent-soft" : "bg-surface-sunken"}`}
             data-nabeeh-chat-row
           >
-            <Icon name="history" size={18} className="shrink-0 text-text-muted" />
+            <Icon name="history" size={16} className="shrink-0 text-text-muted" />
             <div className="flex min-w-0 flex-1 flex-col gap-space-1">
               {/* The title opens the chat and stretches over the row. */}
               <button /* button-audit-ignore: a row's title link, stretched over the row */
                 type="button"
                 onClick={() => onPick(chat.id)}
-                className="truncate text-start text-body font-medium text-text after:absolute after:inset-0 after:content-['']"
+                className="truncate text-start text-body font-semibold text-text after:absolute after:inset-0 after:content-['']"
               >
                 <bdi dir="auto">{title}</bdi>
               </button>

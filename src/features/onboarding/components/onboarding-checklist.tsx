@@ -92,7 +92,7 @@ export function OnboardingChecklist() {
   return (
     <aside
       aria-label={title}
-      className="fixed bottom-24 end-space-8 z-sticky w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-hairline bg-surface-0 shadow-edge-pop max-sm:bottom-20 max-sm:end-space-6"
+      className="fixed bottom-24 end-space-8 z-sticky w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-card border border-hairline bg-card shadow-edge-pop max-sm:bottom-20 max-sm:end-space-6"
     >
       <div className={`flex items-center justify-between gap-space-3 bg-surface-1 px-space-6 py-space-4 ${open ? "border-b border-hairline" : ""}`}>
         <div className="flex min-w-0 flex-col">
@@ -109,7 +109,7 @@ export function OnboardingChecklist() {
       {open && (
         <div className="flex flex-col gap-space-5 p-space-6">
           {completed ? (
-            <p className="text-body font-medium text-text">{pick(c.checklistDone, lang)}</p>
+            <p className="text-body font-semibold text-text">{pick(c.checklistDone, lang)}</p>
           ) : (
             <>
               {goal && (
@@ -126,7 +126,7 @@ export function OnboardingChecklist() {
                       aria-current={item === next ? "step" : undefined}
                       className={`mk-tap flex min-h-8 items-center gap-space-4 rounded-control text-body ${item.done ? "text-text-muted line-through" : item === next ? "font-semibold text-text" : "text-text-secondary"}`}
                     >
-                      <Icon name={item.done ? "check-circle" : "circle"} size={18} className={item.done ? "text-success" : item === next ? "text-text" : "text-text-faint"} />
+                      <Icon name={item.done ? "check-circle" : "circle"} size={16} className={item.done ? "text-success" : item === next ? "text-text" : "text-text-faint"} />
                       <span className="min-w-0 flex-1">{pick(CHECKLIST[item.id], lang)}</span>
                     </Link>
                   </li>

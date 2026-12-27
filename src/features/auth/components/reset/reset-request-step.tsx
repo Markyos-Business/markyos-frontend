@@ -18,13 +18,11 @@ export function ResetRequestStep({ reset }: { reset: ResetState }) {
           ? c.reset.requestSubtitleServer
           : c.reset.requestSubtitleLocal
       }
+      footerInside
       footer={
-        <>
-          {c.reset.remembered}
-          <Button variant="ghost" size="inline" href="/login">
-            {c.reset.backToLogin}
-          </Button>
-        </>
+        <Button variant="ghost" size="inline" href="/login">
+          {c.reset.backToLogin}
+        </Button>
       }
     >
       <form onSubmit={reset.request} className="flex flex-col gap-field-stack" noValidate>
@@ -41,7 +39,7 @@ export function ResetRequestStep({ reset }: { reset: ResetState }) {
           autoComplete="email"
           autoFocus
         />
-        <Button type="submit" variant="primary" className="mt-1 w-full" disabled={reset.busy}>
+        <Button type="submit" variant="primary" className="w-full" disabled={reset.busy}>
           {API_ENABLED ? (reset.busy ? c.reset.sending : c.reset.emailLink) : c.reset.getCode}
         </Button>
         {!API_ENABLED && (

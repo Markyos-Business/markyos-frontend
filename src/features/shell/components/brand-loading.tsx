@@ -11,36 +11,37 @@ import { Skeleton } from "@/components/ui";
 export function BrandLoading() {
   return (
     <div aria-busy="true" className="flex h-screen overflow-hidden bg-canvas">
-      {/* The sidebar's real shape (Overview and Drafts, then three labelled stages, then the bottom bar),
-          so nothing moves when it arrives. */}
-      <div className="hidden w-sidebar shrink-0 flex-col bg-sidebar px-space-4 shadow-[inset_-1px_0_0_var(--hairline-strong)] rtl:shadow-[inset_1px_0_0_var(--hairline-strong)] md:flex">
-        <div className="flex items-center gap-space-4 px-space-2 py-space-6">
-          <Skeleton className="size-9 rounded-lg" />
-          <div className="flex flex-col gap-space-2"><Skeleton className="h-3.5 w-28 rounded-sm" /><Skeleton className="h-3 w-16 rounded-sm" /></div>
+      {/* The sidebar's real shape (the wordmark, the brand's box, then the groups and the bottom rows)
+          and the framed page beside it, so nothing moves when they arrive. */}
+      <div className="hidden w-sidebar shrink-0 flex-col px-space-2 md:flex">
+        <div className="flex items-center justify-between px-space-2 pb-space-6 pt-space-4"><Skeleton className="h-7 w-28 rounded-sm" /><Skeleton className="size-4 rounded-sm" /></div>
+        <div className="flex items-center gap-space-4 rounded-control border border-hairline bg-surface-0 p-space-3">
+          <Skeleton className="size-6 rounded-sm" />
+          <Skeleton className="h-3.5 w-24 rounded-sm" />
         </div>
-        <div className="flex flex-1 flex-col gap-space-1">
-          {[2, 3, 3, 2].map((rows, group) => (
-            <div key={group} className="flex flex-col gap-space-1">
-              {group > 0 && <Skeleton className="mx-space-3 mb-space-2 mt-space-5 h-3 w-24 rounded-sm" />}
+        <div className="flex flex-1 flex-col gap-space-6 pt-space-6">
+          {[2, 2, 3, 3].map((rows, group) => (
+            <div key={group} className="flex flex-col gap-0.5">
+              {group > 0 && <Skeleton className="mx-space-3 my-space-1 h-3 w-20 rounded-sm" />}
               {Array.from({ length: rows }, (_, i) => (
-                <div key={i} className="flex h-9 items-center gap-space-4 px-space-3">
-                  <Skeleton className="size-7 rounded-lg" />
+                <div key={i} className="flex h-8.5 items-center gap-space-3 px-space-3">
+                  <Skeleton className="size-4 rounded-sm" />
                   <Skeleton className="h-3.5 w-24 rounded-sm" />
                 </div>
               ))}
             </div>
           ))}
         </div>
-        <div className="flex items-center gap-space-2 py-space-5 shadow-rule-t">
-          <Skeleton className="size-7 rounded-full" />
-          <Skeleton className="h-3.5 flex-1 rounded-sm" />
-          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="size-9 rounded-lg" />)}
+        <div className="flex flex-col gap-0.5 border-t border-hairline py-space-3">
+          {[0, 1].map((i) => <div key={i} className="flex h-8.5 items-center gap-space-3 px-space-3"><Skeleton className="size-4 rounded-sm" /><Skeleton className="h-3.5 w-24 rounded-sm" /></div>)}
         </div>
       </div>
-      <div className="flex min-w-0 flex-1 flex-col gap-space-6 p-space-10">
-        <Skeleton className="h-4 w-48 rounded-sm" />
-        <Skeleton className="h-8 w-64 rounded-sm" />
-        <Skeleton className="min-h-0 w-full flex-1 rounded-card" />
+      <div className="flex min-w-0 flex-1 flex-col bg-surface-0 md:my-space-3 md:me-space-3 md:rounded-frame md:border md:border-hairline">
+        <div className="flex h-14 shrink-0 items-center border-b border-hairline px-space-8"><Skeleton className="h-4 w-48 rounded-sm" /></div>
+        <div className="mx-auto flex min-h-0 w-full max-w-5xl flex-1 flex-col gap-space-8 p-space-10">
+          <Skeleton className="h-8 w-64 rounded-sm" />
+          <Skeleton className="min-h-0 w-full flex-1 rounded-card" />
+        </div>
       </div>
     </div>
   );

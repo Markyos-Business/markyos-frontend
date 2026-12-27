@@ -57,7 +57,7 @@ test("bought seats let the team take more editors than the plan's", async ({ pag
   expect(saved.data.team.filter((m: { role: string }) => m.role === "editor")).toHaveLength(5);
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/team`);
-  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await page.getByRole("button", { name: /^Invite a member/ }).click();
   await page.getByLabel("Email").fill(`new-${brand.id}@example.com`);
   // Six would be over: the app says so before the server does.
   await expect(page.getByText("All your account's seats are taken.", { exact: false })).toBeVisible();

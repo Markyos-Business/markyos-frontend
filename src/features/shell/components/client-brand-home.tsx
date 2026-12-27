@@ -18,13 +18,13 @@ export function ClientBrandHome({ workspace, isAr }: { workspace: Workspace; isA
   return (
     <main dir={isAr ? "rtl" : "ltr"} className="flex min-h-screen flex-col gap-space-11 bg-canvas px-space-6 py-space-8 sm:px-space-10">
       <div className="flex items-center justify-between gap-space-5">
-        <Button href="/brands" variant="ghost" icon={<Icon name="arrow-left" size={18} />}>
+        <Button href="/brands" variant="ghost" icon={<Icon name="arrow-left" size={16} />}>
           {isAr ? "العلامات المشاركة معك" : "Brands shared with you"}
         </Button>
         <MarkyosLogo variant="wordmark" className="h-3.5" isAr={isAr} />
       </div>
       <div className="mx-auto flex w-full max-w-120 flex-1 flex-col justify-center gap-space-5">
-        <h1 dir="auto" className="text-center text-h2 font-medium text-text">{workspace.name}</h1>
+        <h1 dir="auto" className="text-center text-h2 font-semibold text-text">{workspace.name}</h1>
         <EmptyState
           icon={reviewHref ? "eye" : "clock"}
           title={reviewHref ? (isAr ? "دليل العلامة جاهز للمراجعة" : "The brand guideline is ready to review") : isAr ? "لم يُنشر الدليل بعد" : "The guideline isn't published yet"}
@@ -32,7 +32,7 @@ export function ClientBrandHome({ workspace, isAr }: { workspace: Workspace; isA
             ? isAr ? "افتحه لقراءته وترك ملاحظاتك على كل قسم." : "Open it to read it and leave notes on each section."
             : isAr ? "سيصلك إشعار عندما ينشره فريق العلامة." : "You'll get a notification when the brand team publishes it."}
           action={reviewHref ? (
-            <Button variant="primary" href={reviewHref} icon={<Icon name="eye" size={18} />}>
+            <Button variant="primary" href={reviewHref} icon={<Icon name="eye" size={16} />}>
               {isAr ? "مراجعة الدليل" : "Review the guideline"}
             </Button>
           ) : undefined}

@@ -50,11 +50,15 @@ function Notice({ problem, lang, theme }: { problem: PublicFormProblem; lang: La
       style={paletteVars(palette)}
       className={`grid min-h-screen place-items-center bg-[var(--f-background)] px-space-6 pb-[var(--mk-badge-reserve,0px)] text-[var(--f-text)] ${isAr ? "font-arabic" : ""}`}
     >
-      <div className="flex max-w-120 flex-col items-center gap-space-4 text-center">
-        <span className="grid size-control place-items-center rounded-lg bg-[var(--f-raised)] text-[var(--f-muted)]">
-          <Icon name={notice.icon} size={22} />
-        </span>
-        <h1 className={`text-h4 font-medium ${isAr ? "leading-[1.3]" : ""}`}>{title}</h1>
+      <div className="flex w-full max-w-110 flex-col items-center gap-space-6 rounded-frame bg-[var(--f-surface)] p-space-10 text-center shadow-[inset_0_0_0_1px_var(--f-line)]">
+        {problem === "missing" ? (
+          <span dir="ltr" aria-hidden className="font-mono text-h1 font-bold text-[var(--f-muted)]">404</span>
+        ) : (
+          <span className="grid size-12 place-items-center rounded-full bg-[var(--f-raised)] text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)]">
+            <Icon name={notice.icon} size={20} />
+          </span>
+        )}
+        <h1 className={`text-h3 font-bold ${isAr ? "leading-[1.3]" : ""}`}>{title}</h1>
         <p className={`text-body text-[var(--f-muted)] ${isAr ? "leading-[1.7]" : ""}`}>{body}</p>
       </div>
     </main>

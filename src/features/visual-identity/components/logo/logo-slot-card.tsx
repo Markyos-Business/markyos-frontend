@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Icon, Button, IconButton } from "@/components/ui";
+import { Badge, Icon, Button, IconButton } from "@/components/ui";
 import { BrandMark } from "@/components/ui";
 import { useTheme } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
@@ -149,42 +149,27 @@ export function LogoSlotCard({
   }
 
   const displayLabel = isAr ? arLabel : label;
-  const isEmptyLike = slot.phase === "empty" && !rejectMsg;
 
   return (
     <div
-      className="rounded-card p-4 flex flex-col gap-3 cursor-pointer transition-shadow"
-      style={{
-        background: kind === "symbol" && isEmptyLike ? "transparent" : "var(--surface-0)",
-        boxShadow:
-          kind === "symbol" && isEmptyLike
-            ? "inset 0 0 0 1px var(--hairline-strong)"
-            : selected && slot.phase === "attached"
-            ? "inset 0 0 0 1px var(--text)"
-            : "inset 0 0 0 1px var(--hairline-strong)", // every card has an edge (MARKYOS_UI §1.4)
-      }}
+      className={`flex cursor-pointer flex-col gap-space-6 rounded-card border bg-card p-space-6 ${selected && slot.phase === "attached" ? "border-text" : "border-hairline"}`}
       onClick={() => slot.phase === "attached" && onSelect(kind)}
     >
       <div className="flex items-center gap-ctl-row">
-        <span className="text-h5 font-bold">{displayLabel}</span>
-        <span
-          className="text-caption font-medium px-[7px] py-[5px] rounded-md"
-          style={{ background: "var(--surface-3)", color: "var(--text-muted)" }}
-        >
-          {tag}
-        </span>
-        {slot.phase === "attached" && (
+        <h3 className="text-h5 font-semibold text-text">{displayLabel}</h3>
+        {slot.phase === "attached" ? (
           <>
-            <Icon name="check-circle" size={15} style={{ color: "var(--success)" }} />
+            <span className="ms-auto"><Badge tone="success">{isAr ? "معتمد" : "Approved"}</Badge></span>
             <IconButton
-              icon="ellipsis-h"
+              icon="trash"
               iconSize={16}
               size="xs"
               onClick={remove}
-              className="ms-auto"
               label={isAr ? "إزالة" : "Remove"}
             />
           </>
+        ) : (
+          <span className="ms-auto text-caption font-semibold text-text-faint">{tag}</span>
         )}
       </div>
 
@@ -202,19 +187,19 @@ export function LogoSlotCard({
 
       {rejectMsg ? (
         <div
-          className="h-[150px] rounded-card flex flex-col items-center justify-center gap-2 px-4 text-center"
+          className="h-32 rounded-control flex flex-col items-center justify-center gap-2 px-4 text-center"
           style={{ background: "var(--surface-1)", boxShadow: "inset 0 0 0 1px var(--danger)" }}
           onClick={openPicker}
         >
           <Icon name="exclamation-circle" size={20} style={{ color: "var(--danger)" }} />
-          <span className="text-[12px] font-medium leading-tight">{rejectMsg}</span>
+          <span className="text-[12px] font-semibold leading-tight">{rejectMsg}</span>
           <span className="text-caption" style={{ color: "var(--text-muted)" }}>
             {isAr ? "جرّب SVG أو PNG بحجم أقل من 10 ميغابايت" : "Try SVG or PNG, under 10 MB"}
           </span>
         </div>
       ) : slot.phase === "empty" ? (
         <div
-          className="h-[150px] rounded-card flex flex-col items-center justify-center gap-2 transition-colors"
+          className="h-32 rounded-control flex flex-col items-center justify-center gap-2 transition-colors"
           style={{
             background: dragOver ? "var(--accent-soft)" : "var(--surface-2)",
             boxShadow: dragOver
@@ -239,7 +224,7 @@ export function LogoSlotCard({
             size={20}
             style={{ color: dragOver ? "var(--accent)" : "var(--text-muted)" }}
           />
-          <span className="text-[12px] font-medium" style={{ color: dragOver ? "var(--text)" : "var(--text-secondary)" }}>
+          <span className="text-[12px] font-semibold" style={{ color: dragOver ? "var(--text)" : "var(--text-secondary)" }}>
             {dragOver ? (isAr ? "أفلت للرفع" : "Release to upload") : isAr ? "أفلت ملف SVG أو PNG" : "Drop SVG or PNG"}
           </span>
           {!dragOver && (
@@ -250,7 +235,7 @@ export function LogoSlotCard({
         </div>
       ) : slot.phase === "uploading" ? (
         <div
-          className="h-[150px] rounded-card flex flex-col items-center justify-center gap-3 p-3"
+          className="h-32 rounded-control flex flex-col items-center justify-center gap-3 p-3"
           style={{ background: "var(--surface-2)" }}
         >
           {slot.url && (
@@ -274,11 +259,11 @@ export function LogoSlotCard({
         </div>
       ) : slot.phase === "failed" ? (
         <div
-          className="h-[150px] rounded-card flex flex-col items-center justify-center gap-2 px-4 text-center"
+          className="h-32 rounded-control flex flex-col items-center justify-center gap-2 px-4 text-center"
           style={{ background: "var(--surface-2)", boxShadow: "inset 0 0 0 1px var(--danger)" }}
         >
           <Icon name="undo" size={19} style={{ color: "var(--danger)" }} />
-          <span className="text-[12px] font-medium">{slot.errorMessage}</span>
+          <span className="text-[12px] font-semibold">{slot.errorMessage}</span>
           <Button
             variant="primary"
             size="sm"
@@ -292,7 +277,7 @@ export function LogoSlotCard({
         </div>
       ) : (
         <div
-          className="h-[150px] rounded-card relative grid place-items-center overflow-hidden"
+          className="h-32 rounded-control relative grid place-items-center overflow-hidden"
           // The artwork well: its own edge, or its 1.08:1 fill vanishes into the card.
           style={{ background: "var(--canvas)", boxShadow: "inset 0 0 0 1px var(--hairline)" }}
           onMouseEnter={() => setHovering(true)}
@@ -327,7 +312,7 @@ export function LogoSlotCard({
                   e.stopPropagation();
                   openPicker();
                 }}
-                className="h-ctl-sm cursor-pointer rounded-control px-ctl-px-sm text-caption font-medium"
+                className="h-ctl-sm cursor-pointer rounded-control px-ctl-px-sm text-caption font-semibold"
                 style={{ background: "var(--scrim-ink)", color: "#0b0b0d" }}
               >
                 {isAr ? "استبدال" : "Replace"}
@@ -335,7 +320,7 @@ export function LogoSlotCard({
               <button /* ctl-audit-ignore: drawn over the logo on its dark overlay */ /* button-audit-ignore: drawn over the logo on its dark overlay, in the scrim ink */
                 type="button"
                 onClick={remove}
-                className="h-ctl-sm cursor-pointer rounded-control px-ctl-px-sm text-caption font-medium"
+                className="h-ctl-sm cursor-pointer rounded-control px-ctl-px-sm text-caption font-semibold"
                 style={{
                   background: "transparent",
                   color: "var(--scrim-ink)",
@@ -349,29 +334,31 @@ export function LogoSlotCard({
         </div>
       )}
 
-      <div className="flex flex-col gap-1 text-caption" style={{ color: "var(--text-muted)" }}>
-        {slot.phase === "attached" ? (
-          <>
-            <span dir="ltr" className="font-mono text-start">
-              {slot.fileName} · {slot.fileSizeKB ? formatBytes(slot.fileSizeKB) : ""}
+      {slot.phase !== "attached" ? (
+        <p className="text-caption text-text-muted">{isAr ? "يُستخدم في الشريط الجانبي وأيقونة الموقع والأحجام الصغيرة." : "Used in the rail, favicon and small sizes."}</p>
+      ) : (
+        <div className="flex flex-col gap-space-3">
+          <div className="flex min-h-ctl-xs items-center justify-between gap-space-3">
+            <span dir="ltr" title={slot.fileName} className="text-caption font-semibold tabular-nums text-text-faint">
+              {(slot.format ?? slot.fileName?.split(".").pop() ?? "").toUpperCase()}{slot.fileSizeKB ? ` · ${formatBytes(slot.fileSizeKB)}` : ""}
             </span>
-            <span className="font-mono" style={{ color: "var(--accent-text)" }}>
-              {isAr ? "الهامش الآمن" : "clearspace"} {slot.clearspaceMultiplier.toFixed(2).replace(/0$/, "")}× ={" "}
-              {Math.round((slot.height ?? 0) * slot.clearspaceMultiplier)} px
-            </span>
-          </>
-        ) : (
-          <span>{isAr ? "يُستخدم في الشريط الجانبي وأيقونة الموقع والأحجام الصغيرة." : "Used in the rail, favicon and small sizes."}</span>
-        )}
-      </div>
-
-      {slot.phase === "attached" && (
-        <LightVersionStrip
-          isAr={isAr}
-          slot={slot}
-          onPick={() => lightInputRef.current?.click()}
-          onRemove={removeLight}
-        />
+            {!slot.lightUrl && (
+              <Button
+                variant="ghost"
+                size="xs"
+                icon={<Icon name="plus" size={16} />}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  lightInputRef.current?.click();
+                }}
+                title={isAr ? "ارفع نسخة الشعار البيضاء للخلفيات الداكنة بدلًا من ترك النظام يعكس الألوان" : "Upload the white artwork for dark backgrounds instead of letting the app invert the colours"}
+              >
+                {isAr ? "نسخة فاتحة" : "Light version"}
+              </Button>
+            )}
+          </div>
+          {slot.lightUrl && <LightVersionStrip isAr={isAr} slot={slot} onPick={() => lightInputRef.current?.click()} onRemove={removeLight} />}
+        </div>
       )}
       <input
         ref={lightInputRef}
@@ -408,29 +395,6 @@ function LightVersionStrip({
   onRemove: (e: React.MouseEvent) => void;
 }) {
   const label = isAr ? "النسخة الفاتحة" : "Light version";
-  const hint = isAr ? "للخلفيات الداكنة" : "for dark backgrounds";
-
-  if (!slot.lightUrl) {
-    return (
-      <Button
-        variant="ghost"
-        size="md"
-        block
-        icon={<Icon name="plus" size={16} />}
-        onClick={(e) => {
-          e.stopPropagation();
-          onPick();
-        }}
-        title={
-          isAr
-            ? "ارفع نسخة الشعار البيضاء بدلًا من ترك النظام يعكس الألوان"
-            : "Upload the brand's white artwork instead of letting the app invert the colours"
-        }
-      >
-        {isAr ? `أضف \u2068${label}\u2069 — ${hint}` : `Add ${label.toLowerCase()} — ${hint}`}
-      </Button>
-    );
-  }
 
   return (
     <div className="flex items-center gap-2.5 rounded-lg p-2" style={{ background: "var(--surface-2)" }}>
@@ -444,7 +408,7 @@ function LightVersionStrip({
         <img src={slot.lightUrl} alt="" style={{ maxWidth: 52, maxHeight: 26 }} />
       </span>
       <div className="flex flex-col min-w-0 flex-1">
-        <span className="text-[11.5px] font-medium truncate">{label}</span>
+        <span className="text-[11.5px] font-semibold truncate">{label}</span>
         <span
           className="text-[10.5px] truncate"
           style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}

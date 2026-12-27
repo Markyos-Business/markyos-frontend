@@ -110,7 +110,7 @@ export function ChatComposer({
                 <span className="grid size-ctl-xs place-items-center rounded-md bg-accent-soft text-accent" aria-hidden>
                   <Icon name="file-alt" size={16} />
                 </span>
-                <bdi dir="auto" className="max-w-40 truncate text-caption font-medium text-text">
+                <bdi dir="auto" className="max-w-40 truncate text-caption font-semibold text-text">
                   {f.name}
                 </bdi>
                 <span className="text-caption tabular-nums text-text-muted">{formatBytes(f.size / 1024)}</span>

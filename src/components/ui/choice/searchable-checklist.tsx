@@ -76,7 +76,7 @@ const SearchableChecklist = ({
     <div className={`overflow-hidden rounded-card bg-surface-1 shadow-edge ${className}`}>
       <div className="flex flex-col gap-space-3 px-space-6 py-space-5 shadow-rule-b sm:flex-row sm:items-center sm:justify-between">
         <label className="mk-field flex min-w-0 flex-1 items-center gap-space-3">
-          <Icon name="search" size={18} className="pointer-events-none text-text-muted" />
+          <Icon name="search" size={16} className="pointer-events-none text-text-muted" />
           <span className="sr-only">{`Search ${groupLabel}`}</span>
           <input
             type="search"
@@ -84,7 +84,7 @@ const SearchableChecklist = ({
             onChange={(e) => setSearch(e.target.value)}
             placeholder={searchPlaceholder}
             disabled={disabled}
-            className="min-w-0 flex-1 bg-transparent text-body font-medium text-text outline-none placeholder:font-normal placeholder:text-text-disabled"
+            className="min-w-0 flex-1 bg-transparent text-body font-semibold text-text outline-none placeholder:font-medium placeholder:text-text-faint"
           />
         </label>
         <div className="flex shrink-0 items-center gap-space-5">
@@ -113,7 +113,7 @@ const SearchableChecklist = ({
                 key={item.id}
                 // A tag that toggles (spec §6.7): grey at rest, the accent tint
                 // when chosen. The checkbox stays real, hidden behind it.
-                className={`flex h-tag cursor-pointer items-center gap-space-3 rounded-lg px-space-5 text-body font-medium transition-[background-color,box-shadow] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
+                className={`flex h-tag cursor-pointer items-center gap-space-3 rounded-lg px-space-5 text-body font-semibold transition-[background-color,box-shadow] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent ${
                   checked ? "bg-accent-soft text-accent-on-soft shadow-edge-accent" : "bg-surface-2 text-text-secondary"
                 }`}
               >
@@ -138,7 +138,7 @@ const SearchableChecklist = ({
                   <CheckboxInput id={inputId} checked={checked} onChange={() => toggle(item.id)} disabled={disabled} />
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-space-3">
-                      <span className="truncate font-medium text-text">{item.label}</span>
+                      <span className="truncate font-semibold text-text">{item.label}</span>
                       {item.badge && <Badge>{item.badge}</Badge>}
                     </span>
                     {item.sublabel && <span className="block truncate text-caption text-text-muted">{item.sublabel}</span>}

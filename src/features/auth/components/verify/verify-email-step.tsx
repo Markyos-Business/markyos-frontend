@@ -1,7 +1,7 @@
 "use client";
 
-import { AlertBanner, Button } from "@/components/ui";
-import { OtpField } from "@/components/ui";
+import { AlertBanner, Button, InputField } from "@/components/ui";
+import { codeDigits } from "../../utils/code-digits";
 import { useVerifyEmail } from "../../hooks/verify/use-verify-email";
 import type { PendingVerification } from "../../types";
 import { AuthShell } from "../shared/auth-shell";
@@ -27,22 +27,28 @@ export function VerifyEmailStep({ pending, onVerified, onBack }: VerifyEmailStep
   return (
     <AuthShell
       title={copy.title}
-      subtitle={copy.subtitle}
+      subtitle={<>{copy.sentTo} <span dir="ltr" className="font-mono text-caption text-text">{verify.email}</span> {copy.why}</>}
+      footerInside
       footer={
-        <>
-          {copy.back}
-          <Button variant="ghost" onClick={onBack}>
-            {copy.backLink}
-          </Button>
-        </>
+        <Button variant="ghost" size="inline" onClick={onBack}>
+          {copy.backLink}
+        </Button>
       }
     >
       <form onSubmit={verify.submit} className="flex flex-col gap-field-stack" noValidate>
-        <p className="text-caption text-text-muted">
-          {c.verify.sentTo} <span dir="ltr" className="font-medium text-text">{verify.email}</span>
-        </p>
         <AlertBanner message={verify.error} />
-        <OtpField label={copy.label} value={verify.code} onChange={verify.setCode} />
+        {/* One field, not six boxes (Stitch a1): pasting and the phone's code suggestion just work. */}
+        <InputField
+          label={copy.label}
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          dir="ltr"
+          placeholder="000000"
+          value={verify.code}
+          onChange={(e) => verify.setCode(codeDigits(e.target.value))}
+          inputClassName="text-center font-mono text-h4 tracking-widest"
+          autoFocus
+        />
         <Button type="submit" variant="primary" className="w-full" disabled={verify.busy}>
           {verify.busy ? c.verify.checking : copy.submit}
         </Button>
@@ -51,7 +57,7 @@ export function VerifyEmailStep({ pending, onVerified, onBack }: VerifyEmailStep
           {verify.wait > 0 ? (
             <span>{c.verify.newCodeIn(verify.wait)}</span>
           ) : (
-            <Button type="button" variant="ghost" onClick={verify.resend} className="text-caption">
+            <Button type="button" variant="ghost" size="inline" onClick={verify.resend} className="text-caption">
               {c.verify.newCode}
             </Button>
           )}

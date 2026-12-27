@@ -13,7 +13,7 @@ export function SsoSection() {
   const { t } = useAccountLang();
   const label = t("Require SSO for this account", "فرض الدخول الموحّد لهذا الحساب");
   return (
-    <Section title={t("Single sign-on", "الدخول الموحّد")} icon="id-badge">
+    <Section title={t("Single sign-on", "الدخول الموحّد")}>
       <Row
         label={label}
         hint={t("Available on Enterprise. Contact us to set it up.", "متاح في باقة المؤسسات. تواصل معنا لتفعيله.")}

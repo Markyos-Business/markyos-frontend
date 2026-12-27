@@ -32,12 +32,11 @@ export function ElementsTab({ isAr, onAdd, onDraggingKind }: ElementsTabProps) {
   return (
     <>
       <SearchField
-        size="sm"
         fullWidth
         label={isAr ? "بحث في العناصر" : "Search elements"}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder={isAr ? "بحث…" : "Search…"}
+        placeholder={isAr ? "ابحث عن كتلة…" : "Search blocks…"}
       />
       {matchingKinds.length === 0 ? (
         <EmptyHint>{isAr ? "لا توجد نتائج." : "No matches."}</EmptyHint>
@@ -48,8 +47,7 @@ export function ElementsTab({ isAr, onAdd, onDraggingKind }: ElementsTabProps) {
           return (
             <div key={cat} className="flex flex-col gap-1.5">
               <div className="flex items-center gap-ctl-row px-1">
-                <Icon name={CATEGORY_META[cat].icon} size={12} className="text-text-faint" />
-                <span className="text-[10.5px] font-semibold tracking-[0.08em] text-text-faint uppercase">
+                <span className="text-caption font-semibold text-text-faint">
                   {isAr ? CATEGORY_META[cat].arLabel : CATEGORY_META[cat].label}
                 </span>
               </div>
@@ -76,13 +74,14 @@ export function ElementsTab({ isAr, onAdd, onDraggingKind }: ElementsTabProps) {
                     }}
                     onDragEnd={() => onDraggingKind(null)}
                     title={isAr ? "اضغط للإضافة، أو اسحب إلى المكان الذي تريده" : "Click to add below the selection, or drag it onto the page"}
-                    className="mk-card flex cursor-grab items-start gap-2.5 rounded-card bg-surface-1 p-2.5 text-start active:cursor-grabbing"
+                    className="mk-card flex cursor-grab items-center gap-space-3 rounded-control border border-hairline bg-surface-0 p-space-5 text-start active:cursor-grabbing"
                   >
-                    <Icon name={meta.icon} size={16} className="mt-0.5 shrink-0 text-accent-text" />
-                    <div className="min-w-0">
-                      <div className="text-[12.5px] font-medium">{isAr ? meta.arLabel : meta.label}</div>
+                    <Icon name={meta.icon} size={18} className="shrink-0 text-text-faint" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-body font-semibold text-text">{isAr ? meta.arLabel : meta.label}</div>
                       <div className="mt-0.5 text-caption text-text-faint">{isAr ? meta.arHint : meta.hint}</div>
                     </div>
+                    <Icon name="add-circle" size={18} className="shrink-0 text-text-faint" />
                   </button>
                 );
               })}

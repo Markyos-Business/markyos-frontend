@@ -101,19 +101,19 @@ export function HelpArticleEditor({ id }: { id: string }) {
           <>
             <HelpVersionHistory id={id} version={doc.version} canWrite={canWrite} onRestore={editor.restore} />
             {canWrite && (
-              <Button variant="secondary" icon={<Icon name="copy" size={18} />} onClick={() => void run(async () => router.push(`${LIST}/articles/${(await duplicateHelpArticle(id)).id}`), h.articles.toast.duplicated)}>
+              <Button variant="secondary" icon={<Icon name="copy" size={16} />} onClick={() => void run(async () => router.push(`${LIST}/articles/${(await duplicateHelpArticle(id)).id}`), h.articles.toast.duplicated)}>
                 {h.articles.actions.duplicate}
               </Button>
             )}
             {canManage && (
               archived ? (
-                <Button variant="secondary" icon={<Icon name="undo" size={18} />} onClick={() => void run(async () => editor.adopt(await unarchiveHelpArticle(id)), h.articles.toast.unarchived)}>
+                <Button variant="secondary" icon={<Icon name="undo" size={16} />} onClick={() => void run(async () => editor.adopt(await unarchiveHelpArticle(id)), h.articles.toast.unarchived)}>
                   {h.articles.actions.unarchive}
                 </Button>
               ) : (
                 <Button
                   variant="secondary"
-                  icon={<Icon name="inbox" size={18} />}
+                  icon={<Icon name="inbox" size={16} />}
                   onClick={async () => {
                     if (await confirm({ title: h.articles.confirmArchive.title(name), body: h.articles.confirmArchive.body, confirmLabel: h.articles.confirmArchive.confirm }))
                       void run(async () => editor.adopt(await archiveHelpArticle(id)), h.articles.toast.archived);
@@ -126,7 +126,7 @@ export function HelpArticleEditor({ id }: { id: string }) {
             {canManage && (
               <Button
                 variant="danger"
-                icon={<Icon name="trash" size={18} />}
+                icon={<Icon name="trash" size={16} />}
                 onClick={async () => {
                   if (await confirm({ title: h.articles.confirmRemove.title(name), body: h.articles.confirmRemove.body, confirmLabel: h.articles.confirmRemove.confirm, tone: "danger" }))
                     void run(() => deleteHelpArticle(id), h.articles.toast.removed, () => router.replace(LIST));

@@ -20,12 +20,14 @@ export function VersionHistorySection({ ws, isAr, actorName, canEdit }: VersionH
   const { showToast } = useToast();
   const { confirm } = useDialog();
   const [label, setLabel] = useState("");
+  const [naming, setNaming] = useState(false);
   const t = (en: string, ar: string) => (isAr ? ar : en);
 
   function save() {
     if (!canEdit) return;
     saveVersionSnapshot(ws.id, label.trim() || t("Untitled version", "إصدار بلا عنوان"), actorName);
     setLabel("");
+    setNaming(false);
     showToast(t("Version saved.", "حُفظ الإصدار."), "success");
   }
 
@@ -48,41 +50,44 @@ export function VersionHistorySection({ ws, isAr, actorName, canEdit }: VersionH
   }
 
   return (
-    <Section title={t("Version history", "سجل الإصدارات")} icon="history">
-      {canEdit && <div className="flex items-end gap-ctl-row">
+    <Section
+      title={t("Version history", "سجل الإصدارات")}
+      hint={t("Save the brand's colours and type at any moment, and restore them when you need to.", "احفظ نسخة من ألوان العلامة وخطوطها في أي لحظة، واستعدها عند الحاجة.")}
+      right={canEdit && <Button variant={naming ? "secondary" : "primary"} aria-expanded={naming} onClick={() => setNaming((n) => !n)}>{naming ? t("Cancel", "إلغاء") : t("Save current as version", "حفظ الحالة الحالية كإصدار")}</Button>}
+    >
+      {canEdit && naming && <div className="flex items-end gap-ctl-row">
         <InputField
-          size="sm"
           value={label}
           dir="auto"
+          autoFocus
           onChange={(e) => setLabel(e.target.value)}
           aria-label={t("Label for this saved version", "عنوان هذا الإصدار المحفوظ")}
           placeholder={t("Label this version — e.g. Before campaign refresh", "سمِّ هذا الإصدار، مثل: قبل تحديث الحملة")}
           className="flex-1"
         />
-        <Button variant="secondary" size="sm" onClick={save}>
-          {t("Save current as version", "حفظ الحالي كإصدار")}
-        </Button>
+        <Button variant="primary" onClick={save}>{t("Save version", "حفظ الإصدار")}</Button>
       </div>}
       {ws.versionHistory.length === 0 ? (
         <EmptyHint>{canEdit ? t("No saved versions yet — save one before a risky edit so it's easy to undo.", "لا إصدارات محفوظة بعد. احفظ واحدًا قبل أي تعديل خطِر ليسهل التراجع.") : t("No saved versions yet.", "لا إصدارات محفوظة بعد.")}</EmptyHint>
       ) : (
-        <div className="flex flex-col gap-2">
+        <div className="divide-y divide-hairline">
           {ws.versionHistory.map((v) => (
-            <Row
-              key={v.id}
-              label={v.label}
-              hint={`${v.createdBy} · ${formatRelative(v.createdAt)} · ${v.colors.length} ${isAr ? "ألوان" : "colours"}`}
-              right={
-                canEdit && (
-                  <ActionsDropdown
-                    iconOnly
-                    size="sm"
-                    label={t(`${v.label} actions`, `إجراءات ${v.label}`)}
-                    items={[{ label: t("Restore", "استعادة"), icon: "history", tone: "warning", onSelect: () => void restore(v) }]}
-                  />
-                )
-              }
-            />
+            <div key={v.id} className="py-space-6 first:pt-0 last:pb-0">
+              <Row
+                label={v.label}
+                hint={`${formatRelative(v.createdAt, undefined, isAr ? "ar" : "en")} · ${t("by", "بواسطة")} ${v.createdBy} · ${v.colors.length} ${isAr ? "ألوان" : "colours"}`}
+                right={
+                  canEdit && (
+                    <ActionsDropdown
+                      iconOnly
+                      size="sm"
+                      label={t(`${v.label} actions`, `إجراءات ${v.label}`)}
+                      items={[{ label: t("Restore", "استعادة"), icon: "history", tone: "warning", onSelect: () => void restore(v) }]}
+                    />
+                  )
+                }
+              />
+            </div>
           ))}
         </div>
       )}

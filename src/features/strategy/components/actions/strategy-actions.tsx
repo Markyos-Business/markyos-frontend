@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ActionsDropdown, Icon, Modal, Popover } from "@/components/ui";
+import { ActionsDropdown, Modal } from "@/components/ui";
 import { SegmentedToggle } from "@/components/ui";
-import { ShareLinksPanel } from "@/features/sharing";
 import type { StrategyPageState } from "../../hooks/use-strategy-page";
+import { ShareStrategy } from "./share-strategy";
 import { TranslateStrategy } from "../translate/translate-strategy";
 
 /**
@@ -17,29 +17,12 @@ export function StrategyActions({ ws, isAr, mode, canEdit, onMode, onImport }: S
   if (!canEdit) return null;
   return (
     <div className="flex items-center gap-ctl-row">
-      {/* Share sits in the top bar, in both modes: sharing is a thing you
-          decide about the page, not a thing you do while reading it. */}
-      <Popover
-        label={isAr ? "مشاركة الاستراتيجية" : "Share the strategy"}
-        width={430}
-        trigger="pill"
-        button={
-          <>
-            <Icon name="link" size={16} />
-            {isAr ? "مشاركة" : "Share"}
-          </>
-        }
-      >
-        {() => (
-          <div className="p-1">
-            <ShareLinksPanel ws={ws} scope="strategy" isAr={isAr} />
-          </div>
-        )}
-      </Popover>
+      {/* While reading, the client link sits on the page itself, beside the title (Stitch c8). */}
+      {mode === "edit" && <ShareStrategy ws={ws} isAr={isAr} label={isAr ? "مشاركة" : "Share"} />}
       <SegmentedToggle
         label={isAr ? "وضع العرض" : "Mode"}
-        off={{ label: isAr ? "تحرير" : "Edit", icon: "pen" }}
-        on={{ label: isAr ? "قراءة" : "Read", icon: "book" }}
+        off={{ label: isAr ? "تعديل" : "Edit" }}
+        on={{ label: isAr ? "قراءة" : "Read" }}
         value={mode === "read"}
         onChange={(read) => onMode(read ? "read" : "edit")}
       />

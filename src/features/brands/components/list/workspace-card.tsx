@@ -5,8 +5,8 @@ import { AssetThumb, Badge, Progress } from "@/components/ui";
 import { TeamRole, Workspace } from "@/types";
 import { formatRelative } from "@/lib/utils";
 import type { Lang } from "@/types/lang";
-import { brandInitials, brandSetup } from "@/lib/data/brandSetup";
-import { isShared } from "@/lib/data/publication";
+import { brandSetup, brandTile } from "@/lib/data/brandSetup";
+import { isLive } from "@/lib/data/publication";
 import { BRANDS_COPY } from "../../copy";
 
 /**
@@ -15,7 +15,7 @@ import { BRANDS_COPY } from "../../copy";
  * setup has come.
  *
  * `role` is the viewer's own role on the brand. Anything but owner means it
- * came to them through someone else's team, and the card says so — otherwise
+ * came to them through someone else's team, and its pill says so: otherwise
  * a brand they can only look at sits in the gallery like one they run.
  */
 export function WorkspaceCard({
@@ -33,39 +33,42 @@ export function WorkspaceCard({
   const complete = setup.filter(step => step.done).length;
   const symbol = workspace.logo.symbol;
   const hasSymbol = symbol.phase === "attached" && symbol.url;
-  const shared = isShared(workspace);
+  // The site is really out: `sharedStatus` only says the brand has a paid plan.
+  const published = isLive(workspace);
 
   const t = (en: string, ar: string) => lang === "ar" ? ar : en;
   return (
     <Link href={`/w/${workspace.slug}/overview`} aria-label={t(`Open ${workspace.name}`, `فتح \u2068${workspace.name}\u2069`)}
-      className="mk-card flex h-full flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+      className="mk-card flex h-full flex-col justify-between gap-space-8 rounded-card border border-hairline bg-card p-space-8">
+      <div className="flex flex-col gap-space-6">
       <div className="flex items-start justify-between gap-space-4">
-        <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-control border border-hairline bg-surface-2">
-          {hasSymbol ? <AssetThumb src={symbol.url} alt="" ground="--surface-2" style={{ height: 28, width: "auto" }} /> : <span className="text-body font-semibold text-text">{brandInitials(workspace.name)}</span>}
+        <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-card border border-hairline bg-canvas">
+          {hasSymbol ? <AssetThumb src={symbol.url} alt="" ground="--canvas" style={{ height: 28, width: "auto" }} /> : <span className="text-h3 font-semibold text-text">{brandTile(workspace)}</span>}
         </span>
         {workspace.isDemo ? (
-          <Badge tone="info">{c.demo}</Badge>
+          <Badge dot tone="neutral">{c.demo}</Badge>
         ) : (
-          <Badge tone={shared ? "success" : "neutral"}>{shared ? c.shared : c.draft}</Badge>
+          // Someone else's brand, one that is out, or one still being built.
+          role && role !== "owner" ? <Badge dot tone="info">{c.shared}</Badge> : published ? <Badge dot tone="success">{c.published}</Badge> : <Badge dot tone="indigo">{c.draft}</Badge>
         )}
       </div>
       <div className="flex min-w-0 flex-col gap-space-1">
-        <span dir="auto" className="truncate text-h5 font-bold text-text [text-align:match-parent]">{workspace.name}</span>
-        <span className="text-caption text-text-muted">
+        <span dir="auto" className="truncate text-h5 font-semibold text-text">{workspace.name}</span>
+        <span className="text-caption font-semibold text-text-faint">
           {c.edited(formatRelative(workspace.updatedAt, undefined, lang))} · {c.roles[role ?? ""] ?? "—"}
         </span>
-        {role && role !== "owner" && <span className="text-caption text-text-muted">{c.sharedWithYou(c.roles[role] ?? role)}</span>}
       </div>
-      <div className="mt-auto flex flex-col gap-space-3">
+      </div>
+      <div className="flex flex-col gap-space-2">
         {/* A client gets no working document, so a setup count would be made
             up; what they can act on is whether the guideline is out. */}
         {role === "client" ? (
           <span className="text-caption text-text-muted">{workspace.published ? t("Guideline ready to review", "الدليل جاهز للمراجعة") : t("Guideline not published yet", "لم يُنشر الدليل بعد")}</span>
         ) : (
           <>
-            <span className="flex items-center justify-between text-caption">
+            <span className="flex items-center justify-between text-caption font-semibold">
               <span className="text-text-muted">{c.setupProgress}</span>
-              <span className="font-semibold text-text">{t(`${complete} of ${setup.length}`, `${complete} من ${setup.length}`)}</span>
+              <span className={`tabular-nums ${complete === setup.length ? "text-success" : "text-text"}`}>{t(`${complete} of ${setup.length}`, `${complete} من ${setup.length}`)}</span>
             </span>
             {/* Wrapped: the bar is flex-1, which flattens it to 0 in a column. */}
             <div className="flex"><Progress value={(complete / setup.length) * 100} size="md" tone={complete === setup.length ? "success" : "accent"} label={c.setupProgress} /></div>

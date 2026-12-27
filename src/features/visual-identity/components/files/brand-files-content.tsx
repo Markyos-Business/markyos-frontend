@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useMemo, useRef, useState } from "react";
-import { Button, IconButton, PageHeader, SearchField, SegmentedControl, SortControl, ToggleButton } from "@/components/ui";
+import { Badge, Button, IconButton, PageHeader, SearchField, SegmentedControl, SortControl, ToggleButton } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
 import { useToast, useDialog, Icon, EmptyHint, EmptyState, Modal } from "@/components/ui";
 import { AssetThumb } from "@/components/ui";
@@ -133,7 +133,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
     return [...logoRows, ...managerRows].sort((a, b) => b.uploadedAt - a.uploadedAt);
   }, [ws]);
 
-  const allTags = useMemo(() => [...new Set(rows.flatMap((r) => r.tags))].sort(), [rows]);
+  const allTags = useMemo(() => [...new Set(rows.filter((r) => r.source !== "logo").flatMap((r) => r.tags))].sort(), [rows]);
 
   /**
    * How many files each type and each status would give you.
@@ -282,29 +282,18 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
   const renderCard = (r: Row) => (
             <div
               key={r.key}
-              className="rounded-card overflow-hidden"
-              /*
-               * Surface step *and* hairline, which is the separation rule this
-               * design system states. On the light theme the step alone is
-               * #ffffff on #eeeef2 — a difference you have to look for — so a
-               * grid of files read as one pale slab with no edges, and the
-               * thumbnail well inside it was invisible against its own card.
-               */
-              style={{ background: "var(--surface-1)", boxShadow: "inset 0 0 0 1px var(--hairline-strong)" }}
+              className="flex flex-col overflow-hidden rounded-card border border-hairline bg-card"
             >
-              <div
-                className="h-[110px] relative grid place-items-center overflow-hidden rounded-t-card"
-                style={{ background: "var(--surface-2)", boxShadow: "inset 0 -1px 0 var(--hairline)" }}
-              >
+              <div className={`relative grid place-items-center overflow-hidden border-b border-hairline bg-canvas ${r.type === "photo" ? "h-28" : "h-32"}`}>
                 {IMAGE_TYPES.has(r.type) && r.url ? (
-                  // Measured against `--surface-2` — the well it is actually
+                  // Measured against `--canvas` — the well it is actually
                   // drawn in — rather than against "is the theme dark". Those
                   // are different grounds, and the thumbnail is the only way to
                   // tell two files apart here.
                   <AssetThumb
                     src={r.url}
                     alt=""
-                    ground="--surface-2"
+                    ground="--canvas"
                     adapt={r.type !== "photo"}
                     // A photo fills its tile, so two photos can be told apart at
                     // a glance; marks and graphics stay whole, never cropped.
@@ -343,7 +332,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
                 {r.asset && r.asset.status !== "approved" && (
                   <span
                     aria-hidden="true"
-                    className="absolute top-[7px] end-[7px] text-caption font-semibold px-1.5 py-[3px] rounded-sm"
+                    className="absolute end-space-3 top-space-3 rounded-full px-space-3 py-px text-caption font-semibold"
                     style={{
                       background: r.asset.status === "exploration" ? "var(--warning)" : "var(--surface-3)",
                       color: r.asset.status === "exploration" ? "var(--status-ink)" : "var(--text-muted)",
@@ -353,9 +342,13 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
                   </span>
                 )}
               </div>
-              <div className="p-3 flex flex-col gap-1.5">
-                <div className="flex items-center justify-between gap-ctl-row">
-                  <span className="text-[12px] font-medium truncate">{r.fileName}</span>
+              <div className={`flex flex-col gap-space-1 ${r.type === "photo" ? "p-space-3" : "p-space-6"}`}>
+                <div className="flex min-h-ctl-xs items-center justify-between gap-space-2">
+                  <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-caption text-text rtl:text-end">{r.fileName}</span>
+                  {/* A photo is a name and a size; a mark also says it is approved (Stitch c9). */}
+                  {r.type === "photo" && <span dir="ltr" className="shrink-0 font-mono text-caption text-text-faint">{formatBytes(r.sizeKB)}</span>}
+                  {r.type !== "photo" && (r.source === "logo" || r.asset?.status === "approved") && <Badge tone="success">{isAr ? STATUS_META.approved.arLabel : STATUS_META.approved.label}</Badge>}
+                  {r.source === "logo" && <IconButton icon="sliders" iconSize={16} size="xs" onClick={onManageLogo} label={isAr ? `إدارة ${r.fileName} من تبويب الشعار` : `Manage ${r.fileName} on Logo system`} />}
                   {r.source === "manager" && r.asset && (
                     <IconButton
                       icon="ellipsis-h"
@@ -370,18 +363,10 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
                     />
                   )}
                 </div>
-                <div className="flex items-center gap-ctl-row flex-wrap">
-                  <span className="text-caption font-semibold px-1.5 py-[3px] rounded-sm" style={{ background: "var(--surface-2)", color: "var(--text-faint)" }}>
-                    {isAr ? TYPE_META[r.type].arLabel : TYPE_META[r.type].label}
+                {r.type !== "photo" && (
+                  <span className="text-caption text-text-faint">
+                    {isAr ? TYPE_META[r.type].arLabel : TYPE_META[r.type].label} · <bdi dir="ltr">{formatBytes(r.sizeKB)}</bdi>
                   </span>
-                  <span className="text-caption" style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}>
-                    {formatBytes(r.sizeKB)}
-                  </span>
-                </div>
-                {r.source === "logo" && (
-                  <Button variant="ghost" size="sm" onClick={onManageLogo} className="self-start">
-                    {isAr ? "الإدارة من تبويب الشعار" : "Manage on Logo system"}
-                  </Button>
                 )}
               </div>
             </div>
@@ -405,7 +390,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
         {IMAGE_TYPES.has(r.type) && r.url ? (
           <AssetThumb src={r.url} alt="" ground="--canvas" adapt={r.type !== "photo"} style={r.type === "photo" ? { width: "100%", height: "100%", objectFit: "cover" } : { maxHeight: 28, maxWidth: "80%" }} />
         ) : (
-          <Icon name={TYPE_META[r.type].icon} size={18} className="text-text-faint" />
+          <Icon name={TYPE_META[r.type].icon} size={16} className="text-text-faint" />
         )}
       </span>
       <span dir="auto" className="bidi-auto min-w-0 flex-1 truncate font-mono text-caption text-text">{r.fileName}</span>
@@ -426,7 +411,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
 
   return (
     <div
-      className="flex-1 min-h-0 px-space-8 py-space-8 flex flex-col gap-5 overflow-auto relative"
+      className="flex-1 min-h-0 mk-column-wide pb-24 pt-space-10 flex flex-col gap-space-8 overflow-auto relative"
       // Dropping files anywhere on the page uploads them. The button stays,
       // because drag-and-drop is undiscoverable on its own and impossible with
       // a keyboard.
@@ -462,8 +447,8 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
       <PageHeader
         title={isAr ? title.ar : title.en}
         description={isAr
-              ? "شعاراتك وخطوطك وصورك في مكتبة واحدة. أعد استخدام الملفات نفسها في أنحاء هوية علامتك."
-              : "Keep your logos, fonts and images in one library. Reuse the same files throughout your brand identity."}
+              ? "رتّب ملفات الهوية حسب المجلد والاستخدام، وأعد استخدامها في أنحاء العلامة."
+              : "Keep the brand's files by folder and use, and reuse them across the brand."}
         actions={<>
         <input
           ref={inputRef}
@@ -475,8 +460,8 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
             e.target.value = "";
           }}
         />
-        <Button variant="primary" icon={<Icon name="upload" size={18} />} onClick={() => inputRef.current?.click()} className="shrink-0">
-          {isAr ? "رفع ملف" : "Upload asset"}
+        <Button variant="primary" icon={<Icon name="upload-file" size={16} />} onClick={() => inputRef.current?.click()} className="shrink-0">
+          {isAr ? "رفع ملفات" : "Upload files"}
         </Button>
         </>}
       />
@@ -485,7 +470,16 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
         <FolderCards counts={folderStats.counts} formats={folderStats.formats} active={folder} onSelect={setFolder} isAr={isAr} />
       )}
 
-      <div className="flex items-center gap-ctl-row flex-wrap">
+      <div className="flex flex-wrap items-center justify-between gap-space-6">
+        <button /* button-audit-ignore: the filter pill that clears the folder, drawn as the comp's (Stitch c9) */
+          type="button"
+          aria-pressed={folder === "all"}
+          onClick={() => setFolder("all")}
+          className={`mk-tap mk-shaped flex h-ctl-sm cursor-pointer items-center rounded-full border px-space-6 text-caption font-semibold tabular-nums ${folder === "all" ? "border-accent bg-accent text-accent-ink" : "border-hairline bg-surface-0 text-text"}`}
+        >
+          {isAr ? `عرض الكل (${rows.length})` : `View all (${rows.length})`}
+        </button>
+        <div className="flex flex-wrap items-center gap-space-3 max-sm:w-full">
         <SearchField
           label={isAr ? "ابحث في الأسماء والوسوم" : "Search names and tags"}
           value={query}
@@ -500,13 +494,8 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
           onChange={(value) => setSort((value || "newest") as SortKey)}
           options={(["oldest", "name", "largest"] as const).map((k) => ({ value: k, label: isAr ? SORT_META[k].arLabel : SORT_META[k].label }))}
         />
-        {folder !== "all" && (
-          <Button variant="primary" size="sm" onClick={() => setFolder("all")}>
-            {isAr ? `عرض الكل (${rows.length})` : `View all (${rows.length})`}
-          </Button>
-        )}
-        <div className="ms-auto">
           <SegmentedControl
+            iconOnly
             label={isAr ? "طريقة العرض" : "View"}
             options={[
               { value: "grid", label: isAr ? "شبكة" : "Grid", icon: "th-large" },
@@ -522,7 +511,8 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
           chip read like one more file type. On a phone each row scrolls
           sideways instead of stacking five rows of chips above the files. */}
       <div className="flex flex-col gap-space-3">
-        {(Object.keys(STATUS_META) as AssetStatus[]).some((s) => (facets.byStatus.get(s) ?? 0) > 0 || statusFilter === s) && (
+        {/* One status is no choice: the row shows once files differ. */}
+        {(statusFilter !== "all" || facets.byStatus.size > 1) && (
           <FilterRow label={isAr ? "الحالة" : "Status"}>
             {(Object.keys(STATUS_META) as AssetStatus[])
               .filter((s) => (facets.byStatus.get(s) ?? 0) > 0 || statusFilter === s)
@@ -601,7 +591,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
             .map(({ f, n, list }) => (
               <section key={f.key} aria-labelledby={`folder-${f.key}`} className="flex flex-col gap-space-4">
                 <div className="flex items-center justify-between gap-ctl-row pb-space-3 shadow-rule-b">
-                  <h2 id={`folder-${f.key}`} className="text-h5 font-bold text-text">
+                  <h2 id={`folder-${f.key}`} className="text-h5 font-semibold text-text">
                     <span className="tabular-nums">{String(n + 1).padStart(2, "0")}</span> · {isAr ? f.arLabel : f.label}
                   </h2>
                   {/* The whole folder at once, like the comp's "download logo pack". */}
@@ -617,7 +607,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
                   )}
                 </div>
                 {view === "grid" ? (
-                  <div className="grid grid-cols-2 gap-space-4 sm:grid-cols-3 lg:grid-cols-4">{list.map((r) => renderCard(r))}</div>
+                  <div className="grid grid-cols-1 gap-space-6 sm:grid-cols-2 lg:grid-cols-3">{list.map((r) => renderCard(r))}</div>
                 ) : (
                   <ul className="divide-y divide-hairline overflow-hidden rounded-card border border-hairline">{list.map((r) => renderRow(r))}</ul>
                 )}
@@ -688,7 +678,7 @@ function Chip({
       {count !== undefined && (
         <span
           // No extra fade: muted text at 65% fell under 4.5:1 (axe).
-          className="tabular-nums font-medium"
+          className="tabular-nums font-semibold"
           style={{ fontFamily: "ui-monospace, Menlo, monospace" }}
         >
           {count}
@@ -757,7 +747,7 @@ function AssetDetailModal({
           }}
           // Reads as the drawer's title until focused; then the field's focus
           // underline says it is editable.
-          className="mk-field bidi-auto -mx-ctl-px-md min-w-0 flex-1 bg-transparent text-h5 font-medium"
+          className="mk-field bidi-auto -mx-ctl-px-md min-w-0 flex-1 bg-transparent text-h5 font-semibold"
         />
       }
     >
@@ -768,7 +758,7 @@ function AssetDetailModal({
           point, and worth saying plainly rather than leaving to be
           discovered. */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+        <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
           {isAr ? "الحالة" : "Status"}
         </span>
         <SegmentedControl
@@ -807,7 +797,7 @@ function AssetDetailModal({
           has to be correctable — otherwise a pattern filed as "export" is
           invisible everywhere it matters. */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+        <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
           {isAr ? "النوع" : "Type"}
         </span>
         <div className="flex flex-wrap gap-ctl-row">
@@ -835,7 +825,7 @@ function AssetDetailModal({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "الوسوم" : "Tags"}</span>
+        <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "الوسوم" : "Tags"}</span>
         <div className="flex flex-wrap gap-ctl-row">
           {asset.tags.map((t) => (
             <span key={t} className="text-caption px-2 py-1 rounded-md flex items-center gap-ctl-row" style={{ background: "var(--surface-2)", color: "var(--text-secondary)" }}>
@@ -864,7 +854,7 @@ function AssetDetailModal({
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "سجل الإصدارات" : "Version history"}</span>
+          <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "سجل الإصدارات" : "Version history"}</span>
           <input
             ref={versionInputRef}
             type="file"

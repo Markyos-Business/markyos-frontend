@@ -25,7 +25,7 @@ const InviteDialog = ({ t }: { t: Tr }) => {
     <>
       <Button
         variant="primary"
-        icon={<Icon name="user-plus" size={18} />}
+        icon={<Icon name="user-plus" size={16} />}
         onClick={() => setOpen(true)}
       >
         {t("Invite teammate", "دعوة زميل")}
@@ -80,7 +80,7 @@ const AssetDrawer = ({ t }: { t: Tr }) => {
           <Icon name="image" size={22} />
         </span>
         <div className="flex min-w-0 flex-1 flex-col gap-space-1">
-          <span dir="auto" className="truncate text-body font-medium text-text">
+          <span dir="auto" className="truncate text-body font-semibold text-text">
             {name}
           </span>
           <span className="text-caption text-text-muted">
@@ -105,7 +105,7 @@ const AssetDrawer = ({ t }: { t: Tr }) => {
             value={name}
             onCommit={rename}
             label={t("Asset name", "اسم الملف")}
-            textClassName="text-h5 font-medium"
+            textClassName="text-h5 font-semibold"
             strings={{
               failed: t(
                 "Couldn't rename it. Names can't contain “!”.",

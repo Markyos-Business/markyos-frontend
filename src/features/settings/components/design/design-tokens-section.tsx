@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { Button, CopyButton, Row, Section, useToast } from "@/components/ui";
+import { Button, CopyButton, Section, useToast } from "@/components/ui";
 import { formatRelative } from "@/lib/utils";
 import { triggerBlobDownload } from "@/lib/rasterize";
 import type { Workspace } from "@/types";
@@ -59,41 +59,13 @@ export function DesignTokensSection({ ws, isAr, canGovern }: { ws: Workspace; is
   }
 
   return (
-    <Section title={t("Design tokens", "رموز التصميم")} icon="shapes">
-      <p className="-mt-1 text-[12.5px] leading-[1.6] text-text-muted">
-        {t(
-          "This brand's palette and type, in the W3C Design Tokens format that Figma Variables, Tokens Studio and Style Dictionary all read. Export it into your Figma library, edit there, and bring the file back to catch drift in either direction.",
-          "ألوان هذه العلامة وخطوطها بصيغة W3C Design Tokens التي يقرأها Figma Variables وTokens Studio وStyle Dictionary. صدّرها إلى مكتبة Figma، وعدّل هناك، ثم أعد الملف لاكتشاف أي اختلاف في الاتجاهين."
-        )}
-      </p>
-      <Row
-        label={t("Export tokens", "تصدير الرموز")}
-        hint={
-          ws.developer.figmaSyncedAt
-            ? isAr
-              ? `${ws.colors.length} ألوان + رمزا خط · آخر تبادل ${formatRelative(ws.developer.figmaSyncedAt)}.`
-              : `${ws.colors.length} colors + 2 type tokens · last exchanged ${formatRelative(ws.developer.figmaSyncedAt)}.`
-            : isAr
-              ? `${ws.colors.length} ألوان + رمزا خط.`
-              : `${ws.colors.length} colors + 2 type tokens.`
-        }
-        right={
-          <div className="flex shrink-0 gap-ctl-row">
-            <CopyButton
-              size="sm"
-              text={serializeTokens(ws)}
-              label={t("Copy JSON", "نسخ JSON")}
-              copiedLabel={t("Copied", "تم النسخ")}
-              copiedMessage={t("Design tokens copied.", "تم نسخ رموز التصميم.")}
-              onCopied={markSynced}
-              failedMessage={t("Couldn't copy. Select it and copy it by hand.", "تعذّر النسخ. حدّده وانسخه يدويًا.")}
-            />
-            <Button variant="secondary" size="sm" onClick={downloadTokens}>
-              {t("Download", "تنزيل")}
-            </Button>
-          </div>
-        }
-      />
+    <Section
+      title={t("Design tokens", "رموز التصميم (Design Tokens)")}
+      hint={t(
+        "Copy or download the palette and type in the W3C format Figma reads, or import a changed file. An import adds and updates colours; it never deletes one.",
+        "انسخ رموز الألوان والخطوط أو نزّلها بصيغة W3C القياسية التي يقرأها Figma، أو استورد ملفًا معدّلًا. الاستيراد يضيف الألوان ويحدّثها ولا يحذف شيئًا.",
+      )}
+    >
       <input
         ref={inputRef}
         type="file"
@@ -105,15 +77,30 @@ export function DesignTokensSection({ ws, isAr, canGovern }: { ws: Workspace; is
           e.target.value = "";
         }}
       />
-      <Row
-        label={t("Import tokens", "استيراد الرموز")}
-        hint={t("Adds colours it doesn't have and updates ones whose hex changed. Nothing is deleted.", "يضيف الألوان غير الموجودة ويحدّث التي تغيّر كودها. لا يُحذف شيء.")}
-        right={
-          <Button variant="secondary" size="sm" onClick={() => inputRef.current?.click()} disabled={syncing}>
-            {syncing ? t("Reading…", "جارٍ القراءة…") : t("Choose file", "اختر ملفًا")}
+      <div className="mt-auto flex flex-col gap-space-4">
+        <p className="text-caption text-text-muted">
+          {isAr ? `${ws.colors.length} ألوان ورمزا خط` : `${ws.colors.length} colours and 2 type tokens`}
+          {ws.developer.figmaSyncedAt ? ` · ${t("last exchanged", "آخر تبادل")} ${formatRelative(ws.developer.figmaSyncedAt, undefined, isAr ? "ar" : "en")}` : ""}
+        </p>
+        <div className="flex flex-wrap items-center gap-space-4">
+          <CopyButton
+            size="md"
+            variant="secondary"
+            text={serializeTokens(ws)}
+            label={t("Copy JSON", "نسخ JSON")}
+            copiedLabel={t("Copied", "تم النسخ")}
+            copiedMessage={t("Design tokens copied.", "تم نسخ رموز التصميم.")}
+            onCopied={markSynced}
+            failedMessage={t("Couldn't copy. Select it and copy it by hand.", "تعذّر النسخ. حدّده وانسخه يدويًا.")}
+          />
+          <Button variant="secondary" onClick={downloadTokens}>
+            {t("Download JSON", "تنزيل JSON")}
           </Button>
-        }
-      />
+          <Button variant="secondary" onClick={() => inputRef.current?.click()} disabled={syncing}>
+            {syncing ? t("Reading…", "جارٍ القراءة…") : t("Import tokens", "استيراد رموز")}
+          </Button>
+        </div>
+      </div>
     </Section>
   );
 }

@@ -58,7 +58,7 @@ export function HelpAnalyticsView() {
   };
 
   const articleColumns: DataColumn<HelpAnalyticsArticle>[] = [
-    { key: "article", header: t.allColumns.article, sortValue: title, cell: (r) => <span dir="auto" className="truncate font-medium text-text">{title(r)}</span> },
+    { key: "article", header: t.allColumns.article, sortValue: title, cell: (r) => <span dir="auto" className="truncate font-semibold text-text">{title(r)}</span> },
     { key: "views", header: t.allColumns.views, sortValue: (r) => r.views, cell: (r) => r.views.toLocaleString(locale) },
     { key: "helpful", header: t.allColumns.helpful, sortValue: (r) => r.helpful, className: "hidden md:table-cell", cell: (r) => r.helpful },
     { key: "notHelpful", header: t.allColumns.notHelpful, sortValue: (r) => r.notHelpful, className: "hidden md:table-cell", cell: (r) => r.notHelpful },
@@ -212,7 +212,7 @@ function Ranked({
                 <span dir="auto" className="truncate text-text">{r.name}</span>
               )}
             </span>
-            <span className="shrink-0 font-medium tabular-nums">{r.value}</span>
+            <span className="shrink-0 font-semibold tabular-nums">{r.value}</span>
           </li>
         ))}
       </ol>

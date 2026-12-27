@@ -47,16 +47,16 @@ export default function BreakdownTable({ rows, caption, labelHeader, valueHeader
           <caption className="sr-only">{caption}</caption>
           <thead className="bg-surface-2 text-text-muted">
             <tr>
-              <th scope="col" className={clsx("h-11 px-3 text-start font-medium", showGrowth && "w-1/2")}>{labelHeader ?? t("Name", "الاسم")}</th>
-              <th scope="col" className="h-11 px-3 text-end font-medium">{valueHeader ?? t("Total", "الإجمالي")}</th>
-              {showGrowth && <th scope="col" className="h-11 px-3 text-end font-medium">{growthHeader ?? t("Growth", "النمو")}</th>}
+              <th scope="col" className={clsx("h-11 px-3 text-start font-semibold", showGrowth && "w-1/2")}>{labelHeader ?? t("Name", "الاسم")}</th>
+              <th scope="col" className="h-11 px-3 text-end font-semibold">{valueHeader ?? t("Total", "الإجمالي")}</th>
+              {showGrowth && <th scope="col" className="h-11 px-3 text-end font-semibold">{growthHeader ?? t("Growth", "النمو")}</th>}
             </tr>
           </thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.key} className="border-t border-hairline">
                 <th scope="row" className="h-11 px-3 text-start font-normal">
-                  <span className="block break-words text-caption font-medium text-text">{r.label}</span>
+                  <span className="block break-words text-caption font-semibold text-text">{r.label}</span>
                   {r.meta && <span className="block truncate text-caption text-text-muted">{r.meta}</span>}
                 </th>
                 <td className="tabular-nums h-11 px-3 text-end text-text">{r.value}</td>

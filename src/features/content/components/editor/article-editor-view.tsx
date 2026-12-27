@@ -94,7 +94,7 @@ function Editor({ id, taxonomy }: { id: string; taxonomy: Taxonomy }) {
     <Tooltip content={t.previewHelp} side="bottom">
       <Button
         variant="secondary"
-        icon={<Icon name="external-link-alt" size={18} />}
+        icon={<Icon name="external-link-alt" size={16} />}
         onClick={() => void editor.preview(previewLocale)}
         disabled={!!editor.busy}
       >
@@ -139,11 +139,11 @@ function Editor({ id, taxonomy }: { id: string; taxonomy: Taxonomy }) {
         secondaryActions={<><VersionHistory id={id} version={doc.version} canWrite={canWrite} dirty={editor.dirty} busy={!!editor.busy} onRestore={editor.restore}/>{          canPublish ? (
             <>
               {doc.isPublished && (
-                <Button variant="secondary" icon={<Icon name="eye-slash" size={18} />} onClick={() => void editor.unpublish()} disabled={!!editor.busy}>
+                <Button variant="secondary" icon={<Icon name="eye-slash" size={16} />} onClick={() => void editor.unpublish()} disabled={!!editor.busy}>
                   {t.takeDown}
                 </Button>
               )}
-              <Button variant="danger" icon={<Icon name="trash" size={18} />} onClick={() => void remove()} disabled={!!editor.busy}>
+              <Button variant="danger" icon={<Icon name="trash" size={16} />} onClick={() => void remove()} disabled={!!editor.busy}>
                 {t.remove}
               </Button>
             </>

@@ -64,7 +64,7 @@ export function VoiceDraftPanel({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
 
   const left = leftLine(allowance, isAr);
   return (
-    <Section title={c.draftTitle} icon="robot">
+    <Section title={c.draftTitle}>
       <p className="text-body text-text-muted">{hasVoicePerChannel(ws) ? c.draftHint : c.draftHintNoChannels}</p>
       <div className="flex flex-wrap items-center gap-ctl-row">
         <Button variant="secondary" size="sm" onClick={() => void run()} loading={busy} loadingText={c.drafting} icon={<Icon name="robot" size={16} />}>

@@ -65,7 +65,7 @@ export function CodeDetailView({ id }: { id: string }) {
       <ContentCard>
         <div className="flex flex-col gap-space-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex min-w-0 flex-col gap-space-2">
-            <h1 dir="ltr" className="truncate text-start font-mono text-h3 font-medium text-text">
+            <h1 dir="ltr" className="truncate text-start font-mono text-h3 font-semibold text-text">
               {c.code}
             </h1>
             <p dir="auto" className="text-body text-text-muted">
@@ -137,7 +137,7 @@ function Redemptions({ redemptions }: { redemptions: PromoRedemption[] }) {
   const { p, lang, isAr } = useAdminPromoLang();
   const d = p.detail;
   const columns: DataColumn<PromoRedemption>[] = [
-    { key: "brand", header: d.brand, cell: (r) => <span dir="auto" className="font-medium text-text">{r.brand?.name ?? r.deletedBrand ?? d.deletedBrand}</span> },
+    { key: "brand", header: d.brand, cell: (r) => <span dir="auto" className="font-semibold text-text">{r.brand?.name ?? r.deletedBrand ?? d.deletedBrand}</span> },
     {
       key: "owner",
       header: d.owner,

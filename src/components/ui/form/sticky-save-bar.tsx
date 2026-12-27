@@ -32,7 +32,7 @@ const StickySaveBar = ({ message, saveLabel, discardLabel }: StickySaveBarProps)
           className={`pointer-events-auto flex w-full max-w-2xl flex-wrap items-center gap-space-5 rounded-card bg-surface-1 px-space-6 py-space-4 shadow-edge-pop motion-reduce:animate-none ${closing ? variants.slideFromBottom.exit : variants.slideFromBottom.enter}`}
         >
           {/* The message takes its own line on a phone; the two buttons stay together. */}
-          <span className="min-w-48 flex-1 text-body font-medium text-text">{message ?? meta.strings.unsaved}</span>
+          <span className="min-w-48 flex-1 text-body font-semibold text-text">{message ?? meta.strings.unsaved}</span>
           <div className="ms-auto flex items-center gap-space-3">
             <Button type="button" variant="ghost" size="sm" disabled={meta.submitting} onClick={() => reset()}>
               {discardLabel ?? meta.strings.discard}

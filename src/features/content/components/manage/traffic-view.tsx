@@ -49,7 +49,7 @@ function Ranked({ title, rows }: { title: string; rows: [string, number][] }) {
         {rows.map(([name, n]) => (
           <li key={name} className="flex items-center justify-between gap-space-4 text-body">
             <span dir="ltr" className="truncate text-text">{name}</span>
-            <span className="font-medium">{n.toLocaleString()}</span>
+            <span className="font-semibold">{n.toLocaleString()}</span>
           </li>
         ))}
       </ol>

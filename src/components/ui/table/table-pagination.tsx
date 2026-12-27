@@ -57,7 +57,7 @@ const TablePagination = ({
         <span />
       ) : (
         <span>
-          <span className="font-medium text-text-secondary tabular-nums">{total}</span>{" "}{itemLabel}
+          <span className="font-semibold text-text-secondary tabular-nums">{total}</span>{" "}{itemLabel}
         </span>
       )}
       <div className="flex items-center gap-space-1">
@@ -67,7 +67,7 @@ const TablePagination = ({
           disabled={currentPage <= 1 || loading}
           onClick={() => onPageChange(Math.max(currentPage - 1, 1))}
         >
-          <Icon name="arrow-left" size={18} />
+          <Icon name="arrow-left" size={16} />
           {t.prev}
         </button>
         {pageWindow(currentPage, pages).map((page, i) =>
@@ -83,7 +83,7 @@ const TablePagination = ({
               aria-current={page === currentPage ? "page" : undefined}
               disabled={loading}
               onClick={() => onPageChange(page)}
-              className={`mk-btn flex size-control-sm items-center justify-center rounded-md text-body font-medium tabular-nums ${
+              className={`mk-btn flex size-control-sm items-center justify-center rounded-md text-body font-semibold tabular-nums ${
                 page === currentPage ? "bg-accent text-accent-ink" : "text-text-muted"
               }`}
             >
@@ -98,7 +98,7 @@ const TablePagination = ({
           onClick={() => onPageChange(currentPage + 1)}
         >
           {t.next}
-          <Icon name="arrow-right" size={18} />
+          <Icon name="arrow-right" size={16} />
         </button>
       </div>
     </nav>

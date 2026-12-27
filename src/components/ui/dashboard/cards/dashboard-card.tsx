@@ -40,7 +40,7 @@ export default function DashboardCard({ title, subtitle, actions, children, cont
     <section aria-busy={state === "loading" || undefined} className={clsx(hi ? "rounded-card border border-transparent bg-accent text-accent-ink" : plain ? "" : card, "flex min-w-0 flex-col", className)}>
       <header className={clsx("flex items-start justify-between gap-3", plain ? "pb-space-3 shadow-rule-b" : "px-4 pt-4 md:px-5 md:pt-5")}>
         <div className="min-w-0">
-          <Heading className={clsx("text-title-sm font-bold", hi ? "text-accent-ink" : "text-text")}>{title}</Heading>
+          <Heading className={clsx(plain ? "text-h5 font-semibold" : "text-title-sm font-bold", hi ? "text-accent-ink" : "text-text")}>{title}</Heading>
           {subtitle && <p className={clsx("mt-0.5 text-caption", hi ? "text-accent-ink" : "text-text-muted")}>{subtitle}</p>}
         </div>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

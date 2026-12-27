@@ -141,7 +141,7 @@ export function CallNoteEditor({ brandId, team, note, noteHref, backHref, isAr }
             <Button variant="secondary" onClick={() => void cancel()}>
               {t("Cancel", "إلغاء")}
             </Button>
-            <Button variant="primary" onClick={() => void save()} disabled={submitting || reading} icon={<Icon name="check" size={18} />}>
+            <Button variant="primary" onClick={() => void save()} disabled={submitting || reading} icon={<Icon name="check" size={16} />}>
               {note ? t("Done", "تم") : t("Save notes", "حفظ الملاحظات")}
             </Button>
           </div>

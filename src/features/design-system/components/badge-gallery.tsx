@@ -24,7 +24,7 @@ const BadgeGallery = () => {
         <main lang={lang} dir={isAr ? "rtl" : "ltr"} className="min-h-screen bg-canvas text-text">
           <div className="mx-auto flex max-w-2xl flex-col gap-space-8 px-space-6 py-space-10">
             <div className="flex flex-wrap items-center justify-between gap-space-4">
-              <h1 className="text-h3 font-medium">{t("A free brand's public page", "صفحة عامة لعلامة مجانية")}</h1>
+              <h1 className="text-h3 font-semibold">{t("A free brand's public page", "صفحة عامة لعلامة مجانية")}</h1>
               <div className="flex items-center gap-space-4">
                 <SegmentedToggle label={t("Language", "اللغة")} off={{ label: "English" }} on={{ label: "العربية" }} value={isAr} onChange={(ar) => setLang(ar ? "ar" : "en")} />
                 <ThemeToggle isAr={isAr} />
@@ -41,13 +41,13 @@ const BadgeGallery = () => {
                 )}
               </p>
             ))}
-            <p id="last-line" className="text-body font-medium">
+            <p id="last-line" className="text-body font-semibold">
               {t("The last line of the page.", "آخر سطر في الصفحة.")}
             </p>
           </div>
           {fixedBar && (
             <div data-fixed-bottom className="fixed inset-x-0 bottom-0 z-10 flex justify-center bg-surface-1 px-space-6 py-space-5 shadow-rule-t">
-              <button type="button" className="rounded-lg bg-accent px-space-8 py-space-3 text-body font-medium text-accent-ink">
+              <button type="button" className="rounded-lg bg-accent px-space-8 py-space-3 text-body font-semibold text-accent-ink">
                 {t("Submit answers", "إرسال الإجابات")}
               </button>
             </div>

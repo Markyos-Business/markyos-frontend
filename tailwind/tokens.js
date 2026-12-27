@@ -44,7 +44,7 @@ export const darkTokens = {
    * Latin line heights. `html:lang(ar)` in base.js sets 15/13px at 1.7.
    */
   "--fs-body": "0.875rem",
-  "--lh-body": "1.3125rem",
+  "--lh-body": "1.375rem",
   "--fs-caption": "0.8125rem",
   "--lh-caption": "1.125rem",
   /* Inter's alternate glyphs the spec asks for. Arabic faces ignore them. */
@@ -58,6 +58,7 @@ export const darkTokens = {
    * card is found by its edge, `--hairline-strong`, not by its fill.
    */
   "--canvas": "#141414",
+  "--card": "#191919",
   "--surface-0": "#111111",
   "--surface-1": "#191919",
   "--surface-2": "#202020",
@@ -239,6 +240,7 @@ export const darkTokens = {
    * itself is unchanged for the rules that are not control edges.
    */
   "--control-radius": "6px",
+  "--card-radius": "8px",
   "--control-border-width": "1px",
   "--control-border-width-focus": "2px",
   "--control-border": "#2c2c2c",
@@ -255,11 +257,11 @@ export const darkTokens = {
   // button keeps 28px with a 44px hit area around it.
   "--control-height-xs": "28px",
   "--control-height-sm": "32px",
-  "--control-height-md": "40px",
-  "--control-height-lg": "46px",
+  "--control-height-md": "38px",
+  "--control-height-lg": "42px",
   "--control-padding-x-sm": "10px",
-  "--control-padding-x-md": "14px",
-  "--control-padding-x-lg": "18px",
+  "--control-padding-x-md": "16px",
+  "--control-padding-x-lg": "24px",
   "--focus-ring-width": "2px",
   "--focus-ring-offset": "2px",
   "--focus-ring-color": "var(--accent)",
@@ -269,9 +271,9 @@ export const darkTokens = {
    * between fields in a form. Compact is for dense panels — inspectors,
    * moodboard cards, table rows — where 18px between fields wastes the panel.
    */
-  "--control-gap": "8px",
+  "--control-gap": "6px",
   "--control-padding-y-sm": "5px",
-  "--control-padding-y-md": "9px",
+  "--control-padding-y-md": "7px",
   "--field-label-gap": "5px",
   "--field-label-gap-sm": "4px",
   "--control-row-gap": "8px",
@@ -296,6 +298,7 @@ export const darkTokens = {
   "--chip-edge": "rgba(130, 130, 138, 0.5)",
   /* A scrim laid over brand artwork, so it stays dark whichever theme is on —
    * the thumbnail underneath belongs to the brand, not to the interface. */
+  "--scrim-dialog": "rgba(9, 9, 9, 0.62)",
   "--scrim": "rgba(9, 9, 9, 0.62)",
   "--scrim-ink": "#ffffff",
   /*
@@ -422,6 +425,7 @@ export const lightTokens = {
   /* White page and white cards, told apart by the #e5e5e5 hairline. Neutral
    * greys throughout: blue is kept for actions, focus and data. */
   "--canvas": "#f7f7f8",
+  "--card": "#ffffff",
   "--surface-0": "#ffffff",
   "--surface-1": "#ffffff",
   "--surface-2": "#efeff1",
@@ -489,6 +493,8 @@ export const lightTokens = {
   /* Chip edge and scrim are intentionally identical to the dark theme's — see
    * the note there; both are about the content, not the interface. */
   "--chip-edge": "rgba(130, 130, 138, 0.5)",
+  /* Behind a dialog on the light theme: the ink at 40% (Stitch b5). */
+  "--scrim-dialog": "rgba(17, 19, 24, 0.4)",
   "--scrim": "rgba(9, 9, 9, 0.62)",
   "--scrim-ink": "#ffffff",
   /* Darker than the dark theme's thumb, for the same 3:1 reason. #83838a

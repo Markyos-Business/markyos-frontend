@@ -18,8 +18,6 @@ import { LaunchOfferPanel } from "./launch-offer-panel";
 import { OrphansTable } from "./orphans-table";
 import { SyncDialog } from "./sync-dialog";
 
-const TAB_ICONS = { checkouts: "receipt", codes: "tag", offer: "calendar", orphans: "unlink", audit: "history" } as const;
-
 /**
  * The admin billing tool (billing epic 4.3): every checkout with its status
  * as we hold it, the PayPal subscriptions with nothing behind them, and the
@@ -40,10 +38,12 @@ export function AdminBillingView() {
       <PageHeader title={b.title} description={b.description} />
       <Tabs
         {...tabIds}
+        variant="segmented"
+        className="self-start"
         label={b.tabsLabel}
         active={page.tab}
         onChange={page.setTab}
-        tabs={BILLING_TABS.map((key) => ({ key, label: b.tabs[key], icon: TAB_ICONS[key] }))}
+        tabs={BILLING_TABS.map((key) => ({ key, label: b.tabs[key] }))}
       />
       <TabPanel key={page.tab} id={tabIds.panelId} tabsId={tabIds.id} active={page.tab}>
         {page.tab === "checkouts" && (
@@ -56,7 +56,7 @@ export function AdminBillingView() {
           <div className="flex flex-col gap-space-5">
             <div className="flex flex-wrap items-center justify-between gap-space-3">
               <p className="min-w-0 max-w-prose flex-1 text-body text-text-muted">{p.intro}</p>
-              <Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={() => promo.setGenerating(true)}>
+              <Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={() => promo.setGenerating(true)}>
                 {p.generate}
               </Button>
             </div>

@@ -161,7 +161,7 @@ const Rating = ({
               })}
             </div>
             {clearable && score > 0 && !disabled && (
-              <button type="button" onClick={() => set(0)} className="mk-tap text-caption font-medium text-text-muted hover:text-text">
+              <button type="button" onClick={() => set(0)} className="mk-tap text-caption font-semibold text-text-muted hover:text-text">
                 {labels?.clearRating ?? t.clearRating}
               </button>
             )}

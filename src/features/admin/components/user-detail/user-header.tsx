@@ -21,7 +21,7 @@ export function UserHeader({ user, rules, actions }: UserHeaderProps) {
       <div className="flex min-w-0 items-center gap-space-6">
         <Avatar initials={initialsOf(user.name || user.email)} src={user.avatarUrl} size={56} tone={user.isAdmin ? "accent" : "muted"} />
         <div className="flex min-w-0 flex-col gap-space-2">
-          <h1 dir="auto" className="truncate text-h3 font-medium text-text">
+          <h1 dir="auto" className="truncate text-h3 font-semibold text-text">
             {user.name}
           </h1>
           <div dir="ltr" className="truncate text-start text-caption text-text-muted">

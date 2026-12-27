@@ -90,6 +90,14 @@ const record = (rule, theme, page, detail, selector) =>
  */
 const COLLECT_SURFACES = `(() => {
   function rgb(value) {
+    // A mixed colour (border-line-strong/40) is serialised as oklab(…): let a canvas read it.
+    if (/^(oklab|oklch|color)\\(/.test(value)) {
+      const x = document.createElement('canvas').getContext('2d');
+      x.fillStyle = value;
+      x.fillRect(0, 0, 1, 1);
+      const d = x.getImageData(0, 0, 1, 1).data;
+      return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 };
+    }
     const m = String(value).match(/rgba?\\(([^)]+)\\)/);
     if (!m) return null;
     const p = m[1].split(/[,\\s/]+/).filter(Boolean).map(Number);

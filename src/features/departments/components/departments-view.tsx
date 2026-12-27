@@ -1,27 +1,15 @@
-import { AppFooter, Button, EmptyState, Icon, PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui";
 import { DepartmentDocument } from "@/features/guideline-site";
 import type { DepartmentsPageState } from "../hooks/use-departments-page";
-import { PAGE_SECTION } from "../constants";
+import { DepartmentGrid } from "./department-grid";
 import { DepartmentPanel } from "./panel/department-panel";
 
-/** The open department, edited or read — or, before there is one, how to add the first. */
-export function DepartmentsView({ ws, isAr, active, mode, onAdd }: DepartmentsPageState["view"]) {
+/** Every department as a card, or the open one, edited or read. */
+export function DepartmentsView({ ws, isAr, departments, active, mode, onAdd, onOpen }: DepartmentsPageState["view"]) {
   return (
-    <div className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-5 overflow-auto px-space-8 py-space-8">
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column-wide pb-24 pt-space-8">
       {!active ? (
-        <>
-          <PageHeader title={isAr ? PAGE_SECTION.ar : PAGE_SECTION.en} description={isAr
-                ? "صفحة تعريفية خاصة بكل قسم: محتوى دليله، مع عرض مصفّى للأقسام ومحتوى الاستراتيجية الذي يخصّه فعلًا."
-                : "A department's own onboarding page — its guideline content, plus a filtered view into the sections and strategy content that actually apply to it."} />
-          <EmptyState
-            icon="sitemap"
-            title={isAr ? "لا أقسام بعد." : "No departments yet."}
-            description={isAr
-              ? "أسماء الأقسام نص حر: الموارد البشرية، المبيعات، الشراكات، أو أي اسم تستخدمه مؤسستك."
-              : "Name them the way your organisation does: HR, Sales, Partnerships, Executives."}
-            action={<Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={onAdd}>{isAr ? "إضافة قسم" : "Add department"}</Button>}
-          />
-        </>
+        <DepartmentGrid departments={departments} isAr={isAr} onOpen={onOpen} onAdd={onAdd} />
       ) : mode === "read" ? (
         <article className="flex flex-col gap-7">
           <PageHeader
@@ -33,7 +21,6 @@ export function DepartmentsView({ ws, isAr, active, mode, onAdd }: DepartmentsPa
       ) : (
         <DepartmentPanel key={active.id} ws={ws} viewId={active.id} />
       )}
-      <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>
   );
 }

@@ -5,7 +5,7 @@ export type BrandSort = "updated" | "name";
 /** How a new brand starts: an empty workspace, or one read from an existing guideline. */
 export const START_TABS = [
   { key: "scratch", label: "Start from scratch", arLabel: "البدء من الصفر" },
-  { key: "import", label: "Import a guideline", arLabel: "استيراد دليل" },
+  { key: "import", label: "Import a guideline", arLabel: "استيراد دليل هوية" },
 ] as const;
 
 export type StartMode = (typeof START_TABS)[number]["key"];

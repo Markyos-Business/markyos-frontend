@@ -63,7 +63,7 @@ export function RecentActivity({ items, error, loading, onRetry }: {
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-baseline justify-between gap-space-3">
-                    <p className="text-caption font-medium text-text">{description.title}</p>
+                    <p className="text-caption font-semibold text-text">{description.title}</p>
                     <time dateTime={item.at} title={item.at} className="shrink-0 text-caption text-text-faint">{description.time}</time>
                   </div>
                   {item.userId ? (

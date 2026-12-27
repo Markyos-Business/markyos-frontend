@@ -68,7 +68,7 @@ export default function TimeSeriesBarChart({ data: inputData, highlightIndex, fo
               className="group relative flex h-full flex-1 cursor-default flex-col items-center justify-end rounded-widget outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               {show && (
-                <span aria-hidden="true" className="tabular-nums absolute z-10 -translate-y-full whitespace-nowrap rounded-lg bg-solid px-2 py-0.5 text-caption font-medium text-solid-ink" style={{ bottom: `${(d.value / max) * 100}%`, ...(i === 0 ? { insetInlineStart: 0 } : i === data.length - 1 ? { insetInlineEnd: 0 } : {}) }}>
+                <span aria-hidden="true" className="tabular-nums absolute z-10 -translate-y-full whitespace-nowrap rounded-lg bg-solid px-2 py-0.5 text-caption font-semibold text-solid-ink" style={{ bottom: `${(d.value / max) * 100}%`, ...(i === 0 ? { insetInlineStart: 0 } : i === data.length - 1 ? { insetInlineEnd: 0 } : {}) }}>
                   {text}
                 </span>
               )}
@@ -86,7 +86,7 @@ export default function TimeSeriesBarChart({ data: inputData, highlightIndex, fo
       </ul>
       <div aria-hidden="true" className="mt-2 flex gap-2">
         {data.map((d, i) => (
-          <span key={`${d.label}-${i}`} className={clsx("min-w-0 flex-1 break-words text-center text-caption", i === hi ? "font-medium text-text" : "text-text-muted")}>
+          <span key={`${d.label}-${i}`} className={clsx("min-w-0 flex-1 break-words text-center text-caption", i === hi ? "font-semibold text-text" : "text-text-muted")}>
             {d.label}
           </span>
         ))}

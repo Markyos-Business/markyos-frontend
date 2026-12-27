@@ -91,12 +91,12 @@ export function MessageDetailView({ id }: { id: string }) {
         breadcrumb={back}
         description={t.topics[m.topic] ?? m.topic}
         actions={
-          <Button variant="primary" href={replyHref(m)} icon={<Icon name="envelope" size={18} />}>
+          <Button variant="primary" href={replyHref(m)} icon={<Icon name="envelope" size={16} />}>
             {t.reply}
           </Button>
         }
         secondaryActions={
-          <Button variant="danger" icon={<Icon name="trash" size={18} />} onClick={() => void remove()}>
+          <Button variant="danger" icon={<Icon name="trash" size={16} />} onClick={() => void remove()}>
             {t.delete}
           </Button>
         }

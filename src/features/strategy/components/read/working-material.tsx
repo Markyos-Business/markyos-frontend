@@ -26,7 +26,7 @@ export function WorkingMaterial({ ws, lang }: { ws: Workspace; lang: Lang }) {
             if (!items.length) return null;
             return (
               <div key={group.value} className="flex flex-col gap-space-3">
-                <h3 className="text-caption font-medium text-text-muted">{isAr ? group.arLabel : group.label}</h3>
+                <h3 className="text-caption font-semibold text-text-muted">{isAr ? group.arLabel : group.label}</h3>
                 <ul className="flex flex-col gap-space-3">
                   {items.map((o) => {
                     const p = PRIORITIES.find((x) => x.value === o.priority);

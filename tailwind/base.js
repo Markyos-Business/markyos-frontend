@@ -35,18 +35,14 @@ export const baseStyles = [
    * it is switched off wherever text runs right-to-left.
    */
   /*
-   * Arabic interface type (UX audit F20): Plex Arabic first, so Arabic never
-   * borrows a system face, a step larger than Latin (15px body, 13px caption)
-   * at a 1.7 line height, which the marks above and below the line need.
+   * Arabic interface type: Plex Arabic first, so Arabic never borrows a system
+   * face, at the designer's sizes: 14px on 22px for body, 13px on 18px for
+   * captions (Stitch comps, 27 Dec 2026; it was 15px on 25.6px).
    */
   {
     "html:lang(ar)": {
       "--font-sans": "var(--font-plex-arabic), var(--font-inter), \"Inter\", system-ui, sans-serif",
       "--font-display": "var(--font-plex-arabic), var(--font-inter), \"Inter\", system-ui, sans-serif",
-      "--fs-body": "0.9375rem",
-      "--lh-body": "1.6rem",
-      "--fs-caption": "0.8125rem",
-      "--lh-caption": "1.375rem",
     },
   },
   {
@@ -74,6 +70,18 @@ export const baseStyles = [
   {
     "[dir=\"rtl\"] .bidi-auto": {
       "unicode-bidi": "isolate",
+    },
+  },
+  /*
+   * A one-line label under `dir="auto"` or in a `<bdi>` (a brand or a person's name) starts
+   * where the page does, not where its own script would: an Arabic name in the
+   * English interface otherwise jumps to the row's far end, away from its
+   * avatar. Chrome and Safari only know the prefixed value. `:where` keeps
+   * `text-center` and friends able to override it.
+   */
+  {
+    ":where(.truncate[dir=\"auto\"], bdi.truncate:not([dir]))": {
+      "text-align": ["-webkit-match-parent", "match-parent"],
     },
   },
   /*
@@ -436,9 +444,9 @@ export const baseStyles = [
     },
   },
   {
-    /* Placeholders are the one place the 40% ink is used (spec §2.3). */
+    /* Placeholders read in the muted ink, as every Stitch comp draws them. */
     "input::placeholder, textarea::placeholder": {
-      "color": "var(--text-disabled)",
+      "color": "var(--text-faint)",
     },
   },
   /*
@@ -983,10 +991,24 @@ export const baseStyles = [
    * Any inline `boxShadow` at a call site outranks this, which is the behaviour
    * wanted: a card that draws its own selection ring keeps drawing it.
    */
+  /*
+   * The page's column, for a pane that scrolls from edge to edge: centred by
+   * its own side padding, so the scrollbar stays at the pane's edge. 1024px for
+   * reading and lists, 1152px (`-wide`) for grids and tables (Stitch c1–c28).
+   */
+  {
+    ".mk-column, .mk-column-wide": {
+      "--column": "64rem",
+      "--column-pad": "1rem",
+      "padding-inline": "max(var(--column-pad), calc((100% - var(--column)) / 2 + var(--column-pad)))",
+    },
+    ".mk-column-wide": { "--column": "72rem" },
+    "@media (min-width: 640px)": { ".mk-column, .mk-column-wide": { "--column-pad": "2rem" } },
+  },
   // Kept above utility classes, as this rule was before it moved here: an
   // inline style on the element still wins (the :not guard).
   {
-    ".mk-surface:not([style*=\"box-shadow\"]), .mk-card:not([style*=\"box-shadow\"])": {
+    ".mk-surface:not([style*=\"box-shadow\"]):not(.border):not(.border-2), .mk-card:not([style*=\"box-shadow\"]):not(.border):not(.border-2)": {
       "box-shadow": "inset 0 0 0 1px var(--hairline-strong) !important",
     },
   },
@@ -1011,9 +1033,12 @@ export const baseStyles = [
   // Kept above utility classes, as this rule was before it moved here: an
   // inline style on the element still wins (the :not guard).
   {
-    ".mk-card:hover:not([style*=\"box-shadow\"]), .mk-card:focus-visible:not([style*=\"box-shadow\"])": {
+    ".mk-card:hover:not([style*=\"box-shadow\"]):not(.border):not(.border-2), .mk-card:focus-visible:not([style*=\"box-shadow\"]):not(.border):not(.border-2)": {
       "box-shadow": "inset 0 0 0 1px var(--accent-edge) !important",
     },
+    // A card with a border of its own shows the accent on that, never on a
+    // ring inside it (the two together drew a 2px edge).
+    ":is(.mk-card.border, .mk-card.border-2):is(:hover, :focus-visible)": { "border-color": "var(--accent)" },
   },
   /* Interactive surfaces settle rather than snap. */
   // Kept above utility classes, as this rule was before it moved here: an
@@ -1366,6 +1391,16 @@ export const baseStyles = [
     },
   },
   /*
+   * Fields inside a white card are the canvas grey (Stitch c9, c20, c23, c26);
+   * everywhere else a field is white. Set on the page's column.
+   */
+  { ".mk-quiet-fields": { "--control-bg": "var(--canvas)", "--control-bg-hover": "var(--canvas)" } },
+  // Pages whose cards take the larger 12px corner (Stitch c20, c23, c25).
+  { ".mk-large-cards": { "--card-radius": "12px" } },
+  // Onboarding's own softer scale (Stitch a5–a5f): 16px sheets, 12px controls
+  // at the 44px touch height; panels inside a sheet use rounded-frame (12px).
+  { ".mk-first-run": { "--card-radius": "16px", "--control-radius": "12px", "--control-height-md": "44px", "--control-height-lg": "44px" } },
+  /*
    * Range slider: two real range inputs over one track. The inputs are
    * transparent and only their thumbs take the pointer, so each thumb is a
    * standard slider for the keyboard and screen readers.
@@ -1420,8 +1455,7 @@ export const baseStyles = [
   },
   {
     ".mk-field::placeholder": {
-      "font-weight": "400",
-      "color": "var(--text-disabled)",
+      "color": "var(--text-faint)",
     },
   },
   {
@@ -1521,8 +1555,7 @@ export const baseStyles = [
   },
   {
     ".mk-field .mk-field-control::placeholder": {
-      "font-weight": "400",
-      "color": "var(--text-disabled)",
+      "color": "var(--text-faint)",
     },
   },
   {

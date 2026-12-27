@@ -134,7 +134,7 @@ export function LayersPanel({
 
   if (layers.length === 0) {
     return (
-      <p className="text-[11.5px] px-1 py-2" style={{ color: "var(--text-faint)" }}>
+      <p className="text-caption px-1 py-2" style={{ color: "var(--text-faint)" }}>
         {isAr
           ? "لا توجد أقسام على هذه الصفحة بعد. أضف واحدًا من تبويب «إضافة»."
           : "Nothing on this page yet. Add a section from the Insert tab."}
@@ -234,13 +234,14 @@ function LayerRow({
         aria-selected={active}
         aria-level={depth + 1}
         draggable={reorderable}
-        className="group relative flex items-center gap-1.5 h-8 rounded-lg pe-1 cursor-pointer"
+        className="group relative flex h-9 cursor-pointer items-center gap-space-3 rounded-control border pe-space-3 font-semibold"
         style={{
           // Indentation is inline-start padding, so the tree nests toward the
           // start of the line in both directions rather than always leftward.
           paddingInlineStart: 8 + depth * 14,
-          background: active ? "var(--accent-soft)" : dragId === layer.id ? "var(--surface-2)" : "transparent",
-          color: active ? "var(--accent-on-soft)" : parked ? "var(--text-faint)" : "var(--text-muted)",
+          borderColor: active ? "var(--accent)" : "transparent",
+          background: active ? "var(--surface-2)" : dragId === layer.id ? "var(--surface-2)" : "transparent",
+          color: active ? "var(--text)" : parked ? "var(--text-faint)" : "var(--text-muted)",
           opacity: dragId === layer.id ? 0.45 : 1,
           /* The landing line, on the edge the drop will insert at. An outline
              around the whole row would say "into this one", which is a
@@ -297,14 +298,14 @@ function LayerRow({
             <Icon name="grip-vertical" size={10} />
           </span>
         )}
-        <Icon name={layer.icon} size={12} style={{ flexShrink: 0, opacity: parked ? 0.6 : 1 }} />
+        <Icon name={layer.icon} size={18} style={{ flexShrink: 0, opacity: parked ? 0.6 : 1 }} />
         {/* A tree row is one line by definition, so this label truncates — but
             it carries the full string in a title, because a name ellipsed to
             "Print & merchandi…" is a section you have to click to identify. */}
         <span
           dir="auto"
           title={layer.label}
-          className="bidi-auto flex-1 min-w-0 truncate text-[12px]"
+          className="bidi-auto flex-1 min-w-0 truncate text-body"
           style={{ textDecoration: parked ? "line-through" : undefined }}
         >
           {layer.label}
@@ -321,6 +322,9 @@ function LayerRow({
           </span>
         )}
 
+        {/* What the row is: drawn live from the brand, or a block someone added (Stitch c19). */}
+        <span className="shrink-0 font-mono text-caption font-medium text-text-faint">{layer.kind === "block" ? (isAr ? "كتلة" : "Block") : isAr ? "حيّ" : "Live"}</span>
+
         {/* The row's own controls. Kept out of the tab order until the row is
             focused or hovered would hide them from keyboard users entirely, so
             they are always focusable and only visually quiet.
@@ -331,8 +335,8 @@ function LayerRow({
             2026). Now the name has the whole row until the pointer or focus
             arrives, and the controls cover its end on the row's own ground. */}
         <span
-          className="absolute inset-y-0 end-1 flex items-center rounded-lg bg-surface-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
-          style={{ boxShadow: active ? "inset 0 0 0 999px var(--accent-soft)" : undefined }}
+          className="absolute inset-y-0 end-1 flex items-center rounded-control bg-surface-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100"
+          style={{ boxShadow: active ? "inset 0 0 0 999px var(--surface-2)" : undefined }}
         >
           <RowButton
             icon="angle-up"

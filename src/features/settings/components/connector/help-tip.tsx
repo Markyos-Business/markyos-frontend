@@ -24,7 +24,7 @@ export function HelpTip({ label, text, stepsLabel }: { label: string; text: stri
           <p className="text-body text-text">{text}</p>
           <a
             href="#connector-steps"
-            className="self-start text-body font-medium"
+            className="self-start text-body font-semibold"
             onClick={() => {
               close();
               document.getElementById("connector-steps")?.scrollIntoView({ behavior: "smooth", block: "start" });

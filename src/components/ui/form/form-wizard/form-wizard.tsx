@@ -245,7 +245,7 @@ const FormWizard = ({ steps, linear = true, submitLabel, storageKey, label, labe
         </p>
         <div className="flex flex-wrap items-center gap-space-3">
           {index > 0 && (
-            <Button type="button" variant="secondary" icon={<Icon name="angle-left" size={18} />} onClick={() => show(steps[index - 1].id)}>
+            <Button type="button" variant="secondary" icon={<Icon name="angle-left" size={16} />} onClick={() => show(steps[index - 1].id)}>
               {s.back}
             </Button>
           )}
@@ -267,7 +267,7 @@ const FormWizard = ({ steps, linear = true, submitLabel, storageKey, label, labe
                 {submitLabel}
               </Button>
             ) : (
-              <Button type="button" variant="primary" iconEnd={<Icon name="angle-right" size={18} />} onClick={() => void goTo(steps[index + 1].id)}>
+              <Button type="button" variant="primary" iconEnd={<Icon name="angle-right" size={16} />} onClick={() => void goTo(steps[index + 1].id)}>
                 {s.next}
               </Button>
             )}

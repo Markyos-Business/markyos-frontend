@@ -9,15 +9,14 @@ import { STATUS_META } from "../../constants";
 import { useFormEditor } from "../../hooks/builder/use-form-editor";
 import { formPalette } from "../../utils/theme";
 import { changeLink, sendForm, updateForm } from "../../api/discovery.api";
-import type { AnswerValue, DiscoveryForm, FormPatch, PublicForm } from "../../types";
+import type { AnswerValue, FormPatch, LogoChoice } from "../../types";
 import { ClientForm } from "../client/client-form";
+import { asPublic } from "../../utils/as-public";
+import { publicUrl } from "../../utils/public-url";
 import { SaveStatus } from "../shared/save-status";
 import { LocalizedInput } from "../builder/localized-input";
 import { formatDay } from "../../utils/format";
 import { trackProductEvent } from "@/lib/api/product-events";
-
-/** A logo the form can carry: one of the brand's logo files. */
-export type LogoChoice = { id: string; label: string; url: string };
 
 type ThemeSendViewProps = {
   formId: string;
@@ -37,7 +36,6 @@ type ThemeSendViewProps = {
 };
 
 /** Where the client's link lives. */
-export const publicUrl = (token: string) => `${typeof window === "undefined" ? "" : window.location.origin}/f/${token}`;
 
 /** The message that goes with the link until someone writes their own, in the form's own language. */
 const readyMessage = (lang: Lang, accountType: AccountType) =>
@@ -51,19 +49,6 @@ const readyMessage = (lang: Lang, accountType: AccountType) =>
 
 /** A WhatsApp share link with the message and the form's link. */
 export const whatsappUrl = (link: string, message: string) => `https://wa.me/?text=${encodeURIComponent(`${message.trim()} ${link}`.trim())}`;
-
-const asPublic = (form: DiscoveryForm, logos: LogoChoice[], studioName: string): PublicForm => ({
-  name: form.name,
-  studioName,
-  languages: form.languages,
-  primaryLanguage: form.primaryLanguage,
-  theme: form.theme,
-  logoUrl: logos.find((l) => l.id === form.theme.logoAssetId)?.url ?? null,
-  status: form.status,
-  closesAt: form.settings.closesAt,
-  allowSaveAndResume: form.settings.allowSaveAndResume,
-  sections: form.sections.map((s) => ({ id: s.id, title: s.title, questions: s.questions })),
-});
 
 /** Theme the client form with the studio's brand, then send the link. */
 export function ThemeSendView({ formId, logos, swatches, studioName, answersHref, builderHref, isAr, accountType = "studio", badgeHidden = false, sendOff }: ThemeSendViewProps) {
@@ -131,7 +116,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
           </div>
         </>}
         actions={<>
-        <Button variant="secondary" href={builderHref} icon={<Icon name="arrow-left" size={18} />}>
+        <Button variant="secondary" href={builderHref} icon={<Icon name="arrow-left" size={16} />}>
           {t("Questions", "الأسئلة")}
         </Button>
         {form.status !== "draft" && (
@@ -146,7 +131,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-field-stack">
-          <Section title={t("Theme", "التصميم")} icon="palette">
+          <Section title={t("Theme", "التصميم")}>
             <div className="flex flex-col gap-field-stack-compact">
               <span className="text-caption text-text-muted">{t("Logo", "الشعار")}</span>
               <SelectInput
@@ -175,7 +160,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
                   aria-label={t("Accent hex", "رمز اللون")}
                   dir="ltr"
                   value={hex}
-                  placeholder="#0062b8"
+                  placeholder="#111318"
                   onChange={(e) => setHex(e.target.value)}
                   onBlur={() => {
                     const clean = hex.trim().toLowerCase();
@@ -231,7 +216,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
             />
           </Section>
 
-          <Section title={t("Send", "الإرسال")} icon="envelope">
+          <Section title={t("Send", "الإرسال")}>
             <div className="grid grid-cols-1 gap-space-6 sm:grid-cols-2">
               <InputField
                 label={t("Client name", "اسم العميل")}
@@ -352,7 +337,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
             />
 
             <div className="flex justify-end">
-              <Button variant="primary" onClick={() => void send()} disabled={sending || form.status === "submitted"} disabledReason={sendOff} icon={<Icon name="envelope" size={18} />}>
+              <Button variant="primary" onClick={() => void send()} disabled={sending || form.status === "submitted"} disabledReason={sendOff} icon={<Icon name="envelope" size={16} />}>
                 {form.status === "draft" ? t("Send to client", "أرسل إلى العميل") : t("Send again", "أرسل مجددًا")}
               </Button>
             </div>

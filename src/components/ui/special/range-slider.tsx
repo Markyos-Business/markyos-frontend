@@ -41,7 +41,7 @@ const RangeSlider = ({ label, value, onChange, min, max, step = 1, format = Stri
         <span id={`${id}-label`} className={labelClasses}>
           {label}
         </span>
-        <span dir="ltr" className="text-caption font-medium tabular-nums text-text-muted">
+        <span dir="ltr" className="text-caption font-semibold tabular-nums text-text-muted">
           {format(lo)} – {format(hi)}
         </span>
       </div>

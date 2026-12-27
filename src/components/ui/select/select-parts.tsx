@@ -37,7 +37,7 @@ export function SelectFrame({ props, id, children }: { props: SelectCommonProps;
 export function OptionContent({ option }: { option: SelectOption }) {
   return <span className="flex min-w-0 flex-1 items-center gap-space-3">
     {option.avatar && <Avatar {...option.avatar} size={28} />}
-    {option.icon && <Icon name={option.icon} size={18} />}
+    {option.icon && <Icon name={option.icon} size={16} />}
     <span className="min-w-0 flex-1"><span lang={option.lang} className="block truncate">{option.label}</span>{option.description && <span className="block truncate text-caption text-text-muted">{option.description}</span>}</span>
     {option.status && <Badge dot tone={option.status.tone}>{option.status.label}</Badge>}
   </span>;

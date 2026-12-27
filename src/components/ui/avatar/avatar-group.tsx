@@ -28,7 +28,7 @@ const AvatarGroup = ({ people, max = 4, size = 28, className = "" }: AvatarGroup
       ))}
       {rest > 0 && (
         <li
-          className="-ms-2 grid place-items-center rounded-full bg-surface-3 text-caption font-medium text-text-muted shadow-ring-status"
+          className="-ms-2 grid place-items-center rounded-full bg-surface-3 text-caption font-semibold text-text-muted shadow-ring-status"
           style={{ width: size, height: size }}
         >
           {t.more(rest)}

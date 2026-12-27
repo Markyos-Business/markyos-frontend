@@ -44,12 +44,12 @@ export function OnboardingShell({
 }) {
   const { lang } = useInterfaceLang();
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="mk-first-run flex min-h-screen flex-col">
       <TaskBar screen={screen} state={<SaveState state={saveState} savedLabel={c.draftSaved} lang={lang} />} />
       <main className="flex flex-1 flex-col items-center justify-center gap-space-6 px-space-6 py-space-10">
-        <div className="flex w-full max-w-xl flex-col gap-space-8 rounded-card border border-hairline bg-surface-0 p-space-8 sm:p-space-10">
+        <div className="flex w-full max-w-xl flex-col gap-space-9 rounded-card border border-hairline bg-card p-space-8 sm:p-space-10">
           <div className="flex items-center justify-between gap-space-5">
-            <span className="flex items-center gap-space-4 text-caption font-medium text-text-muted">
+            <span className="flex items-center gap-space-4 text-caption font-semibold text-text-muted">
               {pick(c.step(step, STEPS), lang)}
               <span aria-hidden className="flex items-center gap-space-1">
                 {Array.from({ length: STEPS }, (_, i) => (
@@ -57,13 +57,13 @@ export function OnboardingShell({
                 ))}
               </span>
             </span>
-            <Button variant="ghost" size="sm" disabled={busy} onClick={onOpenWorkspace}>
+            <Button variant="ghost" size="inline" className="text-caption underline underline-offset-4" disabled={busy} onClick={onOpenWorkspace}>
               {pick(c.openWorkspace, lang)}
             </Button>
           </div>
           <div className="flex flex-col gap-space-2">
-            {eyebrow && <span className="text-caption font-medium text-text-muted">{eyebrow}</span>}
-            <h1 className="text-h3 font-bold text-text">{title}</h1>
+            {eyebrow && <span className="text-caption font-semibold text-text-muted">{eyebrow}</span>}
+            <h1 className="text-h2 font-bold text-text">{title}</h1>
             <p className="text-body text-text-muted">{subtitle}</p>
           </div>
           {children}

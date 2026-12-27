@@ -59,22 +59,23 @@ function Body({ ws }: { ws: Workspace }) {
   return (
     <TaskShell ws={ws} lang={lang} screen="handover" width="medium">
       <TaskCard className="flex flex-col gap-space-9">
-        <div className="flex flex-col items-start gap-space-5">
-          <div className="flex flex-wrap gap-space-3">
-            <Badge tone={ready ? "success" : "neutral"}>{p(ready ? c.summaryReady : c.summaryEmpty)}</Badge>
-            <Badge tone="info">{p(c.noTransfer)}</Badge>
-          </div>
-          <TaskHead title={p(c.title)} sub={p(c.project(ws.name))} />
+        <div>
+          <TaskHead
+            badge={<Badge>{p(ready ? c.summaryReady : c.summaryEmpty)}</Badge>}
+            title={p(c.title)}
+            sub={p(c.project(ws.name))}
+            side={<Badge tone="info">{p(c.noTransfer)}</Badge>}
+          />
         </div>
         <ul className="grid grid-cols-1 gap-space-6 sm:grid-cols-3">
           {items.map((item) => (
-            <li key={item.key} className="flex flex-col items-start gap-space-4 rounded-card border border-hairline bg-surface-1 p-space-6" data-handover={item.key}>
+            <li key={item.key} className="flex flex-col items-start gap-space-4 rounded-frame border border-hairline bg-canvas p-space-6" data-handover={item.key}>
               <span className="flex w-full items-center justify-between gap-space-4">
-                <span className="text-body font-semibold text-text">{p(c[item.key])}</span>
-                <Badge tone={item.ready ? "success" : "danger"}>{p(item.ready ? c.ready : c.missing)}</Badge>
+                <span className="text-h5 font-semibold text-text">{p(c[item.key])}</span>
+                <span className={`text-caption font-semibold ${item.ready ? "text-success" : "text-danger"}`}>{p(item.ready ? c.ready : c.missing)}</span>
               </span>
               <span className="flex-1 text-caption text-text-muted">{p(lineOf(item))}</span>
-              <Button variant="secondary" size="sm" href={`/w/${ws.slug}/${HREF[item.key]}`}>
+              <Button variant="ghost" size="inline" className="text-caption underline underline-offset-4" href={`/w/${ws.slug}/${HREF[item.key]}`}>
                 {p(item.ready ? TASK_COPY.edit : c.add)}
               </Button>
             </li>

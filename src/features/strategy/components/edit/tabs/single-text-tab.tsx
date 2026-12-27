@@ -16,7 +16,6 @@ export function SingleTextTab({
   ws,
   lang,
   field,
-  icon,
   title,
   arTitle,
   hint,
@@ -51,10 +50,7 @@ export function SingleTextTab({
   const machine = ws.strategyTranslation.unreviewed.includes(textKey(field, lang));
 
   return (
-    <Section lead title={isAr ? arTitle : title} icon={icon}>
-      <p dir="auto" className="bidi-auto text-[13px] -mt-1" style={{ color: "var(--text-muted)" }}>
-        {isAr ? arHint : hint}
-      </p>
+    <Section lead title={isAr ? arTitle : title} hint={isAr ? arHint : hint}>
       <FieldLangStatus en={strategyText(ws.strategy, field, "en", false)} ar={strategyText(ws.strategy, field, "ar", false)} isAr={uiLang(ws) === "ar"} rich={rich} />
       {machine && <MachineDraftFlag isAr={uiLang(ws) === "ar"} />}
       <EditableField

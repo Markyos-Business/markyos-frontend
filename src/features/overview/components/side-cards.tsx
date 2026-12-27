@@ -1,27 +1,20 @@
 "use client";
 
-import { ActionsDropdown, ActivityFeed, Avatar, DashboardCard, Tag, useToast } from "@/components/ui";
-import { formatRelative } from "@/lib/utils";
+import Link from "next/link";
+import { ActionsDropdown, ActivityFeed, Avatar, DashboardCard, useToast } from "@/components/ui";
+import { formatRelative, initialsFor } from "@/lib/utils";
 import type { OverviewCopy } from "../copy";
 import type { ActivityEvent, ActivityType, OverviewData, Person, SharedLink } from "../types";
 
-const initialsOf = (name: string) =>
-  name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
 
 /** The client to talk to: a client on the team, or whoever the discovery form went to. */
 export function ContactCard({ contact, copy }: { contact: NonNullable<OverviewData["contact"]>; copy: OverviewCopy }) {
   return (
     <DashboardCard title={copy.side.contact} as="h2" variant="plain">
       <div className="flex items-center gap-space-4">
-        <Avatar initials={initialsOf(contact.name || contact.email)} size={36} />
+        <Avatar initials={initialsFor(contact.name || contact.email)} size={36} />
         <div className="flex min-w-0 flex-col">
-          {contact.name && <span dir="auto" className="bidi-auto truncate text-body font-medium text-text">{contact.name}</span>}
+          {contact.name && <span dir="auto" className="bidi-auto truncate text-body font-semibold text-text">{contact.name}</span>}
           <a href={`mailto:${contact.email}`} dir="ltr" className="truncate text-caption text-accent-text">
             {contact.email}
           </a>
@@ -32,19 +25,26 @@ export function ContactCard({ contact, copy }: { contact: NonNullable<OverviewDa
   );
 }
 
-/** Who is on the brand, by role. Read-only here; Team is where it changes. */
-export function PeopleCard({ people, title, copy }: { people: Person[]; title: string; copy: OverviewCopy }) {
+/** Who is on the brand, by role, with the way to Team, where it changes (Stitch c1). */
+export function PeopleCard({ people, title, copy, slug, canManage = false, discovery = false }: { people: Person[]; title: string; copy: OverviewCopy; slug: string; canManage?: boolean; /** Questionnaires are a builder's tool. */ discovery?: boolean }) {
+  const link = "mk-linkbtn text-caption font-semibold text-text";
   return (
-    <DashboardCard title={title} as="h2" variant="plain">
-      <ul className="flex flex-col gap-space-4">
+    <DashboardCard title={title} as="h2" variant="plain" actions={canManage ? <Link href={`/w/${slug}/team`} className={link}>{copy.side.manage}</Link> : undefined}>
+      <ul className="-mt-space-3 flex flex-col divide-y divide-hairline">
         {people.map((p) => (
-          <li key={`${p.email}-${p.role}`} className="flex items-center gap-space-4">
-            <Avatar initials={initialsOf(p.name || p.email)} size={32} />
-            <span dir="auto" className="bidi-auto min-w-0 flex-1 truncate text-body text-text">{p.name}</span>
-            <Tag tone={p.role === "owner" ? "primary" : "neutral"}>{copy.side.role[p.role]}</Tag>
+          <li key={`${p.email}-${p.role}`} className="flex items-center gap-space-3 py-space-3">
+            <Avatar initials={initialsFor(p.name || p.email)} size={28} />
+            <bdi className="min-w-0 flex-1 truncate text-body font-semibold text-text">{p.name || p.email}</bdi>
+            <span className="shrink-0 text-caption font-semibold text-text-faint">{copy.side.role[p.role]}</span>
           </li>
         ))}
       </ul>
+      {canManage && discovery && (
+        <div className="flex items-center justify-between gap-space-3 border-t border-hairline pt-space-3 text-caption">
+          <span className="text-text-faint">{copy.side.clientLink}</span>
+          <Link href={`/w/${slug}/forms/new`} className={link}>{copy.side.newForm}</Link>
+        </div>
+      )}
     </DashboardCard>
   );
 }

@@ -15,6 +15,7 @@ export function ShareView({ share }: { share: SharePageState }) {
   if (share.state === "missing") {
     return (
       <CenteredMessage
+        kind="missing"
         icon="unlink"
         title="This link doesn't work"
         arTitle="هذا الرابط لا يعمل"

@@ -24,7 +24,7 @@ export function CodesTable({ page, actions }: { page: BillingPage; actions: Prom
       key: "code",
       header: t.code,
       cell: (row) => (
-        <span dir="ltr" className="font-mono font-medium text-text">
+        <span dir="ltr" className="font-mono font-semibold text-text">
           {row.code}
         </span>
       ),

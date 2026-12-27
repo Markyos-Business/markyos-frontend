@@ -66,7 +66,7 @@ export function MediaView() {
         }
         actions={
           me.data?.canContribute ? (
-            <UploadButton variant="primary" multiple onFiles={(files) => void upload(files)} disabled={uploading} icon={<Icon name="upload" size={18} />}>
+            <UploadButton variant="primary" multiple onFiles={(files) => void upload(files)} disabled={uploading} icon={<Icon name="upload" size={16} />}>
               {t.upload}
             </UploadButton>
           ) : undefined
@@ -192,7 +192,7 @@ function MediaDetails({ item, canEdit, canDelete, onDirty, onSaved, onRemoved }:
           </Button>
         )}
         {canDelete && (
-          <Button variant="danger" size="sm" icon={<Icon name="trash" size={18} />} onClick={() => void remove(() => deleteMedia(item.id), onRemoved)}>
+          <Button variant="danger" size="sm" icon={<Icon name="trash" size={16} />} onClick={() => void remove(() => deleteMedia(item.id), onRemoved)}>
             {c.common.remove}
           </Button>
         )}

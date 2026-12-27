@@ -50,7 +50,7 @@ export function HelpFeedbackView() {
       sortValue: titleOf,
       cell: (r) => (
         <div className="min-w-0">
-          <div dir="auto" className="truncate font-medium text-text">{titleOf(r)}</div>
+          <div dir="auto" className="truncate font-semibold text-text">{titleOf(r)}</div>
           <div className="truncate text-caption text-text-muted">{f.languages[r.locale]}</div>
         </div>
       ),
