@@ -369,7 +369,7 @@ test("a demo can be deleted, stays gone, and can be opened afresh", async ({ pag
   // It asks first, and closing the question keeps it.
   await page.goto(`/w/${demo}/settings`);
   await page.getByRole("button", { name: "Delete the demo" }).click();
-  await page.getByRole("dialog").or(page.getByRole("alertdialog")).getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("dialog").or(page.getByRole("alertdialog")).locator("form").getByRole("button", { name: "Cancel" }).click();
   expect(demos(studio, "1")).toBe("[1]");
   await page.getByRole("button", { name: "Delete the demo" }).click();
   await page.getByRole("dialog").or(page.getByRole("alertdialog")).getByRole("button", { name: "Delete the demo" }).click();
