@@ -15,8 +15,8 @@ const POLL_MS = 4000;
 const STATUS: Record<AlignmentStatus, { en: string; ar: string; tone: "success" | "warning" | "danger"; card: string }> = {
   // Stitch e3: agreement is a plain card; a split is tinted so it reads first.
   agree: { en: "Agree", ar: "متفقون", tone: "success", card: "border-hairline bg-surface-0" },
-  partly: { en: "Partly agree", ar: "متفقون جزئيًا", tone: "warning", card: "border-warning bg-warning-soft" },
-  disagree: { en: "Disagree", ar: "مختلفون", tone: "danger", card: "border-danger bg-danger-soft" },
+  partly: { en: "Partly agree", ar: "متفقون جزئيًا", tone: "warning", card: "border-warning/50 bg-warning-soft/40" },
+  disagree: { en: "Disagree", ar: "مختلفون", tone: "danger", card: "border-danger/50 bg-danger-soft/40" },
 };
 
 /**
@@ -55,6 +55,8 @@ export function AlignmentPanel({ formId, isAr, answersHref }: { formId: string; 
     return <AlertBanner message={errorText(request.failure, lang, { en: "Couldn't load the alignment report.", ar: "تعذّر تحميل تقرير التوافق." })} />;
   }
 
+  const themes = report?.status === "ready" ? (report.content?.themes ?? []) : [];
+  const agreed = themes.filter((theme) => theme.status === "agree").length;
   const enough = current.leaders >= current.minLeaders;
   const a = current.allowance;
   const left = demoTriesLeft(a, isAr) ?? (
@@ -80,12 +82,19 @@ export function AlignmentPanel({ formId, isAr, answersHref }: { formId: string; 
   };
 
   return (
-    <section className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-6" aria-labelledby="alignment-title" data-alignment>
+    <section className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8" aria-labelledby="alignment-title" data-alignment>
       <div className="flex flex-wrap items-start justify-between gap-space-4 pb-space-5 shadow-rule-b">
         <div className="flex min-w-0 flex-col gap-space-2">
-          <h2 id="alignment-title" className="text-h4 font-bold text-text">
-            {t("Leadership alignment", "توافق القيادة")}
-          </h2>
+          <div className="flex flex-wrap items-center gap-space-3">
+            <h2 id="alignment-title" className="text-h5 font-semibold text-text">
+              {t("Leadership alignment report", "تقرير التوافق القيادي")}
+            </h2>
+            {themes.length > 0 && (
+              <Badge tone={agreed === themes.length ? "success" : "neutral"}>
+                {t(`${agreed} of ${themes.length} themes agreed`, `المتفق عليه: ${agreed} من ${themes.length}`)}
+              </Badge>
+            )}
+          </div>
           <p className="text-body text-text-muted">
             {enough
               ? isAr
@@ -145,7 +154,7 @@ function Report({ report, isAr, answersHref }: { report: AlignmentReport; isAr: 
       <p dir="auto" className="text-body text-text">{content.summary}</p>
       <ol className="flex flex-col gap-space-3">
         {content.themes.map((theme, i) => (
-          <li key={i} className={`flex flex-col gap-space-4 rounded-card border p-space-5 ${STATUS[theme.status].card}`} data-theme-status={theme.status}>
+          <li key={i} className={`flex flex-col gap-space-4 rounded-card border p-space-6 ${STATUS[theme.status].card}`} data-theme-status={theme.status}>
             <div className="flex flex-wrap items-center justify-between gap-space-3">
               <h3 dir="auto" className="text-body font-semibold text-text">{theme.title}</h3>
               <Badge tone={STATUS[theme.status].tone}>{STATUS[theme.status][lang]}</Badge>

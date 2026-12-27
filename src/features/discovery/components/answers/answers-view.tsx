@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ActionsDropdown, AlertBanner, Badge, Button, EmptyState, Icon, SelectField, Skeleton, useDialog, useToast } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Badge, Button, EmptyState, Icon, Skeleton, useDialog, useToast } from "@/components/ui";
 import { useCitationJump } from "@/hooks/useCitationJump";
 import { STATUS_META } from "../../constants";
 import { useResponses } from "../../hooks/answers/use-responses";
@@ -11,6 +11,7 @@ import { reopenForm } from "../../api/discovery.api";
 import type { FormEventType } from "../../types";
 import { formatDayTime, formatDuration } from "../../utils/format";
 import { AlignmentPanel } from "./alignment-panel";
+import { LeadersCard } from "./leaders-card";
 import { AnswerRow } from "./answer-row";
 import { printAnswersHref } from "../../hooks/print/use-print-answers";
 import { errorText } from "@/lib/api/errorText";
@@ -142,19 +143,21 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
 
       <AlertBanner message={error} />
 
-      {form.manyRespondents && <AlignmentPanel formId={formId} isAr={isAr} answersHref={pathname} />}
-
-      {form.manyRespondents && (data.leaders?.length ?? 0) > 0 && (
-        <div className="max-w-sm print:hidden">
-          <SelectField
-            label={t("Answers from", "إجابات")}
-            value={data.response?.id ?? ""}
-            onChange={(value) => router.replace(`${pathname}?response=${encodeURIComponent(value)}`, { scroll: false })}
-            options={data.leaders!.map((l, i) => ({
-              value: l.id,
-              label: `${l.name || t(`Leader ${i + 1}`, `القائد ${i + 1}`)}${l.submittedAt ? "" : t(" (not submitted)", " (لم يُرسل)")}`,
-            }))}
-          />
+      {/* Stitch e1–e3: who answered, beside what their answers add up to. */}
+      {form.manyRespondents && (
+        <div className="grid grid-cols-1 items-start gap-space-8 lg:grid-cols-12">
+          <div className="min-w-0 lg:col-span-5">
+            <LeadersCard
+              leaders={data.leaders ?? []}
+              token={form.linkRevoked ? null : form.publicToken}
+              current={data.response?.id ?? null}
+              onSelect={(id) => router.replace(`${pathname}?response=${encodeURIComponent(id)}`, { scroll: false })}
+              isAr={isAr}
+            />
+          </div>
+          <div className="min-w-0 lg:col-span-7">
+            <AlignmentPanel formId={formId} isAr={isAr} answersHref={pathname} />
+          </div>
         </div>
       )}
 
