@@ -43,7 +43,7 @@ export function deleteBlock(blocker: DeleteBlocker, ws: Pick<Workspace, "name" |
     case "stopping":
       return {
         title: t("PayPal is still stopping a subscription", "ما زال PayPal يوقف اشتراكًا"),
-        body: t(`A subscription on ${name} is being cancelled at PayPal. There's nothing for you to do: try again in a few minutes, and contact us if it's still blocked tomorrow.`, `يجري إلغاء اشتراك على ${name} في PayPal. لا يلزمك فعل شيء: حاول مرة أخرى بعد دقائق، وتواصل معنا إن بقي الحذف متوقفًا غدًا.`),
+        body: t(`A subscription on ${name} is being cancelled at PayPal. There's nothing for you to do: try again later today, and contact us if it's still blocked tomorrow.`, `يجري إلغاء اشتراك على ${name} في PayPal. لا يلزمك فعل شيء: حاول مرة أخرى لاحقًا اليوم، وتواصل معنا إن بقي الحذف متوقفًا غدًا.`),
         action: openBilling,
         href: billing,
       };
