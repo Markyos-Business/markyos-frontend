@@ -19,7 +19,7 @@ export function SyncDialog({ actions }: { actions: BillingActions }) {
     <FormDialog
       open={!!checkout}
       title={b.sync.title}
-      description={checkout ? `${checkout.brand?.name ?? b.table.deletedBrand} · ${b.sync.description}` : undefined}
+      description={checkout ? `${checkout.brand?.name ?? checkout.deletedBrand ?? b.table.deletedBrand} · ${b.sync.description}` : undefined}
       submitLabel={b.sync.submit}
       errorMessage={b.sync.failed}
       onClose={close}

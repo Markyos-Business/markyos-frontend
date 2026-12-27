@@ -13,6 +13,7 @@ import { DesignTokensSection } from "./design/design-tokens-section";
 import { GuidelineDesignSection } from "./design/guideline-design-section";
 import { SubdomainSection } from "./access/subdomain-section";
 import { BadgeRow } from "./design/badge-row";
+import { DeleteBrandSection } from "./brand/delete-brand-section";
 import { DeleteDemoSection } from "./demo/delete-demo-section";
 import { OwnerOnly } from "./owner-only";
 import { VersionHistorySection } from "@/features/team";
@@ -79,6 +80,7 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       </div>
       {!isOwner && !demo && <AiUsageSection ws={ws} isAr={isAr} />}
       {isOwner && demo && <DeleteDemoSection ws={ws} isAr={isAr} />}
+      {isOwner && !demo && <DeleteBrandSection ws={ws} isAr={isAr} />}
     </div>
   );
 }

@@ -3,7 +3,7 @@ import type { BrandRepository, SaveResult } from "../repository";
 import type { AppState, TeamRole, Workspace } from "../../../types";
 import { canEdit, roleOn } from "../access";
 import { createLocalAdapter } from "./localAdapter";
-import { withFileUrls } from "./serverFiles";
+import { forgetFiles, withFileUrls } from "./serverFiles";
 import { syncStatus } from "../syncStatus";
 import { mergeDocuments } from "../merge";
 
@@ -83,8 +83,8 @@ export interface ApiAdapter extends BrandRepository {
    * itself (or returns the one they have). Null when it refused.
    */
   openDemo(state: AppState): Promise<Workspace | null>;
-  /** Deletes the person's demo brand. Throws the request's error when it didn't. */
-  deleteDemo(workspaceId: string): Promise<void>;
+  /** Deletes a brand the person owns, or their demo. Throws the request's error when it didn't. */
+  deleteBrand(workspaceId: string): Promise<void>;
 }
 
 export type VoteOutcome =
@@ -163,8 +163,8 @@ export function createApiAdapter(options: {
    */
   /** The error, not its text: the store words the notice in the reader's language. */
   onRefused: (workspace: Workspace, err: ApiError) => void;
-  /** A brand this account can no longer open: taken off its team. */
-  onLost: (workspace: Workspace) => void;
+  /** A brand this account can no longer open: taken off its team, or deleted or handed over elsewhere. */
+  onLost: (workspace: Workspace, owned: boolean) => void;
   /**
    * Another tab or device saved the same brand first and both changed some of
    * the same things; for those, the other save was kept. `fields` names them.
@@ -369,9 +369,14 @@ export function createApiAdapter(options: {
           refusedThisRun = true;
           options.onRefused(ws, err);
           answer(ws, false);
-        } else if (known && err.status === 404 && (role !== "owner" || ws.isDemo)) {
+        } else if ((known && err.status === 404) || (!known && err.status === 410)) {
+          // Gone: off this account, or deleted (a create of a deleted brand
+          // answers 410, so an old copy here never brings it back).
           synced.delete(ws.id);
-          options.onLost(ws);
+          if (latest) latest = { ...latest, workspaces: latest.workspaces.filter((w) => w.id !== ws.id) };
+          forgetFiles();
+          options.onLost(ws, role === "owner");
+          answer(ws, false);
         } else {
           // Refused outright (bad slug, id taken, signed out). Remember the
           // attempt so the same document is not resent on every keystroke;
@@ -417,15 +422,25 @@ export function createApiAdapter(options: {
       return restored;
     },
 
-    async deleteDemo(workspaceId: string): Promise<void> {
+    async deleteBrand(workspaceId: string): Promise<void> {
+      // No save may be on its way meanwhile: it would land on a brand that is gone.
+      while (running) await new Promise((resolve) => setTimeout(resolve, 50));
+      running = true;
       try {
-        await api(`/brands/${encodeURIComponent(workspaceId)}/`, { method: "DELETE" });
-      } catch (err) {
-        // Already deleted, from another tab or device.
-        if (!(err instanceof ApiError) || err.status !== 404) throw err;
+        await api(`/brands/${encodeURIComponent(workspaceId)}/`, { method: "DELETE" }).catch((err) => {
+          // Already deleted, from another tab or device.
+          if (!(err instanceof ApiError) || err.status !== 404) throw err;
+        });
+        synced.delete(workspaceId);
+        forgetFiles();
+        if (latest) latest = { ...latest, workspaces: latest.workspaces.filter((w) => w.id !== workspaceId) };
+      } finally {
+        running = false;
+        if (again) {
+          again = false;
+          schedule(0);
+        }
       }
-      synced.delete(workspaceId);
-      if (latest) latest = { ...latest, workspaces: latest.workspaces.filter((w) => w.id !== workspaceId) };
     },
 
     async pullWorkspaces(state: AppState): Promise<Workspace[] | null> {

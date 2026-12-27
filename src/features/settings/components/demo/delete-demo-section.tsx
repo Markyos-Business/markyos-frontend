@@ -9,7 +9,7 @@ import type { Workspace } from "@/types";
 
 /** The way out of the demo brand: delete it, with whatever was tried in it. */
 export function DeleteDemoSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
-  const { deleteDemo } = useAppActions();
+  const { deleteBrand } = useAppActions();
   const { confirm } = useDialog();
   const { showToast } = useToast();
   const router = useRouter();
@@ -30,7 +30,7 @@ export function DeleteDemoSection({ ws, isAr }: { ws: Workspace; isAr: boolean }
     if (!ok) return;
     setBusy(true);
     try {
-      await deleteDemo(ws.id);
+      await deleteBrand(ws.id);
       showToast(t("Demo deleted.", "حُذفت التجربة."), "success");
       router.replace("/brands");
     } catch (err) {

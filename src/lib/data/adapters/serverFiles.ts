@@ -19,6 +19,33 @@ function remember(dataUrl: string, url: string) {
   fileData.set(url, dataUrl);
 }
 
+const FORGET_KEY = "markyos.files-forgotten";
+
+function forgetHere() {
+  fileUrls.clear();
+  fileData.clear();
+}
+
+/**
+ * Drops every remembered upload, here and in the other open tabs. Call when a
+ * brand is gone: the server erases its files, so the same file picked again
+ * must be uploaded again rather than saved as a link to nothing.
+ */
+export function forgetFiles() {
+  forgetHere();
+  try {
+    window.localStorage.setItem(FORGET_KEY, String(Date.now()));
+  } catch {
+    // Storage is off: only this tab forgets.
+  }
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener?.("storage", (e) => {
+    if (e.key === FORGET_KEY) forgetHere();
+  });
+}
+
 /** `value` with each string replaced by `fn(string)`, one at a time, so a
  *  file used twice in a brand is uploaded once. */
 async function mapStrings(value: unknown, fn: (s: string) => Promise<string>): Promise<unknown> {

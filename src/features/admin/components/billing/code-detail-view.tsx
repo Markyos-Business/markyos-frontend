@@ -137,7 +137,7 @@ function Redemptions({ redemptions }: { redemptions: PromoRedemption[] }) {
   const { p, lang, isAr } = useAdminPromoLang();
   const d = p.detail;
   const columns: DataColumn<PromoRedemption>[] = [
-    { key: "brand", header: d.brand, cell: (r) => <span dir="auto" className="font-semibold text-text">{r.brand?.name ?? d.deletedBrand}</span> },
+    { key: "brand", header: d.brand, cell: (r) => <span dir="auto" className="font-semibold text-text">{r.brand?.name ?? r.deletedBrand ?? d.deletedBrand}</span> },
     {
       key: "owner",
       header: d.owner,
@@ -177,7 +177,7 @@ function Redemptions({ redemptions }: { redemptions: PromoRedemption[] }) {
           columns={columns}
           rows={redemptions}
           getRowId={(r) => r.id}
-          getRowLabel={(r) => r.brand?.name ?? d.deletedBrand}
+          getRowLabel={(r) => r.brand?.name ?? r.deletedBrand ?? d.deletedBrand}
           stickyHeader={false}
           mobileCard={{ primary: "brand", secondary: ["owner", "date", "status", "paying"] }}
         />

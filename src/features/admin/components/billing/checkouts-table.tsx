@@ -17,7 +17,7 @@ export function CheckoutsTable({ page, actions }: { page: BillingPage; actions: 
   const { b, lang, isAr } = useAdminBillingLang();
   const t = b.table;
   const open = (row: AdminCheckout) => router.push(`/admin/billing/${encodeURIComponent(row.id)}`);
-  const name = (row: AdminCheckout) => row.brand?.name ?? t.deletedBrand;
+  const name = (row: AdminCheckout) => row.brand?.name ?? row.deletedBrand ?? t.deletedBrand;
 
   const columns: DataColumn<AdminCheckout>[] = [
     {
@@ -33,6 +33,7 @@ export function CheckoutsTable({ page, actions }: { page: BillingPage; actions: 
               {row.brand.slug}
             </div>
           )}
+          {!row.brand && row.deletedBrand && <div className="truncate text-caption text-text-muted">{t.deletedBrand}</div>}
         </div>
       ),
     },
