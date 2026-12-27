@@ -63,7 +63,7 @@ await page.waitForLoadState("networkidle");
 await page.waitForTimeout(700);
 
 const body = await page.evaluate(() => document.body.innerText);
-check("queue names the waiting count", /Waiting \(2\)/.test(body), body.slice(0, 60).replace(/\n/g, " "));
+check("queue names the waiting count", /Waiting for review \(2\)/.test(body), body.slice(0, 60).replace(/\n/g, " "));
 check("provenance is shown to the reviewer", body.includes("Discovery form"));
 check("the proposal text is shown verbatim", body.includes(proposed.content.slice(0, 40)));
 
@@ -74,31 +74,16 @@ const badge = await page.evaluate(() => {
 check("sidebar shows the pending depth", !!badge && badge.includes("2"), badge || "no link");
 
 // ------------------------- 3. accepting warns before overwriting ----
-// Each draft's actions sit in one ⋯ menu at the row's end (row actions rule,
-// MARKYOS_UI §6.15), so Accept and Reject are menu items, not row buttons.
-const MENUS = 'button[aria-label$=" draft actions"]';
+// The decision sits at each card's foot (Stitch c3): Approve and add, or Reject.
+const LABEL = { Accept: "Approve and add", Reject: "Reject" };
 async function choose(item, index = 0) {
-  const menus = await page.$$(MENUS);
-  if (!menus[index]) return false;
-  await menus[index].click();
-  await page.waitForTimeout(300);
-  const entry = await page.$(`[role="menuitem"]:has-text("${item}")`);
-  if (!entry) {
-    await page.keyboard.press("Escape");
-    return false;
-  }
-  await entry.click();
+  const button = page.getByRole("button", { name: new RegExp(`^${LABEL[item]}`) }).nth(index);
+  if (!(await button.count())) return false;
+  await button.click();
   return true;
 }
-const offers = [];
-for (let i = 0; i < (await page.$$(MENUS)).length; i++) {
-  await (await page.$$(MENUS))[i].click();
-  await page.waitForTimeout(300);
-  offers.push(!!(await page.$('[role="menuitem"]:has-text("Accept")')));
-  await page.keyboard.press("Escape");
-  await page.waitForTimeout(200);
-}
-check("each pending draft offers Accept", offers.length === 2 && offers.every(Boolean), JSON.stringify(offers));
+const offers = await page.getByRole("button", { name: /^Approve and add/ }).count();
+check("each pending draft offers Accept", offers === 2, String(offers));
 
 await choose("Accept");
 await page.waitForTimeout(600);
@@ -162,7 +147,7 @@ if (decidedTab) {
   await decidedTab.click();
   await page.waitForTimeout(400);
   const t = await page.evaluate(() => document.body.innerText);
-  check("decided view shows the outcomes", /accepted/i.test(t) && /rejected/i.test(t));
+  check("decided view shows the outcomes", /(accepted|approved)/i.test(t) && /rejected/i.test(t));
 }
 
 console.log(`\n${pass.length} passed, ${fail.length} failed`);

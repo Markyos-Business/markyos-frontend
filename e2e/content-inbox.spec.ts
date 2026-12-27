@@ -139,6 +139,10 @@ test("sign-ups list, filter, search, export and delete", async ({ page }) => {
   await page.goto("/admin/cms?lang=en");
   await page
     .getByRole("navigation", { name: "Admin" })
+    .getByRole("link", { name: "CMS settings" })
+    .click();
+  await page
+    .getByRole("navigation", { name: "Section screens" })
     .getByRole("link", { name: "Sign-ups" })
     .click();
   await page.waitForURL(/\/admin\/cms\/signups$/);

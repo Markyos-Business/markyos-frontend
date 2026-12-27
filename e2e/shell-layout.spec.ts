@@ -31,7 +31,7 @@ test("the admin dashboard and the brands home never scroll the document", async 
   const context = await page.context().browser()!.newContext({ viewport: { width: 1440, height: 760 } });
   const member = await context.newPage();
   await signIn(member, studio);
-  await expect(member.getByText(/Welcome (back|to Markyos)/)).toBeVisible();
+  await expect(member.getByRole("heading", { level: 1 })).toBeVisible();
   // The brands home has no sidebar frame: it is an ordinary page that scrolls
   // to its footer (since the footer and welcome card, it is taller than a
   // laptop screen). What must hold is that nothing paints below that footer.
@@ -39,16 +39,15 @@ test("the admin dashboard and the brands home never scroll the document", async 
   await context.close();
 });
 
-test("the beta strip speaks the brand page's language, not the account's default", async ({ page }) => {
+test("the logo's Beta tag speaks the brand page's language, and no strip sits over the page", async ({ page }) => {
   // No language chosen on the account (it would default to Arabic), an English brand:
-  // the brand's pages are English, so the strip above them is too.
+  // the brand's pages are English, so the tag on the logo is too.
   const studio = await newStudio();
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings`);
-  const strip = page.locator("[data-beta-notice]");
-  await expect(strip).toContainText("Markyos is in beta");
-  await expect(strip.getByRole("button", { name: "Dismiss notice" })).toBeVisible();
+  await expect(page.getByText("Beta", { exact: true }).first()).toBeVisible();
+  await expect(page.locator("[data-beta-notice]")).toHaveCount(0);
 });
 
 test("on a phone the breadcrumb shows the page's whole name, after its parent", async ({ page }) => {

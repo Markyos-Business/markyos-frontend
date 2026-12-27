@@ -14,11 +14,12 @@ test.describe("approval permissions", () => {
     } });
     await signIn(page, editor);
     await page.goto(`/w/${brand.slug}/team`);
+    await page.getByRole("button", { name: "Propose a change" }).click();
     await page.getByRole("textbox", { name: "Describe the change you're proposing", exact: true }).fill("Add the Arabic secondary logo — شعار");
     await page.getByRole("button", { name: "Propose", exact: true }).click();
     await expect(page.getByText("Change proposed — waiting on an owner to review.", { exact: true })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Approve", exact: true })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Reject", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Approve/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /^Reject/ })).toHaveCount(0);
 
     const context = await browser.newContext({ baseURL });
     try {
@@ -27,10 +28,9 @@ test.describe("approval permissions", () => {
       await ownerPage.goto(`/w/${brand.slug}/team`);
       await expect(ownerPage.getByText("Add the Arabic secondary logo — شعار", { exact: true })).toBeVisible();
       await ownerPage.getByRole("textbox", { name: "Review note for Add the Arabic secondary logo — شعار", exact: true }).fill("Use the Arabic lockup in both sizes.");
-      await ownerPage.getByRole("button", { name: "Add the Arabic secondary logo — شعار actions", exact: true }).click();
-      await ownerPage.getByRole("menuitem", { name: "Approve", exact: true }).click();
+      await ownerPage.getByRole("button", { name: "Approve Add the Arabic secondary logo — شعار", exact: true }).click();
       await expect(ownerPage.getByText("Proposal approved.", { exact: true })).toBeVisible();
-      await page.getByRole("button", { name: "Refresh approvals", exact: true }).click();
+      await page.reload();
       await expect(page.getByText("Approved", { exact: true })).toBeVisible();
       await expect(page.getByText("Use the Arabic lockup in both sizes.", { exact: true })).toBeVisible();
       const approvals = await call(`/brands/${brand.id}/approvals/`, { token: editor.token });
@@ -44,6 +44,7 @@ test.describe("approval permissions", () => {
     const brand = await newBrand(owner);
     await signIn(page, owner);
     await page.goto(`/w/${brand.slug}/team`);
+    await page.getByRole("button", { name: "Propose a change" }).click();
     const summary = page.getByRole("textbox", { name: "Describe the change you're proposing", exact: true });
     await expect(summary).toBeEnabled();
     await summary.fill("Review the new secondary colour.");
@@ -61,8 +62,7 @@ test.describe("approval permissions", () => {
     const approvals = await call(`/brands/${brand.id}/approvals/`, { token: owner.token });
     expect(approvals).toHaveLength(1);
     await call(`/brands/${brand.id}/approvals/${approvals[0].id}/decide/`, { method: "POST", token: owner.token, body: { status: "rejected", reviewNote: "Already rejected in another session." } });
-    await page.getByRole("button", { name: "Review the new secondary colour. actions", exact: true }).click();
-    await page.getByRole("menuitem", { name: "Approve", exact: true }).click();
+    await page.getByRole("button", { name: "Approve Review the new secondary colour.", exact: true }).click();
     await expect(page.getByRole("alert").filter({ hasText: "This proposal was already decided" })).toBeVisible();
     await expect(page.getByText("Rejected", { exact: true })).toBeVisible();
     await expect(page.getByText("Already rejected in another session.", { exact: true })).toBeVisible();

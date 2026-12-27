@@ -90,6 +90,12 @@ const record = (rule, theme, page, detail, selector) =>
  */
 const COLLECT_SURFACES = `(() => {
   function rgb(value) {
+    // A mixed colour (border-line-strong/40) is serialised as color(srgb r g b / a), 0 to 1.
+    const mixed = String(value).match(/^color\\(srgb ([^)]+)\\)/);
+    if (mixed) {
+      const q = mixed[1].split(/[\\s/]+/).filter(Boolean).map(Number);
+      return { r: q[0] * 255, g: q[1] * 255, b: q[2] * 255, a: q.length > 3 ? q[3] : 1 };
+    }
     const m = String(value).match(/rgba?\\(([^)]+)\\)/);
     if (!m) return null;
     const p = m[1].split(/[,\\s/]+/).filter(Boolean).map(Number);

@@ -45,7 +45,7 @@ test("the free site's Billing tab says it is the account's free site and that su
   await mockBrandBilling(page, thisIsTheFreeSite);
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
-  const plan = page.locator("section", { has: page.getByRole("heading", { name: "Plan", exact: true }) });
+  const plan = page.locator("[data-billing-plan]");
   await expect(plan.getByText("Free site", { exact: true })).toBeVisible();
   await expect(
     plan.getByText(

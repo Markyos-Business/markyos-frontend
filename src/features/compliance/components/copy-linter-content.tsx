@@ -107,7 +107,7 @@ export function CopyLinterContent({ ws }: { ws: Workspace }) {
           )}
           <div className="flex flex-wrap items-center justify-between gap-space-4 border-t border-hairline pt-space-6">
             <span className="text-caption tabular-nums text-text-muted">{c.linter.count(words, text.length)}</span>
-            <Button variant="secondary" icon={<Icon name="auto-fix-high" size={16} />} disabled={!fixable} onClick={() => write(applyFixes(text, findings))}>
+            <Button variant="secondary" icon={<Icon name="auto-fix-high" size={16} />} disabledReason={fixable ? undefined : c.linter.nothingToFix} onClick={() => write(applyFixes(text, findings))}>
               {c.linter.fixAll}
             </Button>
           </div>

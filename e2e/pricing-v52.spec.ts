@@ -158,7 +158,7 @@ test("with every seat taken, someone who edits another brand can still be added 
   await call(`/brands/${home.id}/`, { method: "PUT", token: studio.token, body: { version: stored.version, data: { ...stored.data, team: [...stored.data.team, ...people] } } });
   await signIn(page, studio);
   await page.goto(`/w/${other.slug}/team`);
-  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await page.getByRole("button", { name: /^Invite a member/ }).click();
   // A new person: no seat left.
   await page.getByLabel("Email").fill(`new-${home.id}@example.com`);
   await expect(page.getByText("All your account's seats are taken.", { exact: false })).toBeVisible();

@@ -5,7 +5,7 @@ test.describe("accounts", () => {
     const email = `e2e-${Date.now()}@example.com`;
     await page.goto("/signup");
     await page.getByRole("radio", { name: /^Studio/ }).click();
-    await page.getByRole("button", { name: "Continue", exact: true }).click();
+    await page.getByRole("button", { name: "Continue to your details" }).click();
     await page.getByLabel("Name").fill("Nour Haddad");
     await page.getByLabel("Email").fill(email);
     await page.locator('button[type="submit"]').click();
@@ -23,10 +23,9 @@ test.describe("accounts", () => {
     await expect(page).toHaveURL(/\/brands$/);
 
     await page.goto("/account");
-    // This browser's session row: Sign out here sits in its ⋯ menu and asks first.
-    await page.getByRole("row", { name: /This browser/ }).getByRole("button", { name: /actions$/ }).click();
-    await page.getByRole("menuitem", { name: "Sign out here", exact: true }).click();
-    await page.getByRole("dialog").getByRole("button", { name: "Sign out", exact: true }).click();
+    // This browser signs out from the sidebar's Log out.
+    await page.getByRole("link", { name: "Log out" }).or(page.getByRole("button", { name: "Log out" })).first().click();
+    await expect(page).toHaveURL(/\/login/);
     await page.goto("/brands");
     await expect(page).toHaveURL(/\/login/);
   });
@@ -49,7 +48,7 @@ test.describe("accounts", () => {
       const studio = await newStudio();
       await page.goto("/signup");
       await page.getByRole("radio", { name: /^Studio/ }).click();
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      await page.getByRole("button", { name: "Continue to your details" }).click();
       await page.getByLabel("Name").fill("Someone else");
       await page.getByLabel("Email").fill(studio.email);
       await page.locator('button[type="submit"]').click();

@@ -144,5 +144,5 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
       toItem({key:"team",label:"Team",arLabel:"الفريق",icon:"users",path:"team"}),
       toItem({key:"settings",label:"Settings",arLabel:"الإعدادات",icon:"cog",path:"settings"}),
     ]}
-    footerCard={API_ENABLED && !isClient && canOpenBrandPage(role, `${base}/settings`, slug, ownerType, companyFree) ? <AiCredit brandId={id} slug={slug} isAr={isAr} /> : undefined} />;
+    footerCard={API_ENABLED && !isClient && canOpenBrandPage(role, `${base}/settings`, slug, ownerType, companyFree) ? <AiCredit brandId={id} slug={slug} isAr={isAr} canManage={role === "owner" && plan !== "demo"} /> : undefined} />;
 });

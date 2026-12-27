@@ -49,7 +49,7 @@ export function BoardCard({ ws, stageIndex, onDragStart, onDragEnd, onMove }: Bo
         </span>
       </div>
       {/* The name's link covers the card, so a click anywhere opens the brand. */}
-      <Link href={`/w/${ws.slug}/overview`} dir="auto" className="bidi-auto truncate text-body font-semibold text-text after:absolute after:inset-0 after:content-['']">{ws.name}</Link>
+      <Link href={`/w/${ws.slug}/overview`} dir="auto" className="bidi-auto min-h-6 truncate text-body font-semibold text-text after:absolute after:inset-0 after:content-['']">{ws.name}</Link>
       <div className="flex items-center justify-between gap-space-2 border-t border-hairline pt-space-1">
         {pendingDrafts > 0 ? (
           <Link /* button-audit-ignore: a count on a board card, links to the drafts */ href={`/w/${ws.slug}/drafts`} className="mk-tap relative z-10 text-caption font-semibold tabular-nums text-warning">{t(`${pendingDrafts} to review`, `${pendingDrafts} للمراجعة`)}</Link>

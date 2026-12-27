@@ -25,7 +25,8 @@ test("the owner makes a link, an AI tool reads the brand, and revoking stops it"
   });
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings`);
-  const section = page.locator("[data-ai-connector]");
+  const section = page.locator("[data-secret-links]");
+  await section.getByRole("button", { name: "New link" }).click();
   await section.getByLabel("Link name").fill("Marketing team's ChatGPT");
   await section.getByRole("button", { name: "Create link" }).click();
   await expect(section.getByText("won't be shown again")).toBeVisible();
@@ -76,6 +77,6 @@ test("only the owner sees the connector", async ({ page }) => {
   });
   await signIn(page, viewer);
   await page.goto(`/w/${brand.slug}/settings`);
-  await expect(page.getByRole("heading", { name: "Brand", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator("[data-ai-connector]")).toHaveCount(0);
 });

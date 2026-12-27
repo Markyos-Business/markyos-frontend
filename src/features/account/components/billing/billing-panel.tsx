@@ -84,7 +84,8 @@ function AccountPlanPanel({ workspaces }: { workspaces: Workspace[] }) {
         <div className="flex min-w-0 flex-1 basis-64 flex-col gap-space-1">
           <div className="flex flex-wrap items-center gap-space-3">
             <h2 className="text-h4 font-semibold text-text">{hasAccountPlan ? name : own.length ? v.ownPlans : trial ? v.trial : copy.tab.noPlan}</h2>
-            <Badge tone={STATUS_TONE[status]}>{copy.tab.statuses[status]}</Badge>
+            {/* On a trial the title already says so; "No plan" beside it would argue. */}
+            {!(trial && status === "none") && <Badge tone={STATUS_TONE[status]}>{copy.tab.statuses[status]}</Badge>}
           </div>
           <p className="text-body tabular-nums text-text-muted">{hasAccountPlan ? v.accountCovers(onPlan.length, owned.length) : own.length ? v.ownPlansHint(own.length) : v.accountNone}</p>
         </div>

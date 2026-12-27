@@ -169,9 +169,9 @@ export async function signInWithCode(page: Page, studio: Studio, landing: RegExp
   const code = djangoShell(
     `from apps.authentication.models import OTPCode; print(OTPCode.objects.filter(user__email=${JSON.stringify(studio.email)}, purpose="login").latest("created_at").code)`
   );
-  await page.getByRole("group", { name: "Sign-in code" }).locator("input").first().click();
+  await page.getByLabel("Sign-in code (6 digits)").click();
   await page.keyboard.type(code);
-  const submit = page.getByRole("button", { name: "Sign in", exact: true });
+  const submit = page.getByRole("button", { name: /^(Sign in|Log in|Confirm)/ });
   if (await submit.isEnabled().catch(() => false)) await submit.click().catch(() => {});
   await page.waitForURL(landing);
 }
@@ -199,7 +199,8 @@ export const test = base.extend<{ consoleErrors: string[]; expectedErrors: RegEx
         if (!localStorage.getItem("markyos.lang")) localStorage.setItem("markyos.lang", "en");
       });
       const errors: string[] = [];
-      const allowed = [/status of (401|404|410)/, ...expectedErrors];
+      // Resizing the window in the middle of a page change skips the animation; the browser says so.
+      const allowed = [/status of (401|404|410)/, /Transition was aborted.*Viewport size changed/, ...expectedErrors];
       page.on("pageerror", (e) => errors.push(e.message));
       page.on("console", (m) => {
         if (m.type() === "error" && !allowed.some((r) => r.test(m.text()))) errors.push(m.text());

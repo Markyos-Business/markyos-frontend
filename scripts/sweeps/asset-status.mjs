@@ -70,7 +70,8 @@ const present = new Set(before.live.map((a) => a.status));
 const chipFor = (label) => chips.find((c) => new RegExp(`^${label}\\d*$`).test(c));
 check(
   "every status the workspace actually has is offered as a filter",
-  [...present].every((s) => chipFor(s[0].toUpperCase() + s.slice(1))),
+  // One status is no choice, so the row waits until files differ.
+  present.size < 2 || [...present].every((s) => chipFor(s[0].toUpperCase() + s.slice(1))),
   `has ${[...present].join(", ")} — chips ${chips.filter((c) => /^(Approved|Exploration|Archived)\d*$/.test(c)).join(" | ")}`,
 );
 check(
@@ -81,7 +82,7 @@ check(
 // this" before the press, rather than after it.
 check(
   "each status filter says how many files it holds",
-  [...present].every((s) => /\d+$/.test(chipFor(s[0].toUpperCase() + s.slice(1)) ?? "")),
+  present.size < 2 || [...present].every((s) => /\d+$/.test(chipFor(s[0].toUpperCase() + s.slice(1)) ?? "")),
 );
 
 // Open the first asset's detail panel.

@@ -78,7 +78,7 @@ async function check(page: Page, where: string): Promise<Problem[]> {
       const ok = joined ? [...corners].every((c) => c === "6px" || c === "0px") : corners.size === 1 && corners.has("6px");
       if (!ok) problems.push(`${name(el)} button corners ${[...corners].join(" ")}`);
       const h = Math.round(el.getBoundingClientRect().height);
-      if (![28, 32, 40, 44, 46].includes(h)) problems.push(`${name(el)} button is ${h}px`);
+      if (![28, 32, 38, 42, 44].includes(h)) problems.push(`${name(el)} button is ${h}px`);
     }
     return problems;
   }, { where, SKIP });
@@ -95,7 +95,7 @@ for (const lang of ["en", "ar"] as const) {
     const b = `/w/${brand.slug}`;
     const screens: [string, string, ((p: Page) => Promise<unknown>)?][] = [
       ["/people", "people"],
-      ["/people", "invite dialog", (p) => p.getByRole("button", { name: lang === "en" ? "Invite people" : /دعوة/ }).first().click()],
+      ["/people", "invite dialog", (p) => p.getByRole("button", { name: lang === "en" ? "Invite a person" : /دعوة/ }).first().click()],
       ["/account", "account"],
       [`${b}/settings`, "brand settings"],
       [`${b}/overview`, "overview"],

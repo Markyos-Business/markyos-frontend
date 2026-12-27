@@ -33,12 +33,12 @@ Bricolage Grotesque is the **brand** face (wordmark, marketing display). Never u
 1. **Use tokens, never raw hexes.** Every colour, size, radius and duration comes from `tailwind/tokens.js` through the Tailwind names.
 2. **Light is the default theme**; dark is a full theme of its own. Both must work. The pre-paint script and `ThemeProvider` start on light; "System" follows the device.
 3. **Neutral ink accent.** The accent is near-black ink `#111318` in light (white `#FFFFFF` on `#111` ink in dark). Colour is for status only (approved green, review violet, expiring amber, rejected red, info blue) and for Nabeeh (`#0099FF → #0055FF`, its own tokens).
-4. **Surfaces:** a `#F7F7F8` canvas and rail with white cards, `#EFEFF1` / `#E6E7EA` fills inside a card, and `#E5E7EB` hairlines. Dark: canvas `#141414`, stage `#111`, rail `#191919`, raised `#202020`, hairline `#2C2C2C`.
+4. **Surfaces** (updated 28 Dec 2026: a bordered card is `bg-card`, white in light and `#191919` in dark, one step off the page panel): a `#F7F7F8` canvas and rail with white cards, `#EFEFF1` / `#E6E7EA` fills inside a card, and `#E5E7EB` hairlines. Dark: canvas `#141414`, stage `#111`, rail `#191919`, raised `#202020`, hairline `#2C2C2C`.
 5. **Real 1px borders** (`border-hairline`) on cards and controls. Shadows only on menus, popovers and dialogs.
 6. **Fields are boxed:** a 1px `--control-border` box with the 6px control corner on a white (`--control-bg`) ground. Focus: accent border plus a 3px `--accent-ring`. Error, success and warning colour the border. Read-only is a dashed border.
 7. **Type:** IBM Plex Sans Arabic for Arabic, Inter for Latin, IBM Plex Mono for code and keys. **Body is 500, labels and headings 600–700.** The smallest text is 13px.
 8. **Spacing is a 4/8 grid.** The `space-*` names stay and snap to it (4, 4, 8, 8, 12, 16, 16, 24, 24, 32, 40).
-9. **Radius:** 6px controls (`rounded-control`, `rounded-md`), 8px cards, panels and menus (`rounded-card`, `rounded-lg`), 12px dialogs and large frames (`rounded-frame`), full for chips and status pills.
+9. **Radius:** 6px controls (`rounded-control`, `rounded-md`), 8px cards, panels and menus (`rounded-card`, `rounded-lg`; `rounded-card` reads `--card-radius`, which is 12px inside `.mk-large-cards` and 16px inside `.mk-first-run`), 12px dialogs and large frames (`rounded-frame`), full for chips and status pills.
 10. **Focus** is visible on every control: the field's ring, or `outline: 2px solid var(--accent); outline-offset: 2px` elsewhere.
 11. **Motion** stays as §13 (100 / 150 / 200 / 280ms; the design's 120 / 240 / 160 are within it).
 12. **Icons:** Material Symbols Outlined, weight 400 (the official drawings, Apache 2.0, as masks in `tailwind/icons.js`; the old `la-*` names are kept, so §4's Line Awesome names still work). Sizes 16 / 18 / 20 / 24. A new icon: add its Material Symbols drawing under an `la-*` name, never an SVG in a component.
@@ -287,7 +287,7 @@ Widget rows and sunken areas use `--surface-sunken` (white at 4%).
 | 12px oval (`rounded-badge`) | badge |
 
 **In code** every corner is one of the named utilities: `rounded-sm` (4), `rounded-md` (6), `rounded-lg` (8), `rounded-card` (15), `rounded-badge`, `rounded-switch`, `rounded-spark`, `rounded-full`.
-The rule of thumb: a surface on the page (card, panel, dialog, menu) and the rows and tiles inside it are `card`; controls (buttons, fields, tags, icon tiles) are `lg`; tiny marks are `sm`/`md`. Only circles are `full` (avatars, dots, the floating action button, switches, radios; since 2026-11-22 an icon button takes the control corner like every other button): **a button, tab or chip with text is never a pill**, it is `lg` (or `md` for a small status label). **Choose-one controls (decided 2026-11-25, replacing the pill exception of 2026-11-20):** every "choose one" control — mode, language, Edit/Read, canvas width, All/Unread, weights, status — is shaped like the buttons beside it: a track with a secondary button's fill (`--ink-soft`), hairline edge and 8px control corner, holding 6px segments, the chosen one raised: in light on `--surface-0` in the accent; in dark on `--segment-on` (12% white, because `--surface-0` is darker than the track there and read as pressed in) with a white label (`--segment-on-text`), because the accent on that wash misses dark's 7:1 for small type (decided 2026-11-29). Share · Edit/Read · More read as one row. They all draw from `src/components/ui/choice/pill-segments.ts` (`SegmentedToggle`, `SegmentedControl`, `LangToggle`, `ThemeToggle`); never style one by hand. Nothing with text is a pill any more.
+The rule of thumb: a surface on the page (card, panel, dialog, menu) and the rows and tiles inside it are `card`; controls (buttons, fields, tags, icon tiles) are `lg`; tiny marks are `sm`/`md`. Only circles are `full` (avatars, dots, the floating action button, switches, radios; since 2026-11-22 an icon button takes the control corner like every other button): **a button, tab or chip with text is never a pill**, it is `lg` (or `md` for a small status label). **Choose-one controls (decided 2026-11-25, replacing the pill exception of 2026-11-20):** every "choose one" control — mode, language, Edit/Read, canvas width, All/Unread, weights, status — is shaped like the buttons beside it: a track with a secondary button's fill (`--ink-soft`), hairline edge and 8px control corner, holding 6px segments, the chosen one raised: in light on `--surface-0` in the accent; in dark on `--segment-on` (12% white, because `--surface-0` is darker than the track there and read as pressed in) with a white label (`--segment-on-text`), because the accent on that wash misses dark's 7:1 for small type (decided 2026-11-29). Share · Edit/Read · More read as one row. They all draw from `src/components/ui/choice/pill-segments.ts` (`SegmentedToggle`, `SegmentedControl`, `LangToggle`, `ThemeToggle`); never style one by hand. Nothing with text is a pill any more, except what the Stitch comps draw as one: status pills, the Beta tag, choice chips (`ChipSelector`) and the ownership filter on Brands (`scripts/radius-audit.mjs` lists them).
 Tailwind's `xl`/`2xl`/`3xl` and arbitrary `rounded-[…]` values are refused by `scripts/radius-audit.mjs` (in `npm run check`). The guideline-site templates are exempt: they follow the client brand's own `--g-radius-*` theme.
 
 
@@ -297,7 +297,7 @@ Every input, select, textarea, combobox, date picker and button reads one token 
 
 | Token | Dark | Light | Tailwind |
 |---|---|---|---|
-| `--control-radius` | 8px | 8px | `rounded-control` |
+| `--control-radius` | 6px | 6px | `rounded-control` |
 | `--control-border-width` / `-focus` | 1px / 2px | 1px / 2px | — |
 | `--control-border` (the underline) | white 40% (3.8:1 on `#111`) | ink 50% (3.7:1 on white) | — |
 | `--control-border-hover` | white 56% | ink 64% | — |
@@ -305,12 +305,12 @@ Every input, select, textarea, combobox, date picker and button reads one token 
 | `--control-bg` | `--ink-soft` (white 10%) | `--ink-soft` (ink 6%) | — |
 | `--control-bg-hover` | `--ink-soft` mixed with 6% `--text` | same | — |
 | `--control-bg-disabled` | white 4% | ink 3% | — |
-| `--control-height-xs` / `-sm` / `-md` / `-lg` | 28 / 32 / 40 / 46px; on a touch screen `sm` and `md` are 44px and `xs` buttons get a 44px target | same | `h-ctl-xs` … `h-ctl-lg` |
-| `--control-padding-x-sm` / `-md` / `-lg` | 10 / 14 / 18px | same | `px-ctl-px-sm` … |
+| `--control-height-xs` / `-sm` / `-md` / `-lg` | 28 / 32 / 38 / 42px (Stitch, 28 Dec 2026); on a touch screen `sm` and `md` are 44px and `xs` buttons get a 44px target | same | `h-ctl-xs` … `h-ctl-lg` |
+| `--control-padding-x-sm` / `-md` / `-lg` | 10 / 16 / 24px | same | `px-ctl-px-sm` … |
 | `--focus-ring-width` / `-offset` / `-color` | 2px / 2px / `--accent` | same | — |
 | Compact field value | 12.5px | same | `text-control-sm` |
-| `--control-gap` (icon to label inside a control) | 8px | same | `gap-ctl-icon` |
-| `--control-padding-y-sm` / `-md` (fields) | 5 / 9px | same | `py-ctl-py-*` |
+| `--control-gap` (icon to label inside a control) | 6px | same | `gap-ctl-icon` |
+| `--control-padding-y-sm` / `-md` (fields) | 5 / 7px | same | `py-ctl-py-*` |
 | `--field-label-gap` / `-sm` (label and note to field) | 5 / 4px | same | `gap-field-label`, `gap-field-label-sm` |
 | `--control-row-gap` (controls side by side) | 8px | same | `gap-ctl-row` |
 | `--field-stack-gap` / `-compact` (fields in a form; dense panels) | 18 / 8px | same | `gap-field-stack`, `gap-field-stack-compact` |
@@ -328,6 +328,8 @@ Every input, select, textarea, combobox, date picker and button reads one token 
 ---
 
 ## 3. Typography
+
+> **Stitch scale (28 Dec 2026) — wins over the older sizes below:** h1 28/38, h2 22/32, h3 18/26, h4 and h5 16/24, body 14/22, caption 13. Body is 500; labels and headings 600–700.
 
 - **Product UI** uses **Inter** with `font-feature-settings: "cv01","cv05","cv09","cv11"`. Arabic falls through to **IBM Plex Sans Arabic** (decided 2026-11-19; it replaces Thmanya Sans in the product, loaded with `next/font` in `src/app/fonts.ts`). The `--font-*` values in §2 still show the original export; `tailwind/tokens.js` holds the live stacks.
 - Weights are **400** for body and secondary text and **500** for every heading, value, label and button. Nothing heavier.
@@ -359,7 +361,7 @@ Common names include `tachometer-alt`, `briefcase`, `folder-open`, `images`, `se
 
 ## 5. App shell layout
 
-> **Stitch shell (c0, 25 Dec 2026) — wins over the older diagram below.** The sidebar sits on the canvas with no edge: 240px open, 64px as a rail. On top, the Markyos lockup (links to Brands) and the collapse control (`la-sidebar`, `[`); then the brand in a white box with a hairline (24px tile: letters on the accent, or the brand's logo), its plan, and the switcher. Rows are 36px with a 20px icon and the label; the page you're on is a white row with a hairline; counts sit at the row's end. Group headings are small and muted. Team and Settings are rows pinned to the bottom over a rule. The page is a framed card beside it (8px in, hairline, `rounded-frame`); on a phone it fills the screen and the sidebar is a drawer. The top bar is 56px at the top of the frame with a hairline under it: the breadcrumb at the start; help, the bell and the account chip (avatar + first name, a pill) at the end. Nabeeh's launcher is a white pill with a hairline in the bottom corner (end side). No hover tint in the chrome still applies.
+> **Stitch shell (c0, 25 Dec 2026) — wins over the older diagram below.** The sidebar sits on the canvas with no edge: 240px open, 64px as a rail. On top, the Markyos lockup (links to Brands) and the collapse control (`la-sidebar`, `[`); then the brand in a white box with a hairline (24px tile: letters on the accent, or the brand's logo), its plan, and the switcher. Rows are 36px with a 20px icon and the label; the page you're on is a white row with a hairline; counts sit at the row's end. Group headings are small and muted. Team and Settings are rows pinned to the bottom over a rule. The page is a framed card beside it (8px in, hairline, `rounded-frame`); on a phone it fills the screen and the sidebar is a drawer. In the admin area each page's title and actions sit in the top bar itself (`HeaderSlotContext`; `PageHeader` and `DashboardHeader` draw there when a shell provides it), and its sections are tabs under it. The top bar is 56px at the top of the frame with a hairline under it: the breadcrumb at the start; help, the bell and the account chip (avatar + first name, a pill) at the end. Nabeeh's launcher is a white pill with a hairline in the bottom corner (end side). No hover tint in the chrome still applies.
 
 ```
 ┌──────┬───────────────────────────────────────────────────────────────┐
@@ -382,6 +384,8 @@ Design width 1680×1020. One SurfaceCard per view.
   - **Brand order (decided 2026-11-21)** follows the work. Top, unlabelled: Overview, Drafts (one review queue, with its count). **Discover and think** / اكتشف وفكّر: Discovery (tabs Questionnaire, Call notes, Analysis), Strategy, Moodboard. **Build and deliver** / ابنِ وسلّم: Assets, Visual identity (Type lab is a tab beside Typography), Guideline site (opens the editor; a green dot when live, and a small arrow that opens the public site). **Run** / أدِر: Departments, Check. Version history is Settings → Activity. The group names show as small headings (`AppSidebar headings`); the collapsed rail keeps a rule instead. New features join a stage, never a new group: Mockups in Build and deliver; Initiatives, Kit and Brand health in Run. Studio and company brands use the same order.
 - **TopBar:** 84px tall and transparent, holding the breadcrumb and title, a search field with a ⌘K hint, 22px icon actions and an initials avatar chip.
 - **Responsive:** below about 1024px the secondary panel collapses. Below about 720px the rail becomes a bottom bar or drawer, toolbars wrap, and wide tables scroll inside an `overflow-x:auto` box.
+
+> **Two layouts of their own (28 Dec 2026).** Onboarding and first-run pages sit in `.mk-first-run`: larger controls, 16px cards, a 22px title. The moodboard's canvas (c15) fills the page panel edge to edge: a vertical tool rail at the start, the zoom box in the bottom start corner, the board's name and view switch floating on top.
 
 ---
 

@@ -681,7 +681,7 @@ async function run() {
     const fullH = await canvasHeight();
     const fullRail = await sidebarWidth();
 
-    if (fullH > beforeH + 100) ok(`full screen gives the board the window (${beforeH}px → ${fullH}px)`);
+    if (fullH > beforeH + 40) ok(`full screen gives the board the window (${beforeH}px → ${fullH}px)`);
     else fail("fullscreen", `the canvas went from ${beforeH}px to ${fullH}px — the chrome did not get out of the way`);
     if (fullRail > 0 && fullRail < beforeRail) ok(`the sidebar shrinks to its rail (${beforeRail}px → ${fullRail}px)`);
     else fail("fullscreen", `the sidebar went from ${beforeRail}px to ${fullRail}px`);

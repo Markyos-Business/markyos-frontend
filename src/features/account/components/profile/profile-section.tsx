@@ -55,7 +55,7 @@ export function ProfileSection({ account, details, avatar }: ProfileSectionProps
             )}
           </div>
         </div>
-        <Button variant="primary" wide disabled={!details.changed} onClick={() => void details.save()}>
+        <Button variant="primary" wide disabledReason={details.changed ? undefined : t("Nothing to save yet.", "لا تغييرات لحفظها بعد.")} onClick={() => void details.save()}>
           {t("Save profile", "حفظ الملف الشخصي")}
         </Button>
       </div>

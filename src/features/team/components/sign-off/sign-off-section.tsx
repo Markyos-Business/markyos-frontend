@@ -58,7 +58,7 @@ export function SignOffSection({ ws, canGovern, isAr }: { ws: Workspace; canGove
       ) : (
         <div className="flex flex-col gap-space-4">
           {pins.map((p) => (
-            <article key={p.id} className="flex flex-col gap-space-1 rounded-lg bg-canvas p-space-6">
+            <article key={p.id} className="flex flex-col gap-space-1 rounded-lg border border-hairline bg-canvas p-space-6">
               <div className="flex items-center justify-between gap-space-4">
                 <span className="min-w-0 truncate text-body font-semibold text-text"><bdi>{p.authorName}</bdi> · {p.section}</span>
                 <span className="flex shrink-0 items-center gap-space-3">

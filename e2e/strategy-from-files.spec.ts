@@ -114,13 +114,12 @@ test("an AI Connector proposal is reviewed in Drafts and accepted by adding it",
   const card = page.locator("article").filter({ hasText: "Strategy from a document" });
   await expect(card).toContainText("From lomont.md");
   await expect(card).toContainText("Core values: 1");
-  await card.getByRole("button", { name: /draft actions/ }).click();
-  await page.getByRole("menuitem", { name: "Review and add" }).click();
+  await card.getByRole("button", { name: /^Review and add/ }).click();
   const dialog = page.getByRole("dialog", { name: "Fill Strategy from a file" });
   await dialog.getByRole("button", { name: "Add 6 to Strategy" }).click();
   await expect(page.getByText("Added 6 to Lomont's Strategy from lomont.md.")).toBeVisible();
   await page.getByRole("tab", { name: /Decided/ }).click();
-  await expect(page.locator("article").filter({ hasText: "Strategy from a document" })).toContainText("Accepted");
+  await expect(page.locator("article").filter({ hasText: "Strategy from a document" })).toContainText("Approved");
 });
 
 test.describe("a failed read", () => {
