@@ -241,8 +241,8 @@ export function AnswersView({ formId, builderHref, sendHref, strategyHref, isAr,
           )}
           {data.response &&
             shown.map((s) => (
-              <section key={s.id} className="flex flex-col rounded-card border border-hairline bg-surface-0 print:shadow-none">
-                <h2 className="px-space-8 py-space-6 text-h5 font-bold shadow-rule-b" dir="auto">
+              <section key={s.id} className="flex flex-col gap-space-5">
+                <h2 className="text-h5 font-bold" dir="auto">
                   {textIn(s.title, lang)}
                 </h2>
                 {s.questions.map((q) => (

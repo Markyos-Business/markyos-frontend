@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertBanner, Button, PageHeader } from "@/components/ui";
+import { AlertBanner, Button, SectionNumberContext } from "@/components/ui";
 import { SINGLE_TEXT_TABS, strategySections, strategySectionHref } from "../../constants";
 import type { StrategyPageState } from "../../hooks/use-strategy-page";
 import { AudienceTab } from "./tabs/audience-tab";
@@ -34,9 +34,9 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
     <div className="grid w-full max-w-[1100px] grid-cols-1 content-start gap-space-8 lg:grid-cols-[260px_minmax(0,820px)]">
     <StrategySectionNav wsId={ws.id} slug={slug} sections={sections} current={tab} empty={emptyTabs} toWrite={toWrite} lang={lang} isAr={isAr} />
     <div className="flex min-w-0 flex-col gap-5">
-      {/* The page's own heading: without it the screen announced itself as an
-          unlabelled region containing eight unlabelled boxes. */}
-      <PageHeader title={isAr ? "الاستراتيجية" : "Strategy"} description={strategyCopy(isAr).sections.description} />
+      {/* The page's own heading, for screen readers: on screen the numbered
+          section below is the title (Stitch c7). */}
+      <h1 className="sr-only">{isAr ? "الاستراتيجية" : "Strategy"}</h1>
       <TranslationNotice ws={ws} isAr={isAr} />
       {totalToWrite > 0 && (
         <AlertBanner
@@ -46,6 +46,7 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
           actionPlacement="below"
         />
       )}
+      <SectionNumberContext value={sections.findIndex((t) => t.key === tab) + 1 || null}>
       <div key={`${tab}-${lang}`} className="flex flex-col gap-5">
         {single && <SingleTextTab ws={ws} lang={lang} {...single} />}
         {tab === "vision-mission" && <VisionMissionTab ws={ws} lang={lang} />}
@@ -58,6 +59,7 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
         {tab === "terms" && <KeyTermsSection ws={ws} isAr={isAr} />}
         {custom && <CustomSectionTab ws={ws} lang={lang} section={custom} />}
       </div>
+      </SectionNumberContext>
       <TabSequence current={tab} sections={sections} slug={slug} isAr={isAr} empty={emptyTabs} />
     </div>
     </div>

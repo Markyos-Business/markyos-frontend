@@ -1,4 +1,14 @@
+"use client";
+
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
+
+/**
+ * The title a tabbed page already shows above its tabs (Stitch, Dec 2026).
+ * Inside it a PageHeader names the open tab instead: an h2, a size down, and
+ * nothing at all when it would only repeat the page's own title.
+ */
+const PageTitleContext = createContext<string | null>(null);
 
 type PageHeaderProps = {
   title: string;
@@ -24,13 +34,15 @@ type PageHeaderProps = {
  * script keeps its own word order without flipping the heading's alignment.
  */
 const PageHeader = ({ headingLevel = 1, title, description, breadcrumb, eyebrow, actions, secondaryActions, className = "" }: PageHeaderProps) => {
-  const Heading = `h${headingLevel}` as "h1" | "h2" | "h3";
+  const pageTitle = useContext(PageTitleContext);
+  const nested = pageTitle !== null && headingLevel === 1;
+  const Heading = nested ? "h2" : (`h${headingLevel}` as "h1" | "h2" | "h3");
   return (
   <div className={`flex flex-col gap-space-5 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between ${className}`}>
     <div className="min-w-0 sm:min-w-64 sm:flex-1">
       {breadcrumb && <div className="mb-space-1 text-caption text-text-muted">{breadcrumb}</div>}
       {eyebrow && <div className="mb-space-1 text-caption font-medium text-text-muted">{eyebrow}</div>}
-      <Heading className="text-h1 font-bold text-text"><bdi>{title}</bdi></Heading>
+      {!(nested && title === pageTitle) && <Heading className={`${nested ? "text-h3" : "text-h1"} font-bold text-text`}><bdi>{title}</bdi></Heading>}
       {description && <div className="max-w-[70ch] text-body text-text-muted">{description}</div>}
     </div>
     {(actions || secondaryActions) && (
@@ -43,5 +55,5 @@ const PageHeader = ({ headingLevel = 1, title, description, breadcrumb, eyebrow,
   );
 };
 
-export { PageHeader };
+export { PageHeader, PageTitleContext };
 export type { PageHeaderProps };

@@ -35,9 +35,10 @@ const MarkyosLogo = ({ variant, className = "", isAr = false, hideBeta = false }
   </span>
 );
 
-/** "Beta" as a small accent tag: says the product is still taking shape. */
+/** "Beta" as a small dotted pill (Stitch a1): says the product is still taking shape. */
 const BetaTag = ({ isAr = false }: { isAr?: boolean }) => (
-  <span className="inline-flex h-4.5 items-center rounded-sm bg-accent-soft px-1.5 text-[10.5px] leading-none font-medium text-accent-on-soft">
+  <span className="inline-flex h-5 items-center gap-1 rounded-lg border border-hairline bg-surface-2 px-2 text-[10.5px] leading-none font-medium text-text-muted">
+    <span aria-hidden className="size-1.5 rounded-full bg-text" />
     {isAr ? "تجريبي" : "Beta"}
   </span>
 );

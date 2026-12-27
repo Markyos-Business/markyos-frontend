@@ -17,12 +17,12 @@ export const ROLE_LABELS: Record<TeamRole, { en: string; ar: string }> = {
   client: { en: "Client", ar: "عميل" },
 };
 
-export const ROLE_TONE: Record<TeamRole, "accent" | "success" | "neutral" | "warning"> = {
+export const ROLE_TONE: Record<TeamRole, "accent" | "info" | "neutral" | "indigo"> = {
   owner: "accent",
-  editor: "success",
-  studio: "success",
+  editor: "info",
+  studio: "info",
   viewer: "neutral",
-  client: "warning",
+  client: "indigo",
 };
 
 /**

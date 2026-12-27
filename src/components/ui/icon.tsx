@@ -13,6 +13,11 @@ type IconProps = {
 };
 
 const Icon = ({ name, size = 16, className = "", style }: IconProps) => {
+  // Google's mark is only ever shown in its own four colours, which a font glyph can't carry.
+  if (name === "google") {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src="/brand/google-g.svg" alt="" width={size} height={size} className={`shrink-0 ${className}`} style={style} />;
+  }
   const prefix = BRAND_ICONS.has(name) ? "lab" : "las";
   return <i className={`${prefix} la-${name} ${className}`} style={{ fontSize: size, ...style }} aria-hidden="true" />;
 };

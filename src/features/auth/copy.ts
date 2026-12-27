@@ -16,7 +16,8 @@ function loginRetryDelay(seconds: number, lang: Lang) {
 const en = {
   langSwitch: "Language",
   home: "Markyos home",
-  or: "OR",
+  or: "or with email",
+  site: { help: "Help center", privacy: "Privacy", terms: "Terms" },
   google: {
     start: "Continue with Google",
     waiting: "Waiting for Google…",
@@ -79,7 +80,7 @@ const en = {
     moreAdvice: "Add another word, or some length.",
   },
   login: {
-    title: "Log in",
+    title: "Log in to Markyos",
     subtitle: "Your brands, your guidelines, and anything shared with you.",
     newHere: "New here?",
     create: "Create an account",
@@ -91,14 +92,15 @@ const en = {
     submit: "Log in",
   },
   signup: {
-    createTitle: "Create an account",
-    createSubtitle: "Create and share bilingual brand guidelines with the people you work with.",
+    createTitle: "How will you use Markyos?",
+    createSubtitle: "Choose an account type and we'll set up the right workspace and tools.",
     detailsTitle: "Your details",
     detailsSubtitleServer: "Your name and the email you'll sign in with. We'll email you a link to set your password.",
     detailsSubtitleLocal: "Your name, the email you'll sign in with, and a password.",
     haveAccount: "Already have an account?",
     login: "Log in",
     who: "Who is this account for?",
+    ownBrand: "Is this for your own brand? Choose Company.",
     continue: "Continue",
     typeLine: (type: string) => `A ${type.toLowerCase()} account`,
     change: "Change",
@@ -200,7 +202,8 @@ type AuthCopy = typeof en;
 const ar: AuthCopy = {
   langSwitch: "اللغة",
   home: "الصفحة الرئيسية لماركيوس",
-  or: "أو",
+  or: "أو بالبريد الإلكتروني",
+  site: { help: "مركز المساعدة", privacy: "الخصوصية", terms: "الشروط" },
   google: {
     start: "المتابعة باستخدام Google",
     waiting: "بانتظار Google…",
@@ -263,7 +266,7 @@ const ar: AuthCopy = {
     moreAdvice: "أضف كلمة أخرى، أو زد طولها.",
   },
   login: {
-    title: "تسجيل الدخول",
+    title: "تسجيل الدخول إلى ماركيوس",
     subtitle: "علاماتك وأدلتك، وكل ما شُورك معك.",
     newHere: "جديد هنا؟",
     create: "أنشئ حسابًا",
@@ -275,14 +278,15 @@ const ar: AuthCopy = {
     submit: "تسجيل الدخول",
   },
   signup: {
-    createTitle: "إنشاء حساب",
-    createSubtitle: "أنشئ أدلة علامات ثنائية اللغة وشاركها مع من تعمل معهم.",
+    createTitle: "كيف ستستخدم ماركيوس؟",
+    createSubtitle: "اختر نوع الحساب لنجهّز لك مساحة العمل والأدوات المناسبة.",
     detailsTitle: "بياناتك",
     detailsSubtitleServer: "اسمك والبريد الذي ستسجّل الدخول به. سنرسل إليك رابطًا لتعيين كلمة المرور.",
     detailsSubtitleLocal: "اسمك، والبريد الذي ستسجّل الدخول به، وكلمة مرور.",
     haveAccount: "لديك حساب؟",
     login: "سجّل الدخول",
     who: "لمن هذا الحساب؟",
+    ownBrand: "هل هي علامتك التجارية الخاصة؟ اختر «شركة».",
     continue: "متابعة",
     typeLine: (type) => `حساب ${type}`,
     change: "تغيير",

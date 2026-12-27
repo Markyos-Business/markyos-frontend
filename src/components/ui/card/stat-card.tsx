@@ -15,17 +15,17 @@ type StatCardProps = {
 };
 
 /**
- * One number in a frame: a raised outer frame with the inner panel set into
- * it, the label over the value, and a footnote with its trend underneath.
+ * One number on the canvas grey with a hairline (Stitch f1): the label over a
+ * bold value, and a footnote with its trend underneath.
  */
 const StatCard = ({ label, value, footnote, trend, loading = false, className = "" }: StatCardProps) => (
-  <div className={`rounded-card bg-surface-2 p-space-1 shadow-edge ${className}`}>
-    <div className="flex flex-col gap-space-2 rounded-spark bg-surface-1 px-space-5 py-space-4">
+  <div className={`flex flex-col gap-space-2 rounded-card border border-hairline bg-canvas p-space-6 ${className}`}>
+    <div className="flex flex-col gap-space-2">
       <span className="text-ui text-text-muted">{label}</span>
-      {loading ? <Skeleton className="h-8 w-24 rounded-lg" /> : <span className="text-2xl font-medium text-text">{value}</span>}
+      {loading ? <Skeleton className="h-8 w-24 rounded-lg" /> : <span className="text-h2 font-bold tabular-nums text-text">{value}</span>}
     </div>
     {(footnote || trend) && (
-      <div className="flex items-center justify-between gap-space-3 px-space-5 pb-space-2 pt-space-3">
+      <div className="flex items-center justify-between gap-space-3">
         {loading ? (
           <Skeleton className="h-4 w-20 rounded-lg" />
         ) : (

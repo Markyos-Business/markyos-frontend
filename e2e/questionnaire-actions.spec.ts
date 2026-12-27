@@ -61,6 +61,6 @@ test("a draft's sections move earlier and later from the section menu", async ({
     before[0],
     ...before.slice(2),
   ]);
-  // The tab row follows the new order.
-  await expect(page.getByRole("tab").first()).toContainText(before[1]!);
+  // The section list follows the new order.
+  await expect(page.getByRole("navigation", { name: "Sections", exact: true }).getByRole("button").first()).toContainText(before[1]!);
 });

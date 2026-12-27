@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertBanner, Button } from "@/components/ui";
+import { AlertBanner, Button, Icon } from "@/components/ui";
 import { RadioCardGroup } from "@/components/ui";
 import { ACCOUNT_TYPES, ACCOUNT_TYPE_KEYS } from "@/constants/accountTypes";
 import type { SignupFormState } from "../../hooks/signup/use-signup-form";
@@ -33,6 +33,10 @@ export function SignupTypeStep({ form }: { form: SignupFormState }) {
             error={form.errors.accountType}
           />
         </div>
+        <p className="flex items-center gap-space-3 text-body text-text-muted">
+          <Icon name="info-circle" size={18} />
+          {c.signup.ownBrand}
+        </p>
         {/* Waits for a choice, so the cards read as the thing to do first. */}
         <Button type="submit" variant="primary" size="lg" className="w-full max-w-xs" disabled={!form.accountType}>
           {c.signup.continue}

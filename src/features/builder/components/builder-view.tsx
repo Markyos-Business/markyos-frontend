@@ -36,7 +36,7 @@ export function BuilderView(b: BuilderPageState) {
         {/* The frame is itself the scroll container: an outer scroller left
             this card clipping with overflow:hidden, which disables sticky for
             the guideline site's own nav inside it. */}
-        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-surface-0 px-5 pt-3 pb-5">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-canvas bg-[radial-gradient(var(--hairline-strong)_1px,transparent_1px)] bg-[length:16px_16px] px-5 pt-3 pb-5">
           {b.scope && (
             <div className="mx-auto w-full max-w-[720px] shrink-0 pb-3">
               <SecondaryViewBanner ctx={b.view} isAr={isAr} />

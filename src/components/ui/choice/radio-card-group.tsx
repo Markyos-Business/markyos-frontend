@@ -27,13 +27,18 @@ type RadioCardGroupProps<T extends string> = {
    * names already say most of it.
    */
   compact?: boolean;
+  /**
+   * The icon beside the name and its line, small enough for four choices in
+   * two columns on one card. The chosen one fills and its icon turns ink.
+   */
+  inline?: boolean;
   error?: string;
 };
 
 const COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" } as const;
 
 /** Two or more cards acting as one single-choice group, each with a line of explanation. */
-const RadioCardGroup = <T extends string>({ label, options, value, onChange, columns = 2, compact = false, error }: RadioCardGroupProps<T>) => {
+const RadioCardGroup = <T extends string>({ label, options, value, onChange, columns = 2, compact = false, inline = false, error }: RadioCardGroupProps<T>) => {
   const chosen = options.find((o) => o.value === value);
   // One Tab stop, arrow keys between cards (mirrored in Arabic), like native radios.
   const { group, radioProps } = useRadioNavigation({ items: options, value, onChange });
@@ -56,22 +61,32 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
               {active && <span className="size-2.5 rounded-full bg-accent" />}
             </span>
           );
-          const stacked = !compact && columns > 1;
+          const stacked = !compact && !inline && columns > 1;
           return (
             <button
               key={optionValue}
               type="button"
               {...radioProps({ value: optionValue })}
               onClick={() => onChange(optionValue)}
-              className={`rounded-card border bg-surface-0 transition-[border-color,box-shadow] ${edge} ${
-                compact
+              className={`rounded-card border transition-[border-color,box-shadow,background-color] ${inline && active ? "bg-surface-1" : "bg-surface-0"} ${edge} ${
+                inline
+                  ? "flex items-start gap-space-4 p-space-6 text-start"
+                  : compact
                   ? "flex flex-col items-center gap-space-2 px-space-3 py-space-5 text-center"
                   : stacked
                     ? "flex flex-col gap-space-5 p-space-8 text-start"
                     : "flex items-center gap-space-5 px-space-6 py-space-5 text-start"
               }`}
             >
-              {compact ? (
+              {inline ? (
+                <>
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${active ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}><Icon name={icon} size={18} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-semibold text-text">{name}</span>
+                    <span className="block text-caption text-text-muted">{hint}</span>
+                  </span>
+                </>
+              ) : compact ? (
                 <>
                   <Icon name={icon} size={24} className={`shrink-0 ${active ? "text-text" : "text-text-muted"}`} />
                   <span className="text-body font-semibold text-text">
@@ -82,7 +97,7 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
                 </>
               ) : stacked ? (
                 <>
-                  <span className="flex items-start justify-between gap-space-5">{tile}{dot}</span>
+                  <span className="flex items-center justify-between gap-space-5">{tile}{dot}</span>
                   <span className="flex flex-col gap-space-2">
                     <span className="block text-h5 font-bold text-text">{name}</span>
                     <span className="block text-body text-text-muted">{hint}</span>

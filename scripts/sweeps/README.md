@@ -426,17 +426,11 @@ product and has nothing on it until a board exists.
 Rendered contrast on every page and tab in both themes, measured against the
 background actually painted rather than the token an element claims.
 
-It applies two different bars, which is the part to understand before editing
-it. App chrome carries **7:1 for text under 12.5px**, because 4.5 is calibrated
-for ~16px and this UI sets a lot of 10px type. Inside `[data-guideline-surface]`
-the colours are the *brand's*, and those carry **AA (4.5)** and no more —
-pushing a studio's blue to AAA stops it being their blue. Anything above that
-bar is surfaced to the studio by the in-app ContrastReport instead of being
-silently rewritten.
-
-Applying the chrome bar to brand surfaces produced 106 "findings" that were all
-correct by design. If this file starts reporting a lot at once, check which bar
-it is applying before changing any colour.
+It applies **AA in both themes**: 4.5:1, or 3:1 for large text, to app chrome
+and to brand surfaces alike. Small dark-theme text was held to 7:1 until 27 Dec
+2026, when the owner kept the designer's greys as drawn. On a brand surface
+(`[data-guideline-surface]`) anything above AA is the in-app ContrastReport's to
+raise with the studio, because the colours are the studio's own.
 
 It also walks the **alternate section layouts**, in three rounds that set every
 section's Nth layout at once. Those need measuring more than most surfaces here

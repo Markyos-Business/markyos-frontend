@@ -30,8 +30,7 @@ export function LoginForm() {
       footer={
         <>
           {c.login.newHere}
-          {/* No button height or padding: it reads as the end of the sentence. */}
-          <Button variant="ghost" href="/signup" className="h-auto px-0">
+          <Button variant="ghost" size="inline" href="/signup">
             {c.login.create}
           </Button>
         </>
@@ -64,21 +63,22 @@ export function LoginForm() {
             autoComplete="current-password"
             // Beside the label, at its end (Stitch a1).
             labelRight={
-              <Button variant="ghost" href="/reset" onClick={form.toReset} className="h-auto px-0 text-caption font-medium">
+              <Button variant="ghost" size="inline" href="/reset" onClick={form.toReset} className="text-caption">
                 {c.login.forgot}
               </Button>
             }
           />
 
-          <CheckboxField label={c.login.stay} checked={form.remember} onChange={(e) => form.setRemember(e.target.checked)} />
-          <p className="-mt-space-3 text-ui-xs text-text-faint">
-            {form.remember ? c.login.stayOn : c.login.stayOff}
-          </p>
+          <CheckboxField
+            label={c.login.stay}
+            description={form.remember ? c.login.stayOn : c.login.stayOff}
+            checked={form.remember}
+            onChange={(e) => form.setRemember(e.target.checked)}
+          />
 
           <Button type="submit" variant="primary" className="mt-space-1 w-full" loading={form.busy} loadingText={c.login.checking} disabled={google.busy}>
             {c.login.submit}
           </Button>
-
         </form>
       </div>
     </AuthShell>

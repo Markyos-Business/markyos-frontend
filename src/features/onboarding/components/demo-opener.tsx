@@ -40,7 +40,7 @@ export function DemoOpener() {
         <>
           <AlertBanner message={pick(c.demoFailed, lang)} />
           <Button variant="secondary" href="/brands">
-            {pick(c.demoBack, lang)}
+            {pick(c.demoBrands, lang)}
           </Button>
         </>
       ) : (

@@ -1421,7 +1421,7 @@ const BoardToolbar = memo(function BoardToolbar({
         insetInline: 0,
         marginInline: "auto",
         width: "fit-content",
-        background: "var(--surface-2)",
+        background: "var(--surface-0)",
         boxShadow: "inset 0 0 0 1px var(--hairline-strong), var(--shadow-modal)",
       }}
     >
@@ -1561,14 +1561,14 @@ function FrameBase({
   return (
     <section
       aria-label={title}
-      className="absolute rounded-card"
+      // A frame on the board: a dashed edge, so it reads as a place rather than a card (Stitch c15).
+      className="absolute rounded-card border border-dashed border-text-faint"
       style={{
         left: box.x, // physical-ok: a board coordinate, not a text position
         top: box.y,
         width: box.w,
         height: box.h,
-        background: "var(--surface-1)",
-        boxShadow: "inset 0 0 0 1px var(--hairline-strong)",
+        background: "var(--surface-0)",
       }}
     >
       <header

@@ -30,6 +30,8 @@ type ActionsDropdownProps = {
   align?: "start" | "end";
   /** Just the ⋯ glyph, square, with `label` as its accessible name: a table row's menu. Default false. */
   iconOnly?: boolean;
+  /** A labelled trigger's glyph, before its label: `plus` for an "Add …" menu. Default: ⋯ after it. */
+  icon?: string;
   /** The trigger's control size, to match the buttons beside it. Default md. */
   size?: "sm" | "md";
   /** The phone action sheet's heading, e.g. "Nour Haddad actions". Defaults to `label`. */
@@ -45,8 +47,8 @@ type ActionsDropdownProps = {
 const triggerLook = (iconOnly: boolean, size: "sm" | "md") =>
   ({ variant: iconOnly ? "ghost" : "secondary", size, iconOnly }) as const;
 
-const TriggerContent = ({ label, iconOnly }: { label: string; iconOnly: boolean }) =>
-  iconOnly ? <Icon name="ellipsis-h" size={18} /> : <>{label}<Icon name="ellipsis-h" size={18} /></>;
+const TriggerContent = ({ label, iconOnly, icon }: { label: string; iconOnly: boolean; icon?: string }) =>
+  iconOnly ? <Icon name="ellipsis-h" size={18} /> : icon ? <><Icon name={icon} size={18} />{label}</> : <>{label}<Icon name="ellipsis-h" size={18} /></>;
 
 /**
  * A row's or a page's secondary actions behind one button.
@@ -69,7 +71,7 @@ function moveInMenu(e: KeyboardEvent<HTMLDivElement>) {
   items[next].focus();
 }
 
-const ActionsDropdown = ({ items, label: labelProp, align = "end", iconOnly = false, size = "md", title }: ActionsDropdownProps) => {
+const ActionsDropdown = ({ items, label: labelProp, align = "end", iconOnly = false, icon, size = "md", title }: ActionsDropdownProps) => {
   const { t } = useUiStrings();
   const label = labelProp ?? t.actions;
   const phone = usePhoneViewport();
@@ -90,7 +92,7 @@ const ActionsDropdown = ({ items, label: labelProp, align = "end", iconOnly = fa
           data-size={size}
           className={`${buttonLook(look.variant, size)} ${iconOnly ? `${size === "sm" ? "w-ctl-sm" : "w-ctl-md"} !px-0 text-text-muted` : ""}`}
         >
-          <TriggerContent label={label} iconOnly={iconOnly} />
+          <TriggerContent label={label} iconOnly={iconOnly} icon={icon} />
         </button>
         <ActionSheet open={sheetOpen} title={title ?? label} items={items} onClose={() => setSheetOpen(false)} />
       </>
@@ -98,7 +100,7 @@ const ActionsDropdown = ({ items, label: labelProp, align = "end", iconOnly = fa
   }
 
   return (
-    <Popover label={label} align={align} width={208} look={look} button={<TriggerContent label={label} iconOnly={iconOnly} />}>
+    <Popover label={label} align={align} width={208} look={look} button={<TriggerContent label={label} iconOnly={iconOnly} icon={icon} />}>
       {(close) => (
         <div role="menu" aria-label={label} onKeyDown={moveInMenu} className="flex flex-col p-space-2">
           {items.map((item) => (

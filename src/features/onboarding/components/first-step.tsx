@@ -1,29 +1,37 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { AlertBanner, Button, Icon, InputField, RadioCardGroup } from "@/components/ui";
+import { AlertBanner, Button, Icon, InputField, RadioCardGroup, SegmentedControl, SelectField } from "@/components/ui";
 import { useInterfaceLang } from "@/contexts/useInterfaceLang";
-import { ONBOARDING_COPY as c, PROJECT_TYPES, options, pick } from "../copy";
+import { FIRST_TASK, ONBOARDING_COPY as c, PROJECT_TYPES, options, pick } from "../copy";
 import { useFirstMove } from "../hooks/use-first-move";
 import type { ActiveOnboarding, OnboardingPatch } from "../types";
-import { ChoiceRow } from "./choice-row";
 import { OnboardingShell } from "./onboarding-shell";
 
+/** The "Add a new one…" choice in the list of brands. */
+const NEW = "new";
+
 /**
- * Screen 3, "The first move" (Stitch a5). A studio names its first client and
- * gets that questionnaire ready to send; a company starts on its voice. Both
- * can skip, and the checklist offers the same move later.
+ * A03 (Stitch a5): the start of the task their goal opens. Most ask one
+ * thing, which brand it's for: a name, or one of the brands they already
+ * have (someone changing their goal). "Later" goes to the workspace, where
+ * the first steps offer the same task.
  */
 export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding; onSave: (patch: OnboardingPatch) => Promise<unknown> }) {
   const { lang } = useInterfaceLang();
-  const side = onboarding.side;
-  const move = useFirstMove(onSave);
-  const [client, setClient] = useState("");
+  const company = onboarding.side === "company";
+  const goal = FIRST_TASK[onboarding.goal] ? onboarding.goal : company ? "voice" : "discovery";
+  const task = FIRST_TASK[goal];
+  const move = useFirstMove(onboarding, onSave);
+  const [chosen, setChosen] = useState(move.brands[0]?.id ?? NEW);
+  // A company's brand carries its own name; a studio's is its client's.
+  const [name, setName] = useState(company ? onboarding.orgName : "");
   const [type, setType] = useState("new_brand");
-  const [errors, setErrors] = useState<{ client?: string; form?: string }>({});
-  const [busy, setBusy] = useState<"" | "prepare" | "skip" | "voice" | "demo">("");
+  const [source, setSource] = useState<"paste" | "questions">("paste");
+  const [errors, setErrors] = useState<{ name?: string; form?: string }>({});
+  const [busy, setBusy] = useState<"" | "start" | "skip" | "back" | "demo">("");
 
-  async function run(kind: typeof busy, action: () => Promise<void>) {
+  async function run(kind: typeof busy, action: () => Promise<unknown>) {
     setBusy(kind);
     setErrors({});
     try {
@@ -34,59 +42,82 @@ export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
     }
   }
 
-  function prepare(e: FormEvent) {
+  const fresh = chosen === NEW;
+  // The writing check asks about guidelines, not a name: it's the company's own brand.
+  const asksName = goal !== "check";
+
+  function start(e: FormEvent) {
     e.preventDefault();
-    if (!client.trim()) return setErrors({ client: pick(c.clientError, lang) });
-    void run("prepare", () => move.prepareForm(client.trim(), type, lang));
+    if (fresh && !name.trim()) return setErrors({ name: pick(c.brandError, lang) });
+    move.withBrand(fresh ? { name: name.trim() } : { id: chosen }, (brand) =>
+      void run("start", () => move.open(goal, brand, { name: fresh ? name.trim() : brand.name, template: type, lang, source: goal === "voice" ? "questions" : source }))
+    );
   }
 
-  const footer = (
-    <div className="flex flex-col items-center gap-space-3">
-      <Button variant="secondary" size="sm" icon={<Icon name="eye" size={16} />} disabled={!!busy} loading={busy === "demo"} onClick={() => void run("demo", move.tryDemo)}>
-        {pick(c.tryDemo[side], lang)}
-      </Button>
-      <Button variant="ghost" size="sm" disabled={!!busy} loading={busy === "skip"} onClick={() => void run("skip", () => move.skip(side, onboarding.orgName))}>
-        {pick(c.skip[side], lang)}
-      </Button>
-      <Button variant="ghost" size="sm" icon={<Icon name="arrow-left" size={16} />} disabled={!!busy} onClick={() => void move.back()}>
-        {pick(c.back, lang)}
-      </Button>
-      <p className="text-caption text-text-muted">{pick(c.editable, lang)}</p>
-    </div>
-  );
+  const skip = () => void run("skip", () => move.skip());
+  const other = (kind: typeof busy) => !!busy && busy !== kind;
 
   return (
-    <OnboardingShell screen="first" title={pick(c.firstTitle[side], lang)} subtitle={pick(c.firstSub[side], lang)} step={pick(c.step(2, 2), lang)} footer={footer}>
-      <AlertBanner message={errors.form} />
-      {side === "studio" ? (
-        <form onSubmit={prepare} noValidate className="flex flex-col gap-field-stack">
+    <OnboardingShell screen="first" step={3} eyebrow={pick(task.eyebrow, lang)} title={pick(task.title, lang)} subtitle={pick(task.sub, lang)} saveState="saved" onOpenWorkspace={skip} busy={!!busy}>
+      <form onSubmit={start} noValidate className="flex flex-col gap-field-stack">
+        <AlertBanner message={errors.form} />
+        {asksName && move.brands.length > 0 && (
+          <SelectField
+            label={pick(company ? c.companyBrandLabel : c.brandLabel, lang)}
+            value={chosen}
+            onChange={setChosen}
+            options={[...move.brands.map((b) => ({ value: b.id, label: b.name })), { value: NEW, label: pick(c.newBrand, lang) }]}
+          />
+        )}
+        {asksName && fresh && (
           <InputField
-            label={pick(c.clientLabel, lang)}
-            placeholder={pick(c.clientPlaceholder, lang)}
-            value={client}
-            onChange={(e) => setClient(e.target.value)}
-            error={errors.client}
+            label={task.label ? pick(task.label, lang) : undefined}
+            placeholder={pick(company ? c.namePlaceholder.company : c.clientPlaceholder, lang)}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            error={errors.name}
             dir="auto"
             maxLength={120}
             autoFocus
             required
           />
-          <ChoiceRow label={pick(c.typeLabel, lang)} options={options(PROJECT_TYPES, lang)} value={type} onChange={setType} />
-          <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy === "prepare"} disabled={!!busy && busy !== "prepare"}>
-            {pick(busy === "prepare" ? c.preparing : c.prepare, lang)}
+        )}
+        {goal === "discovery" && <SegmentedControl fullWidth label={pick(c.typeLabel, lang)} options={options(PROJECT_TYPES, lang)} value={type} onChange={setType} />}
+        {goal === "check" && (
+          <RadioCardGroup
+            columns={1}
+            label={pick(task.title, lang)}
+            value={source}
+            onChange={setSource}
+            options={[
+              { value: "paste", label: pick(c.voiceA, lang), hint: pick(c.voiceALine, lang), icon: "clipboard-list" },
+              { value: "questions", label: pick(c.voiceB, lang), hint: pick(c.voiceBLine, lang), icon: "voice" },
+            ]}
+          />
+        )}
+        {(goal === "sites" || goal === "hub") && (
+          <p className="flex items-center gap-space-3 rounded-lg border border-hairline bg-surface-1 px-space-5 py-space-4 text-caption text-text-muted">
+            <Icon name="lock" size={16} className="shrink-0" />
+            {pick(c.privateNote, lang)}
+          </p>
+        )}
+        <Button type="submit" variant="primary" size="lg" className="w-full" loading={busy === "start"} disabled={other("start")} iconEnd={<Icon name="arrow-right" size={18} />}>
+          {pick(task.cta, lang)}
+        </Button>
+        <div className="flex flex-wrap items-center justify-between gap-ctl-row">
+          <Button variant="ghost" icon={<Icon name="arrow-left" size={18} />} loading={busy === "back"} disabled={other("back")} onClick={() => void run("back", move.back)}>
+            {pick(c.back, lang)}
           </Button>
-        </form>
-      ) : (
-        <RadioCardGroup
-          label={pick(c.firstTitle.company, lang)}
-          value={null}
-          onChange={(source) => void run("voice", () => move.startVoice(onboarding.orgName, source as "paste" | "questions"))}
-          options={[
-            { value: "paste", label: pick(c.voiceA, lang), hint: pick(c.voiceALine, lang), icon: "clipboard-list" },
-            { value: "questions", label: pick(c.voiceB, lang), hint: pick(c.voiceBLine, lang), icon: "pen" },
-          ]}
-        />
-      )}
+          <div className="flex items-center gap-ctl-row">
+            <Button variant="ghost" loading={busy === "demo"} disabled={other("demo")} onClick={() => void run("demo", move.tryDemo)}>
+              {pick(c.tryDemo, lang)}
+            </Button>
+            <Button variant="ghost" loading={busy === "skip"} disabled={other("skip")} onClick={skip}>
+              {pick(c.later, lang)}
+            </Button>
+          </div>
+        </div>
+      </form>
     </OnboardingShell>
   );
 }

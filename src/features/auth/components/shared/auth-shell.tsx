@@ -4,7 +4,15 @@ import Link from "next/link";
 import { ReactNode } from "react";
 import { AuthLayout, LangToggle, MarkyosLogo } from "@/components/ui";
 import { useDocumentLang } from "@/contexts/useInterfaceLang";
+import { marketingHref } from "@/lib/marketing";
 import { useAuthLang } from "../../hooks/shared/use-auth-lang";
+
+/** The website pages someone may want before they have an account. */
+const SITE_LINKS = [
+  { path: "/help", key: "help" },
+  { path: "/privacy", key: "privacy" },
+  { path: "/terms", key: "terms" },
+] as const;
 
 /**
  * The frame around every signed-out screen: the kit's AuthLayout with the
@@ -48,7 +56,12 @@ export function AuthShell({
       wide={wide}
       // Arabic first; the switch is here because these are the screens
       // someone sees before they have an account to keep a choice on.
-      corner={<LangToggle value={lang} onChange={setLang} label={c.langSwitch} scope="chrome" />}
+      corner={<LangToggle value={lang} onChange={setLang} label={c.langSwitch} scope="chrome" tone="solid" />}
+      bottom={SITE_LINKS.map(({ path, key }) => (
+        <a key={path} href={marketingHref(path, lang)}>
+          {c.site[key]}
+        </a>
+      ))}
       brand={
         <Link href="/" aria-label={c.home}>
           <MarkyosLogo variant="lockup" className="h-7 w-auto" isAr={lang === "ar"} />

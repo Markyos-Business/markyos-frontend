@@ -37,6 +37,7 @@ export function CustomSectionTab({ ws, lang, section }: { ws: Workspace; lang: L
 
   return (
     <Section
+      lead
       title={name}
       icon="file-alt"
       right={

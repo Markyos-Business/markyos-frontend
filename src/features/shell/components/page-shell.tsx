@@ -1,9 +1,10 @@
 "use client";
 
-import { TabPanel, useTabIds } from "@/components/ui";
+import { PageTitleContext, TabPanel, useTabIds } from "@/components/ui";
 import type { ReactNode } from "react";
 import type { Workspace } from "@/types";
 import type { HelpScreen } from "@/features/helpcenter";
+import { useAppActions } from "@/contexts/AppContext";
 import { PageContainer } from "./page-container";
 import { TopBar, type TopBarTab } from "./top-bar";
 
@@ -28,6 +29,8 @@ type PageShellProps = {
 /** A brand page: its top bar, then the scrolling body. */
 export function PageShell({ workspace, section, arSection, right, tabs, tabsRight, width = "default", offline, topBar = true, help, children }: PageShellProps) {
   const ids = useTabIds();
+  const { uiLang } = useAppActions();
+  const isAr = uiLang(workspace) === "ar";
   const active = tabs?.find(tab => tab.active)?.key ?? tabs?.[0]?.key;
   // Room under the top bar (or its tab row), so a contained page's title sits
   // where a full-width page's does: those pad their own top by 26px, tabs or not.
@@ -41,7 +44,7 @@ export function PageShell({ workspace, section, arSection, right, tabs, tabsRigh
       {topBar && <TopBar workspace={workspace} section={section} arSection={arSection} right={right} tabs={tabs} tabsRight={tabsRight} tabsId={ids.id} panelId={ids.panelId} help={help} />}
       {active ? (
         <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <TabPanel id={ids.panelId} tabsId={ids.id} active={active} tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-hidden">{content}</TabPanel>
+          <TabPanel id={ids.panelId} tabsId={ids.id} active={active} tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-hidden"><PageTitleContext value={isAr && arSection ? arSection : section}>{content}</PageTitleContext></TabPanel>
         </main>
       ) : width === "full" ? <main className="flex min-h-0 flex-1 flex-col">{content}</main> : content}
     </>

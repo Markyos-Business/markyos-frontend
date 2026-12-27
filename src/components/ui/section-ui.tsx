@@ -1,25 +1,39 @@
 "use client";
 
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import { AutoTextarea } from "./auto-textarea";
 import { Icon } from "./icon";
 import { SwitchMark } from "./switch-mark";
 import { RichText, RichTextEditor, richIsEmpty } from "./rich-text/rich-text";
 
+/** The section's place in a numbered document ("01"), for the Section marked `lead` (Stitch c7). */
+const SectionNumberContext = createContext<number | null>(null);
+
 type SectionProps = {
   title: string;
   icon: string;
   /** Beside the title, e.g. a count or a toggle. */
   right?: ReactNode;
+  /** The page's main section: a larger title, with its number in place of the icon when it has one. */
+  lead?: boolean;
   children: ReactNode;
 };
 
-const Section = ({ title, icon, right, children }: SectionProps) => (
+const Section = ({ title, icon, right, lead = false, children }: SectionProps) => {
+  const number = useContext(SectionNumberContext);
+  return (
   // A white card with a real hairline (Stitch, Dec 2026): the border is the
   // edge in both themes, so the panel never relies on its fill to be found.
   <section className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
-    <div className="flex items-center gap-space-4">
-      <Icon name={icon} size={18} className="text-accent-text" />
+    <div className="flex flex-wrap items-center gap-space-4">
+      {lead && number !== null ? (
+        <span aria-hidden className="grid h-6 min-w-8 place-items-center rounded-md border border-hairline bg-surface-2 px-space-2 font-mono text-caption text-text">
+          {String(number).padStart(2, "0")}
+        </span>
+      ) : (
+        <Icon name={icon} size={18} className="text-accent-text" />
+      )}
       {/*
        * An `h2`, not a `span`.
        *
@@ -29,14 +43,15 @@ const Section = ({ title, icon, right, children }: SectionProps) => (
        * between the sections of it. This is the structure sighted readers are
        * already being shown; the markup just did not say so.
        */}
-      <h2 dir="auto" className="bidi-auto flex-1 text-h4 font-bold">
+      <h2 dir="auto" className={`bidi-auto min-w-40 flex-1 font-bold ${lead ? "text-h3" : "text-h4"}`}>
         {title}
       </h2>
       {right}
     </div>
     {children}
   </section>
-);
+  );
+};
 
 type RowProps = { label: string; hint?: string; right: ReactNode };
 
@@ -183,5 +198,5 @@ const EditableField = ({
   </div>
 );
 
-export { EditableField, EmptyHint, Row, Section, Switch };
+export { EditableField, EmptyHint, Row, Section, SectionNumberContext, Switch };
 export type { EditableFieldProps, EmptyHintProps, RowProps, SectionProps, SwitchProps };

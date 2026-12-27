@@ -50,7 +50,7 @@ export function KeyTermsSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
   }
 
   return (
-    <Section title={c.title} icon="language">
+    <Section lead title={c.title} icon="language">
       <p className="text-body text-text-muted">{c.hint}</p>
       {terms.length === 0 ? (
         <p className="text-body text-text-faint">{c.empty}</p>

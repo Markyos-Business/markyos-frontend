@@ -37,8 +37,7 @@ export function SignupForm({ form }: { form: SignupFormState }) {
       footer={
         <>
           {c.signup.haveAccount}
-          {/* No button height or padding: it reads as the end of the sentence. */}
-          <Button variant="ghost" href="/login" className="h-auto px-0">
+          <Button variant="ghost" size="inline" href="/login">
             {c.signup.login}
           </Button>
         </>

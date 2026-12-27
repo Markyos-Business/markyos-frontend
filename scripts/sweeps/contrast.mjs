@@ -14,13 +14,11 @@ const findings = [];
 
 /**
  * Rendered contrast, measured against the actual painted background rather
- * than against the token the element claims to use. In the dark theme small
- * text carries the 7:1 bar: 4.5 is calibrated for ~16px and this UI sets a lot
- * of 9–11px type. The light theme follows its palette brief: AA throughout.
+ * than against the token the element claims to use. AA throughout, in both
+ * themes: 4.5:1, or 3:1 for large text. Dark small text was held to 7:1 until
+ * 27 Dec 2026, when the owner kept the designer's greys as drawn.
  */
-const smallFloorFor = (theme) => (theme === "light" ? 4.5 : 7);
-const AUDIT = (smallFloor) => {
-  const SMALL = 12.5;
+const AUDIT = () => {
   const parse = (c) => {
     const m = c.match(/rgba?\(([^)]+)\)/);
     if (!m) return null;
@@ -87,18 +85,7 @@ const AUDIT = (smallFloor) => {
     const weight = parseInt(cs.fontWeight, 10) || 400;
     const large = size >= 24 || (size >= 18.66 && weight >= 700);
 
-    /*
-     * The ownership boundary, as the markup already encodes it.
-     *
-     * Inside `[data-guideline-surface]` the colours are the *brand's*, derived
-     * from the studio's own palette. Those get AA guaranteed by construction
-     * and no more: pushing a studio's blue to AAA stops it being their blue.
-     * Everything above that bar is surfaced to the studio by the in-app
-     * ContrastReport rather than silently rewritten. Only app chrome — the
-     * part Markyos owns — carries the small-text bar.
-     */
-    const brandOwned = !!el.closest("[data-guideline-surface]");
-    const need = large ? 3 : brandOwned ? 4.5 : size < SMALL ? smallFloor : 4.5;
+    const need = large ? 3 : 4.5;
     const r = ratio(fg, bg);
     if (r + 0.01 < need) {
       out.push({
@@ -141,6 +128,10 @@ for (const theme of ["dark", "light"]) {
 
   const PAGES = [
     "overview",
+    "first-identity",
+    "first-files",
+    "handover",
+    "voice-setup",
     "forms",
     "moodboard",
     "drafts",
@@ -182,7 +173,7 @@ for (const theme of ["dark", "light"]) {
         }
       }
 
-      const bad = await page.evaluate(AUDIT, smallFloorFor(theme));
+      const bad = await page.evaluate(AUDIT);
       for (const b of bad) {
         const key = `${theme}|${slug}|${b.text}|${b.ratio}`;
         if (!findings.some((f) => f.key === key)) findings.push({ key, theme, label: slug, ...b });
@@ -260,7 +251,7 @@ for (const theme of ["dark", "light"]) {
         cls: "",
       });
     } else {
-      const bad = await page.evaluate(AUDIT, smallFloorFor(theme));
+      const bad = await page.evaluate(AUDIT);
       for (const b of bad) {
         const key = `${theme}|layouts|${b.text}|${b.ratio}`;
         if (!findings.some((f) => f.key === key)) {

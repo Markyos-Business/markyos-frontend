@@ -124,7 +124,7 @@ export function StrategySectionNav({
       </ol>
       {/* Outside the list: it adds a section rather than going to one. */}
       <div className="mt-space-3 lg:pt-space-3 lg:shadow-rule-t">
-        <Button variant="ghost" size="sm" icon={<Icon name="plus" size={16} />} className="lg:w-full" onClick={() => setAdding(true)}>
+        <Button variant="ghost" size="sm" icon={<Icon name="plus" size={16} />} className="lg:w-full lg:border lg:border-dashed lg:border-text-faint" onClick={() => setAdding(true)}>
           {custom.add}
         </Button>
       </div>

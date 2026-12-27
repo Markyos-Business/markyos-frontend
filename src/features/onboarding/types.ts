@@ -4,16 +4,22 @@ export type OnboardingSide = "studio" | "company";
 export type OnboardingStep = "about" | "first" | "done";
 export type FirstMove = "real" | "demo" | "skip";
 
+/** The first steps, in the order the goal gives them (backend STEPS). */
 export type ChecklistItemId =
   | "send_form"
   | "studio_theme"
   | "read_answers"
-  | "brand_kit"
-  | "invite"
+  | "identity"
+  | "review_draft"
+  | "open_guide"
   | "voice"
   | "tone_check"
   | "files"
-  | "publish"
+  | "open_file"
+  | "one_item"
+  | "handover_copy"
+  | "handed_off"
+  | "invite"
   | "invite_studio"
   | "demo";
 
@@ -35,7 +41,8 @@ export type ActiveOnboarding = {
   completedAt: string | null;
 };
 
-export type Onboarding = ActiveOnboarding | { active: false };
+/** `welcome`: an invited person who hasn't seen their one welcome page. */
+export type Onboarding = ActiveOnboarding | { active: false; welcome?: boolean };
 
 export type OnboardingPatch = Partial<{
   step: OnboardingStep;

@@ -1,97 +1,106 @@
 "use client";
 
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/contexts/AppContext";
 import { useFreeBrandGate } from "@/features/billing";
 import { createForm } from "@/features/discovery";
+import type { Workspace } from "@/types";
 import { trackOnboarding } from "../api/onboarding.api";
-import type { OnboardingPatch } from "../types";
+import type { ActiveOnboarding, OnboardingPatch } from "../types";
+import { handoverItems } from "../utils/handover";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+type Details = { name: string; template: string; lang: "en" | "ar"; source: "paste" | "questions" };
+
 /**
- * Screen 3's actions. A new brand saves in the background, so the first
- * questionnaire is retried for a few seconds until the server has the brand.
+ * What the wizard's buttons do. A new brand saves in the background, so the
+ * first questionnaire is retried for a few seconds until the server has it.
  */
-export function useFirstMove(save: (patch: OnboardingPatch) => Promise<unknown>) {
+export function useFirstMove(onboarding: ActiveOnboarding, save: (patch: OnboardingPatch) => Promise<unknown>) {
   const { createWorkspace, openDemo, state } = useApp();
   const gate = useFreeBrandGate();
   const router = useRouter();
+  const { orgName, side, firstMove } = onboarding;
 
-  /** A brand of mine to land on, made from `name` when I have none yet. */
-  const brandFor = useCallback(
-    (name: string) =>
-      new Promise<{ id: string; slug: string }>((resolve) => {
-        const mine = state.workspaces.find((w) => !w.isDemo && w.ownerAccountId === state.session?.accountId);
-        if (mine) return resolve(mine);
-        gate(() => resolve(createWorkspace(name)));
-      }),
-    [state.workspaces, state.session, gate, createWorkspace]
-  );
+  /** The person's own brands, for someone who changes their goal later. */
+  const brands = useMemo(() => state.workspaces.filter((w) => !w.isDemo && w.ownerAccountId === state.session?.accountId), [state.workspaces, state.session]);
 
-  /** Studio: make the client's brand and its first questionnaire, then open it. */
-  const prepareForm = useCallback(
-    async (client: string, templateKey: string, lang: "en" | "ar") => {
-      const brand = await brandFor(client);
-      let form: { id: string } | null = null;
-      for (let attempt = 0; attempt < 8 && !form; attempt++) {
-        try {
-          form = await createForm({ brandId: brand.id, name: client, templateKey, languages: ["ar", "en"], primaryLanguage: lang });
-        } catch (err) {
-          if (attempt === 7) throw err;
-          await wait(600);
-        }
-      }
-      trackOnboarding("first_move_chosen", { choice: "real" });
-      trackOnboarding("brief_created", { template: templateKey }, brand.id);
-      await save({ step: "done", firstMove: "real" });
-      router.push(`/w/${brand.slug}/forms/${form!.id}/edit`);
-    },
-    [brandFor, save, router]
-  );
-
-  /** Company: the company's brand, then its voice (Personality & tone). */
-  const startVoice = useCallback(
-    async (orgName: string, source: "paste" | "questions") => {
-      const brand = await brandFor(orgName);
-      trackOnboarding("first_move_chosen", { choice: "real" });
-      trackOnboarding("voice_source_chosen", { source }, brand.id);
-      await save({ step: "done", firstMove: "real" });
-      router.push(`/w/${brand.slug}/voice-setup?source=${source}`);
-    },
-    [brandFor, save, router]
-  );
-
-  /** Skip: never punished (spec 4.4); the checklist's first item is the same move. */
-  const skip = useCallback(
-    async (side: "studio" | "company", orgName: string) => {
-      trackOnboarding("first_move_chosen", { choice: "skip" });
-      if (side === "company") {
-        const brand = await brandFor(orgName);
-        await save({ step: "done", firstMove: "skip" });
-        router.push(`/w/${brand.slug}/overview`);
+  /** The brand they picked, or a new one by that name if their plan has room (the upgrade window opens if not). */
+  const withBrand = useCallback(
+    (choice: { id: string } | { name: string }, then: (brand: Workspace) => void) => {
+      if ("id" in choice) {
+        const mine = brands.find((b) => b.id === choice.id);
+        if (mine) then(mine);
         return;
       }
-      await save({ step: "done", firstMove: "skip" });
-      router.push("/brands");
+      gate(() => then(createWorkspace(choice.name)));
     },
-    [brandFor, save, router]
+    [brands, gate, createWorkspace]
   );
 
-  /** The demo brand (spec section 8): explore first, start a real one later. */
+  const makeForm = useCallback(async (brand: Workspace, { name, template, lang }: Details) => {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await createForm({ brandId: brand.id, name, templateKey: template, languages: ["ar", "en"], primaryLanguage: lang });
+      } catch (err) {
+        if (attempt === 7) throw err;
+        await wait(600);
+      }
+    }
+  }, []);
+
+  /** Opens the goal's own task on that brand. */
+  const open = useCallback(
+    async (goal: string, brand: Workspace, details: Details) => {
+      const base = `/w/${brand.slug}`;
+      let href = `${base}/first-identity`;
+      void trackOnboarding("first_move_chosen", { choice: "real", goal });
+      if (goal === "discovery") {
+        const form = await makeForm(brand, details);
+        void trackOnboarding("brief_created", { template: details.template }, brand.id);
+        href = `${base}/forms/${form.id}/edit`;
+      } else if (goal === "projects" || goal === "files") {
+        href = `${base}/first-files`;
+      } else if (goal === "voice" || goal === "check") {
+        void trackOnboarding("voice_source_chosen", { source: details.source }, brand.id);
+        href = `${base}/voice-setup?source=${details.source}`;
+      } else if (goal === "handoff" && handoverItems(brand).some((i) => i.ready)) {
+        href = `${base}/handover`;
+      }
+      await save({ step: "done", firstMove: "real" });
+      router.push(href);
+    },
+    [makeForm, save, router]
+  );
+
+  /** Into the workspace: never punished (spec 4.4); the first steps offer the same task. */
+  const skip = useCallback(
+    async (answers: OnboardingPatch = {}) => {
+      void trackOnboarding("first_move_chosen", { choice: "skip" });
+      const name = (answers.orgName ?? orgName).trim();
+      // A company works on one brand, its own, so its workspace is that brand.
+      const home = brands[0] ?? (side === "company" && name ? createWorkspace(name) : null);
+      await save({ ...answers, step: "done", firstMove: firstMove || "skip" });
+      router.push(home && side === "company" ? `/w/${home.slug}/overview` : "/brands");
+    },
+    [brands, createWorkspace, firstMove, orgName, save, side, router]
+  );
+
+  /** The demo brand: look around a finished one first, and start a real one from there. */
   const tryDemo = useCallback(async () => {
     const demo = await openDemo();
     if (!demo) throw new Error("demo_unavailable");
-    trackOnboarding("first_move_chosen", { choice: "demo" });
+    void trackOnboarding("first_move_chosen", { choice: "demo" });
     await save({ step: "done", firstMove: "demo" });
     router.push(`/w/${demo.slug}/overview`);
   }, [openDemo, save, router]);
 
   const back = useCallback(async () => {
-    trackOnboarding("wizard_back", { from_screen: "first" });
+    void trackOnboarding("wizard_back", { from_screen: "first" });
     await save({ step: "about" });
   }, [save]);
 
-  return { prepareForm, startVoice, skip, tryDemo, back };
+  return { brands, withBrand, open, skip, tryDemo, back };
 }

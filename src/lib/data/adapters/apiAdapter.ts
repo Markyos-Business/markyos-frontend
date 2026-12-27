@@ -79,11 +79,10 @@ export interface ApiAdapter extends BrandRepository {
    */
   whenSaved(workspaceId: string, sent: (ws: Workspace) => boolean): Promise<boolean>;
   /**
-   * The signed-in person's onboarding demo brand: stores `doc` as it (or
-   * returns the one they have) through /brands/demo/, never the ordinary
-   * create, so it counts toward no limit. Null when the server refused.
+   * The signed-in person's onboarding demo brand, which the server writes
+   * itself (or returns the one they have). Null when it refused.
    */
-  openDemo(doc: Workspace, state: AppState): Promise<Workspace | null>;
+  openDemo(state: AppState): Promise<Workspace | null>;
 }
 
 export type VoteOutcome =
@@ -402,11 +401,10 @@ export function createApiAdapter(options: {
       return result;
     },
 
-    async openDemo(doc: Workspace, state: AppState): Promise<Workspace | null> {
+    async openDemo(state: AppState): Promise<Workspace | null> {
       let brand: ServerBrand;
       try {
-        const data = await uploadFiles(doc);
-        brand = await api<ServerBrand>("/brands/demo/", { method: "POST", body: { data } });
+        brand = await api<ServerBrand>("/brands/demo/", { method: "POST" });
       } catch {
         return null;
       }

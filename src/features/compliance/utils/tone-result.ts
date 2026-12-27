@@ -114,6 +114,16 @@ export function applyFix(text: string, flags: ToneFlag[], f: ToneFlag): { text: 
   return { text: next, flags: kept };
 }
 
+/** The text with every note's fix in place, the most important first where two touch the same words. */
+export function applyAllFixes(text: string, flags: ToneFlag[]): string {
+  let next = { text, flags };
+  for (;;) {
+    const fix = byImportance(next.flags).find((f) => f.suggestion);
+    if (!fix) return next.text;
+    next = applyFix(next.text, next.flags, fix);
+  }
+}
+
 /** The key term that says not to write `word`, as {say in the reader's language}. */
 export function insteadOf(
   word: string,

@@ -208,7 +208,7 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
       )}
 
       {/* Stays in view while the templates are compared, so Create is never a scroll away. */}
-      <div className="sticky bottom-0 z-10 -mx-space-2 flex flex-wrap justify-end gap-ctl-row bg-canvas px-space-2 py-space-5 shadow-rule-t">
+      <div className="sticky bottom-0 z-10 flex flex-wrap justify-end gap-ctl-row bg-surface-0 py-space-5 shadow-rule-t">
         <Button variant="secondary" onClick={onCancel}>
           {isAr ? "إلغاء" : "Cancel"}
         </Button>

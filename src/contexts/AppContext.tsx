@@ -83,7 +83,6 @@ import {
 } from "@/lib/data/mockData";
 import { canEdit, roleOn } from "@/lib/data/access";
 import { initialsFor, slugify, uid } from "@/lib/utils";
-import { sunbulaContent } from "@/lib/data/demoBrand";
 // Deep imports, not the feature's index: its components import this file,
 // so going through index.ts would make a cycle.
 import { EMAIL_RE, RESET_TTL_MS } from "@/features/auth/constants";
@@ -1494,8 +1493,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [state.workspaces, state.session]
   );
 
-  /** A new, empty brand document, not yet in state. */
-  const blankWorkspace = useCallback((name: string): Workspace => {
+  const createWorkspace = useCallback((name: string): Workspace => {
     const base = slugify(name);
     let slug = base;
     let n = 2;
@@ -1513,6 +1511,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // reached with no session — it would otherwise appear in no gallery at
       // all and be unreachable except by typing its URL.
       ownerAccountId: stateRef.current.session?.accountId ?? DEMO_ACCOUNT_ID,
+      // The server sends this back on the next load; until then a company's
+      // new brand would pass for a studio's (no tone tab, client roles).
+      ownerAccountType:
+        stateRef.current.accounts.find((a) => a.id === stateRef.current.session?.accountId)?.accountType ?? undefined,
       slug,
       name,
       initials: initialsFor(name),
@@ -1582,17 +1584,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       studioStyle: "prism",
       pages: [],
     };
+    setState((prev) => ({ ...prev, workspaces: [ws, ...prev.workspaces] }));
     return ws;
   }, []);
-
-  const createWorkspace = useCallback(
-    (name: string): Workspace => {
-      const ws = blankWorkspace(name);
-      setState((prev) => ({ ...prev, workspaces: [ws, ...prev.workspaces] }));
-      return ws;
-    },
-    [blankWorkspace]
-  );
 
   const openDemo = useCallback(async (): Promise<Workspace | null> => {
     const current = stateRef.current;
@@ -1600,23 +1594,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (!me || !isApiAdapter(repo)) return null;
     const mine = current.workspaces.find((w) => w.isDemo && w.ownerAccountId === me);
     if (mine) return mine;
-    const lang = current.accounts.find((a) => a.id === me)?.adminLang ?? DEFAULT_LANG;
-    const content = sunbulaContent(lang);
-    const blank = blankWorkspace(content.name ?? "Sunbula");
-    const doc: Workspace = {
-      ...blank,
-      ...content,
-      strategy: { ...blank.strategy, ...content.strategy },
-      isDemo: true,
-    };
-    const stored = await repo.openDemo(doc, current);
+    const stored = await repo.openDemo(current);
     if (!stored) return null;
     setState((prev) => ({
       ...prev,
       workspaces: [stored, ...prev.workspaces.filter((w) => w.id !== stored.id)],
     }));
     return stored;
-  }, [blankWorkspace, repo]);
+  }, [repo]);
 
   /** The brand's own language. Owner-level: it changes what the client sees. */
   const setPrimaryLocale = useCallback(

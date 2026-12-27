@@ -19,7 +19,7 @@ export function VisionMissionTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
     ws.strategyTranslation.unreviewed.includes(textKey(field, lang));
 
   return (
-    <Section title={isAr ? "الرؤية والرسالة" : "Vision & mission"} icon="bullseye">
+    <Section lead title={isAr ? "الرؤية والرسالة" : "Vision & mission"} icon="bullseye">
       <FieldLangStatus en={strategyText(ws.strategy, "vision", "en", false)} ar={strategyText(ws.strategy, "vision", "ar", false)} isAr={uiLang(ws) === "ar"} />
       {flagged("vision") && <MachineDraftFlag isAr={uiLang(ws) === "ar"} />}
       <EditableField

@@ -1,3 +1,4 @@
+import { plural } from "@/lib/i18n/plural";
 import type { ContentKind, ContentLocale } from "./types";
 
 type L = Record<ContentLocale, string>;
@@ -33,6 +34,15 @@ export const CONTENT_COPY = {
       credit: "Credit",
       edit: "Edit file",
       noAlt: "No description",
+      details: "File details",
+      pick: "Choose a file to see its description.",
+      search: "Search files…",
+      kind: "Type",
+      kinds: { all: "All", image: "Images", file: "Files" },
+      count: (n: number) => plural("en", n, { one: "{n} file", other: "{n} files" }),
+      noMatch: "No files match.",
+      saved: "Description saved.",
+      discard: { title: "Leave without saving?", body: "The description you changed isn't saved.", confirm: "Discard changes" },
     },
     taxonomy: {
       title: "Authors and labels",
@@ -241,6 +251,15 @@ export const CONTENT_COPY = {
       credit: "الحقوق",
       edit: "تعديل الملف",
       noAlt: "بلا وصف",
+      details: "تفاصيل الملف",
+      pick: "اختر ملفًا لعرض وصفه.",
+      search: "ابحث في الملفات…",
+      kind: "النوع",
+      kinds: { all: "الكل", image: "صور", file: "ملفات" },
+      count: (n: number) => plural("ar", n, { zero: "لا ملفات", one: "ملف واحد", two: "ملفان", few: "{n} ملفات", many: "{n} ملفًا", other: "{n} ملف" }),
+      noMatch: "لا ملفات مطابقة.",
+      saved: "حُفظ الوصف.",
+      discard: { title: "المغادرة دون حفظ؟", body: "لم يُحفظ الوصف الذي عدّلته.", confirm: "تجاهل التعديلات" },
     },
     taxonomy: {
       title: "الكُتّاب والتصنيفات",

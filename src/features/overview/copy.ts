@@ -50,6 +50,8 @@ type Copy = {
     logo: { label: string; description: string };
     share: { label: string; description: string };
   };
+  /** A brand with nothing yet: where each part starts. */
+  start: { title: string } & Record<"library" | "guide" | "voice" | "answers", { label: string; line: string; action: string }>;
   side: {
     contact: string;
     contactFromForm: string;
@@ -168,6 +170,13 @@ const en: Copy = {
     check: { label: "Check content", description: "Check copy against the brand's voice" },
     logo: { label: "Download the logo", description: "Logo files in every version" },
     share: { label: "Share with a partner", description: "Access to the guideline for partners" },
+  },
+  start: {
+    title: "Start with any of these",
+    library: { label: "Library", line: "Add a file your team needs", action: "Upload a file" },
+    guide: { label: "Guide", line: "Start with a logo, a colour or a font", action: "Add the identity" },
+    voice: { label: "Voice", line: "Set how the brand writes", action: "Set the voice" },
+    answers: { label: "Answers", line: "They show up here once your client replies", action: "Open the questionnaires" },
   },
   side: {
     contact: "Client contact",
@@ -309,6 +318,13 @@ const ar: Copy = {
     logo: { label: "تنزيل الشعار", description: "ملفات الشعار بكل نسخها" },
     share: { label: "المشاركة مع شريك", description: "وصول الشركاء إلى الدليل" },
   },
+  start: {
+    title: "ابدأ بأيٍّ من هذه",
+    library: { label: "المكتبة", line: "أضف ملفًا يحتاجه فريقك", action: "رفع ملف" },
+    guide: { label: "الدليل", line: "ابدأ بشعار أو لون أو خط", action: "إضافة الهوية" },
+    voice: { label: "النبرة", line: "حدّد كيف تكتب العلامة", action: "إعداد النبرة" },
+    answers: { label: "الإجابات", line: "ستظهر الإجابات هنا بعد أن يرد العميل", action: "فتح الاستبيانات" },
+  },
   side: {
     contact: "جهة التواصل لدى العميل",
     contactFromForm: "من استبيان الاكتشاف",
@@ -368,6 +384,8 @@ export function overviewCopy(isAr: boolean, company = false): Copy {
   return {
     ...base,
     share: c.share,
+    // A company has no client questionnaires (StartCards leaves that card out).
+    start: { ...base.start, answers: { label: "", line: "", action: "" } },
     side: { ...base.side, contact: c.contact!, role: c.role! },
     attention: { ...base.attention, item: { ...base.attention.item, signoff_pending: c.attentionSignoff } },
   };
