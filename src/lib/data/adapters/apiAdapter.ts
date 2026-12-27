@@ -3,7 +3,7 @@ import type { BrandRepository, SaveResult } from "../repository";
 import type { AppState, TeamRole, Workspace } from "../../../types";
 import { canEdit, roleOn } from "../access";
 import { createLocalAdapter } from "./localAdapter";
-import { withFileUrls } from "./serverFiles";
+import { forgetFiles, withFileUrls } from "./serverFiles";
 import { syncStatus } from "../syncStatus";
 import { mergeDocuments } from "../merge";
 
@@ -374,6 +374,7 @@ export function createApiAdapter(options: {
           // answers 410, so an old copy here never brings it back).
           synced.delete(ws.id);
           if (latest) latest = { ...latest, workspaces: latest.workspaces.filter((w) => w.id !== ws.id) };
+          forgetFiles();
           options.onLost(ws, role === "owner");
           answer(ws, false);
         } else {
@@ -431,6 +432,7 @@ export function createApiAdapter(options: {
           if (!(err instanceof ApiError) || err.status !== 404) throw err;
         });
         synced.delete(workspaceId);
+        forgetFiles();
         if (latest) latest = { ...latest, workspaces: latest.workspaces.filter((w) => w.id !== workspaceId) };
       } finally {
         running = false;
