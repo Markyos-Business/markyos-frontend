@@ -223,6 +223,8 @@ type Copy = {
   transfer: { title: string; body: (brand: string) => string; action: string; close: string };
   /** Pricing v5.2: the brand carries the account plan and is the account's only brand, so the plan has nowhere to move. */
   carries: { title: string; body: (brand: string) => string; action: string; close: string };
+  /** Deleting a brand that can still charge, or whose account plan has nowhere to move. */
+  remove: { title: string; body: (brand: string) => string; carriesBody: (brand: string) => string };
   /** In every brand page after a failed payment (D6, billing epic 3.2). */
   banner: { failed: (brand: string, date: string) => string; action: string };
 };
@@ -512,6 +514,11 @@ const en: Copy = {
     body: (b) => `${b} carries your account's plan and is your only brand, so the plan has nowhere to move. Add another brand, then transfer this one.`,
     action: "Add a brand",
     close: "Close",
+  },
+  remove: {
+    title: "Cancel the subscription first",
+    body: (b) => `${b} has a subscription that can still charge, so it can't be deleted yet. Cancel it, then delete the brand.`,
+    carriesBody: (b) => `${b} carries your account's plan and is your only brand, so the plan has nowhere to move. Add another brand, then delete this one.`,
   },
   banner: {
     failed: (b, d) => `The last payment for ${b} failed. Update the payment method by ${d} to keep the plan.`,
@@ -804,6 +811,11 @@ const ar: Copy = {
     body: (b) => `تحمل «\u2068${b}\u2069» خطة حسابك وهي علامتك الوحيدة، فلا مكان تنتقل إليه الخطة. أضف علامة أخرى، ثم انقل ملكية هذه العلامة.`,
     action: "إضافة علامة",
     close: "إغلاق",
+  },
+  remove: {
+    title: "ألغِ الاشتراك أولًا",
+    body: (b) => `لدى «\u2068${b}\u2069» اشتراك قد يُحصِّل مبالغ، فلا يمكن حذفها الآن. ألغِه، ثم احذف العلامة.`,
+    carriesBody: (b) => `تحمل «\u2068${b}\u2069» خطة حسابك وهي علامتك الوحيدة، فلا مكان تنتقل إليه الخطة. أضف علامة أخرى، ثم احذف هذه العلامة.`,
   },
   banner: {
     failed: (b, d) => `تعذّر الدفع الأخير لـ«${b}». حدّث وسيلة الدفع بحلول ${d} للاحتفاظ بالخطة.`,
