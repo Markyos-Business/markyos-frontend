@@ -28,7 +28,7 @@ export function Welcome() {
   const { onboarding, seenWelcome } = useOnboarding();
   const { lang } = useInterfaceLang();
   const router = useRouter();
-  const mine = useMemo(() => state.workspaces.filter((w) => roleOn(w, state.session)), [state.workspaces, state.session]);
+  const mine = useMemo(() => state.workspaces.filter((w) => !w.isDemo && roleOn(w, state.session)), [state.workspaces, state.session]);
   const due = onboarding && !onboarding.active && !!onboarding.welcome;
   const gone = hydrated && onboarding && (!due || !mine.length);
 

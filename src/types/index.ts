@@ -1252,6 +1252,11 @@ export interface Workspace {
    */
   live?: boolean;
   canGoLive?: boolean;
+  /**
+   * The onboarding demo brand (Sunbula), from the server: counts toward no
+   * limit, and can't be published, shared, handed over, billed or given a team.
+   */
+  isDemo?: boolean;
 }
 
 /**

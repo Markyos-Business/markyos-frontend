@@ -10,6 +10,12 @@ describe("errorText", () => {
     expect(errorText(new ApiError("boom", 502), "en")).toContain("on our side");
     expect(errorText(new ApiError("stale", 409), "en")).toContain("Reload");
   });
+  it("says what the demo brand can't do, in both languages", () => {
+    const refused = (status: number, code: string) => Object.assign(new ApiError("server words", status), { data: { code } });
+    expect(errorText(refused(402, "demo_limit"), "ar", { en: "Couldn't check.", ar: "تعذّر الفحص." })).toContain("محاولات الذكاء الاصطناعي في التجربة");
+    expect(errorText(refused(402, "demo_limit"), "en")).toContain("the demo's AI tries");
+    expect(errorText(refused(403, "demo_brand"), "en")).toBe("That's off in the demo. Start your own project to use it.");
+  });
   it("localizes rate limits with the right plural", () => {
     expect(errorText(new ApiError("x", 429, {}, null, null, 1), "en")).toBe("Too many attempts. Try again in 1\u00A0second.");
     expect(errorText(new ApiError("x", 429, {}, null, null, 2), "ar")).toBe("محاولات كثيرة. حاول مرة أخرى بعد ثانيتين.");

@@ -64,7 +64,7 @@ export function OnboardingChecklist() {
   if (!items.length) return null;
   const done = items.filter((i) => i.done).length;
   const next = items.find((i) => !i.done);
-  const slug = stepBrand(state.workspaces.filter((w) => w.ownerAccountId === state.session?.accountId), path)?.slug ?? null;
+  const slug = stepBrand(state.workspaces.filter((w) => !w.isDemo && w.ownerAccountId === state.session?.accountId), path)?.slug ?? null;
   const goal = Object.values(GOALS[onboarding.side]).find((g) => g.value === onboarding.goal);
 
   function toggle(to: boolean) {

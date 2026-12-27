@@ -177,6 +177,24 @@ const COPY = {
   skip: t("Skip to the workspace", "تخطي إلى مساحة العمل"),
   later: t("Later", "لاحقاً"),
   back: t("Back", "رجوع"),
+  // The demo brand «سنبلة» / Sunbula (Stitch a5 A03, D01).
+  tryDemo: t("Try the example", "تجربة مثال"),
+  demoOpening: t("Opening the example", "جارٍ فتح المثال"),
+  demoFailed: t("The example couldn't open. Try again in a moment.", "تعذّر فتح المثال. حاول مجدداً بعد قليل."),
+  demoBrands: t("Back to brands", "العودة إلى العلامات"),
+  demoTitle: {
+    studio: t("This is a demo. Your projects won't change.", "هذه تجربة. لن تتغير مشاريعك."),
+    company: t("This is a demo. Your brand won't change.", "هذه تجربة. لن تتغير علامتك."),
+  },
+  demoOff: t("Publishing, sharing, handover and invitations are off here.", "النشر والمشاركة والتسليم والدعوات معطّلة في الوضع التجريبي."),
+  demoReturn: {
+    studio: t("Back to my project", "العودة إلى مشروعي"),
+    company: t("Back to my brand", "العودة إلى علامتي"),
+  },
+  demoStart: {
+    studio: t("Start my own project", "بدء مشروعي"),
+    company: t("Start my own brand", "بدء علامتي"),
+  },
   voiceA: t("Yes, I'll paste them", "نعم، سألصقها"),
   voiceALine: t("Copy them from your guide.", "انسخها من دليلكم."),
   voiceB: t("Help me define them", "أحتاج مساعدة لتأسيسها"),
@@ -210,6 +228,7 @@ export const CHECKLIST: Record<ChecklistItemId, T> = {
   handed_off: t("Hand the project over", "تسليم المشروع"),
   invite: t("Invite the team", "دعوة الفريق"),
   invite_studio: t("Invite your studio", "دعوة الاستوديو"),
+  demo: t("Explore the demo project", "استكشاف المشروع التجريبي"),
 };
 
 export type OnboardingCopy = typeof COPY;

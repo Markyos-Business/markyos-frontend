@@ -22,6 +22,12 @@ describe("what a new analysis uses (pricing v5.1)", () => {
     expect(allowanceLine(quote({ free: true }), true)).toBe("التحليل الأول مجاني");
   });
 
+  it("counts the demo's own tries, with no month to renew", () => {
+    const demo = quote({ allowance: allowance({ demo: true, limit: 20, left: 7 }) });
+    expect(allowanceLine(demo, false)).toBe("7 of 20 AI tries left in the demo");
+    expect(allowanceLine(demo, true)).toBe("بقي 7 من 20 محاولة ذكاء اصطناعي في التجربة");
+  });
+
   it("shows the re-runs left this month and when they renew", () => {
     expect(allowanceLine(quote(), false)).toBe("4 re-runs left of 15 this month · renews 1 Dec");
     const ar = allowanceLine(quote(), true)!;

@@ -12,7 +12,7 @@ export function useStudioNewFormPage() {
   const { myWorkspaces, state } = useApp();
   const { ready, isAr } = useStudioPage("/forms/new");
   if (!ready) return null;
-  const brands = myWorkspaces.filter((w) => canEdit(roleOn(w, state.session)));
+  const brands = myWorkspaces.filter((w) => !w.isDemo && canEdit(roleOn(w, state.session)));
   return {
     isAr,
     view: {

@@ -43,7 +43,11 @@ export function WorkspaceCard({
         <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-control border border-hairline bg-surface-2">
           {hasSymbol ? <AssetThumb src={symbol.url} alt="" ground="--surface-2" style={{ height: 28, width: "auto" }} /> : <span className="text-body font-semibold text-text">{brandInitials(workspace.name)}</span>}
         </span>
-        <Badge tone={shared ? "success" : "neutral"}>{shared ? c.shared : c.draft}</Badge>
+        {workspace.isDemo ? (
+          <Badge tone="info">{c.demo}</Badge>
+        ) : (
+          <Badge tone={shared ? "success" : "neutral"}>{shared ? c.shared : c.draft}</Badge>
+        )}
       </div>
       <div className="flex min-w-0 flex-col gap-space-1">
         <span dir="auto" className="truncate text-h5 font-bold text-text [text-align:match-parent]">{workspace.name}</span>

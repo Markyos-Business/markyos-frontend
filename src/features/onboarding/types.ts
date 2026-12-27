@@ -20,7 +20,8 @@ export type ChecklistItemId =
   | "handover_copy"
   | "handed_off"
   | "invite"
-  | "invite_studio";
+  | "invite_studio"
+  | "demo";
 
 export type ChecklistItem = { id: ChecklistItemId; done: boolean };
 

@@ -282,6 +282,11 @@ interface AppContextValue {
    */
   syncNotice: SyncNotice | null;
   createWorkspace: (name: string) => Workspace;
+  /** The signed-in person's onboarding demo brand «سنبلة» / Sunbula: the one
+   *  they have, or a new one stored by the server. Null when it can't open. */
+  openDemo: () => Promise<Workspace | null>;
+  /** Deletes that demo brand. Rejects with the request's error when it couldn't. */
+  deleteDemo: (workspaceId: string) => Promise<void>;
   /** The brand's own language — what the client sees first. */
   setPrimaryLocale: (workspaceId: string, primaryLocale: Lang) => void;
   /** The signed-in person's interface language. `null` follows the brand. */
@@ -739,7 +744,8 @@ function withServerWorkspaces(state: AppState, server: Workspace[]): AppState {
     ...state,
     workspaces: [
       ...server,
-      ...state.workspaces.filter((w) => !ids.has(w.id) && !removedFrom(w)),
+      // A demo the server no longer has was deleted, on another device say.
+      ...state.workspaces.filter((w) => !ids.has(w.id) && !removedFrom(w) && !w.isDemo),
     ],
   };
 }
@@ -851,6 +857,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Taken off the team: the brand leaves this browser too.
           onLost: (ws) => {
             setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== ws.id) }));
+            // A demo deleted in another tab just goes.
+            if (ws.isDemo) return;
             notify({ en: `You no longer have access to "${ws.name}".`, ar: `لم يعد بإمكانك الوصول إلى «${ws.name}».` });
           },
         })
@@ -1584,6 +1592,33 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, workspaces: [ws, ...prev.workspaces] }));
     return ws;
   }, []);
+
+  const openDemo = useCallback(async (): Promise<Workspace | null> => {
+    // Asked for as the page loads, this runs before the ref below has the
+    // session that just arrived; a tick later it does.
+    await Promise.resolve();
+    const current = stateRef.current;
+    const me = current.session?.accountId;
+    if (!me || !isApiAdapter(repo)) return null;
+    const mine = current.workspaces.find((w) => w.isDemo && w.ownerAccountId === me);
+    if (mine) return mine;
+    const stored = await repo.openDemo(current);
+    if (!stored) return null;
+    setState((prev) => ({
+      ...prev,
+      workspaces: [stored, ...prev.workspaces.filter((w) => w.id !== stored.id)],
+    }));
+    return stored;
+  }, [repo]);
+
+  const deleteDemo = useCallback(
+    async (workspaceId: string) => {
+      if (!isApiAdapter(repo)) return;
+      await repo.deleteDemo(workspaceId);
+      setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== workspaceId) }));
+    },
+    [repo]
+  );
 
   /** The brand's own language. Owner-level: it changes what the client sees. */
   const setPrimaryLocale = useCallback(
@@ -3885,6 +3920,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       requestPasswordReset,
       resetPassword,
       createWorkspace,
+      openDemo,
+      deleteDemo,
       setPrimaryLocale,
       setAdminLang,
       uiLang,
@@ -4042,6 +4079,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       requestPasswordReset,
       resetPassword,
       createWorkspace,
+      openDemo,
+      deleteDemo,
       setPrimaryLocale,
       setAdminLang,
       uiLang,

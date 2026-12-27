@@ -72,7 +72,7 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
       name={workspace.name}
       reviewHref={role === "client" ? publishedGuidelineHref(workspace) : null}
       logo={brandMarkSources(workspace, { symbolOnly: true })}
-      plan={workspace.billing.plan === "trial" ? "trial" : workspace.billing.plan === "free" ? "free" : "paid"}
+      plan={workspace.isDemo ? "demo" : workspace.billing.plan === "trial" ? "trial" : workspace.billing.plan === "free" ? "free" : "paid"}
       live={isLive(workspace)}
       // The same set the library lists: uploaded files plus the attached logo files.
       assetCount={workspace.assets.length + Object.values(workspace.logo).filter((slot) => slot?.phase === "attached").length}
@@ -93,7 +93,7 @@ type BrandSidebarProps = {
   reviewHref: string | null;
   logo: { src: string; lightSrc?: string } | null;
   /** What the subtitle says: a trial reads as one, as in the brand switcher. */
-  plan: "paid" | "trial" | "free";
+  plan: "paid" | "trial" | "free" | "demo";
   live: boolean;
   assetCount: number;
   pendingDrafts: number;
@@ -132,7 +132,7 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
     collapseLabels={isAr ? {collapse:"طيّ القائمة",expand:"توسيع القائمة"} : {collapse:"Collapse sidebar",expand:"Expand sidebar"}}
     rootProps={{"data-studio-nav":""}} sections={sections} headings
     avatar={logo ? <BrandAvatarArt sources={logo} /> : brandInitials(name)}
-    subtitle={isClient ? (isAr ? "مراجعة" : "Review") : plan === "paid" ? (isAr ? "خطة مدفوعة" : "Paid plan") : plan === "trial" ? (isAr ? "تجربة" : "Trial") : (isAr ? "خطة مجانية" : "Free plan")}
+    subtitle={isClient ? (isAr ? "مراجعة" : "Review") : plan === "demo" ? (isAr ? "تجريبية" : "Demo") : plan === "paid" ? (isAr ? "خطة مدفوعة" : "Paid plan") : plan === "trial" ? (isAr ? "تجربة" : "Trial") : (isAr ? "خطة مجانية" : "Free plan")}
     switcher={<BrandSwitcher currentId={id} isAr={isAr} />}
     footerSlot={isClient && !reviewHref ? <p className="px-space-2 text-caption text-text-muted">{isAr ? "اطلب من مالك العلامة رابط الدليل للمراجعة." : "Ask the brand owner for a guideline review link."}</p> : undefined}
     // Pinned to the bottom (Stitch shell). The account, help and notifications

@@ -1,5 +1,6 @@
 "use client";
 
+import { demoTriesLeft } from "@/lib/data/demo";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { AlertBanner, Badge, Button, EmptyState, FormGrid, Icon, InputField, PageHeader, SegmentedControl, TabPanel, Tabs, useTabIds, useToast } from "@/components/ui";
 import { familyFiles } from "@/features/guideline-site";
@@ -85,7 +86,7 @@ export function MockupsContent({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   const before = useRequest(() => (paints ? getMockupAllowance(ws.id) : Promise.resolve(null)), `${ws.id}:${paints}`);
   const shown = allowance ?? before.data ?? null;
   const left =
-    shown?.enforced && shown.limit !== null && shown.left !== null ? c.sceneLeft(shown.left, shown.limit) : null;
+    shown?.enforced && shown.limit !== null && shown.left !== null ? demoTriesLeft(shown, isAr) ?? c.sceneLeft(shown.left, shown.limit) : null;
 
   if (!hasLogo(ws)) {
     return (

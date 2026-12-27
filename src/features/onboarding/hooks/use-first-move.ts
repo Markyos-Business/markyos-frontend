@@ -19,13 +19,13 @@ type Details = { name: string; template: string; lang: "en" | "ar"; source: "pas
  * first questionnaire is retried for a few seconds until the server has it.
  */
 export function useFirstMove(onboarding: ActiveOnboarding, save: (patch: OnboardingPatch) => Promise<unknown>) {
-  const { createWorkspace, state } = useApp();
+  const { createWorkspace, openDemo, state } = useApp();
   const gate = useFreeBrandGate();
   const router = useRouter();
   const { orgName, side, firstMove } = onboarding;
 
   /** The person's own brands, for someone who changes their goal later. */
-  const brands = useMemo(() => state.workspaces.filter((w) => w.ownerAccountId === state.session?.accountId), [state.workspaces, state.session]);
+  const brands = useMemo(() => state.workspaces.filter((w) => !w.isDemo && w.ownerAccountId === state.session?.accountId), [state.workspaces, state.session]);
 
   /** The brand they picked, or a new one by that name if their plan has room (the upgrade window opens if not). */
   const withBrand = useCallback(
@@ -88,10 +88,19 @@ export function useFirstMove(onboarding: ActiveOnboarding, save: (patch: Onboard
     [brands, createWorkspace, firstMove, orgName, save, side, router]
   );
 
+  /** The demo brand: look around a finished one first, and start a real one from there. */
+  const tryDemo = useCallback(async () => {
+    const demo = await openDemo();
+    if (!demo) throw new Error("demo_unavailable");
+    void trackOnboarding("first_move_chosen", { choice: "demo" });
+    await save({ step: "done", firstMove: "demo" });
+    router.push(`/w/${demo.slug}/overview`);
+  }, [openDemo, save, router]);
+
   const back = useCallback(async () => {
     void trackOnboarding("wizard_back", { from_screen: "first" });
     await save({ step: "about" });
   }, [save]);
 
-  return { brands, withBrand, open, skip, back };
+  return { brands, withBrand, open, skip, tryDemo, back };
 }

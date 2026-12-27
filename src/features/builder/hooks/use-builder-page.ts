@@ -319,6 +319,8 @@ export function useBuilderPage(slug: string) {
   }
 
   async function handlePublish() {
+    // The demo is never published; its button says why.
+    if (ws!.isDemo) return;
     // A brand that can't go live isn't asked to fix anything first: the
     // upgrade modal opens (billing epic 2.4/2.5). The free site counts as
     // allowed only on the server's word; the server still decides.

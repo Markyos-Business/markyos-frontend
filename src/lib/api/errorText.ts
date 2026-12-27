@@ -27,6 +27,8 @@ const COPY = {
   tooLarge: { en: "That file is too large.", ar: "حجم الملف أكبر من المسموح." },
   server: { en: "Something went wrong on our side. Try again in a moment.", ar: "حدث خطأ من جهتنا. حاول مرة أخرى بعد قليل." },
   invalid: { en: "That couldn't be saved. Check what you entered and try again.", ar: "تعذّر الحفظ. راجع ما أدخلته وحاول مرة أخرى." },
+  demoLimit: { en: "You've used the demo's AI tries. Start your own project to keep going.", ar: "استخدمت محاولات الذكاء الاصطناعي في التجربة. ابدأ مشروعك للمتابعة." },
+  demoBrand: { en: "That's off in the demo. Start your own project to use it.", ar: "هذا غير متاح في الوضع التجريبي. ابدأ مشروعك لاستخدامه." },
   generic: { en: "Something went wrong. Try again.", ar: "حدث خطأ. حاول مرة أخرى." },
 } satisfies Record<string, Copy>;
 
@@ -81,6 +83,13 @@ const limitText = (err: unknown, lang: Lang): string | null => {
     : `You've used this month's ${plural("en", n, { one: "{n} use", other: "{n} uses" })}. They renew on ${renews}.`;
 };
 
+/** The onboarding demo's own refusals: its AI tries used up, or something a demo can't do. */
+const demoText = (err: ApiError): Copy | null => {
+  const code = (err.data as { code?: string } | null)?.code;
+  if (code === "demo_limit") return COPY.demoLimit;
+  return code === "demo_brand" ? COPY.demoBrand : null;
+};
+
 /**
  * @param fallback What to say when the server's own words can't be used:
  *   the action-specific line ("Couldn't save the brand.") beats the generic one.
@@ -95,6 +104,8 @@ const errorText = (err: unknown, lang: Lang, fallback?: Copy): string => {
   }
   const limit = limitText(err, lang);
   if (limit) return limit;
+  const demo = demoText(err);
+  if (demo) return pick(demo);
   switch (true) {
     case err.status === 0: return pick(COPY.offline);
     case err.status === 429: return tooManyAttempts(err.retryAfterSeconds, lang);

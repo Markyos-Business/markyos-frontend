@@ -5,6 +5,7 @@ export const TASK_PAGE = /^\/w\/[^/]+\/(voice-setup|first-identity|first-files|h
 
 /** Where each first step is done, on one brand. */
 export function stepHref(id: ChecklistItemId, slug: string | null): string {
+  if (id === "demo") return "/brands/demo";
   if (!slug) return "/brands/new";
   const base = `/w/${slug}`;
   switch (id) {

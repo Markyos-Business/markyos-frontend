@@ -7,6 +7,7 @@ import { PAGE_SECTION, ROLE_LABELS, ROLE_TONE } from "../constants";
 import { ApprovalSection } from "./approvals/approval-section";
 import { TeamSection } from "./members/team-section";
 import { SignOffSection } from "./sign-off/sign-off-section";
+import { demoOff } from "@/lib/data/demo";
 import { accountCapabilities } from "@/lib/data/accountExperience";
 
 /** A brand's people, its client sign-off and its approval queue. Saved versions are on Settings → Activity. */
@@ -20,7 +21,7 @@ export function TeamView(view: TeamPageView) {
             : "Who can change what, and who approved it. You're signed in on this brand as"}{" "}
           <Badge tone={ROLE_TONE[myRole]}>{ROLE_LABELS[myRole][isAr ? "ar" : "en"]}</Badge></>}
         actions={canGovern && (
-          <Button variant={adding ? "secondary" : "primary"} icon={adding ? undefined : <Icon name="user-plus" size={18} />} aria-expanded={adding} onClick={() => setAdding((v) => !v)}>
+          <Button variant={adding ? "secondary" : "primary"} icon={adding ? undefined : <Icon name="user-plus" size={18} />} aria-expanded={adding} disabledReason={demoOff(ws, isAr)} onClick={() => setAdding((v) => !v)}>
             {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "دعوة" : "Invite"}
           </Button>
         )} />

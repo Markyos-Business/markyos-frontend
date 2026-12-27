@@ -265,3 +265,126 @@ test("the send panel shares on WhatsApp and counts the share", async ({ page, co
     .poll(() => djangoShell(`from apps.accounts.models import ProductEvent as E; print(E.objects.filter(user__email=${JSON.stringify(studio.email)}, name="brief_shared", props__method="whatsapp").count())`))
     .toBe("1");
 });
+
+const demos = (studio: Studio, field: string) => djangoShell(`from apps.brands.models import Workspace as W; print([${field} for w in W.objects.filter(owner__email=${JSON.stringify(studio.email)}, is_demo=True)])`);
+
+test("a studio tries the example first, and it stays out of its own brands", async ({ page }) => {
+  test.setTimeout(120_000);
+  const studio = await newStudio("Rana Saleh", { trial: true });
+  startOnboarding(studio);
+  await signIn(page, studio);
+  await chooseGoal(page, "Saleh Studio", /Create guidelines/);
+  // Nothing of the app's goes with it: the server writes the demo.
+  const asked = page.waitForRequest((r) => r.url().endsWith("/brands/demo/") && r.method() === "POST");
+  await page.getByRole("button", { name: "Try the example" }).click();
+  expect((await asked).postData()).toBeNull();
+
+  // Sunbula opens under its dark bar, with no other bar above it.
+  await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
+  const bar = page.locator("[data-demo-banner]");
+  await expect(bar).toContainText("This is a demo. Your projects won't change.");
+  await expect(page.locator("[data-trial-bar]")).toHaveCount(0);
+  expect(stored(studio, "first_move")).toBe("demo");
+  expect(demos(studio, "w.name")).toBe("['Sunbula']");
+  const demo = new URL(page.url()).pathname.split("/")[2];
+
+  // Its guide and its first tasks carry the bar too, and tick no first step.
+  await page.goto(`/w/${demo}/builder`);
+  await expect(bar).toBeVisible();
+  await page.goto(`/w/${demo}/handover`);
+  await expect(bar).toBeVisible();
+  await expect(page.getByRole("button", { name: "Copy", exact: false }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: /handed over/i })).toHaveCount(0);
+  expect(EVENTS(studio)).not.toContain("guide_opened");
+
+  // What a demo can't do is off and says why, not tried and refused.
+  const off = (name: string) => page.getByRole("button", { name, exact: true }).first();
+  await page.goto(`/w/${demo}/builder`);
+  await expect(off("Publish")).toBeDisabled();
+  await page.goto(`/w/${demo}/team`);
+  await expect(off("Invite")).toBeDisabled();
+  await page.goto(`/w/${demo}/overview`);
+  await page.getByRole("button", { name: /^Share/ }).first().click();
+  await expect(off("Create link")).toBeDisabled();
+  await page.goto(`/w/${demo}/settings`);
+  await expect(page.getByRole("heading", { name: "Settings" }).first()).toBeVisible();
+  await expect(page.getByRole("tab", { name: /billing/i })).toHaveCount(0);
+
+  // On the board it carries "Demo", and opening it again returns the same one.
+  await page.goto("/brands");
+  await expect(page.getByText("Demo", { exact: true })).toBeVisible();
+  await page.goto("/brands/demo");
+  await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
+  expect(demos(studio, "1")).toBe("[1]");
+
+  // With no brand of their own yet, the bar starts one; the demo doesn't count against it.
+  await bar.getByRole("link", { name: "Start my own project" }).click();
+  await page.waitForURL(/\/brands\/new/);
+  await expect(page.getByText(/limit/i)).toHaveCount(0);
+});
+
+test("the demo leads back to the person's own project", async ({ page }) => {
+  test.setTimeout(120_000);
+  const studio = await newStudio("Rana Saleh", { trial: true });
+  const brand = await newBrand(studio, "Najd Coffee");
+  await signIn(page, studio);
+  await page.goto("/brands/demo");
+  await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
+  await page.locator("[data-demo-banner]").getByRole("link", { name: "Back to my project" }).click();
+  await page.waitForURL(new RegExp(`/w/${brand.slug}/overview`));
+  await expect(page.locator("[data-demo-banner]")).toHaveCount(0);
+});
+
+test("a company tries the example in Arabic", async ({ page }) => {
+  test.setTimeout(120_000);
+  const company = await newStudio("Nour Haddad", { trial: true, type: "company" });
+  startOnboarding(company, "ar");
+  await signIn(page, company);
+  await page.waitForURL(/\/start\/about/);
+  await page.getByLabel("اسم مساحة العمل").fill("مخبز السنابل");
+  await page.getByRole("radio", { name: /تأسيس نبرة علامتنا/ }).click();
+  await page.getByRole("button", { name: "متابعة" }).click();
+  await page.waitForURL(/\/start\/first/);
+  await page.getByRole("button", { name: "تجربة مثال" }).click();
+  await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
+  await expect(page.locator("[data-demo-banner]")).toContainText("هذه تجربة. لن تتغير علامتك.");
+  await expect(page.getByRole("heading", { name: "سنبلة" }).first()).toBeVisible();
+  expect(demos(company, "w.primary_locale")).toBe("['ar']");
+});
+
+test("a demo can be deleted, stays gone, and can be opened afresh", async ({ page }) => {
+  test.setTimeout(120_000);
+  const studio = await newStudio("Rana Saleh", { trial: true });
+  const brand = await newBrand(studio, "Najd Coffee");
+  await signIn(page, studio);
+  await page.goto("/brands/demo");
+  await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
+  const demo = new URL(page.url()).pathname.split("/")[2];
+
+  // Only the demo offers it.
+  await page.goto(`/w/${brand.slug}/settings`);
+  await expect(page.getByRole("heading", { name: "Settings" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete the demo" })).toHaveCount(0);
+
+  // It asks first, and closing the question keeps it.
+  await page.goto(`/w/${demo}/settings`);
+  await page.getByRole("button", { name: "Delete the demo" }).click();
+  await page.getByRole("dialog").or(page.getByRole("alertdialog")).locator("form").getByRole("button", { name: "Cancel" }).click();
+  expect(demos(studio, "1")).toBe("[1]");
+  await page.getByRole("button", { name: "Delete the demo" }).click();
+  await page.getByRole("dialog").or(page.getByRole("alertdialog")).getByRole("button", { name: "Delete the demo" }).click();
+  await page.waitForURL(/\/brands$/);
+  await expect(page.getByText("Demo deleted.")).toBeVisible();
+  expect(demos(studio, "1")).toBe("[]");
+
+  // Nothing in this browser brings it back, and their own brand is untouched.
+  await page.reload();
+  await expect(page.getByText("Najd Coffee").first()).toBeVisible();
+  await expect(page.getByText("Demo", { exact: true })).toHaveCount(0);
+  await page.waitForTimeout(2500);
+  expect(djangoShell(`from apps.brands.models import Workspace as W; print(W.objects.filter(owner__email=${JSON.stringify(studio.email)}).count())`)).toBe("1");
+
+  await page.goto("/brands/demo");
+  await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
+  expect(demos(studio, "1")).toBe("[1]");
+});

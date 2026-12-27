@@ -13,6 +13,7 @@ import { DesignTokensSection } from "./design/design-tokens-section";
 import { GuidelineDesignSection } from "./design/guideline-design-section";
 import { SubdomainSection } from "./access/subdomain-section";
 import { WhiteLabelSection } from "./billing/white-label-section";
+import { DeleteDemoSection } from "./demo/delete-demo-section";
 import { OwnerOnly } from "./owner-only";
 import { VersionHistorySection } from "@/features/team";
 import { BrandBillingTab } from "@/features/billing";
@@ -20,6 +21,8 @@ import { BrandBillingTab } from "@/features/billing";
 /** A brand's settings, section by section. Keyed by brand so drafts start over on another brand. */
 export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEdit, actorName, tab, isOwner }: SettingsViewProps) {
   const locked = !canGovern;
+  // The demo has no link, plan, packs or connector: its settings are the brand's own.
+  const demo = !!ws.isDemo;
   if (tab === "billing" && isOwner) {
     return (
       <div key={ws.id} className="flex min-h-0 max-w-[1240px] flex-1 flex-col gap-6 overflow-auto px-space-8 py-space-8">
@@ -59,21 +62,22 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       <BrandSection ws={ws} isAr={isAr} />
       {/* The smaller sections two to a row from 1024px (Stitch c26). */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
-      <OwnerOnly locked={locked}><ClientAccessSection ws={ws} clientLink={clientLink} isAr={isAr} /></OwnerOnly>
+      {!demo && <OwnerOnly locked={locked}><ClientAccessSection ws={ws} clientLink={clientLink} isAr={isAr} /></OwnerOnly>}
       <GuidelineDesignSection ws={ws} isAr={isAr} />
       {SHOW_UNFINISHED_SETTINGS && <OwnerOnly locked={locked}><SubdomainSection ws={ws} isAr={isAr} /></OwnerOnly>}
       {/* Owners only: the server refuses anyone else (4 Dec 2026). */}
-      {isOwner && SHOW_CUSTOM_DOMAINS && <CustomDomainSection ws={ws} isAr={isAr} />}
-      <BillingSection ws={ws} isAr={isAr} isOwner={isOwner} />
-      <AiUsageSection ws={ws} isAr={isAr} />
+      {isOwner && !demo && SHOW_CUSTOM_DOMAINS && <CustomDomainSection ws={ws} isAr={isAr} />}
+      {!demo && <BillingSection ws={ws} isAr={isAr} isOwner={isOwner} />}
+      {!demo && <AiUsageSection ws={ws} isAr={isAr} />}
       {/* Owners buy packs; the server refuses anyone else (pricing v5.2). */}
-      {isOwner && <PacksSection ws={ws} isAr={isAr} />}
-      <OwnerOnly locked={locked}><WhiteLabelSection ws={ws} typeLabel={typeLabel} isAr={isAr} /></OwnerOnly>
+      {isOwner && !demo && <PacksSection ws={ws} isAr={isAr} />}
+      {!demo && <OwnerOnly locked={locked}><WhiteLabelSection ws={ws} typeLabel={typeLabel} isAr={isAr} /></OwnerOnly>}
       {/* Design tokens (Figma) come with a paid plan or the trial (Notion plan limits, 12 Dec 2026). */}
       {ws.billing.plan !== "free" && <DesignTokensSection ws={ws} isAr={isAr} canGovern={canGovern} />}
       </div>
       {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
-      {isOwner && !ws.companyFree && <AiConnectorSection ws={ws} isAr={isAr} />}
+      {isOwner && demo && <DeleteDemoSection ws={ws} isAr={isAr} />}
+      {isOwner && !demo && !ws.companyFree && <AiConnectorSection ws={ws} isAr={isAr} />}
       <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>
   );

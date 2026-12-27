@@ -1,5 +1,6 @@
 "use client";
 
+import { demoTriesLeft } from "@/lib/data/demo";
 import { useState } from "react";
 import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, formatDayMonth, FormDialog, PageHeader, SurfaceCard, TextareaField, useDialog, useToast } from "@/components/ui";
 import { useAppActions, useSession } from "@/contexts/AppContext";
@@ -18,7 +19,7 @@ type AskAnswer = {
   found: boolean;
   points: { text: string; sources: Source[] }[];
   gapId: string | null;
-  allowance?: { limit: number | null; left: number | null; enforced: boolean };
+  allowance?: { limit: number | null; left: number | null; enforced: boolean; demo?: boolean };
 };
 type Gap = { id: string; question: string; askedBy: string | null; askedAt: string };
 
@@ -122,7 +123,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
             {c.ask}
           </Button>
           {allowance?.enforced && allowance.limit !== null && allowance.left !== null && (
-            <span className="text-caption text-text-muted">{c.left(allowance.left, allowance.limit)}</span>
+            <span className="text-caption text-text-muted">{demoTriesLeft(allowance, lang === "ar") ?? c.left(allowance.left, allowance.limit)}</span>
           )}
         </div>
         {error && <AlertBanner tone="danger" message={error} />}

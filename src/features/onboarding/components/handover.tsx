@@ -88,7 +88,8 @@ function Body({ ws }: { ws: Workspace }) {
             {ws.handoff ? (
               <Badge tone="success">{p(c.handedOver)}</Badge>
             ) : (
-              owner && (
+              owner &&
+              !ws.isDemo && (
                 <Button variant="secondary" disabled={!ready} onClick={() => void handOver()}>
                   {p(c.handOver)}
                 </Button>

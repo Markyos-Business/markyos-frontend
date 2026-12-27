@@ -9,7 +9,7 @@ import { UiStringsProvider } from "@/components/ui";
 import { canOpenBrandPage } from "@/lib/data/brandNavigation";
 import { BrandAccessNotice, BrandLoading, ClientBrandHome } from "@/features/shell";
 import { PaymentFailedBanner } from "@/features/billing";
-import { TASK_PAGE } from "@/features/onboarding";
+import { DemoBanner, TASK_PAGE } from "@/features/onboarding";
 import { NabeehPanelProvider } from "@/features/nabeeh";
 
 export default function WorkspaceLayout({
@@ -144,8 +144,10 @@ export default function WorkspaceLayout({
       style={{ fontFamily: isAr ? "var(--font-arabic)" : "var(--font-sans)" }}
       sidebar={!focused && <Sidebar workspace={ws} />}
       paneRef={pane}
-      notices={!pathname || !TASK_PAGE.test(pathname)}
+      notices={!ws.isDemo && (!pathname || !TASK_PAGE.test(pathname))}
     >
+      {/* The demo brand says so on top of every page, in place of the other bars. */}
+      {ws.isDemo && <DemoBanner ws={ws} />}
       {/* Typing does nothing for viewers and clients (above), and this is
           what tells them why. */}
       {readOnly && (

@@ -78,6 +78,13 @@ export interface ApiAdapter extends BrandRepository {
    * not report as done before the server agrees, such as handing a brand over.
    */
   whenSaved(workspaceId: string, sent: (ws: Workspace) => boolean): Promise<boolean>;
+  /**
+   * The signed-in person's onboarding demo brand, which the server writes
+   * itself (or returns the one they have). Null when it refused.
+   */
+  openDemo(state: AppState): Promise<Workspace | null>;
+  /** Deletes the person's demo brand. Throws the request's error when it didn't. */
+  deleteDemo(workspaceId: string): Promise<void>;
 }
 
 export type VoteOutcome =
@@ -311,6 +318,8 @@ export function createApiAdapter(options: {
       if (!canEdit(role)) continue;
       const json = portableJson(ws);
       const known = synced.get(ws.id);
+      // Only the server makes a demo: one it doesn't have was deleted.
+      if (!known && ws.isDemo) continue;
       if (known?.json === json || (!known && refusedCreates.get(ws.id) === json)) continue;
 
       try {
@@ -360,7 +369,7 @@ export function createApiAdapter(options: {
           refusedThisRun = true;
           options.onRefused(ws, err);
           answer(ws, false);
-        } else if (known && err.status === 404 && role !== "owner") {
+        } else if (known && err.status === 404 && (role !== "owner" || ws.isDemo)) {
           synced.delete(ws.id);
           options.onLost(ws);
         } else {
@@ -394,6 +403,29 @@ export function createApiAdapter(options: {
       latest = state;
       if (state.session) schedule();
       return result;
+    },
+
+    async openDemo(state: AppState): Promise<Workspace | null> {
+      let brand: ServerBrand;
+      try {
+        brand = await api<ServerBrand>("/brands/demo/", { method: "POST" });
+      } catch {
+        return null;
+      }
+      const [restored] = await fromServer([brand], state);
+      synced.set(brand.id, { json: portableJson(restored), version: brand.version });
+      return restored;
+    },
+
+    async deleteDemo(workspaceId: string): Promise<void> {
+      try {
+        await api(`/brands/${encodeURIComponent(workspaceId)}/`, { method: "DELETE" });
+      } catch (err) {
+        // Already deleted, from another tab or device.
+        if (!(err instanceof ApiError) || err.status !== 404) throw err;
+      }
+      synced.delete(workspaceId);
+      if (latest) latest = { ...latest, workspaces: latest.workspaces.filter((w) => w.id !== workspaceId) };
     },
 
     async pullWorkspaces(state: AppState): Promise<Workspace[] | null> {
