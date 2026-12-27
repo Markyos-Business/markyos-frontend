@@ -35,6 +35,8 @@ interface Tokens {
    *  way to tell a card from the page; none on the published guideline,
    *  which follows the brand's own theme. */
   cardEdge: string;
+  /** The studio's own reading page (Stitch c8): a numbered title over plain 16px text, rules between. */
+  plain: boolean;
 }
 
 export function docTokens(surface: DocSurface): Tokens {
@@ -49,6 +51,7 @@ export function docTokens(surface: DocSurface): Tokens {
         accentSoft: "var(--g-accent-soft)",
         hairline: "var(--g-hairline)",
         cardEdge: "none",
+        plain: false,
       }
     : {
         surface1: "var(--surface-1)",
@@ -60,6 +63,7 @@ export function docTokens(surface: DocSurface): Tokens {
         accentSoft: "var(--accent-soft)",
         hairline: "var(--hairline)",
         cardEdge: "inset 0 0 0 1px var(--hairline)",
+        plain: true,
       };
 }
 
@@ -197,7 +201,7 @@ export function StrategyDocument({
   }
 
   return (
-    <div className="flex flex-col gap-10">
+    <div className={`flex flex-col ${t.plain ? "gap-space-8" : "gap-10"}`}>
       {fellBack > 0 && (
         <p role="note" className="flex items-start gap-2 text-[13px]" style={{ color: t.faint }}>
           <Icon name="language" size={16} />
@@ -210,8 +214,9 @@ export function StrategyDocument({
       )}
       {!omit("purpose") && has(s.purpose) && (
         <Chapter id={`${idPrefix}purpose`} n={num()} title={isAr ? "الغاية" : "Purpose"} t={t}>
-          {/* The purpose is the one line everything else hangs off, so it is set
-              as a statement rather than as another paragraph of body copy. */}
+          {t.plain ? <Prose text={s.purpose} color={t.muted} plain /> : (
+          /* The purpose is the one line everything else hangs off, so it is set
+              as a statement rather than as another paragraph of body copy. */
           <div
             dir="auto"
             className="bidi-auto text-[24px] leading-[1.45] font-medium"
@@ -219,18 +224,19 @@ export function StrategyDocument({
           >
             <RichText value={s.purpose} />
           </div>
+          )}
         </Chapter>
       )}
 
       {!omit("vision") && has(s.vision) && (
         <Chapter id={`${idPrefix}vision`} n={num()} title={isAr ? "الرؤية" : "Vision"} t={t}>
-          <Prose text={s.vision} color={t.muted} />
+          <Prose text={s.vision} color={t.muted} plain={t.plain} />
         </Chapter>
       )}
 
       {!omit("mission") && has(s.mission) && (
         <Chapter id={`${idPrefix}mission`} n={num()} title={isAr ? "الرسالة" : "Mission"} t={t}>
-          <Prose text={s.mission} color={t.muted} />
+          <Prose text={s.mission} color={t.muted} plain={t.plain} />
         </Chapter>
       )}
 
@@ -261,7 +267,7 @@ export function StrategyDocument({
 
       {!omit("audience") && (has(s.targetAudienceSummary) || (showPersonaCards && s.personas.length > 0)) && (
         <Chapter id={`${idPrefix}audience`} n={num()} title={isAr ? "الجمهور" : "Audience"} t={t}>
-          {has(s.targetAudienceSummary) && <Prose text={s.targetAudienceSummary} color={t.muted} />}
+          {has(s.targetAudienceSummary) && <Prose text={s.targetAudienceSummary} color={t.muted} plain={t.plain} />}
           {showPersonaCards && s.personas.length > 0 && (
             <div className="grid gap-3 sm:grid-cols-2 mt-1">
               {s.personas.map((p) => (
@@ -294,18 +300,17 @@ export function StrategyDocument({
 
       {!omit("positioning") && has(s.positioningStatement) && (
         <Chapter id={`${idPrefix}positioning`} n={num()} title={isAr ? "التموضع" : "Positioning"} t={t}>
-          <div
-            className="ps-5"
-            style={{ boxShadow: `inset 2px 0 0 ${t.accent}` }}
-          >
-            <RichText value={s.positioningStatement} className="text-[17px]" style={{ color: t.text }} />
-          </div>
+          {t.plain ? <Prose text={s.positioningStatement} color={t.muted} plain /> : (
+            <div className="ps-5" style={{ boxShadow: `inset 2px 0 0 ${t.accent}` }}>
+              <RichText value={s.positioningStatement} className="text-[17px]" style={{ color: t.text }} />
+            </div>
+          )}
         </Chapter>
       )}
 
       {!omit("uvp") && has(s.uvp) && (
         <Chapter id={`${idPrefix}uvp`} n={num()} title={isAr ? "عرض القيمة الفريد" : "Unique value proposition"} t={t}>
-          <Prose text={s.uvp} color={t.muted} />
+          <Prose text={s.uvp} color={t.muted} plain={t.plain} />
         </Chapter>
       )}
 
@@ -353,7 +358,7 @@ export function StrategyDocument({
           !omit(customSectionKey(c.id)) &&
           has(c.body) && (
             <Chapter key={c.id} id={`${idPrefix}${customSectionKey(c.id)}`} n={num()} title={<bdi>{c.title}</bdi>} t={t}>
-              <Prose text={c.body} color={t.muted} />
+              <Prose text={c.body} color={t.muted} plain={t.plain} />
             </Chapter>
           )
       )}
@@ -502,6 +507,14 @@ function Chapter({
   t: Tokens;
   children: ReactNode;
 }) {
+  if (t.plain) {
+    return (
+      <section id={id} className="flex scroll-mt-24 flex-col gap-space-3 border-b border-hairline pb-space-6 last:border-b-0 last:pb-0">
+        <h2 className="text-h5 font-semibold text-text print:break-after-avoid-page">{Number(n)}. {title}</h2>
+        {children}
+      </section>
+    );
+  }
   return (
     <section id={id} className="flex flex-col gap-3.5 scroll-mt-24">
       <div className="flex items-baseline gap-3 print:break-after-avoid-page">
@@ -530,8 +543,8 @@ function Chapter({
  * RichText wraps those into paragraphs, so both shapes render correctly from
  * the same call.
  */
-function Prose({ text, color }: { text: string; color: string }) {
-  return <RichText value={text} className="text-[15px] max-w-[68ch]" style={{ color }} />;
+function Prose({ text, color, plain = false }: { text: string; color: string; plain?: boolean }) {
+  return <RichText value={text} className={plain ? "text-h5 font-medium" : "text-[15px] max-w-[68ch]"} style={{ color }} />;
 }
 
 /**

@@ -42,7 +42,7 @@ export function PersonSheet({ person, onClose }: PersonSheetProps) {
                 value={choice}
                 onChange={(value) => access.choose(b.workspaceId, value as AccessChoice)}
                 options={[
-                  ...memberRolesFor(accountType, b.role).map((r) => ({ value: r, label: c.roleHelp[r] })),
+                  ...memberRolesFor(accountType, b.role).map((r) => ({ value: r, label: c.roleHelp[r].name })),
                   { value: "remove", label: c.sheet.remove },
                 ]}
               />

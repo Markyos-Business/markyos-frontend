@@ -22,6 +22,8 @@ type SliderFieldProps = {
   /** Labelled points under the track: 0%, 50%, 100%. */
   marks?: { value: number; label: string }[];
   hint?: string;
+  /** One short line, "Size: 28px" and then the track, for a bar of settings (Stitch c14). */
+  inline?: boolean;
 };
 
 /**
@@ -43,17 +45,18 @@ const SliderField = ({
   disabled = false,
   marks,
   hint,
+  inline = false,
 }: SliderFieldProps) => {
   const labelId = useId();
   const shown = valueText ?? value.toFixed(step < 1 ? 2 : 0);
   return (
-    <div className="flex w-full flex-col gap-space-1">
-      <div className={`flex items-center justify-between gap-space-3 ${hideLabel ? "sr-only" : ""}`}>
+    <div className={inline ? "flex items-center gap-space-3" : "flex w-full flex-col gap-space-1"}>
+      <div className={`flex items-center ${inline ? "shrink-0 gap-space-1" : "justify-between gap-space-3"} ${hideLabel ? "sr-only" : ""}`}>
         <span id={labelId} className="flex items-center gap-space-2 text-caption font-semibold text-text-muted">
-          {label}
+          {inline ? `${label}:` : label}
           {labelExtra}
         </span>
-        <span dir="ltr" className={`font-mono text-caption ${valueActive ? "text-accent-text" : "text-text-faint"}`}>{shown}</span>
+        <span dir="ltr" className={`text-caption ${inline ? "font-semibold tabular-nums text-text-muted" : "font-mono"} ${inline ? "" : valueActive ? "text-accent-text" : "text-text-faint"}`}>{shown}</span>
       </div>
       <input
         type="range"
@@ -66,7 +69,7 @@ const SliderField = ({
         disabled={disabled}
         onChange={(e) => onChange(parseFloat(e.target.value))}
         aria-describedby={hint ? `${labelId}-hint` : undefined}
-        className="w-full cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60"
+        className={`${inline ? "w-32" : "w-full"} cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-60`}
       />
       {marks && (
         // Each mark sits under its value; the row mirrors with the slider.

@@ -12,9 +12,9 @@ export function LangPanel(p: LangPanelState) {
   return (
     // A group, so the two panels' identically-named sliders ("Size",
     // "Line-height") are told apart by the script they belong to.
-    <div role="group" aria-label={p.label} className="mk-surface flex flex-col gap-4 rounded-card bg-surface-1 p-5">
+    <div role="group" aria-label={p.label} className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
       <div className="flex items-center justify-between">
-        <span className="text-[13px] font-semibold">{p.label}</span>
+        <span className="text-h5 font-semibold">{p.label}</span>
         <span
           // The accent is a fill; as 11px text on its own tint it lands under
           // the 7:1 bar that type this size carries.

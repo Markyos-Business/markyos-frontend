@@ -7,6 +7,7 @@ import type { AccountType, TeamRole, Workspace } from "@/types";
 import { AppSidebar, type SidebarItem } from "@/components/ui";
 import { brandInitials, brandMarkSources } from "@/lib/data/brandSetup";
 import { isLive } from "@/lib/data/publication";
+import { AiCredit } from "./ai-credit";
 import { BrandAvatarArt, BrandSwitcher } from "./brand-switcher";
 import { SIDEBAR_RAILS } from "@/lib/sidebarRails";
 import { roleOn } from "@/lib/data/access";
@@ -45,7 +46,7 @@ const groups = [
     // Templates drawn from the approved logo, colours and fonts (phase 1).
     { key: "mockups", label: "Mockups", arLabel: "النماذج", icon: "devices", path: "mockups" },
   ] },
-  { key: "run", label: "Run", arLabel: "شغّل وراقب", heading: true, items: [
+  { key: "run", label: "Run", arLabel: "شغّل", heading: true, items: [
     { key: "departments", label: "Departments", arLabel: "الأقسام", icon: "groups", path: "departments" },
     { key: "compliance", label: "Check", arLabel: "الفحص", icon: "verified", path: "compliance" },
   ] },
@@ -131,7 +132,7 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
     title={name} titleHref={`${base}/overview`} storageKey={SIDEBAR_RAILS.studio} isAr={isAr}
     collapseLabels={isAr ? {collapse:"طيّ القائمة",expand:"توسيع القائمة"} : {collapse:"Collapse sidebar",expand:"Expand sidebar"}}
     rootProps={{"data-studio-nav":""}} sections={sections} headings
-    avatar={logo ? <BrandAvatarArt sources={logo} /> : brandInitials(name)}
+    avatar={logo ? <BrandAvatarArt sources={logo} fill /> : brandInitials(name)}
     subtitle={isClient ? (isAr ? "مراجعة" : "Review") : plan === "demo" ? (isAr ? "تجريبية" : "Demo") : plan === "paid" ? (isAr ? "خطة مدفوعة" : "Paid plan") : plan === "trial" ? (isAr ? "تجربة" : "Trial") : (isAr ? "خطة مجانية" : "Free plan")}
     switcher={<BrandSwitcher currentId={id} isAr={isAr} />}
     footerSlot={isClient && !reviewHref ? <p className="px-space-2 text-caption text-text-muted">{isAr ? "اطلب من مالك العلامة رابط الدليل للمراجعة." : "Ask the brand owner for a guideline review link."}</p> : undefined}
@@ -139,6 +140,7 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
     // live in the top bar, the one place on every page.
     footer={[
       toItem({key:"team",label:"Team",arLabel:"الفريق",icon:"users",path:"team"}),
-      toItem({key:"settings",label:"Project settings",arLabel:"إعدادات المشروع",icon:"sliders",path:"settings"}),
-    ]} />;
+      toItem({key:"settings",label:"Settings",arLabel:"الإعدادات",icon:"cog",path:"settings"}),
+    ]}
+    footerCard={API_ENABLED && !isClient && canOpenBrandPage(role, `${base}/settings`, slug, ownerType, companyFree) ? <AiCredit brandId={id} slug={slug} isAr={isAr} /> : undefined} />;
 });

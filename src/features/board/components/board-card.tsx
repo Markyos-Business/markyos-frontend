@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { AssetThumb, Avatar, IconButton } from "@/components/ui";
+import { ActionsDropdown, AssetThumb, Icon } from "@/components/ui";
 import type { Workspace } from "@/types";
-import { formatRelative, initialsFor } from "@/lib/utils";
-import { brandMarkUrl } from "@/lib/data/brandSetup";
+import { formatRelative } from "@/lib/utils";
+import { brandMarkUrl, brandSetup, brandTile } from "@/lib/data/brandSetup";
 import { useInterfaceLang } from "@/contexts/useInterfaceLang";
+import { STAGES } from "../constants";
 
 type BoardCardProps = {
   ws: Workspace;
@@ -15,47 +16,47 @@ type BoardCardProps = {
   onMove: (dir: 1 | -1) => void;
 };
 
-/** One brand on the board: its name, what's waiting, and the arrows that move it. */
+/** One brand on the board (Stitch b10): its tile and when it changed, its name, then what it waits on or how far it is. */
 export function BoardCard({ ws, stageIndex, onDragStart, onDragEnd, onMove }: BoardCardProps) {
+  const { isAr, lang } = useInterfaceLang();
+  const t = (en: string, ar: string) => (isAr ? ar : en);
   const mark = brandMarkUrl(ws, { symbolOnly: true });
   const pendingDrafts = ws.drafts.filter((d) => d.status === "pending").length;
-  const { isAr } = useInterfaceLang();
+  const setup = brandSetup(ws);
+  const done = setup.filter((step) => step.done).length;
+  const complete = done === setup.length;
+  const stageName = (i: number) => (isAr ? STAGES[i].arLabel : STAGES[i].label);
 
   return (
-    <article
-      draggable
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
-      className="mk-surface flex cursor-grab flex-col gap-2 rounded-card border border-hairline bg-surface-0 p-3 active:cursor-grabbing"
-    >
-      {/* The avatar is inside the link, not beside it: the name alone was a
-          19px target, and the mark and the name are one identity, so they
-          should be one object to point at. */}
-      <Link href={`/w/${ws.slug}/overview`} className="-m-1 flex min-h-[34px] min-w-0 items-center gap-2.5 rounded-lg p-1 text-text">
-        {mark
-          ? <span className="grid size-[26px] shrink-0 place-items-center overflow-hidden rounded-full bg-surface-2"><AssetThumb src={mark} alt="" ground="--surface-2" style={{ height: 16, width: "auto" }} /></span>
-          : <Avatar initials={initialsFor(ws.name)} size={26} />}
-        <span dir="auto" className="bidi-auto truncate text-[12.5px] font-semibold">
-          {ws.name}
+    <article draggable onDragStart={onDragStart} onDragEnd={onDragEnd} className="relative flex cursor-grab flex-col gap-space-3 rounded-control border border-hairline bg-surface-0 p-space-3 active:cursor-grabbing">
+      <div className="flex items-center justify-between gap-space-2">
+        <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-control bg-surface-2 text-caption font-semibold text-text">
+          {mark ? <AssetThumb src={mark} alt="" ground="--surface-2" style={{ height: 20, width: "auto" }} /> : brandTile(ws)}
         </span>
-      </Link>
-
-      {pendingDrafts > 0 && (
-        <div className="flex flex-wrap items-center gap-ctl-row">
-          <Link /* button-audit-ignore: a count chip on a board card, links to the drafts */ href={`/w/${ws.slug}/drafts`} className="mk-tap rounded-sm bg-accent-soft px-2 text-[10.5px] font-semibold text-accent-on-soft">
-            {isAr ? `${pendingDrafts} بانتظار القرار` : `${pendingDrafts} waiting`}
-          </Link>
-        </div>
-      )}
-
-      <div className="flex items-center gap-ctl-row">
-        <span className="text-[10.5px] text-text-faint">{formatRelative(ws.updatedAt)}</span>
-        {/* Buttons as well as dragging: drag-and-drop is unusable with a
-            keyboard and awkward on a touch screen. */}
-        <span className="ms-auto flex items-center gap-ctl-row">
-          <IconButton icon="angle-left" label={isAr ? `إرجاع ${ws.name} مرحلة` : `Move ${ws.name} back a stage`} onClick={() => onMove(-1)} disabled={stageIndex <= 0} className="text-text-muted" />
-          <IconButton icon="angle-right" label={isAr ? `تقديم ${ws.name} مرحلة` : `Move ${ws.name} on a stage`} onClick={() => onMove(1)} disabled={stageIndex >= 5} className="text-text-muted" />
+        <span className="flex min-w-0 items-center gap-space-1">
+          <span className="truncate text-caption font-semibold tabular-nums text-text-faint">{formatRelative(ws.updatedAt, undefined, lang)}</span>
+          {/* As well as dragging: a drag is unusable with a keyboard and awkward on a touch screen. */}
+          <span className="relative z-10">
+            <ActionsDropdown
+              iconOnly
+              label={t(`Move ${ws.name}`, `نقل ${ws.name}`)}
+              items={[
+                ...(stageIndex < STAGES.length - 1 ? [{ label: t(`Move on to ${stageName(stageIndex + 1)}`, `نقل إلى ${stageName(stageIndex + 1)}`), icon: "arrow-right", onSelect: () => onMove(1) }] : []),
+                ...(stageIndex > 0 ? [{ label: t(`Move back to ${stageName(stageIndex - 1)}`, `إرجاع إلى ${stageName(stageIndex - 1)}`), icon: "arrow-left", onSelect: () => onMove(-1) }] : []),
+              ]}
+            />
+          </span>
         </span>
+      </div>
+      {/* The name's link covers the card, so a click anywhere opens the brand. */}
+      <Link href={`/w/${ws.slug}/overview`} dir="auto" className="bidi-auto truncate text-body font-semibold text-text after:absolute after:inset-0 after:content-['']">{ws.name}</Link>
+      <div className="flex items-center justify-between gap-space-2 border-t border-hairline pt-space-1">
+        {pendingDrafts > 0 ? (
+          <Link /* button-audit-ignore: a count on a board card, links to the drafts */ href={`/w/${ws.slug}/drafts`} className="mk-tap relative z-10 text-caption font-semibold tabular-nums text-warning">{t(`${pendingDrafts} to review`, `${pendingDrafts} للمراجعة`)}</Link>
+        ) : (
+          <span className={`text-caption font-semibold tabular-nums ${complete ? "text-success" : "text-text-faint"}`}>{t(`${done} of ${setup.length}`, `${done} من ${setup.length}`)}</span>
+        )}
+        <Icon name={complete ? "check-circle" : "arrow-right"} size={16} className={complete ? "text-success" : "text-text-faint"} />
       </div>
     </article>
   );

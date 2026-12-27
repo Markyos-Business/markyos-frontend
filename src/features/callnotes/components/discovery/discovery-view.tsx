@@ -4,13 +4,13 @@ import { useAccountCopy } from "@/contexts/useAccountCopy";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyState, Icon, Skeleton, Stagger, useDialog, useToast } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Badge, Button, EmptyState, Icon, Skeleton, Stagger, useDialog, useToast } from "@/components/ui";
 import { STATUS_META, formatDay, publicUrl, sendForm } from "@/features/discovery";
 import { KIND_META, LANGUAGE_META } from "../../constants";
 import { useDiscoveryFeed } from "../../hooks/discovery/use-discovery-feed";
 import { deleteNote, setIncluded } from "../../api/call-notes.api";
 import type { FeedCall, FeedForm } from "../../types";
-import { callDay, initials } from "../../utils/format";
+import { callDay } from "../../utils/format";
 import { errorText } from "@/lib/api/errorText";
 
 type Section = "questionnaires" | "calls";
@@ -69,7 +69,14 @@ export function DiscoveryView({ brandId, brandSlug, isAr, section }: DiscoveryVi
               ))}
             </Stagger>
           )
-        ) : calls.length === 0 ? (
+        ) : (
+          <div className="flex flex-col gap-space-6">
+          {/* How many there are, and the way to add one (Stitch c5). */}
+          <div className="flex flex-wrap items-center justify-between gap-space-6">
+            <span className="text-body font-semibold text-text-muted">{t(`Recorded call notes (${calls.length})`, `ملاحظات المكالمات المسجلة (${calls.length})`)}</span>
+            {canEdit && <Button variant="primary" href={`${base(brandSlug)}/calls/new`} icon={<Icon name="plus" size={16} />}>{t("Add call notes", "إضافة ملاحظات مكالمة")}</Button>}
+          </div>
+          {calls.length === 0 ? (
           <EmptyState
             icon="phone"
             title={t("No call notes yet.", "لا توجد ملاحظات مكالمات بعد.")}
@@ -81,19 +88,19 @@ export function DiscoveryView({ brandId, brandSlug, isAr, section }: DiscoveryVi
               <CallRow key={call.id} call={call} slug={brandSlug} canEdit={canEdit} isAr={isAr} onChanged={reload} />
             ))}
           </Stagger>
+          )}
+          </div>
         )}
       </section>
     </div>
   );
 }
 
-/** The page's New button, at the end of the title row: a questionnaire or call notes, by the tab open. */
+/** The page's New button, at the end of the title row. The call notes tab has its own, beside its count. */
 export function DiscoveryAction({ brandSlug, isAr, section }: { brandSlug: string; isAr: boolean; section: Section }) {
   return section === "questionnaires" ? (
     <Button variant="secondary" href={`/w/${brandSlug}/forms/new`} icon={<Icon name="plus" size={16} />}>{isAr ? "استبيان جديد" : "New questionnaire"}</Button>
-  ) : (
-    <Button variant="secondary" href={`${base(brandSlug)}/calls/new`} icon={<Icon name="plus" size={16} />}>{isAr ? "إضافة ملاحظات مكالمة" : "Add call notes"}</Button>
-  );
+  ) : null;
 }
 
 // `relative` so each row's title link can stretch over the row: a click anywhere opens it.
@@ -235,30 +242,23 @@ function CallRow({ call, slug, canEdit, isAr, onChanged }: CallRowProps) {
   };
 
   return (
-    <li className={rowClass}>
-      <div className="flex min-w-0 flex-1 flex-col items-start gap-space-1">
-        <Link href={href} className={`bidi-plain max-w-full truncate text-h5 font-semibold text-text ${stretched}`}>
-          {call.title}
-        </Link>
-        <span className="flex flex-wrap items-center gap-space-3 text-caption text-text-muted">
-          <span>{formatDay(callDay(call.callDate), isAr)}</span>
-          {call.participants.length > 0 && (
-            <span className="flex items-center gap-space-1" aria-label={call.participants.map((p) => p.name).join(", ")}>
-              {call.participants.slice(0, 3).map((p, i) => (
-                <Avatar key={i} initials={initials(p.name)} size={22} tone={p.role === "client" ? "accent" : "muted"} />
-              ))}
-            </span>
-          )}
-          <Badge>{KIND_META[call.kind][lang]}</Badge>
-          <span>{LANGUAGE_META[call.language][lang]}</span>
-          <span className="tabular-nums">
-            · {call.wordCount.toLocaleString("en")} {t("words", "كلمة")}
+    <li className="relative flex items-start gap-space-4 rounded-card border border-hairline bg-surface-0 p-space-6 sm:p-space-8">
+      {/* The title with its day and length across from it, then what was said (Stitch c5). */}
+      <div className="flex min-w-0 flex-1 flex-col gap-space-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-space-6 gap-y-space-1">
+          <Link href={href} className={`bidi-plain max-w-full truncate text-h5 font-semibold text-text ${stretched}`}>
+            {call.title}
+          </Link>
+          <span className="flex flex-wrap items-center gap-space-3 text-caption font-semibold tabular-nums text-text-faint">
+            <span>{formatDay(callDay(call.callDate), isAr)} · {call.wordCount.toLocaleString("en")} {t("words", "كلمة")}</span>
+            {!call.includeInAnalysis && <Badge>{t("Left out", "مستبعدة")}</Badge>}
           </span>
+        </div>
+        {call.excerpt && <p dir="auto" className="bidi-auto line-clamp-2 text-pretty text-body text-text-muted">{call.excerpt}</p>}
+        <span className="text-caption text-text-faint">
+          {[KIND_META[call.kind][lang], LANGUAGE_META[call.language][lang], call.participants.map((p) => p.name).join(t(", ", "، "))].filter(Boolean).join(" · ")}
         </span>
       </div>
-      <Badge tone={call.includeInAnalysis ? "success" : "neutral"} dot>
-        {call.includeInAnalysis ? t("In analysis", "في التحليل") : t("Left out", "مستبعدة")}
-      </Badge>
       {/* Someone who can't edit opens the notes from the row itself; there is nothing else to do. */}
       {canEdit && (
         <div className="relative z-10">

@@ -66,6 +66,7 @@ export function AppSidebar({
   sections,
   footer = [],
   footerSlot,
+  footerCard,
   footerIcons = [],
   headings = false,
   subtitle,
@@ -93,6 +94,8 @@ export function AppSidebar({
   footer?: SidebarItem[];
   /** Under the footer links, e.g. a note for a reviewer. Hidden on the collapsed rail. */
   footerSlot?: ReactNode;
+  /** Under the footer rows: a small note such as the AI credit left. Hidden on the rail. */
+  footerCard?: ReactNode;
   /** Icon links in the bottom bar beside the person: places you visit now and then, not the work itself. */
   footerIcons?: SidebarItem[];
   /** Show each labelled group's name above it, instead of a bare rule between groups. */
@@ -345,6 +348,7 @@ export function AppSidebar({
       {footer.length > 0 && (
         <div className="flex shrink-0 flex-col gap-0.5 border-t border-hairline py-space-3">
           {footer.map((item) => renderItem(item))}
+          {footerCard && !collapsed && <div className="pt-space-2 empty:hidden">{footerCard}</div>}
         </div>
       )}
 

@@ -22,8 +22,10 @@ export interface TopBarTab {
 }
 
 /** Brand breadcrumb, one global account menu, then page actions and sections. */
-export function TopBar({ workspace, section, arSection, right, tabs, tabsRight, tabsId, panelId, help, column = "wide", title, intro, action }: {
+export function TopBar({ workspace, section, arSection, right, tabs, tabsRight, tabsId, panelId, help, column = "wide", title, intro, action, status }: {
   workspace: Workspace; section: string; arSection?: string; right?: ReactNode;
+  /** Beside the breadcrumb: whether the page is saved (Stitch b8). */
+  status?: ReactNode;
   /** The screen's ? button: opens the Help panel on its article (helpcenter help-map). */
   help?: HelpScreen;
   /** The page's heading when it says more than its name in the breadcrumb. */
@@ -49,11 +51,11 @@ export function TopBar({ workspace, section, arSection, right, tabs, tabsRight, 
       <div className="mk-no-hover flex min-h-topbar flex-wrap shadow-rule-b items-center gap-ctl-row px-space-6 py-space-2 sm:px-space-8">
         <SidebarMenuButton />
         {/* Every brand page starts where the brands are, so the way back is always the first step. */}
-        <Breadcrumb className="flex-1" label={isAr ? "مسار الصفحة" : "Breadcrumb"} items={[
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-space-4"><Breadcrumb label={isAr ? "مسار الصفحة" : "Breadcrumb"} items={[
           { label: isAr ? "العلامات" : "Brands", href: "/brands" },
           { label: workspace.name, href: `/w/${workspace.slug}/overview` },
           { label: isAr && arSection ? arSection : section },
-        ]} />
+        ]} />{status}</div>
         {/* Help and the bell: the same buttons, in the same place, on every
             brand page. Nabeeh floats in the bottom corner (NabeehLauncher);
             the account sits at the bottom of the brand sidebar. */}

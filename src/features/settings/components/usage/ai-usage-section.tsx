@@ -2,14 +2,9 @@
 
 import { EmptyHint, formatDate, Row, Section, Skeleton } from "@/components/ui";
 import { useRequest } from "@/hooks/useRequest";
-import { api, API_ENABLED } from "@/lib/api/client";
-import type { Allowance } from "@/features/briefs";
+import { getAiLimits } from "@/lib/api/aiLimits";
+import { API_ENABLED } from "@/lib/api/client";
 import type { Workspace } from "@/types";
-
-type ViewerDaily = { checks: number; questions: number; viewers: { email: string; checks: number; questions: number }[] };
-type Limits = { plan: string; enforced: boolean; renewsOn: string; tools: Record<string, Allowance>; viewerDaily?: ViewerDaily };
-
-const getLimits = (brandId: string) => api<Limits>(`/brands/${encodeURIComponent(brandId)}/ai-limits/`);
 
 /** The tools in the order people meet them, with their names (apps/ai/limits.TOOLS). */
 const TOOLS: { key: string; en: string; ar: string }[] = [
@@ -30,7 +25,7 @@ const TOOLS: { key: string; en: string; ar: string }[] = [
  */
 export function AiUsageSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
-  const limits = useRequest(() => getLimits(ws.id), ws.id);
+  const limits = useRequest(() => getAiLimits(ws.id), ws.id);
   if (!API_ENABLED) return null;
   const data = limits.data;
   const date = (iso: string) => formatDate(new Date(iso), "short", isAr ? "ar" : "en-GB");

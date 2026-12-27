@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState, type DragEvent } from "react";
-import { ActionsDropdown, AlertBanner, Badge, Button, Drawer, EmptyState, Icon, IconButton, PageHeader, SegmentedControl, Skeleton, useDialog } from "@/components/ui";
+import { ActionsDropdown, AlertBanner, Badge, Button, Drawer, EmptyState, Icon, IconButton, SegmentedControl, Skeleton, useDialog, useToast } from "@/components/ui";
 import { STATUS_META, TYPE_META, TYPE_ORDER } from "../../constants";
-import { useFormEditor } from "../../hooks/builder/use-form-editor";
+import type { useFormEditor } from "../../hooks/builder/use-form-editor";
+import { asPublic } from "../../utils/as-public";
 import { defaultConfig } from "../../utils/defaults";
 import { textIn } from "../../utils/question-types";
 import { editRefusal } from "../../utils/status";
@@ -19,16 +20,21 @@ import {
   updateQuestion,
 } from "../../api/discovery.api";
 import { plural } from "@/lib/i18n/plural";
-import type { DiscoveryForm, FormQuestion, QuestionDraft, QuestionType } from "../../types";
-import { SaveStatus } from "../shared/save-status";
+import type { AnswerValue, DiscoveryForm, FormQuestion, LogoChoice, QuestionDraft, QuestionType } from "../../types";
+import { ClientForm } from "../client/client-form";
+import { publicUrl } from "../../utils/public-url";
 import { LibraryPanel } from "./library-panel";
 import { LocalizedInput, type EditMode } from "./localized-input";
 import { QuestionCard } from "./question-card";
 import { QuestionSettings } from "./question-settings";
 
 type BuilderViewProps = {
-  formId: string;
-  /** Where "Theme and send" goes. */
+  editor: ReturnType<typeof useFormEditor>;
+  /** Show the form as the client gets it, instead of the editor. */
+  previewing: boolean;
+  logos: LogoChoice[];
+  studioName: string;
+  /** Where the form's theme and link are. */
   sendHref: string;
   isAr: boolean;
 };
@@ -56,15 +62,17 @@ const noteSeen = () => {
  * is sent, only wording and new optional questions can change, and the
  * builder says so instead of offering what the server would refuse.
  */
-export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
-  const editor = useFormEditor(formId, isAr);
+export function BuilderView({ editor, previewing, logos, studioName, sendHref, isAr }: BuilderViewProps) {
   const { form, run } = editor;
   const { confirm } = useDialog();
+  const { showToast } = useToast();
   const [sectionId, setSectionId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [modeChoice, setModeChoice] = useState<EditMode | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [renaming, setRenaming] = useState(false);
+  const [previewAnswers, setPreviewAnswers] = useState<Record<string, AnswerValue>>({});
+  const [previewLang, setPreviewLang] = useState<"en" | "ar" | null>(null);
   const [libraryOpen, setLibraryOpen] = useState(false);
   // Said until dismissed, once per browser. Nothing here renders on the server: the form loads first.
   const [noteOpen, setNoteOpen] = useState(() => !noteSeen());
@@ -77,6 +85,16 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
   };
 
   const placed = useMemo(() => (form ? flatten(form) : []), [form]);
+
+  const link = form?.publicToken ? publicUrl(form.publicToken) : null;
+  const copyLink = async (url: string) => {
+    try {
+      await navigator.clipboard.writeText(url);
+      showToast(t("Link copied", "نُسخ الرابط"), "success");
+    } catch {
+      showToast(t("Couldn't copy. Copy it from the Theme and link page.", "تعذّر النسخ. انسخه من صفحة التصميم والرابط."), "danger");
+    }
+  };
 
   const section = form?.sections.find((s) => s.id === sectionId) ?? form?.sections[0];
 
@@ -208,40 +226,57 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
   });
 
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeader
-        title={form.name}
-        description={<>
-          <div className="flex flex-wrap items-center gap-space-4">
-            <Badge tone={status.tone} dot>
-              {status[isAr ? "ar" : "en"]}
-            </Badge>
-            <span className="text-caption text-text-muted">{`${questionCount(placed.length)} · ${sectionCount(form.sections.length)}`}</span>
-            <SaveStatus saving={editor.saving} savedAt={editor.savedAt} error={editor.error} isAr={isAr} />
+    <div className="flex flex-col gap-space-8">
+      {/* The name and its size, one line on what this is, and the client's link (Stitch b8). */}
+      <header className="flex flex-wrap items-center justify-between gap-space-6">
+        <div className="flex min-w-0 flex-col gap-space-1">
+          <div className="flex flex-wrap items-center gap-x-space-4 gap-y-space-2">
+            <h1 className="text-h1 font-bold text-text"><bdi>{form.name}</bdi></h1>
+            <Badge dot tone="info">{`${questionCount(placed.length)} · ${sectionCount(form.sections.length)}`}</Badge>
+            {form.status !== "draft" && <Badge tone={status.tone} dot>{status[isAr ? "ar" : "en"]}</Badge>}
           </div>
-        </>}
-        actions={<>
-        {both && (
-          // Which language to edit in is a "choose one" (MARKYOS_UI §2.5), the
-          // kit pill like every language switch, not a row of tabs.
-          <SegmentedControl
-            label={t("Edit in", "التحرير بـ")}
-            options={[
-              { value: "en", label: "English" },
-              { value: "ar", label: "العربية" },
-              { value: "both", label: t("Both", "كلتاهما") },
-            ]}
-            value={mode}
-            onChange={setModeChoice}
-          />
-        )}
-        <Button variant="primary" href={sendHref} icon={<Icon name="arrow-right" size={16} />}>
-          {form.status === "draft" ? t("Theme and send", "التصميم والإرسال") : t("Theme and link", "التصميم والرابط")}
-        </Button>
-        </>}
-      />
+          <p className="text-body text-text-muted">{t("Arrange the sections, reorder the questions or add your own before you share the link.", "نظّم الأقسام، أعد ترتيب الأسئلة أو أضف أسئلة مخصصة قبل مشاركة الرابط مع العميل.")}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-space-3">
+          {both && !previewing && (
+            // Which language to edit in is a "choose one" (MARKYOS_UI §2.5), the
+            // kit pill like every language switch, not a row of tabs.
+            <SegmentedControl
+              label={t("Edit in", "التحرير بـ")}
+              options={[
+                { value: "en", label: "English" },
+                { value: "ar", label: "العربية" },
+                { value: "both", label: t("Both", "كلتاهما") },
+              ]}
+              value={mode}
+              onChange={setModeChoice}
+            />
+          )}
+          {/* A draft has no link yet: the page where it gets one. */}
+          {link ? (
+            <Button variant="secondary" onClick={() => void copyLink(link)} icon={<Icon name="copy" size={16} />}>{t("Copy questionnaire link", "نسخ رابط الاستبيان")}</Button>
+          ) : (
+            <Button variant="secondary" href={sendHref} icon={<Icon name="link" size={16} />}>{t("Get the link", "إنشاء رابط الاستبيان")}</Button>
+          )}
+        </div>
+      </header>
 
-      <div className="flex min-w-0 flex-col gap-5">
+      {previewing ? (
+        <div className="mx-auto w-full max-w-3xl overflow-hidden rounded-frame border border-hairline">
+          <ClientForm
+            form={asPublic(form, logos, studioName)}
+            answers={previewAnswers}
+            onAnswer={(id, value) => setPreviewAnswers((a) => ({ ...a, [id]: value }))}
+            onSubmit={async () => t("This is a preview; nothing is sent.", "هذه معاينة؛ لا يُرسل شيء.")}
+            submitted={false}
+            files={{}}
+            lang={previewLang ?? form.primaryLanguage}
+            onLang={setPreviewLang}
+            preview
+          />
+        </div>
+      ) : (
+      <div className="flex min-w-0 flex-col gap-space-6">
       <AlertBanner message={editor.error} />
       {readOnly ? (
         <AlertBanner message={t("This questionnaire was submitted. Reopen it from its answers to change questions.", "سُلِّم هذا الاستبيان. أعد فتحه من صفحة الإجابات لتعديل الأسئلة.")} />
@@ -262,9 +297,9 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
         )
       )}
 
-      <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-space-8 lg:grid-cols-[212px_minmax(0,1fr)]">
         <nav aria-label={t("Sections", "الأقسام")} className="flex flex-col gap-space-1 rounded-card border border-hairline bg-canvas p-space-3 lg:sticky lg:top-0">
-          <span className="px-space-4 pb-space-2 pt-space-1 text-caption text-text-muted">{t("Questionnaire sections", "أقسام الاستبيان")}</span>
+          <span className="px-space-3 pb-space-2 pt-space-1 text-caption font-semibold text-text-faint">{t("Questionnaire sections", "أقسام الاستبيان")}</span>
           {form.sections.map((s, i) => {
             const on = s.id === section.id;
             return (
@@ -274,8 +309,8 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
                 aria-current={on ? "true" : undefined}
                 onClick={() => openSection(s.id)}
                 {...dropProps(null, s.id)}
-                className={`flex min-h-10 items-center justify-between gap-space-3 rounded-md border px-space-4 text-start text-body ${
-                  on ? "border-hairline bg-surface-0 font-semibold text-text" : "border-transparent text-text-muted hover:text-text"
+                className={`flex min-h-10 items-center justify-between gap-space-3 rounded-md border px-space-3 text-start text-body font-semibold ${
+                  on ? "border-hairline bg-surface-0 text-text" : "border-transparent text-text-muted hover:text-text"
                 }`}
               >
                 <span className="flex min-w-0 gap-space-2">
@@ -307,13 +342,13 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
           </Button>
         </nav>
 
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="flex min-w-0 flex-col gap-space-6">
           {form.sections.map((s, i) => {
             const open = s.id === section.id;
             const other = both ? s.title[otherLang] : null;
             const heading = (
               <div className="min-w-0 flex-1">
-                <h2 className="flex gap-space-2 text-h5 font-bold text-text">
+                <h2 className="flex gap-space-2 text-h5 font-semibold text-text">
                   <span className="tabular-nums">{i + 1}.</span>
                   <span className="min-w-0" dir="auto">{sectionName(s, i)}</span>
                 </h2>
@@ -453,6 +488,7 @@ export function BuilderView({ formId, sendHref, isAr }: BuilderViewProps) {
         </div>
       </div>
       </div>
+      )}
 
       <Drawer open={libraryOpen && canAdd} title={t("Question library", "مكتبة الأسئلة")} onClose={() => setLibraryOpen(false)} closeLabel={t("Close", "إغلاق")}>
         <LibraryPanel added={added} onAdd={(id) => add({ libraryQuestionId: id })} disabled={!canAdd} isAr={isAr} />

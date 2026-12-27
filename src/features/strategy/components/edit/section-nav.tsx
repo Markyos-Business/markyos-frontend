@@ -29,6 +29,7 @@ export function StrategySectionNav({
   toWrite,
   lang,
   isAr,
+  canEdit = true,
 }: {
   wsId: string;
   slug: string;
@@ -41,6 +42,8 @@ export function StrategySectionNav({
   /** The language being edited. */
   lang: Lang;
   isAr: boolean;
+  /** False for someone who only reads the strategy: no Add section. */
+  canEdit?: boolean;
 }) {
   const c = strategyCopy(isAr).sections;
   const list = useRef<HTMLOListElement>(null);
@@ -123,11 +126,11 @@ export function StrategySectionNav({
         })}
       </ol>
       {/* Outside the list: it adds a section rather than going to one. */}
-      <div className="mt-space-3 lg:pt-space-3 lg:shadow-rule-t">
+      {canEdit && <div className="mt-space-3 lg:pt-space-3 lg:shadow-rule-t">
         <Button variant="ghost" size="sm" icon={<Icon name="plus" size={16} />} className="lg:w-full lg:border lg:border-dashed lg:border-text-faint" onClick={() => setAdding(true)}>
           {custom.add}
         </Button>
-      </div>
+      </div>}
       {adding && <AddSectionDialog wsId={wsId} slug={slug} lang={lang} isAr={isAr} onClose={() => setAdding(false)} />}
     </nav>
   );

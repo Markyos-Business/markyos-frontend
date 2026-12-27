@@ -11,9 +11,9 @@ import type { Workspace } from "@/types";
  * kit's `BrandMark` with `plate`, so a dark logo on the dark sidebar gets its
  * light version or a plate instead of vanishing into the tile.
  */
-export function BrandAvatarArt({ sources }: { sources: { src: string; lightSrc?: string } }) {
+export function BrandAvatarArt({ sources, fill = false }: { sources: { src: string; lightSrc?: string }; /** Edge to edge, for the sidebar's 24px tile. */ fill?: boolean }) {
   const { resolved } = useTheme();
-  return <BrandMark src={sources.src} lightSrc={sources.lightSrc} alt="" onDark={resolved === "dark"} plate className="size-full object-contain p-1" fallbackSize={16} />;
+  return <BrandMark src={sources.src} lightSrc={sources.lightSrc} alt="" onDark={resolved === "dark"} plate className={`size-full object-contain ${fill ? "" : "p-1"}`} fallbackSize={16} />;
 }
 
 /** A brand's mark at avatar size: its logo, else one letter. */

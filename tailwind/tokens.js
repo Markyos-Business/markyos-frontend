@@ -297,6 +297,7 @@ export const darkTokens = {
   "--chip-edge": "rgba(130, 130, 138, 0.5)",
   /* A scrim laid over brand artwork, so it stays dark whichever theme is on —
    * the thumbnail underneath belongs to the brand, not to the interface. */
+  "--scrim-dialog": "rgba(9, 9, 9, 0.62)",
   "--scrim": "rgba(9, 9, 9, 0.62)",
   "--scrim-ink": "#ffffff",
   /*
@@ -490,6 +491,8 @@ export const lightTokens = {
   /* Chip edge and scrim are intentionally identical to the dark theme's — see
    * the note there; both are about the content, not the interface. */
   "--chip-edge": "rgba(130, 130, 138, 0.5)",
+  /* Behind a dialog on the light theme: the ink at 40% (Stitch b5). */
+  "--scrim-dialog": "rgba(17, 19, 24, 0.4)",
   "--scrim": "rgba(9, 9, 9, 0.62)",
   "--scrim-ink": "#ffffff",
   /* Darker than the dark theme's thumb, for the same 3:1 reason. #83838a

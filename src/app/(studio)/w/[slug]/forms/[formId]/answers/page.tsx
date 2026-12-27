@@ -2,7 +2,6 @@
 
 import { useParams } from "next/navigation";
 import { PageShell } from "@/features/shell";
-import { AnalysisLink } from "@/features/briefs";
 import { RelatedCalls } from "@/features/callnotes";
 import { AnswersView, NeedsServer, useFormAnswersPage } from "@/features/discovery";
 
@@ -12,7 +11,7 @@ export default function FormAnswersPage() {
   if (!page) return null;
   return (
     <PageShell {...page.shell} offline={<NeedsServer isAr={page.isAr} />}>
-      <AnswersView {...page.view} analysis={<AnalysisLink {...page.analysis} />} aside={<RelatedCalls {...page.relatedCalls} />} />
+      <AnswersView {...page.view} aside={<RelatedCalls {...page.relatedCalls} />} />
     </PageShell>
   );
 }

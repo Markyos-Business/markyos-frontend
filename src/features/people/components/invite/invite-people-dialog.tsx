@@ -27,27 +27,27 @@ export function InvitePeopleDialog({ invite, owned }: InvitePeopleDialogProps) {
         autoComplete="off"
         dir="ltr"
         required
-        placeholder="omar@wadirum.coffee"
+        placeholder="name@company.sa"
         value={invite.email}
         error={invite.errors.emails}
         onChange={(e) => invite.setEmail(e.target.value)}
         autoFocus
       />
-      <InputField label={d.name} dir="auto" value={invite.name} onChange={(e) => invite.setName(e.target.value)} />
+      <InputField label={d.name} dir="auto" placeholder={d.namePlaceholder} value={invite.name} onChange={(e) => invite.setName(e.target.value)} />
       <RadioField
         label={d.role}
         value={invite.role}
         onChange={(v) => invite.setRole(v as MemberRole)}
         error={invite.errors.role}
-        // Each option is a sentence; side by side they wrap unevenly (two
-        // columns in Arabic, one in English). One column in both.
-        orientation="vertical"
-        options={roles.map((r) => ({ value: r, label: c.roleHelp[r] }))}
+        cards
+        options={roles.map((r) => ({ value: r, label: c.roleHelp[r].name, description: c.roleHelp[r].line }))}
       />
       <fieldset className="flex flex-col gap-field-stack-compact" aria-invalid={invite.errors.brands ? true : undefined} aria-describedby={invite.errors.brands ? "invite-brands-error" : undefined}>
-        <legend className="mb-space-3 text-caption text-text-muted">{d.brands}</legend>
+        <legend className="mb-space-2 text-body font-semibold text-text">{d.brands}</legend>
+        <div className="flex flex-wrap gap-space-3">
         {owned.map((w) => (
           <CheckboxField
+            chip
             key={w.id}
             label={<span dir="auto">{w.name}</span>}
             checked={invite.brands.includes(w.id)}
@@ -55,6 +55,7 @@ export function InvitePeopleDialog({ invite, owned }: InvitePeopleDialogProps) {
             state={invite.errors.brands ? "error" : undefined}
           />
         ))}
+        </div>
         {invite.errors.brands && (
           <span id="invite-brands-error" role="alert" className="flex items-center gap-space-3 text-caption text-danger">
             <Icon name="exclamation-circle" size={16} aria-hidden />

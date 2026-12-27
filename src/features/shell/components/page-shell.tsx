@@ -16,6 +16,8 @@ type PageShellProps = {
   section: string;
   arSection?: string;
   right?: ReactNode;
+  /** Beside the breadcrumb: whether the page is saved. */
+  status?: ReactNode;
   /** A tabbed page's heading, the line under it and its main action. */
   title?: { en: string; ar: string };
   intro?: { en: string; ar: string };
@@ -36,7 +38,7 @@ type PageShellProps = {
 };
 
 /** A brand page: its top bar, then the scrolling body. */
-export function PageShell({ workspace, section, arSection, right, title, intro, action, tabs, tabsRight, width = "default", column = width === "default" ? "reading" : "wide", offline, topBar = true, help, children }: PageShellProps) {
+export function PageShell({ workspace, section, arSection, right, status, title, intro, action, tabs, tabsRight, width = "default", column = width === "default" ? "reading" : "wide", offline, topBar = true, help, children }: PageShellProps) {
   const ids = useTabIds();
   const { uiLang } = useAppActions();
   const isAr = uiLang(workspace) === "ar";
@@ -50,7 +52,7 @@ export function PageShell({ workspace, section, arSection, right, title, intro, 
   const content = width === "full" ? children : <PageContainer footer={false} width={PAGE_WIDTH[width]} offline={offline} spaced landmark={!active}>{children}</PageContainer>;
   return (
     <>
-      {topBar && <TopBar workspace={workspace} section={section} arSection={arSection} right={right} tabs={tabs} title={title} intro={intro} action={action} column={column} tabsRight={tabsRight} tabsId={ids.id} panelId={ids.panelId} help={help} />}
+      {topBar && <TopBar workspace={workspace} section={section} arSection={arSection} right={right} status={status} tabs={tabs} title={title} intro={intro} action={action} column={column} tabsRight={tabsRight} tabsId={ids.id} panelId={ids.panelId} help={help} />}
       {active ? (
         <main className="flex min-h-0 flex-1 flex-col overflow-hidden">
           <TabPanel id={ids.panelId} tabsId={ids.id} active={active} tabIndex={-1} className="flex min-h-0 flex-1 flex-col overflow-hidden"><PageTitleContext value={isAr && arSection ? arSection : section}>{content}</PageTitleContext></TabPanel>

@@ -16,6 +16,8 @@ type RadioFieldProps = {
   disabled?: boolean;
   /** `horizontal` wraps the options in a row (default); `vertical` stacks them. */
   orientation?: "horizontal" | "vertical";
+  /** Each option as a bordered row, the chosen one on the canvas with the accent edge (Stitch b5). */
+  cards?: boolean;
   hint?: string;
   error?: string;
   success?: string;
@@ -27,7 +29,7 @@ type RadioFieldProps = {
  * accent; its label goes from muted to heading. They are native radios, so
  * the arrow keys move the choice and mirror in Arabic without extra code.
  */
-const RadioField = ({ label, options, value, onChange, name, required = false, disabled = false, orientation = "horizontal", hint, error, success }: RadioFieldProps) => {
+const RadioField = ({ label, options, value, onChange, name, required = false, disabled = false, orientation = "horizontal", cards = false, hint, error, success }: RadioFieldProps) => {
   const id = useId();
   const noteId = `${id}-note`;
   const note = error ?? success ?? hint;
@@ -41,11 +43,13 @@ const RadioField = ({ label, options, value, onChange, name, required = false, d
           </span>
         )}
       </legend>
-      <div className={`mt-space-3 flex ${orientation === "vertical" ? "flex-col gap-space-4" : "flex-wrap gap-x-space-10 gap-y-space-3"}`}>
+      <div className={`mt-space-3 flex ${cards ? "flex-col gap-space-2" : orientation === "vertical" ? "flex-col gap-space-4" : "flex-wrap gap-x-space-10 gap-y-space-3"}`}>
         {options.map((opt) => (
           <label
             key={opt.value}
-            className="inline-flex min-h-6.5 cursor-pointer items-start gap-space-4 text-body text-text-muted has-checked:text-text has-disabled:cursor-not-allowed has-disabled:text-text-disabled"
+            className={cards
+              ? "flex cursor-pointer items-start gap-space-3 rounded-control border border-hairline bg-surface-0 p-space-3 text-body font-semibold text-text has-checked:border-accent has-checked:bg-canvas has-disabled:cursor-not-allowed has-disabled:text-text-disabled"
+              : "inline-flex min-h-6.5 cursor-pointer items-start gap-space-4 text-body text-text-muted has-checked:text-text has-disabled:cursor-not-allowed has-disabled:text-text-disabled"}
           >
             <span className="flex min-h-6.5 items-center">
               <input
@@ -58,14 +62,14 @@ const RadioField = ({ label, options, value, onChange, name, required = false, d
                 onChange={() => onChange(opt.value)}
                 // The mark: a ring at rest (danger when invalid), the accent with
                 // an ink dot at its centre when chosen.
-                className={`size-5 shrink-0 cursor-pointer appearance-none rounded-full bg-surface-2 transition-[background-color,box-shadow] checked:bg-accent checked:shadow-[inset_0_0_0_6px_var(--accent),inset_0_0_0_10px_var(--accent-ink)] disabled:cursor-not-allowed ${
-                  error ? "shadow-edge-danger" : "shadow-edge"
+                className={`size-4.5 shrink-0 cursor-pointer appearance-none rounded-full bg-surface-0 transition-[background-color,box-shadow] checked:bg-accent checked:shadow-[inset_0_0_0_5px_var(--accent),inset_0_0_0_9px_var(--accent-ink)] disabled:cursor-not-allowed ${
+                  error ? "shadow-edge-danger" : "shadow-[inset_0_0_0_1px_var(--text-faint)]"
                 }`}
               />
             </span>
             <span className="flex min-h-6.5 flex-col justify-center">
               {opt.label}
-              {opt.description && <span className="text-caption text-text-muted">{opt.description}</span>}
+              {opt.description && <span className="text-caption font-medium text-text-faint">{opt.description}</span>}
             </span>
           </label>
         ))}

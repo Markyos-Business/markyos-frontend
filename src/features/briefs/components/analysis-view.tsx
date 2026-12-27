@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertBanner, Badge, Button, EmptyState, Icon, PageHeader, Skeleton, Tooltip, useToast } from "@/components/ui";
+import { AlertBanner, Badge, Button, EmptyState, Icon, Skeleton, Tooltip, useToast } from "@/components/ui";
 import { SelectField } from "@/components/ui";
 import { formatDay } from "@/features/discovery";
 import { useBriefAnalysis } from "../hooks/use-brief-analysis";
@@ -110,13 +110,8 @@ export function AnalysisView({ brandId, brandSlug, isAr, workspace }: AnalysisVi
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeader
-        title={t("Analysis", "التحليل")}
-        description={t(
-          "A strategist's read of the brief: where the client contradicts itself, what's missing, and routes to take.",
-          "قراءة استراتيجية للموجز: أين يناقض العميل نفسه، وما الذي ينقص، والمسارات الممكنة."
-        )}
-      />
+      {/* The tab and the page's own line above already say what this is (Stitch c6). */}
+      <h2 className="sr-only">{t("Analysis", "التحليل")}</h2>
       <AlertBanner message={overview.error ?? error} />
       {!data ? (
         overview.error ? (

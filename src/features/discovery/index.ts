@@ -5,7 +5,7 @@ export { OPERATORS, evaluateVisibility, visibilityErrors } from "./utils/visibil
 export { editRefusal, nextStatus } from "./utils/status";
 export type { FormAction, FormChange } from "./utils/status";
 export { PrintAnswersView } from "./components/print/print-answers-view";
-export { AnswersView, BuilderView, ClientForm, FormsListView, NeedsServer, NewFormView, PublicFormView, ThemeSendView, publicUrl } from "./components";
+export { AnswersView, BuilderActions, BuilderView, ClientForm, FormsListView, NeedsServer, NewFormView, PublicFormView, ThemeSendView, publicUrl } from "./components";
 export type { LogoChoice, SaveState } from "./components";
 export { SaveStatus } from "./components/shared/save-status";
 export { STATUS_META } from "./constants";

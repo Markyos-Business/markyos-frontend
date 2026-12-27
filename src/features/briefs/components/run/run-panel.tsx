@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Button, Icon } from "@/components/ui";
-import { SelectField } from "@/components/ui";
+import { Button, SelectInput } from "@/components/ui";
 import { WARNING_META } from "../../constants";
 import type { Overview } from "../../types";
 import { allowanceLine } from "../../utils/cost";
@@ -24,49 +23,55 @@ export function RunPanel({ overview, isAr, running, onRun }: RunPanelProps) {
   const { sources, quote } = overview;
   const nothing = !sources.answers && !sources.calls;
 
+  const figures = [
+    { label: t("Answers", "الإجابات"), value: t(`${sources.answers} answers`, `${sources.answers} إجابة`) },
+    { label: t("Calls", "المكالمات"), value: t(`${sources.calls} ${sources.calls === 1 ? "call" : "calls"}`, `${sources.calls} مكالمة`) },
+    { label: t("Total words", "إجمالي الكلمات"), value: t(`${sources.words.toLocaleString("en")} words`, `${sources.words.toLocaleString("en")} كلمة`) },
+  ];
+
   return (
-    <section className="mk-surface flex flex-col items-center gap-space-6 rounded-card bg-surface-1 px-space-10 py-space-11 text-center">
-      <span className="grid size-control place-items-center rounded-lg bg-accent-soft text-accent-on-soft">
-        <Icon name="chart-line" size={22} />
-      </span>
-      <div className="flex flex-col gap-space-2">
-        <h2 className="text-h4 font-bold">{t("No analysis yet.", "لا يوجد تحليل بعد.")}</h2>
-        <p className="tabular-nums text-body text-text-muted">
-          {sources.answers} {t("answers", "إجابة")} · {sources.calls} {t(sources.calls === 1 ? "call" : "calls", "مكالمة")} ·{" "}
-          {sources.words.toLocaleString("en")} {t("words", "كلمة")}
-        </p>
+    <section aria-label={t("Run the analysis", "تشغيل التحليل")} className="flex flex-col gap-space-6">
+      {/* What it would read on one side, running it on the other (Stitch c6). */}
+      <div className="flex flex-wrap items-center justify-between gap-space-8 rounded-card border border-hairline bg-canvas p-space-8">
+        <dl className="flex flex-wrap items-center gap-space-8">
+          {figures.map((f) => (
+            <div key={f.label}>
+              <dt className="text-caption font-semibold text-text-faint">{f.label}</dt>
+              <dd className="text-h3 font-semibold tabular-nums text-text">{f.value}</dd>
+            </div>
+          ))}
+        </dl>
+        {overview.configured && overview.canEdit && (
+          <div className="flex flex-wrap items-center gap-space-3">
+            <div className="w-44">
+              <SelectInput
+                aria-label={t("Write it in", "لغة التقرير")}
+                value={language}
+                onChange={(value) => setLanguage(value as "en" | "ar")}
+                options={[
+                  { value: "ar", label: t("Report in Arabic", "مخرجات بالعربية") },
+                  { value: "en", label: t("Report in English", "مخرجات بالإنجليزية") },
+                ]}
+              />
+            </div>
+            <div className="flex flex-col items-center gap-space-1">
+              <Button variant="primary" wide onClick={() => onRun(language)} disabled={running || nothing}>
+                {t("Run analysis", "تشغيل التحليل")}
+              </Button>
+              {allowanceLine(quote, isAr) && <span className="text-caption font-semibold text-text-muted">{allowanceLine(quote, isAr)}</span>}
+            </div>
+          </div>
+        )}
       </div>
+      {!overview.configured && (
+        <p className="text-caption text-text-muted">{t("The analysis isn't available right now. Try again later.", "التحليل غير متاح الآن. حاول مرة أخرى لاحقًا.")}</p>
+      )}
       {sources.warnings.length > 0 && (
-        <ul className="flex max-w-120 flex-col gap-field-stack-compact rounded-lg bg-warning-soft px-space-6 py-space-4 text-start text-body text-warning">
+        <ul className="flex flex-col gap-space-1 rounded-card bg-warning-soft px-space-6 py-space-4 text-body text-warning">
           {sources.warnings.map((w) => (
             <li key={w}>{WARNING_META[w][isAr ? "ar" : "en"]}</li>
           ))}
         </ul>
-      )}
-      {!overview.configured ? (
-        <p className="text-caption text-text-muted">{t("The analysis isn't available right now. Try again later.", "التحليل غير متاح الآن. حاول مرة أخرى لاحقًا.")}</p>
-      ) : (
-        overview.canEdit && (
-          <div className="mk-field-row flex-wrap justify-center">
-            <div className="w-44 text-start">
-              <SelectField
-                label={t("Write it in", "اكتبه بـ")}
-                value={language}
-                onChange={(value) => setLanguage(value as "en" | "ar")}
-                options={[
-                  { value: "en", label: "English" },
-                  { value: "ar", label: "العربية" },
-                ]}
-              />
-            </div>
-            <Button variant="primary" onClick={() => onRun(language)} disabled={running || nothing} icon={<Icon name="chart-line" size={16} />}>
-              {t("Run analysis", "تشغيل التحليل")}
-            </Button>
-          </div>
-        )
-      )}
-      {overview.configured && allowanceLine(quote, isAr) && (
-        <p className="text-caption text-text-muted">{allowanceLine(quote, isAr)}</p>
       )}
     </section>
   );

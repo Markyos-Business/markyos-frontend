@@ -9,15 +9,14 @@ import { STATUS_META } from "../../constants";
 import { useFormEditor } from "../../hooks/builder/use-form-editor";
 import { formPalette } from "../../utils/theme";
 import { changeLink, sendForm, updateForm } from "../../api/discovery.api";
-import type { AnswerValue, DiscoveryForm, FormPatch, PublicForm } from "../../types";
+import type { AnswerValue, DiscoveryForm, FormPatch, LogoChoice } from "../../types";
 import { ClientForm } from "../client/client-form";
+import { asPublic } from "../../utils/as-public";
+import { publicUrl } from "../../utils/public-url";
 import { SaveStatus } from "../shared/save-status";
 import { LocalizedInput } from "../builder/localized-input";
 import { formatDay } from "../../utils/format";
 import { trackProductEvent } from "@/lib/api/product-events";
-
-/** A logo the form can carry: one of the brand's logo files. */
-export type LogoChoice = { id: string; label: string; url: string };
 
 type ThemeSendViewProps = {
   formId: string;
@@ -37,7 +36,6 @@ type ThemeSendViewProps = {
 };
 
 /** Where the client's link lives. */
-export const publicUrl = (token: string) => `${typeof window === "undefined" ? "" : window.location.origin}/f/${token}`;
 
 /** The message that goes with the link until someone writes their own, in the form's own language. */
 const readyMessage = (lang: Lang, accountType: AccountType) =>
@@ -51,19 +49,6 @@ const readyMessage = (lang: Lang, accountType: AccountType) =>
 
 /** A WhatsApp share link with the message and the form's link. */
 export const whatsappUrl = (link: string, message: string) => `https://wa.me/?text=${encodeURIComponent(`${message.trim()} ${link}`.trim())}`;
-
-const asPublic = (form: DiscoveryForm, logos: LogoChoice[], studioName: string): PublicForm => ({
-  name: form.name,
-  studioName,
-  languages: form.languages,
-  primaryLanguage: form.primaryLanguage,
-  theme: form.theme,
-  logoUrl: logos.find((l) => l.id === form.theme.logoAssetId)?.url ?? null,
-  status: form.status,
-  closesAt: form.settings.closesAt,
-  allowSaveAndResume: form.settings.allowSaveAndResume,
-  sections: form.sections.map((s) => ({ id: s.id, title: s.title, questions: s.questions })),
-});
 
 /** Theme the client form with the studio's brand, then send the link. */
 export function ThemeSendView({ formId, logos, swatches, studioName, answersHref, builderHref, isAr, accountType = "studio", badgeHidden = false, sendOff }: ThemeSendViewProps) {

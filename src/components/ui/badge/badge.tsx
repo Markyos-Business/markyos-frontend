@@ -11,6 +11,9 @@ const sizes: Record<BadgeSize, string> = {
 };
 
 type BadgeProps = {
+  /** `tag`: a 22px label with the control corner, for a grade or a kind inside a card (Stitch c12, c13). */
+  shape?: "pill" | "tag";
+  title?: string;
   tone?: BadgeTone;
   size?: BadgeSize;
   /** An `<Icon>` before the label. */
@@ -26,8 +29,13 @@ type BadgeProps = {
 };
 
 /** A short status or count. */
-const Badge = ({ tone = "neutral", size = "sm", icon, dot = false, className = "", children }: BadgeProps) =>
-  dot ? (
+const Badge = ({ tone = "neutral", size = "sm", icon, dot = false, shape = "pill", title, className = "", children }: BadgeProps) =>
+  shape === "tag" ? (
+    <span title={title} className={`inline-flex h-5.5 shrink-0 items-center whitespace-nowrap rounded-control px-space-3 text-caption font-semibold ${SOFT_VARIANT_CLASSES[tone]} ${className}`}>
+      {icon}
+      {children}
+    </span>
+  ) : dot ? (
     <span
       className={`inline-flex h-6.5 shrink-0 items-center gap-space-2 whitespace-nowrap rounded-full px-2.5 text-caption font-semibold ${SOFT_VARIANT_CLASSES[tone]} ${className}`}
     >
