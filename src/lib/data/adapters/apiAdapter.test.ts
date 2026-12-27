@@ -82,6 +82,45 @@ describe("endSession", () => {
 });
 
 
+describe("a demo brand", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    vi.stubGlobal("window", { localStorage: memoryStorage(), sessionStorage: memoryStorage() });
+  });
+
+  const demoState = () => {
+    const state = signedInState();
+    return { ...state, workspaces: state.workspaces.map((w) => ({ ...w, id: "demo-1", isDemo: true })) };
+  };
+
+  it("is never created from this browser's copy, so a deleted one stays deleted", async () => {
+    const repo = adapter();
+    await repo.save(demoState());
+    await repo.endSession();
+    expect(calls).toEqual([]);
+  });
+
+  it("is deleted once, and nothing is saved after", async () => {
+    const repo = adapter();
+    const state = demoState();
+    const [ws] = state.workspaces;
+    vi.mocked(api).mockResolvedValueOnce({ id: ws.id, slug: ws.slug, version: 1, data: ws, fileBase: "" });
+    await repo.openDemo(state);
+    await repo.save(state);
+    calls.length = 0;
+    await repo.deleteDemo("demo-1");
+    await repo.endSession();
+    expect(calls).toEqual([{ path: "/brands/demo-1/", method: "DELETE" }]);
+  });
+
+  it("counts as deleted when the server no longer has it", async () => {
+    vi.mocked(api).mockRejectedValueOnce(new ApiError("Not found.", 404));
+    await expect(adapter().deleteDemo("demo-1")).resolves.toBeUndefined();
+    vi.mocked(api).mockRejectedValueOnce(new ApiError("down", 503));
+    await expect(adapter().deleteDemo("demo-1")).rejects.toThrow("down");
+  });
+});
+
 describe("rejected creates", () => {
   it("retries a corrected brand as a create and reports the refusal", async () => {
     vi.useFakeTimers();

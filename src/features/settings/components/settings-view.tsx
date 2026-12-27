@@ -13,6 +13,7 @@ import { DesignTokensSection } from "./design/design-tokens-section";
 import { GuidelineDesignSection } from "./design/guideline-design-section";
 import { SubdomainSection } from "./access/subdomain-section";
 import { WhiteLabelSection } from "./billing/white-label-section";
+import { DeleteDemoSection } from "./demo/delete-demo-section";
 import { OwnerOnly } from "./owner-only";
 import { VersionHistorySection } from "@/features/team";
 import { BrandBillingTab } from "@/features/billing";
@@ -75,6 +76,7 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
       {ws.billing.plan !== "free" && <DesignTokensSection ws={ws} isAr={isAr} canGovern={canGovern} />}
       </div>
       {/* Owners only: the server refuses anyone else, so nobody else sees it. */}
+      {isOwner && demo && <DeleteDemoSection ws={ws} isAr={isAr} />}
       {isOwner && !demo && !ws.companyFree && <AiConnectorSection ws={ws} isAr={isAr} />}
       <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
     </div>

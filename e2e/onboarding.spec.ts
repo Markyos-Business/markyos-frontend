@@ -351,3 +351,40 @@ test("a company tries the example in Arabic", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "سنبلة" }).first()).toBeVisible();
   expect(demos(company, "w.primary_locale")).toBe("['ar']");
 });
+
+test("a demo can be deleted, stays gone, and can be opened afresh", async ({ page }) => {
+  test.setTimeout(120_000);
+  const studio = await newStudio("Rana Saleh", { trial: true });
+  const brand = await newBrand(studio, "Najd Coffee");
+  await signIn(page, studio);
+  await page.goto("/brands/demo");
+  await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
+  const demo = new URL(page.url()).pathname.split("/")[2];
+
+  // Only the demo offers it.
+  await page.goto(`/w/${brand.slug}/settings`);
+  await expect(page.getByRole("heading", { name: "Settings" }).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Delete the demo" })).toHaveCount(0);
+
+  // It asks first, and closing the question keeps it.
+  await page.goto(`/w/${demo}/settings`);
+  await page.getByRole("button", { name: "Delete the demo" }).click();
+  await page.getByRole("dialog").or(page.getByRole("alertdialog")).getByRole("button", { name: "Cancel" }).click();
+  expect(demos(studio, "1")).toBe("[1]");
+  await page.getByRole("button", { name: "Delete the demo" }).click();
+  await page.getByRole("dialog").or(page.getByRole("alertdialog")).getByRole("button", { name: "Delete the demo" }).click();
+  await page.waitForURL(/\/brands$/);
+  await expect(page.getByText("Demo deleted.")).toBeVisible();
+  expect(demos(studio, "1")).toBe("[]");
+
+  // Nothing in this browser brings it back, and their own brand is untouched.
+  await page.reload();
+  await expect(page.getByText("Najd Coffee").first()).toBeVisible();
+  await expect(page.getByText("Demo", { exact: true })).toHaveCount(0);
+  await page.waitForTimeout(2500);
+  expect(djangoShell(`from apps.brands.models import Workspace as W; print(W.objects.filter(owner__email=${JSON.stringify(studio.email)}).count())`)).toBe("1");
+
+  await page.goto("/brands/demo");
+  await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
+  expect(demos(studio, "1")).toBe("[1]");
+});
