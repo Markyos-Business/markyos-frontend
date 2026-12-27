@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { HeaderInBar, useHeaderSlot } from "../../header-slot";
 import { cx as clsx } from "../shared/styles";
 
 export interface DashboardHeaderProps {
@@ -25,6 +26,8 @@ export interface DashboardHeaderProps {
  * steps the title down to h2 size on a phone. Every other page uses PageHeader.
  */
 export default function DashboardHeader({ title, hideTitle = false, subtitle, primaryAction, secondaryActions, as: Heading = "h1", className }: DashboardHeaderProps) {
+  const slot = useHeaderSlot();
+  if (slot && Heading === "h1") return <HeaderInBar slot={slot} title={title} actions={(primaryAction || secondaryActions) && <>{secondaryActions}{primaryAction}</>} />;
   return (
     <header className={clsx("flex flex-col gap-4 md:flex-row md:items-end md:justify-between", className)}>
       <div className="min-w-0">

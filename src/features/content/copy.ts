@@ -22,7 +22,7 @@ export const CONTENT_COPY = {
     // Matches the page heading and the account menu link.
     allContent: "Website content",
     retry: "Try again",
-    nav: { cms: "CMS", library: "CMS library", media: "Media", taxonomy: "Authors and labels", manage: "Manage", cmsManage: "CMS settings", redirects: "Redirects", traffic: "Website traffic", people: "CMS people", helpCenter: "Help Center", helpArticles: "Help articles", helpCategories: "Help categories", helpFeedback: "Article feedback", helpAnalytics: "Help analytics", inbox: "Website inbox", signups: "Sign-ups", messages: "Messages" },
+    nav: { cms: "Content and data", all: "All", analytics: "Analytics and visits", mediaLibrary: "Media library", library: "CMS library", media: "Media", taxonomy: "Authors and labels", manage: "Manage", cmsManage: "CMS settings", redirects: "Redirects", traffic: "Website traffic", people: "CMS people", helpCenter: "Help Center", helpArticles: "Help articles", helpCategories: "Help categories", helpFeedback: "Article feedback", helpAnalytics: "Help analytics", inbox: "Website inbox", signups: "Sign-ups", messages: "Messages" },
     common: { save: "Save", add: "Add", remove: "Remove", cancel: "Cancel", edit: "Edit", confirmRemove: "Remove this?", saved: "Saved.", removed: "Removed." },
     media: {
       title: "Media",
@@ -239,7 +239,7 @@ export const CONTENT_COPY = {
     language: "لغة الواجهة",
     allContent: "محتوى الموقع",
     retry: "إعادة المحاولة",
-    nav: { cms: "نظام المحتوى", library: "مكتبة المحتوى", media: "الوسائط", taxonomy: "الكُتّاب والتصنيفات", manage: "الإدارة", cmsManage: "إعدادات المحتوى", redirects: "إعادة التوجيه", traffic: "زيارات الموقع", people: "فريق المحتوى", helpCenter: "مركز المساعدة", helpArticles: "مقالات المساعدة", helpCategories: "تصنيفات المساعدة", helpFeedback: "آراء القرّاء", helpAnalytics: "تحليلات المساعدة", inbox: "وارد الموقع", signups: "الاشتراكات", messages: "الرسائل" },
+    nav: { cms: "المحتوى والبيانات", all: "الكل", analytics: "التحليلات والزيارات", mediaLibrary: "مكتبة الوسائط", library: "مكتبة المحتوى", media: "الوسائط", taxonomy: "الكُتّاب والتصنيفات", manage: "الإدارة", cmsManage: "إعدادات المحتوى", redirects: "إعادة التوجيه", traffic: "زيارات الموقع", people: "فريق المحتوى", helpCenter: "مركز المساعدة", helpArticles: "مقالات المساعدة", helpCategories: "تصنيفات المساعدة", helpFeedback: "آراء القرّاء", helpAnalytics: "تحليلات المساعدة", inbox: "وارد الموقع", signups: "القائمة البريدية", messages: "رسائل التواصل" },
     common: { save: "حفظ", add: "إضافة", remove: "إزالة", cancel: "إلغاء", edit: "تعديل", confirmRemove: "إزالة هذا العنصر؟", saved: "تم الحفظ.", removed: "تمت الإزالة." },
     media: {
       title: "الوسائط",

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Avatar, Button, DataTable, EmptyState, Icon, StatusDot, Tag } from "@/components/ui";
+import { Avatar, Badge, Button, DataTable, EmptyState, Icon, Tag } from "@/components/ui";
 import type { ActionItem, DataColumn } from "@/components/ui";
 import { STATUS_TONE, roleTone } from "../../constants";
 import { useAdminLang } from "../../hooks/shared/use-admin-lang";
@@ -52,7 +52,7 @@ export function UsersTable({ page, viewer, activeAdmins, actions, bulk, onInvite
       ),
     },
     { key: "role", header: t.role, sortable: true, cell: (u) => <Tag tone={roleTone(u)}>{c.roles[u.role]}</Tag> },
-    { key: "status", header: t.status, sortable: true, cell: (u) => <StatusDot tone={STATUS_TONE[u.status]} label={c.statuses[u.status]} /> },
+    { key: "status", header: t.status, sortable: true, cell: (u) => <Badge tone={STATUS_TONE[u.status]}>{c.statuses[u.status]}</Badge> },
     { key: "type", header: t.type, sortable: false, cell: (u) => c.types[u.accountType ?? "none"], className: "hidden lg:table-cell" },
     {
       key: "language",

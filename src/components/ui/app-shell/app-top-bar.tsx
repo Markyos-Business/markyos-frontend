@@ -23,7 +23,7 @@ export function AppTopBar({
   right?: ReactNode;
 }) {
   return (
-    <header className="mk-no-hover flex min-h-topbar shrink-0 items-center justify-between gap-space-5 px-space-6 py-space-3 shadow-rule-b sm:px-space-8">
+    <header className="mk-no-hover flex min-h-topbar shrink-0 flex-wrap items-center justify-between gap-space-5 px-space-6 py-space-3 shadow-rule-b sm:px-space-8">
       <div className="flex min-w-0 items-center gap-space-3">
         <SidebarMenuButton />
         <div className="min-w-0">

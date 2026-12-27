@@ -2,6 +2,7 @@
 
 import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
+import { HeaderInBar, useHeaderSlot } from "./header-slot";
 
 /**
  * The title a tabbed page already shows above its tabs (Stitch, Dec 2026).
@@ -35,8 +36,10 @@ type PageHeaderProps = {
  */
 const PageHeader = ({ headingLevel = 1, title, description, breadcrumb, eyebrow, actions, secondaryActions, className = "" }: PageHeaderProps) => {
   const pageTitle = useContext(PageTitleContext);
+  const slot = useHeaderSlot();
   const nested = pageTitle !== null && headingLevel === 1;
   const Heading = nested ? "h2" : (`h${headingLevel}` as "h1" | "h2" | "h3");
+  if (slot && !nested && headingLevel === 1) return <HeaderInBar slot={slot} title={title} breadcrumb={breadcrumb} actions={(actions || secondaryActions) && <>{secondaryActions}{actions}</>} />;
   return (
   <div className={`flex flex-col gap-space-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${className}`}>
     <div className="min-w-0 sm:min-w-64 sm:flex-1">

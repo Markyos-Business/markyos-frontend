@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, DataTable, EmptyState, FormDialog, Icon, InputField, PageHeader, SelectField, StatusDot } from "@/components/ui";
+import { Badge, Button, DataTable, EmptyState, FormDialog, Icon, InputField, PageHeader, SelectField } from "@/components/ui";
 import type { DataColumn } from "@/components/ui";
 import { createArticle } from "../../api/content.api";
 import { KINDS, kindLabel } from "../../copy";
@@ -47,7 +47,7 @@ export function ArticlesView() {
     {
       key: "status",
       header: t.columns.status,
-      cell: (a) => <StatusDot tone={a.isPublished ? "success" : "neutral"} label={a.isPublished ? t.published : t.draft} />,
+      cell: (a) => <Badge tone={a.isPublished ? "success" : "neutral"}>{a.isPublished ? t.published : t.draft}</Badge>,
     },
     { key: "date", header: t.columns.date, cell: (a) => a.publishedOn ?? "—", className: "hidden md:table-cell" },
   ];

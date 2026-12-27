@@ -63,6 +63,7 @@ export function AppSidebar({
   title,
   titleHref,
   titleBadge,
+  areaTag,
   sections,
   footer = [],
   footerSlot,
@@ -89,6 +90,8 @@ export function AppSidebar({
   title: string;
   titleHref: string;
   titleBadge?: ReactNode;
+  /** A tag beside the wordmark in place of the title box, e.g. "ADMIN" (Stitch f1). */
+  areaTag?: string;
   sections: SidebarSection[];
   /** Pinned to the bottom, e.g. Settings. */
   footer?: SidebarItem[];
@@ -299,6 +302,7 @@ export function AppSidebar({
         <Link href="/brands" className="mk-tap mk-shaped rounded-control">
           <MarkyosLogo variant={collapsed ? "mark" : "lockup"} className={collapsed ? "h-6" : "h-7"} isAr={isAr} hideBeta />
         </Link>
+        {areaTag && !collapsed && <Link href={titleHref} title={title} dir="ltr" className="mk-tap ms-auto rounded-control border border-hairline bg-surface-2 px-space-3 py-px font-mono text-caption text-text">{areaTag}</Link>}
         {/* No expand control while the viewport is what's forcing the rail — a button that does nothing is worse than none. */}
         {back && !collapsed && (
           <Link href={back.href} aria-label={back.label} title={back.label} className="mk-tap grid size-ctl-xs shrink-0 place-items-center rounded-control text-text-faint">
@@ -311,7 +315,7 @@ export function AppSidebar({
       </div>
 
       {/* Who this is: the brand (or area) in a white box, its plan, and a way to another brand. */}
-      <div className={`flex shrink-0 items-center gap-space-3 rounded-control border border-hairline bg-surface-0 ${collapsed ? "mx-auto justify-center p-space-1" : "px-space-3 py-space-3"}`}>
+      {!areaTag && <div className={`flex shrink-0 items-center gap-space-3 rounded-control border border-hairline bg-surface-0 ${collapsed ? "mx-auto justify-center p-space-1" : "px-space-3 py-space-3"}`}>
         <Link href={titleHref} title={subtitle ? `${title} — ${subtitle}` : title} className={`mk-tap mk-shaped min-w-0 gap-space-4 rounded-md ${collapsed ? "justify-center" : "flex-1"}`}>
           {/* Letters on the accent; a brand's own logo on a quiet tile. */}
           <span className={`grid ${person ? "size-7 rounded-full" : "size-6 rounded-sm"} shrink-0 place-items-center overflow-hidden text-caption font-semibold ${avatar === undefined || typeof avatar === "string" ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}>
@@ -329,12 +333,12 @@ export function AppSidebar({
           )}
         </Link>
         {!collapsed && switcher && <span className="shrink-0">{switcher}</span>}
-      </div>
+      </div>}
 
       {card && !collapsed && <div className="shrink-0 pt-space-5">{card}</div>}
 
       {/* The bottom fade says the list goes on when it runs under the bar. */}
-      <div ref={listRef} className="flex min-h-0 flex-1 flex-col gap-space-6 overflow-y-auto pb-space-6 pt-space-6 [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]">
+      <div ref={listRef} className={`flex min-h-0 flex-1 flex-col gap-space-6 overflow-y-auto pb-space-6 ${areaTag ? "" : "pt-space-6"} [mask-image:linear-gradient(to_bottom,black_calc(100%-24px),transparent)]`}>
         {sections.map((section, i) => (
           <div key={section.key} role="group" aria-label={section.label} className="flex flex-col gap-0.5">
             {headings && !collapsed ? section.label && !section.hideHeading && heading(section.label) : i > 0 && rule}
