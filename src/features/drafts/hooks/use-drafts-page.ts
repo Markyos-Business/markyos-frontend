@@ -123,6 +123,7 @@ export function useDraftsPage(slug: string) {
     try {
       await decideAiDraft(ws!.id, d.id, decision);
       loadAi();
+      window.dispatchEvent(new Event("markyos:drafts-changed"));
       return true;
     } catch (err) {
       loadAi();

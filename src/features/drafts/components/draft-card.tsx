@@ -1,6 +1,7 @@
 "use client";
 
-import { Badge, Button } from "@/components/ui";
+import { useState } from "react";
+import { AppDate, Badge, Button } from "@/components/ui";
 import type { Draft } from "@/types";
 import { sourceName } from "@/lib/i18n/brand-sources";
 import { formatRelative } from "@/lib/utils";
@@ -15,6 +16,8 @@ type DraftCardProps = {
   isAr: boolean;
   onAccept: (d: Draft) => void;
   onReject: (d: Draft) => void;
+  /** Where an accepted draft landed, e.g. its Strategy page. */
+  strategyHref?: string;
 };
 
 /** One proposal: where it came from, what it says verbatim, and the decision. */
@@ -26,7 +29,10 @@ const ORIGIN_NAME = {
   dev: { en: "Developer check", ar: "فحص المطوّر" },
 } as const;
 
-export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps) {
+export function DraftCard({ draft: d, isAr, onAccept, onReject, strategyHref }: DraftCardProps) {
+  // A decided draft is one line (Stitch c3); its text and reasoning open under it.
+  const [open, setOpen] = useState(false);
+  const decided = d.status !== "pending";
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const status = STATUS_LABEL[d.status][isAr ? "ar" : "en"];
   const accept = d.targetType === "strategyImport" ? t("Review and add", "راجع وأضف") : t("Approve and add", "اعتماد وإضافة");
@@ -41,7 +47,26 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
   // Named from the ids when the server sent them; the model's id stays out of the card (UX-D2).
   const inputs = (p.sourceIds ? p.sourceIds.map((id) => sourceName(id, isAr)) : p.inputs) ?? [];
   return (
-    <article className="flex flex-col gap-space-6 rounded-card border border-hairline bg-surface-0 p-space-8">
+    <article className={`flex flex-col gap-space-6 rounded-card border border-hairline p-space-8 ${decided ? "bg-canvas" : "bg-surface-0"}`}>
+      {decided ? (
+        <div className="flex flex-wrap items-center justify-between gap-space-6">
+          <div className="flex min-w-0 flex-col gap-space-1">
+            <div className="flex flex-wrap items-center gap-space-3">
+              <Badge tone={STATUS_TONE[d.status]}>{status}</Badge>
+              <h2 className="text-h5 font-semibold text-text"><bdi>{targetLabel(d, isAr)}</bdi></h2>
+            </div>
+            {d.decidedAt && (
+              <p className="text-body text-text-muted">
+                {status} {t("by", "بواسطة")} <bdi>{d.decidedBy ?? t("someone", "شخص ما")}</bdi> {t("on", "في")} <AppDate value={new Date(d.decidedAt)} format="long" locale={isAr ? "ar-u-nu-latn" : "en-GB"} />
+              </p>
+            )}
+          </div>
+          <div className="flex shrink-0 items-center gap-ctl-row">
+            <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? t("Hide details", "إخفاء التفاصيل") : t("Details", "التفاصيل")}</Button>
+            {d.status === "accepted" && strategyHref && <Button variant="secondary" size="sm" href={strategyHref}>{t("View in Strategy", "عرض في الاستراتيجية")}</Button>}
+          </div>
+        </div>
+      ) : (
       <div className="flex flex-wrap items-center justify-between gap-space-3">
         <div className="flex flex-wrap items-center gap-space-3">
           <Badge tone={d.status === "pending" ? "indigo" : STATUS_TONE[d.status]}>{status}</Badge>
@@ -52,6 +77,9 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
         </div>
         <span className="shrink-0 text-caption font-semibold text-text-faint">{formatRelative(d.createdAt)}</span>
       </div>
+      )}
+
+      {(!decided || open) && <>
 
       {/* The proposal, in the reviewer's hands verbatim. A draft
           summarised or trimmed is a draft nobody can judge. */}
@@ -75,12 +103,8 @@ export function DraftCard({ draft: d, isAr, onAccept, onReject }: DraftCardProps
           {t("From", "من")} {p.requestedBy}
           {inputs.length > 0 && ` · ${inputs.join(isAr ? "، " : ", ")}`}
         </span>
-        {d.decidedAt && (
-          <span>
-            {status} {t("by", "بواسطة")} {d.decidedBy ?? t("someone", "شخص ما")} {formatRelative(d.decidedAt)}
-          </span>
-        )}
       </div>
+      </>}
 
       {/* The decision, at the card's foot (Stitch c3). */}
       {d.status === "pending" && (

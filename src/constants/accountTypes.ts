@@ -1,4 +1,5 @@
 import type { Account, AccountType } from "@/types";
+import type { Lang } from "@/types/lang";
 
 type AccountTypeInfo = {
   label: string;
@@ -7,6 +8,8 @@ type AccountTypeInfo = {
   description: string;
   arDescription: string;
   icon: string;
+  /** The fuller words on the sign-up cards (Stitch a2): the name, what it does, one thing it comes with. */
+  signup: Record<Lang, { name: string; line: string; includes: string }>;
   /** The brands home: its title and what a brand is to this account. */
   home: { title: string; noun: string; nounPlural: string };
   /** The same in Arabic. */
@@ -29,7 +32,11 @@ const ACCOUNT_TYPES: Record<AccountType, AccountTypeInfo> = {
     arLabel: "استوديو",
     description: "Run brands for your clients, with a team.",
     arDescription: "أدِر علامات عملائك مع فريقك.",
-    icon: "users",
+    icon: "apartment",
+    signup: {
+      en: { name: "Studio or agency", line: "Run several brands, a team and client questionnaires in one place.", includes: "Includes the brand board and your team" },
+      ar: { name: "استوديو أو وكالة", line: "إدارة عدة علامات تجارية، فرق عمل، واستبيانات العملاء في مكان واحد.", includes: "يشمل لوحة متابعة العلامات والفريق" },
+    },
     home: { title: "Your clients' brands", noun: "client brand", nounPlural: "client brands" },
     arHome: { title: "علامات عملائك", noun: "علامة عميل", nounPlural: "علامات عملاء" },
     newBrand: { title: "Create a new brand", description: "Start with a clean workspace, or pull the colours and fonts out of a guideline you already have." },
@@ -41,6 +48,10 @@ const ACCOUNT_TYPES: Record<AccountType, AccountTypeInfo> = {
     description: "Work solo on your client brands.",
     arDescription: "اعمل منفردًا على علامات عملائك.",
     icon: "user",
+    signup: {
+      en: { name: "Freelance designer", line: "Organise discovery, build guidelines and share them with your clients for approval.", includes: "Professional delivery, no complexity" },
+      ar: { name: "مصمم مستقل", line: "تنظيم الاكتشاف وبناء دلائل الهوية ومشاركتها مع عملائك للاعتماد.", includes: "تسليم احترافي بدون تعقيد" },
+    },
     home: { title: "Your clients' brands", noun: "client brand", nounPlural: "client brands" },
     arHome: { title: "علامات عملائك", noun: "علامة عميل", nounPlural: "علامات عملاء" },
     newBrand: { title: "Create a new brand", description: "Start with a clean workspace, or pull the colours and fonts out of a guideline you already have." },
@@ -51,7 +62,11 @@ const ACCOUNT_TYPES: Record<AccountType, AccountTypeInfo> = {
     arLabel: "شركة",
     description: "Govern your own brand across departments.",
     arDescription: "أدِر علامتك الخاصة عبر أقسام شركتك.",
-    icon: "sitemap",
+    icon: "business-center",
+    signup: {
+      en: { name: "Company or brand", line: "Unify your brand, align leadership and share the guideline with every department.", includes: "Includes department pages and the copy check" },
+      ar: { name: "شركة أو علامة تجارية", line: "توحيد هوية علامتك، مواءمة القيادة، ومشاركة الدليل مع الأقسام.", includes: "يشمل صفحات الأقسام وفحص النص" },
+    },
     home: { title: "Your brand", noun: "brand", nounPlural: "brands" },
     arHome: { title: "علامتك", noun: "علامة", nounPlural: "علامات" },
     newBrand: {

@@ -114,20 +114,6 @@ export const AccountMenu = memo(function AccountMenu({
             </span>
           </div>
 
-          {/* Mode and language, each named, on every page: the same place to change them everywhere. */}
-          <div className="flex flex-col gap-space-3 px-space-6 py-space-4 shadow-rule-b">
-            <div className="flex items-center justify-between gap-space-4">
-              <span className="text-body text-text-muted">{isAr ? "الوضع" : "Mode"}</span>
-              <ThemeToggle isAr={isAr} />
-            </div>
-            <div className="flex items-center justify-between gap-space-4">
-              <span className="text-body text-text-muted">{isAr ? "اللغة" : "Language"}</span>
-              {/* The page flips direction under the menu, which would leave it on
-                  the wrong side: close it once the choice is made. */}
-              <LangToggle value={interfaceLang.lang} onChange={(l) => { interfaceLang.setLang(l); close(); }} label={isAr ? "اللغة" : "Language"} scope="chrome" />
-            </div>
-          </div>
-
           {/* The header shows these as a nav bar from tablet width up; only a
               phone, where that bar is hidden, needs them here. */}
           {phoneLinks.map((item) => (
@@ -170,6 +156,20 @@ export const AccountMenu = memo(function AccountMenu({
             </button>
           )}
 
+          {/* Mode and language, each named, on every page: the same place to change them everywhere. */}
+          <div className="flex flex-col gap-space-3 border-b border-hairline px-space-6 pb-space-5 pt-space-2">
+            <div className="flex items-center justify-between gap-space-4">
+              <span className="text-body text-text-muted">{isAr ? "الوضع" : "Mode"}</span>
+              <ThemeToggle isAr={isAr} />
+            </div>
+            <div className="flex items-center justify-between gap-space-4">
+              <span className="text-body text-text-muted">{isAr ? "اللغة" : "Language"}</span>
+              {/* The page flips direction under the menu, which would leave it on
+                  the wrong side: close it once the choice is made. */}
+              <LangToggle value={interfaceLang.lang} onChange={(l) => { interfaceLang.setLang(l); close(); }} label={isAr ? "اللغة" : "Language"} scope="chrome" />
+            </div>
+          </div>
+
           <button /* button-audit-ignore: a menu item in the account menu, drawn like its neighbours */
             type="button"
             onClick={() => {
@@ -177,10 +177,9 @@ export const AccountMenu = memo(function AccountMenu({
               logout();
               router.replace("/login");
             }}
-            className="mk-nav-item flex items-center gap-space-4 px-space-6 py-space-4 text-body cursor-pointer text-start text-text-secondary shadow-rule-t"
-            
+            className="mk-nav-item flex items-center gap-space-4 px-space-6 py-space-4 text-body font-semibold cursor-pointer text-start text-danger!"
           >
-            <Icon name="sign-out-alt" size={16} style={{ color: "var(--text-muted)" }} />
+            <Icon name="sign-out-alt" size={16} />
             {isAr ? "تسجيل الخروج" : "Log out"}
           </button>
         </div>

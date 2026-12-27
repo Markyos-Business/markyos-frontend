@@ -7,6 +7,7 @@ import type { AccountType, TeamRole, Workspace } from "@/types";
 import { AppSidebar, type SidebarItem } from "@/components/ui";
 import { brandInitials, brandMarkSources } from "@/lib/data/brandSetup";
 import { isLive } from "@/lib/data/publication";
+import { usePendingAiDrafts } from "../hooks/use-pending-ai-drafts";
 import { AiCredit } from "./ai-credit";
 import { BrandAvatarArt, BrandSwitcher } from "./brand-switcher";
 import { SIDEBAR_RAILS } from "@/lib/sidebarRails";
@@ -48,7 +49,7 @@ const groups = [
   ] },
   { key: "run", label: "Run", arLabel: "شغّل", heading: true, items: [
     { key: "departments", label: "Departments", arLabel: "الأقسام", icon: "groups", path: "departments" },
-    { key: "compliance", label: "Check", arLabel: "الفحص", icon: "verified", path: "compliance" },
+    { key: "compliance", label: "Check and quality", arLabel: "الفحص والجودة", icon: "verified", path: "compliance" },
   ] },
 ] satisfies { key: string; label: string; arLabel: string; heading: boolean; items: Item[] }[];
 
@@ -63,6 +64,7 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
   const pathname = usePathname();
   const { uiLang, state } = useApp();
   const role = roleOn(workspace, state.session);
+  const aiDrafts = usePendingAiDrafts(workspace.id, role !== null && role !== "client");
   return (
     <BrandSidebar
       pathname={pathname}
@@ -77,7 +79,7 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
       live={isLive(workspace)}
       // The same set the library lists: uploaded files plus the attached logo files.
       assetCount={workspace.assets.length + Object.values(workspace.logo).filter((slot) => slot?.phase === "attached").length}
-      pendingDrafts={workspace.drafts.filter((draft) => draft.status === "pending").length}
+      pendingDrafts={workspace.drafts.filter((draft) => draft.status === "pending").length + aiDrafts}
       ownerType={workspace.ownerAccountType}
       companyFree={workspace.companyFree}
     />

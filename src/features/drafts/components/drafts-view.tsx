@@ -70,7 +70,7 @@ export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept
       ) : (
         <div className="flex flex-col gap-space-6">
           {shown.map((d) => (
-            <DraftCard key={d.id} draft={d} isAr={isAr} onAccept={onAccept} onReject={onReject} />
+            <DraftCard key={d.id} draft={d} isAr={isAr} onAccept={onAccept} onReject={onReject} strategyHref={`/w/${workspace.slug}/strategy`} />
           ))}
         </div>
       )}

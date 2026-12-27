@@ -8,7 +8,7 @@ type RadioCardOption<T extends string> = {
   label: string;
   /** A line under the label saying what choosing it means. */
   hint: string;
-  /** A short fact under the hint, e.g. "33 questions · 25 min" (`plain` only). */
+  /** A short fact under the hint, e.g. "33 questions · 25 min" (`plain` and side-by-side cards). */
   meta?: string;
   /** An icon name from the icon set. */
   icon: string;
@@ -42,7 +42,7 @@ type RadioCardGroupProps<T extends string> = {
   error?: string;
 };
 
-const COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" } as const;
+const COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "md:grid-cols-3" } as const;
 
 /** Two or more cards acting as one single-choice group, each with a line of explanation. */
 const RadioCardGroup = <T extends string>({ label, options, value, onChange, columns = 2, compact = false, inline = false, plain = false, error }: RadioCardGroupProps<T>) => {
@@ -56,15 +56,15 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
         role="radiogroup"
         aria-label={label}
         aria-invalid={error ? true : undefined}
-        className={compact ? "grid grid-cols-3 gap-space-3" : `grid grid-cols-1 ${plain ? "gap-space-6" : "gap-space-4"} ${COLUMNS[columns]}`}
+        className={compact ? "grid grid-cols-3 gap-space-3" : `grid grid-cols-1 gap-space-6 ${COLUMNS[columns]}`}
       >
         {options.map(({ value: optionValue, label: name, hint, icon, meta }) => {
           const active = value === optionValue;
           // White cards with a hairline; the chosen one takes the accent edge and ring (Stitch a2, 25 Dec 2026).
           const edge = active ? "border-accent shadow-[0_0_0_1px_var(--accent)]" : error ? "border-danger" : "border-hairline";
-          const tile = <span className="grid size-11 shrink-0 place-items-center rounded-control bg-surface-2 text-text"><Icon name={icon} size={20} /></span>;
+          const tile = <span className="grid size-11 shrink-0 place-items-center rounded-control bg-canvas text-text"><Icon name={icon} size={22} /></span>;
           const dot = (
-            <span aria-hidden className={`grid size-5 shrink-0 place-items-center rounded-full border ${active ? "border-accent" : "border-text-faint"}`}>
+            <span aria-hidden className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${active ? "border-accent" : "border-hairline"}`}>
               {active && <span className="size-2.5 rounded-full bg-accent" />}
             </span>
           );
@@ -81,7 +81,7 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
                   : compact
                   ? "flex flex-col items-center gap-space-2 px-space-3 py-space-5 text-center"
                   : stacked
-                    ? `flex flex-col p-space-8 text-start ${plain ? "gap-space-6" : "gap-space-5"}`
+                    ? `flex flex-col p-space-8 text-start gap-space-6`
                     : "flex items-center gap-space-5 px-space-6 py-space-5 text-start"
               }`}
             >
@@ -113,10 +113,11 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
               ) : stacked ? (
                 <>
                   <span className="flex items-center justify-between gap-space-5">{tile}{dot}</span>
-                  <span className="flex flex-col gap-space-2">
-                    <span className="block text-h5 font-bold text-text">{name}</span>
-                    <span className="block text-body text-text-muted">{hint}</span>
+                  <span className="flex flex-1 flex-col gap-space-2">
+                    <span className="block text-h4 font-semibold text-text">{name}</span>
+                    <span className="block text-pretty text-body text-text-muted">{hint}</span>
                   </span>
+                  {meta && <span className="text-caption font-semibold text-text-faint">{meta}</span>}
                 </>
               ) : (
                 <>

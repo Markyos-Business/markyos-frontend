@@ -3,7 +3,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SortControl } from "@/components/ui";
-import { Button, DashboardHeader, DashboardProvider, Icon, Stagger } from "@/components/ui";
+import { Button, DashboardHeader, DashboardProvider, EmptyState, Icon, Stagger } from "@/components/ui";
 import type { Workspace } from "@/types";
 import type { BrandSort } from "../../constants";
 import type { BRANDS_COPY } from "../../copy";
@@ -30,13 +30,19 @@ type BrandsViewProps = {
   reviewer?: boolean;
   /** The search field, beside the sort in the toolbar (Stitch b1). */
   search?: ReactNode;
+  /** Nothing matches the search: the way to clear it. Null while the search is empty or finds something. */
+  onClearSearch?: (() => void) | null;
+  /** No brands of their own or shared yet: the first-brand card stands in for the list. */
+  empty?: boolean;
+  /** Every brand, whatever the search shows: the next step doesn't change while someone types. */
+  allBrands: BrandsViewProps["brands"];
   /** The next-step card (or welcome), under the title as in Stitch b1. */
   welcome?: ReactNode;
 };
 
 /** The brands as cards, the way to make a new one (or the limit that stops it), and the Shared legend. */
-export function BrandsView({ title, description, sort, onSort, onNew, brands, atLimit, limitNote, c, lang, counts, only, onOnly, reviewer = false, search, welcome }: BrandsViewProps) {
-  const next = reviewer ? null : nextSetup(brands);
+export function BrandsView({ title, description, sort, onSort, onNew, brands, atLimit, limitNote, c, lang, counts, only, onOnly, reviewer = false, search, welcome, onClearSearch = null, empty = false, allBrands }: BrandsViewProps) {
+  const next = reviewer ? null : nextSetup(allBrands);
   const isAr = lang === "ar";
   return (
     <DashboardProvider lang={lang}><div className="flex-1 px-space-6 py-space-10 sm:px-space-8 flex flex-col gap-space-10 max-w-6xl w-full mx-auto">
@@ -47,15 +53,15 @@ export function BrandsView({ title, description, sort, onSort, onNew, brands, at
         // the next-step card below it (BrandsWelcome); "New brand" is the tile in
         // the grid. Once every brand is set up, making a brand is the main
         // action here again. At the account's limit it still opens /brands/new, which says why.
-        primaryAction={reviewer || next ? undefined : (
+        primaryAction={reviewer || next || empty ? undefined : (
           <Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={onNew}>
             {c.newWorkspace}
           </Button>
         )}
       />
-      {welcome}
+      {!empty && welcome}
       {/* Search and sort on one row above the cards (Stitch b1). */}
-      <div className="flex flex-wrap items-center justify-between gap-space-6">
+      {!empty && <div className="flex flex-wrap items-center justify-between gap-space-6">
         <div className="flex flex-wrap items-center gap-space-3">
           {!reviewer && counts.shared > 0 && (["owned", "shared"] as const).map((which) => (
             <button /* button-audit-ignore: a filter pill, drawn as the comp's (Stitch b1) */
@@ -74,12 +80,23 @@ export function BrandsView({ title, description, sort, onSort, onNew, brands, at
         <SortControl hideLabel label={isAr ? "ترتيب العلامات" : "Sort brands"} value={sort === "updated" ? "" : sort} defaultLabel={c.lastEdited}
           options={[{value:"name",label:c.nameAz}]} onChange={value => onSort(value === "name" ? "name" : "updated")} />
         </div>
-      </div>
+      </div>}
 
       {/* The four count tiles that sat here repeated each other and the line
           under the title, and pushed the brands below the fold on a phone. */}
 
-      <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-8">
+      {empty ? (
+        <EmptyState
+          size="lg"
+          titleAs="h2"
+          icon="brand-awareness"
+          title={c.firstTitle}
+          description={c.firstLine}
+          action={<Button variant="primary" size="lg" icon={<Icon name="plus" size={16} />} onClick={onNew}>{c.newWorkspace}</Button>}
+        />
+      ) : onClearSearch ? (
+        <EmptyState size="lg" titleAs="h2" icon="search-off" title={c.noMatchTitle} description={c.noMatchLine} action={<Button variant="secondary" onClick={onClearSearch}>{c.clearSearch}</Button>} />
+      ) : <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-space-8">
         {brands.map(({ workspace, role }) => (
           // A grid of its own, so the card still fills the cell.
           <div key={workspace.id} className="grid">
@@ -109,7 +126,7 @@ export function BrandsView({ title, description, sort, onSort, onNew, brands, at
             <span className="text-body">{c.newWorkspaceLine}</span>
           </button>
         )}
-      </Stagger>
+      </Stagger>}
     </div></DashboardProvider>
   );
 }
