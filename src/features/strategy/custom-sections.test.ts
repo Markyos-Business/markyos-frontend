@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { BrandStrategy } from "@/types";
-import { customSectionsOf, missingIn, resolveStrategy, strategyParity, strategyReading } from "@/features/guideline-site";
+import type { BrandStrategy, Workspace } from "@/types";
+import { customSectionsOf, missingIn, resolveStrategy, strategyParity, strategyIsEmpty, strategyReading, withoutInternal } from "@/features/guideline-site";
 import { strategySections } from "./constants";
 
 // Ticket 24 Dec 2026: sections the brand names itself, after the built-in ones.
@@ -30,6 +30,16 @@ describe("custom sections", () => {
       // A name written in one language only is shown in the other too.
       ["custom-cs2", "الجوائز", "الجوائز"],
     ]);
+  });
+
+  it("marked internal, stay out of what people outside the team read", () => {
+    const [story, awards] = withCustom.customSections!;
+    const ws = { strategy: { ...base, purpose: "", purposeAr: "", customSections: [{ ...story, internal: true }, { ...awards, bodyAr: "" }] } } as unknown as Workspace;
+    expect(withoutInternal(ws).strategy.customSections!.map((c) => c.id)).toEqual(["cs2"]);
+    // A strategy with only internal text has nothing to share.
+    expect(strategyIsEmpty(ws)).toBe(true);
+    // The team's section list keeps it.
+    expect(strategySections(ws.strategy).at(-2)?.key).toBe("custom-cs1");
   });
 
   it("read in one language, falling back per field", () => {

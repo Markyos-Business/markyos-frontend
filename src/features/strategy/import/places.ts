@@ -136,8 +136,8 @@ export type PlacePlan = {
   problem: { kind: "sections"; over: number } | { kind: "long"; title: string } | null;
 };
 
-/** What the chosen places come to. `replaced` holds the text fields this same save sets. */
-export function planPlaces(pieces: Piece[], places: Record<string, Place>, s: BrandStrategy, replaced: Record<string, string> = {}): PlacePlan {
+/** What the chosen places come to. `replaced` holds the text fields this same save sets; `internal`, the parts whose new section stays with the team. */
+export function planPlaces(pieces: Piece[], places: Record<string, Place>, s: BrandStrategy, replaced: Record<string, string> = {}, internal: ReadonlySet<string> = new Set()): PlacePlan {
   const plan: PlacePlan = { added: [], changed: {}, texts: [], items: [], problem: null };
   const own = customSectionsOf(s);
   const texts = new Map<string, PlacePlan["texts"][number]>();
@@ -165,7 +165,7 @@ export function planPlaces(pieces: Piece[], places: Record<string, Place>, s: Br
     } else {
       // A part with no heading is named by its first words, to rename later.
       const title = (piece.title || firstWords(piece.text)).slice(0, MAX_TITLE);
-      plan.added.push(ar ? { title: "", titleAr: title, body: "", bodyAr: piece.text } : { title, body: piece.text });
+      plan.added.push({ ...(ar ? { title: "", titleAr: title, body: "", bodyAr: piece.text } : { title, body: piece.text }), ...(internal.has(piece.id) ? { internal: true } : {}) });
       if (piece.text.length > MAX_BODY) plan.problem ??= { kind: "long", title };
     }
   }

@@ -123,3 +123,53 @@ test("an editor adds a section too", async ({ page }) => {
   await page.reload();
   await expect(page.getByRole("navigation", { name: "Strategy sections" }).getByRole("link").last()).toContainText("Partnerships");
 });
+
+test("a section marked internal stays with the team: read in the app, off the share link", async ({ page, browser }) => {
+  const studio = await newStudio("Omar Aziz");
+  const brand = await newBrand(studio, "Sahara Tea");
+  const stored = await call(`/brands/${brand.id}/`, { token: studio.token });
+  const token = `internal-sections-${brand.id}`;
+  await call(`/brands/${brand.id}/`, {
+    method: "PUT",
+    token: studio.token,
+    body: {
+      version: stored.version,
+      data: {
+        ...stored.data,
+        strategy: {
+          ...stored.data.strategy,
+          customSections: [
+            { id: "legal", title: "Name search", body: "<p>A rival mark is pending.</p>" },
+            { id: "story", title: "Brand story", body: "<p>It began with one table.</p>" },
+          ],
+        },
+        shareLinks: [{ id: token, label: "Full strategy", scope: "strategy", createdAt: Date.now(), revokedAt: null }],
+      },
+    },
+  });
+  await signIn(page, studio);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(`/w/${brand.slug}/strategy/custom-legal`);
+  const internal = page.getByRole("switch", { name: /Internal section/ });
+  await expect(internal).not.toBeChecked();
+  await page.getByText("Internal section", { exact: true }).click();
+  await expect(internal).toBeChecked();
+  await expect
+    .poll(async () => ((await sectionsOf(studio.token, brand.id)) as { internal?: boolean }[]).map((s) => Boolean(s.internal)), { timeout: 20_000 })
+    .toEqual([true, false]);
+
+  // The team reads it, marked; the printed copy leaves it out.
+  await page.getByRole("radio", { name: /Read/ }).click();
+  await expect(page.getByRole("heading", { name: /Name search.*Internal/ })).toBeVisible();
+  await page.goto(`/print/strategy/${brand.slug}`);
+  await expect(page.getByText("It began with one table.")).toBeVisible();
+  await expect(page.getByText("A rival mark is pending.")).toHaveCount(0);
+
+  // The client's link has neither the section nor its text, on the page or from the server.
+  const visitor = await (await browser.newContext()).newPage();
+  const sent = visitor.waitForResponse((r) => r.url().includes(`/public/share/${token}/`) && r.request().method() === "GET");
+  await visitor.goto(`/s/${token}`);
+  await expect(visitor.getByText("It began with one table.")).toBeVisible();
+  await expect(visitor.getByText("Name search")).toHaveCount(0);
+  expect(await (await sent).text()).not.toContain("rival mark");
+});

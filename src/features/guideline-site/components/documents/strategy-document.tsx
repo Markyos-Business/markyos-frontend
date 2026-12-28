@@ -1,8 +1,8 @@
 "use client";
 
 import { ReactNode } from "react";
-import { Icon, RichText, richIsEmpty } from "@/components/ui";
-import { customIn, customSectionKey, customSectionsOf, missingIn, resolveStrategy, strategyParity } from "../../utils/strategy-lang";
+import { Badge, Icon, RichText, richIsEmpty } from "@/components/ui";
+import { customIn, customSectionKey, customSectionsOf, missingIn, resolveStrategy, strategyParity, withoutInternal } from "../../utils/strategy-lang";
 import { withSwatchNamesIn } from "@/lib/data/colorNames";
 import { BrandStrategy, Lang, Workspace } from "@/types";
 
@@ -110,7 +110,7 @@ export function strategyChapters(ws: Workspace): StrategyChapter[] {
 }
 
 export function strategyIsEmpty(ws: Workspace): boolean {
-  return strategyChapters(ws).every((c) => !c.filled);
+  return strategyChapters(withoutInternal(ws)).every((c) => !c.filled);
 }
 
 /**
@@ -136,12 +136,12 @@ export function strategyNarrativeFilled(ws: Workspace): boolean {
     s.competitors.length > 0 ||
     has(s.positioningStatement, s.positioningStatementAr) ||
     has(s.uvp, s.uvpAr) ||
-    customSectionsOf(s).some((c) => has(c.body, c.bodyAr))
+    customSectionsOf(s).some((c) => !c.internal && has(c.body, c.bodyAr))
   );
 }
 
 export function StrategyDocument({
-  ws: source,
+  ws: given,
   isAr,
   lang,
   surface = "app",
@@ -150,6 +150,7 @@ export function StrategyDocument({
   showMissing = false,
   omitChapters = [],
   showPersonaCards = true,
+  showInternal = false,
 }: {
   ws: Workspace;
   isAr: boolean;
@@ -166,7 +167,10 @@ export function StrategyDocument({
   /** Chapter ids to leave out — used where the surface already covers them elsewhere. */
   omitChapters?: string[];
   showPersonaCards?: boolean;
+  /** The team's own reading view: internal sections too, each marked. Off everywhere the document can leave the team. */
+  showInternal?: boolean;
 }) {
+  const source = showInternal ? given : withoutInternal(given);
   const t = docTokens(surface);
   // Flattened to one language up front, so nothing below this line has to
   // know the strategy (or a colour's name) is bilingual at all.
@@ -357,7 +361,7 @@ export function StrategyDocument({
         (c) =>
           !omit(customSectionKey(c.id)) &&
           has(c.body) && (
-            <Chapter key={c.id} id={`${idPrefix}${customSectionKey(c.id)}`} n={num()} title={<bdi>{c.title}</bdi>} t={t}>
+            <Chapter key={c.id} id={`${idPrefix}${customSectionKey(c.id)}`} n={num()} title={c.internal ? <><bdi>{c.title}</bdi> <Badge tone="neutral">{isAr ? "داخلي" : "Internal"}</Badge></> : <bdi>{c.title}</bdi>} t={t}>
               <Prose text={c.body} color={t.muted} plain={t.plain} />
             </Chapter>
           )
@@ -608,7 +612,7 @@ export function StrategyContents({
   idPrefix?: string;
 }) {
   const t = docTokens(surface);
-  const filled = strategyChapters(ws).filter((c) => c.filled);
+  const filled = strategyChapters(withoutInternal(ws)).filter((c) => c.filled);
   if (filled.length === 0) return null;
 
   return (

@@ -314,6 +314,8 @@ export interface CustomSection {
   titleAr?: string;
   body: string;
   bodyAr?: string;
+  /** For the team only: never on the guideline site, a share link or the printed copy (the server leaves it out too). */
+  internal?: boolean;
 }
 
 export interface BrandStrategy {

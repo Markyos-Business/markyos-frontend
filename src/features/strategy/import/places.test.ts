@@ -53,6 +53,11 @@ describe("where a file's other parts go", () => {
     ]);
   });
 
+  it("keeps a new section with the team when asked", () => {
+    const plan = planPlaces(pieces, { "customSections.0": "new", "notPlaced.0": "new" }, current, {}, new Set(["customSections.0"]));
+    expect(plan.added.map((c) => c.internal)).toEqual([true, undefined]);
+  });
+
   it("stops before the server's limits", () => {
     const full = { ...current, customSections: Array.from({ length: MAX_SECTIONS }, (_, i) => ({ id: `s${i}`, title: `S${i}`, body: "" })) } as BrandStrategy;
     expect(planPlaces(pieces, { "customSections.0": "new" }, full).problem).toEqual({ kind: "sections", over: 1 });

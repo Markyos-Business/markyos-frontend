@@ -60,6 +60,12 @@ export function customSectionsOf(s: BrandStrategy): CustomSection[] {
   return Array.isArray(s.customSections) ? s.customSections : [];
 }
 
+/** The brand as people outside its team may read it: no internal section. The server strips them too (without_internal). */
+export function withoutInternal<T extends { strategy: BrandStrategy }>(ws: T): T {
+  const own = customSectionsOf(ws.strategy);
+  return own.some((c) => c.internal) ? { ...ws, strategy: { ...ws.strategy, customSections: own.filter((c) => !c.internal) } } : ws;
+}
+
 /** A custom section's name and text in one language. */
 export function customIn(c: CustomSection, lang: Lang, fallback = true) {
   const f = fallback ? read : edit;

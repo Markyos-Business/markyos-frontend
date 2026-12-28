@@ -103,10 +103,11 @@ test("parts no field takes become sections, and nothing written is replaced unas
   await expect(purpose.locator("[data-review-replaces]")).toContainText("Our own purpose.");
   // Sections start ticked; one with a name the brand has goes after its text.
   const story = dialog.locator('[data-review-row="customSections.0"]');
-  await expect(story.getByRole("checkbox")).toBeChecked();
+  await expect(story.getByRole("checkbox").first()).toBeChecked();
   await expect(story.getByRole("combobox")).toContainText("New section");
   await expect(dialog.locator('[data-review-row="customSections.1"]').getByRole("combobox")).toContainText("التسعير والعضوية");
-  await dialog.locator('[data-review-row="customSections.2"]').getByRole("checkbox").uncheck();
+  await dialog.locator('[data-review-row="customSections.2"]').getByRole("checkbox").first().uncheck();
+  await story.getByRole("checkbox", { name: /Internal/ }).check();
   await dialog.getByRole("combobox", { name: "Where to put: Evidence" }).click();
   await page.getByRole("option", { name: "Vision" }).click();
   // A part that lists values becomes one value per line.
@@ -124,7 +125,7 @@ test("parts no field takes become sections, and nothing written is replaced unas
   expect(saved.coreValues.map((v: { title: string }) => v.title)).toEqual(["Care", "Warmth", "Calm"]);
   expect(saved.customSections).toHaveLength(2);
   expect(saved.customSections[0].bodyAr).toBe("<p>السعر القديم.</p><p>العضوية الشهرية ٢٤٠ ريالًا.</p>");
-  expect(saved.customSections[1]).toMatchObject({ titleAr: "قصة العلامة ومعنى الاسم", bodyAr: "بدأت لقاء من طاولة واحدة.\n- قصير\n- سهل النطق" });
+  expect(saved.customSections[1]).toMatchObject({ internal: true, titleAr: "قصة العلامة ومعنى الاسم", bodyAr: "بدأت لقاء من طاولة واحدة.\n- قصير\n- سهل النطق" });
 });
 
 test.describe("without the reader", () => {
