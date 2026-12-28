@@ -62,8 +62,8 @@ export function PeopleTable({ page, onInvite, onRemoveEverywhere }: PeopleTableP
           key: "status",
           header: t.status,
           width: 180,
-          sortValue: (p: Person) => (page.waiting?.includes(p.email) ? 1 : 0),
-          cell: (p: Person) => (page.waiting?.includes(p.email) ? <Badge tone="warning">{t.waiting}</Badge> : <Badge tone="success">{t.active}</Badge>),
+          sortValue: (p: Person) => (page.waiting?.includes(p.email.toLowerCase()) ? 1 : 0),
+          cell: (p: Person) => (page.waiting?.includes(p.email.toLowerCase()) ? <Badge tone="warning">{t.waiting}</Badge> : <Badge tone="success">{t.active}</Badge>),
         }]
       : []),
   ];
