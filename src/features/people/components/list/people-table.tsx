@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, Button, DataTable, EmptyState, Icon, Tag } from "@/components/ui";
+import { Avatar, Badge, Button, DataTable, EmptyState, Icon, Tag } from "@/components/ui";
 import type { ActionItem, DataColumn } from "@/components/ui";
 import { initialsFor } from "@/lib/utils";
 import { ROLE_TONE } from "../../constants";
@@ -56,6 +56,16 @@ export function PeopleTable({ page, onInvite, onRemoveEverywhere }: PeopleTableP
         </div>
       ),
     },
+    // Only once the server has said who is waiting: never guessed.
+    ...(page.waiting
+      ? [{
+          key: "status",
+          header: t.status,
+          width: 180,
+          sortValue: (p: Person) => (page.waiting?.includes(p.email.toLowerCase()) ? 1 : 0),
+          cell: (p: Person) => (page.waiting?.includes(p.email.toLowerCase()) ? <Badge tone="warning">{t.waiting}</Badge> : <Badge tone="success">{t.active}</Badge>),
+        }]
+      : []),
   ];
 
   const rowActions = (p: Person): ActionItem[] => [

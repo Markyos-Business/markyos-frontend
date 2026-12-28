@@ -2,7 +2,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Button, Icon, IconButton } from "@/components/ui";
-import { CardBody } from "./card";
+import { CardBody, noteTilt } from "./card";
 import { zoneSpecFor } from "../../utils/templates";
 import {
   boardBounds,
@@ -1893,7 +1893,7 @@ function CardOnCanvasBase({
       data-selected={selected || undefined}
       aria-current={selected || undefined}
       aria-label={label}
-      className="absolute rounded-card overflow-hidden group"
+      className={`absolute rounded-card overflow-hidden group ${item.kind === "note" && !selected ? noteTilt(item.id) : ""}`}
       // Belt and braces after the `<img>` case: anything natively draggable
       // inside a card would otherwise hand the pointer to the browser's own
       // drag and cancel the gesture halfway through.

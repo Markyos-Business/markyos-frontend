@@ -2,7 +2,7 @@
 
 import { accountExperience } from "@/lib/data/accountExperience";
 import { useState } from "react";
-import { Button, Icon, SegmentedControl, ToggleButton } from "@/components/ui";
+import { Button, Icon, SegmentedControl, ToggleButton, Switch } from "@/components/ui";
 import { ColorPopover } from "@/components/ui";
 import {
   backgroundInkWarning,
@@ -96,6 +96,9 @@ export function DesignInspector({
    * already been bitten by once.
    */
   const hasContentTab = !!sectionId && (variantsFor(sectionId).length > 1 || hasOptions(sectionId));
+  const showLabel = view.scope ? (isAr ? `إظهار في عرض ${SCOPE_LABEL[view.scope].ar}` : `Show on ${SCOPE_LABEL[view.scope].en}`) : isAr ? "إظهار في الدليل" : "Show in the guideline";
+  // Hidden in the guideline is hidden on every view: one view can't bring it back alone.
+  const hiddenEverywhere = Boolean(view.scope) && style?.hidden === true;
   const active: Tab = tab === "content" && !hasContentTab ? "layout" : tab;
   const resolved = resolveStyle(style, { breakpoint: view.breakpoint, dir: view.dir }) ?? {};
 
@@ -346,27 +349,20 @@ export function DesignInspector({
 
       {active === "layout" && (
       <Group label={isAr ? "الظهور" : "Visibility"}>
-        <label className="flex items-center gap-ctl-icon cursor-pointer">
-          <input
-            type="checkbox"
-            checked={resolved.hidden === true}
-            onChange={(e) => set({ hidden: e.target.checked ? true : undefined })}
-            className="cursor-pointer"
-            style={{ accentColor: "var(--accent)" }}
-          />
-          <span className="flex items-center gap-1.5 text-caption">
-            {view.scope
-              ? isAr
-                ? `إخفاء في عرض ${SCOPE_LABEL[view.scope].ar}`
-                : `Hide on ${SCOPE_LABEL[view.scope].en}`
-              : isAr
-                ? "إخفاء من الموقع المنشور"
-                : "Hide from the published site"}
+        {/* Stitch c19: the switch says what is on, "shown", so off is hidden. */}
+        <span className="flex items-center justify-between gap-space-3 text-body font-semibold">
+          <span className="flex items-center gap-ctl-row">
+            {showLabel}
             <OverrideDot isAr={isAr} {...overrideProps("hidden")} />
           </span>
-        </label>
+          <Switch label={showLabel} disabled={hiddenEverywhere} checked={resolved.hidden !== true} onToggle={() => set({ hidden: resolved.hidden === true ? undefined : true })} />
+        </span>
         <span className="text-caption -mt-1" style={{ color: "var(--text-faint)" }}>
-          {view.scope
+          {hiddenEverywhere
+            ? isAr
+              ? "القسم مخفي في كل العروض. أظهره من عرض سطح المكتب أولًا."
+              : "The section is hidden on every view. Show it from Desktop first."
+            : view.scope
             ? isAr
               ? "يبقى القسم على العروض الأخرى."
               : "The section stays on the other views."

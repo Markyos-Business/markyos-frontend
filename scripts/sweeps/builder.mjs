@@ -260,13 +260,13 @@ async function run() {
   if ((await scopeNote.count()) > 0) ok("the inspector says where a change will land");
   else fail("cascade", "the inspector did not say the change would be a phone override");
 
-  // "Hide on Phone" is the one override with a consequence a probe can see
+  // Turning "Show on Phone" off is the one override with a consequence a probe can see
   // without knowing anything about the template's own layout.
-  const hide = page.locator('label:has-text("Hide on Phone") input[type="checkbox"]');
+  const hide = page.getByRole("switch", { name: "Show on Phone" });
   if ((await hide.count()) === 0) {
-    fail("cascade", "no phone-scoped hide control in the inspector");
+    fail("cascade", "no phone-scoped show switch in the inspector");
   } else {
-    await hide.check();
+    await hide.uncheck();
     await page.waitForTimeout(500);
 
     const emitted = await page.evaluate(() => {
@@ -325,8 +325,8 @@ async function run() {
     // that it differs somewhere — otherwise the inspector lies by omission.
     await widths.nth(0).click();
     await page.waitForTimeout(400);
-    const desktopHide = page.locator('label:has-text("Hide from the published site") input[type="checkbox"]');
-    if ((await desktopHide.count()) > 0 && !(await desktopHide.isChecked())) {
+    const desktopHide = page.getByRole("switch", { name: "Show in the guideline" });
+    if ((await desktopHide.count()) > 0 && (await desktopHide.isChecked())) {
       ok("the desktop value is unchanged by a phone override");
     } else {
       fail("cascade", "the phone override leaked into the desktop value");
@@ -338,8 +338,8 @@ async function run() {
     // Put it back, so the sweep leaves the seeded workspace as it found it.
     await widths.nth(2).click();
     await page.waitForTimeout(400);
-    const undoHide = page.locator('label:has-text("Hide on Phone") input[type="checkbox"]');
-    if ((await undoHide.count()) > 0) await undoHide.uncheck();
+    const undoHide = page.getByRole("switch", { name: "Show on Phone" });
+    if ((await undoHide.count()) > 0) await undoHide.check();
     await page.waitForTimeout(300);
   }
 

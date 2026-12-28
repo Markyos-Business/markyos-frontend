@@ -24,6 +24,8 @@ type SliderFieldProps = {
   hint?: string;
   /** One short line, "Size: 28px" and then the track, for a bar of settings (Stitch c14). */
   inline?: boolean;
+  /** Names the track's two ends above it, start then end, in place of the label and value (Stitch c7, d1). */
+  ends?: readonly [string, string];
 };
 
 /**
@@ -46,18 +48,25 @@ const SliderField = ({
   marks,
   hint,
   inline = false,
+  ends,
 }: SliderFieldProps) => {
   const labelId = useId();
   const shown = valueText ?? value.toFixed(step < 1 ? 2 : 0);
   return (
     <div className={inline ? "flex items-center gap-space-3" : "flex w-full flex-col gap-space-1"}>
-      <div className={`flex items-center ${inline ? "shrink-0 gap-space-1" : "justify-between gap-space-3"} ${hideLabel ? "sr-only" : ""}`}>
+      <div className={`flex items-center ${inline ? "shrink-0 gap-space-1" : "justify-between gap-space-3"} ${hideLabel || ends ? "sr-only" : ""}`}>
         <span id={labelId} className="flex items-center gap-space-2 text-caption font-semibold text-text-muted">
           {inline ? `${label}:` : label}
           {labelExtra}
         </span>
         <span dir="ltr" className={`text-caption ${inline ? "font-semibold tabular-nums text-text-muted" : "font-mono"} ${inline ? "" : valueActive ? "text-accent-text" : "text-text-faint"}`}>{shown}</span>
       </div>
+      {ends && (
+        <div aria-hidden className="flex items-center justify-between gap-space-3 text-caption font-semibold text-text">
+          <span>{ends[0]}</span>
+          <span>{ends[1]}</span>
+        </div>
+      )}
       <input
         type="range"
         aria-labelledby={labelId}

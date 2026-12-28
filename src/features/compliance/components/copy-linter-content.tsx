@@ -3,10 +3,13 @@
 import { useMemo, useState } from "react";
 import { AlertBanner, Badge, Button, EmptyHint, Icon, SegmentedControl, TextareaField, useToast } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
-import { api } from "@/lib/api/client";
+import { API_ENABLED } from "@/lib/api/client";
+import { useRequest } from "@/hooks/useRequest";
 import type { Workspace } from "@/types";
+import { saveCheck, savedChecks } from "../api/checks.api";
 import { complianceCopy } from "../copy";
-import { checkOutcome, verdictOf, type Verdict } from "../utils/check-score";
+import { SavedChecks } from "./saved-checks";
+import { checkOutcome, VERDICT_TONE, verdictOf } from "../utils/check-score";
 import { applyFixes, lintCopy, lintParity, type LintFinding, type LintSeverity, type ParityFinding } from "../utils/copy-lint";
 
 type Lang = "en" | "ar";
@@ -16,7 +19,6 @@ const SEVERITY_MARK: Record<LintSeverity, { name: string; ink: string }> = {
   warning: { name: "warning", ink: "text-warning" },
   suggestion: { name: "info-circle", ink: "text-text-muted" },
 };
-const VERDICT_TONE: Record<Verdict, "success" | "warning" | "danger"> = { on: "success", close: "warning", off: "danger" };
 
 /**
  * The copy check (Stitch c24): the writing on one side, what the rules say on
@@ -31,6 +33,7 @@ export function CopyLinterContent({ ws }: { ws: Workspace }) {
   const [lang, setLang] = useState<Lang>(isAr ? "ar" : "en");
   const [drafts, setDrafts] = useState<Record<Lang, string>>({ en: "", ar: "" });
   const [saving, setSaving] = useState(false);
+  const history = useRequest(() => (API_ENABLED ? savedChecks(ws.id) : Promise.resolve([])), ws.id);
   const traits = ws.strategy.voiceTraits;
 
   const enFindings = useMemo(() => lintCopy(drafts.en, traits, "latin"), [drafts.en, traits]);
@@ -48,10 +51,11 @@ export function CopyLinterContent({ ws }: { ws: Workspace }) {
   const write = (value: string) => setDrafts((d) => ({ ...d, [lang]: value }));
 
   /** Saves the outcome only (score, commonest note, languages): never the text. */
-  async function saveCheck() {
+  async function keep() {
     setSaving(true);
     try {
-      await api(`/brands/${encodeURIComponent(ws.id)}/tone-checks/`, { method: "POST", body: outcome });
+      await saveCheck(ws.id, outcome);
+      history.reload();
       showToast(c.save.saved, "success");
     } catch {
       showToast(c.save.failed, "danger");
@@ -123,7 +127,7 @@ export function CopyLinterContent({ ws }: { ws: Workspace }) {
                   <Badge tone={VERDICT_TONE[verdict]}>{c.linter.verdicts[verdict]}</Badge>
                   <bdi dir="ltr" className="font-mono text-caption tabular-nums text-text" aria-label={`${c.save.score}: ${c.save.scoreOf(outcome.score)}`}>{c.save.scoreOf(outcome.score)}</bdi>
                 </span>
-                <Button variant="ghost" size="sm" loading={saving} onClick={() => void saveCheck()}>
+                <Button variant="ghost" size="sm" loading={saving} onClick={() => void keep()}>
                   {c.save.button}
                 </Button>
               </div>
@@ -154,6 +158,7 @@ export function CopyLinterContent({ ws }: { ws: Workspace }) {
           )}
         </section>
       </div>
+      {API_ENABLED && <SavedChecks request={history} isAr={isAr} />}
       <p className="max-w-prose text-caption text-text-muted">{c.save.privacy}</p>
     </div>
   );

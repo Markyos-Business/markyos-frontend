@@ -49,7 +49,7 @@ export default function BarChartCard({
         highlightIndex={highlightIndex}
         formatValue={formatValue}
         heightClass="h-48"
-        className="pt-7"
+        className="pt-space-10"
       />
     </DashboardCard>
   );

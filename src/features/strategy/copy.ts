@@ -42,6 +42,12 @@ const en = {
     removeBody: "Its content in both languages is deleted, and it comes off the guideline site.",
     removed: "Section deleted.",
   },
+  toneScale: {
+    title: "Tone of voice scale",
+    poles: { formal: ["Warm and friendly", "Formal and neutral"], detailed: ["Direct and short", "Poetic and detailed"] } as Record<"formal" | "detailed", [string, string]>,
+    /** What a screen reader hears for a position. */
+    reads: ([start, end]: [string, string], value: number) => (value === 50 ? "Balanced" : value < 50 ? `${100 - value}% ${start}` : `${value}% ${end}`),
+  },
   keyTerms: {
     title: "Term base",
     hint: "The brand's own words: preferred terms and product names, how each is written in English and Arabic, and what not to say instead. Nabeeh and the checks follow it, and the brand home shows it read-only.",
@@ -140,6 +146,11 @@ const ar: StrategyCopy = {
     removeTitle: (name: string) => `حذف «${name}»؟`,
     removeBody: "يُحذف محتواه باللغتين، ويُزال من موقع الدليل.",
     removed: "تم حذف القسم.",
+  },
+  toneScale: {
+    title: "مقياس نبرة الصوت",
+    poles: { formal: ["دافئة وودودة", "رسمية ومحايدة"], detailed: ["مباشرة وموجزة", "شاعرية وتفصيلية"] } as Record<"formal" | "detailed", [string, string]>,
+    reads: ([start, end]: [string, string], value: number) => (value === 50 ? "متوازنة" : value < 50 ? `${start} ${100 - value}%` : `${end} ${value}%`),
   },
   keyTerms: {
     title: "قاموس المصطلحات",

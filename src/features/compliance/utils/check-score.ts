@@ -15,6 +15,7 @@ export const ERROR_COST = 15;
 export const WARNING_COST = 5;
 
 export type Verdict = "on" | "close" | "off";
+export const VERDICT_TONE: Record<Verdict, "success" | "warning" | "danger"> = { on: "success", close: "warning", off: "danger" };
 /** A score in words: the server's tone bands, 80 and up on brand, 50 and up close. */
 export const verdictOf = (score: number): Verdict => (score >= 80 ? "on" : score >= 50 ? "close" : "off");
 

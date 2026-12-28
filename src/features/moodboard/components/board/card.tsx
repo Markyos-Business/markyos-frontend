@@ -242,6 +242,9 @@ function Swatch({
 const NOTE_TINTS = ["bg-warning-soft", "bg-indigo-soft", "bg-success-soft", "bg-info-soft"];
 const noteTint = (id: string) => NOTE_TINTS[[...id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % NOTE_TINTS.length];
 
+/** Stuck on by hand: a degree either way, also from its id; straight while it is typed in. */
+export const noteTilt = (id: string) => ([...id].reduce((sum, ch) => sum + ch.charCodeAt(0), 0) % 2 === 0 ? "-rotate-1" : "rotate-1");
+
 function Note({
   item,
   isAr,
@@ -261,7 +264,7 @@ function Note({
       rows={4}
       dir="auto"
       aria-label={isAr ? "نص الملاحظة" : "Note text"}
-      className={`min-h-24 bidi-auto w-full ${noteTint(item.id)} outline-none resize-none px-3 py-2.5 text-[12.5px] leading-[1.5]`}
+      className={`min-h-24 bidi-auto w-full ${noteTint(item.id)} ${fill ? "" : noteTilt(item.id)} outline-none resize-none px-3 py-2.5 text-[12.5px] leading-[1.5]`}
       style={{ color: "var(--text)", height: fill ? "100%" : undefined }}
     />
   );
