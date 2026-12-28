@@ -144,6 +144,7 @@ export const WELCOME_COPY = {
   goOn: t("Go to the workspace", "الذهاب إلى مساحة العمل"),
   // I03, a studio's collaborator
   studioTitle: t("Your projects", "مشاريعك"),
+  studioTitleWith: (name: string) => t(`Your projects with ${iso(name)}`, `مشاريعك مع ${iso(name)}`),
   studioSub: t("You see only the projects you were added to.", "تظهر لك المشاريع المصرح بها فقط."),
   openProject: t("Open the project", "فتح المشروع"),
   roles: { owner: t("Owner", "مالك"), editor: t("Editor", "محرر"), studio: t("Studio", "استوديو"), viewer: t("Viewer", "مشاهد"), client: t("Client", "عميل") },

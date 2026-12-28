@@ -23,8 +23,9 @@ export function IdentitySaved({ ws, lang, handover }: { ws: Workspace; lang: Lan
         <h1 className="min-w-0 text-h2 font-bold break-words text-text">{p(c.savedIn(ws.name))}</h1>
       </div>
 
-      <div className="flex items-center gap-space-5 rounded-card border border-hairline bg-surface-1 p-space-6">
-        <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-0 text-h5 font-bold text-text shadow-edge">
+      <div className="flex items-center gap-space-5 rounded-card border border-hairline bg-canvas p-space-6">
+        {/* The brand's paper, not the interface's: a dark logo has to show in the dark theme too. */}
+        <span className="grid size-12 shrink-0 place-items-center overflow-hidden rounded-lg text-h5 font-bold shadow-edge" style={{ background: "#ffffff", color: "#111318" }}>
           {logo ? <BrandMark src={logo.url} lightSrc={logo.lightUrl} alt="" onDark={false} plate style={{ maxWidth: 40, maxHeight: 40 }} /> : initialsFor(ws.name)}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">

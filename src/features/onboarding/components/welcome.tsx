@@ -44,7 +44,7 @@ export function Welcome() {
   return (
     <div className="flex min-h-screen flex-col">
       <TaskBar screen="welcome" />
-      <main className="flex flex-1 flex-col items-center justify-center px-space-6 py-space-10">
+      <main className="mk-large-cards flex flex-1 flex-col items-center justify-center px-space-6 py-space-10">
         <div className="w-full max-w-xl">{only?.ownerAccountType === "company" ? <Employee ws={only} lang={lang} onLeave={leave} /> : <Collaborator brands={mine} lang={lang} onLeave={leave} />}</div>
       </main>
     </div>
@@ -68,7 +68,7 @@ function Employee({ ws, lang, onLeave }: { ws: Workspace; lang: "en" | "ar"; onL
   return (
     <TaskCard className="flex flex-col gap-space-8" data-welcome="company">
       <div className="flex flex-col items-start gap-space-4">
-        <Badge>{p(c.companyRole)}</Badge>
+        <span className="self-end"><Badge>{p(c.companyRole)}</Badge></span>
         <div className="flex flex-col gap-space-2">
           <h1 className="text-h2 font-bold break-words text-text">{p(c.companyTitle(ws.name))}</h1>
           <p className="text-body text-text-muted">{p(c.companySub)}</p>
@@ -84,7 +84,7 @@ function Employee({ ws, lang, onLeave }: { ws: Workspace; lang: "en" | "ar"; onL
               e.preventDefault();
               onLeave(a.href);
             }}
-            className={`flex flex-col gap-space-6 rounded-card border p-space-6 ${a.main ? "border-accent bg-accent text-accent-ink" : "border-hairline bg-surface-1 text-text"}`}
+            className={`flex flex-col gap-space-6 rounded-card border p-space-6 ${a.main ? "border-accent bg-accent text-accent-ink" : "border-hairline bg-canvas text-text"}`}
           >
             <Icon name={a.icon} size={22} />
             <span className="flex flex-col">
@@ -105,17 +105,20 @@ function Employee({ ws, lang, onLeave }: { ws: Workspace; lang: "en" | "ar"; onL
 function Collaborator({ brands, lang, onLeave }: { brands: Workspace[]; lang: "en" | "ar"; onLeave: Leave }) {
   const { state } = useApp();
   const p = (text: { en: string; ar: string }) => pick(text, lang);
+  // Whose projects these are, when they all belong to one person.
+  const owners = new Set(brands.map((ws) => ws.team?.find((m) => m.role === "owner")?.name?.trim() ?? ""));
+  const owner = owners.size === 1 ? [...owners][0] : "";
   return (
     <TaskCard className="flex flex-col gap-space-8" data-welcome="studio">
       <div className="flex flex-col gap-space-2">
-        <h1 className="text-h2 font-bold text-text">{p(c.studioTitle)}</h1>
+        <h1 className="text-h2 font-bold text-text">{p(owner ? c.studioTitleWith(owner) : c.studioTitle)}</h1>
         <p className="text-body text-text-muted">{p(c.studioSub)}</p>
       </div>
       <ul className="flex flex-col gap-space-5">
         {brands.slice(0, 6).map((ws, i) => {
           const role = roleOn(ws, state.session);
           return (
-            <li key={ws.id} className="flex items-center justify-between gap-space-5 rounded-card border border-hairline bg-surface-1 p-space-6">
+            <li key={ws.id} className="flex items-center justify-between gap-space-5 rounded-card border border-hairline bg-canvas p-space-6">
               <span className="flex min-w-0 flex-col">
                 <bdi dir="auto" className="truncate text-body font-semibold text-text">{ws.name}</bdi>
                 {role && <span className="text-caption text-text-muted">{p(c.roles[role])}</span>}
