@@ -20,6 +20,9 @@ const en = {
     itemLabel: "people",
     person: "Person",
     brands: "Brands and roles",
+    status: "Status",
+    active: "Active",
+    waiting: "Invite pending",
   },
   actions: {
     manage: "Manage access",
@@ -95,6 +98,9 @@ const ar: PeopleCopy = {
     itemLabel: "أشخاص",
     person: "الشخص",
     brands: "العلامات والدور",
+    status: "الحالة",
+    active: "نشط",
+    waiting: "دعوة معلّقة",
   },
   actions: {
     manage: "إدارة الوصول",

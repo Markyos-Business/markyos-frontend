@@ -11,6 +11,8 @@ import { getDashboardActivity } from "../../api/admin.api";
 import { NeedsAttention } from "./needs-attention";
 import { RecentActivity } from "./recent-activity";
 import { Breakdown } from "./breakdown";
+import { NabeehUse } from "./nabeeh-use";
+import { RevenueChart } from "./revenue-chart";
 import { SignupsChart } from "./signups-chart";
 import { DashboardHeader, DashboardProvider } from "@/components/ui";
 import { DashboardSummary } from "./dashboard-summary";
@@ -48,6 +50,7 @@ export function AdminDashboardView() {
               <Skeleton className="h-64 w-full rounded-card" />
             ) : null}
           </div>
+          {data?.revenue && <div className="order-1 min-w-0"><RevenueChart months={data.revenue.months} lang={lang} /></div>}
           {data && (
             <div className="order-4 grid min-w-0 grid-cols-1 items-start gap-space-5 sm:grid-cols-3">
               <Breakdown title={t("Accounts by type", "الحسابات حسب النوع")} empty={t("Nothing yet.", "لا شيء بعد.")} counts={data.users.byType} labels={isAr ? AR_ACCOUNT_TYPE_LABELS : ACCOUNT_TYPE_LABELS} order={["studio", "freelancer", "company", "none"]} />
@@ -58,6 +61,7 @@ export function AdminDashboardView() {
         </div>
         <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-space-5">
           <div className="order-2 min-w-0"><NeedsAttention stats={data} loading={loading} /></div>
+          {data?.ai && <div className="order-3 min-w-0"><NabeehUse ai={data.ai} isAr={isAr} /></div>}
           <div className="order-3 min-w-0">
             <RecentActivity items={activity.data} error={activity.failure ? errorText(activity.failure, lang) : null} loading={activity.loading} onRetry={activity.reload} />
           </div>

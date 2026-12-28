@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ActionsDropdown, Button, Icon, IconButton, SegmentedControl } from "@/components/ui";
 import { MoodboardSaveIndicator } from "./save-indicator";
 import type { Moodboard } from "@/types";
+import { useApp } from "@/contexts/AppContext";
 import { VIEW_TABS } from "../../constants";
 
 type BoardToolbarProps = {
@@ -23,6 +24,7 @@ type BoardToolbarProps = {
 
 /** The open board's name, its two views, and adding a zone or deleting the board. */
 export function BoardToolbar({ board, view, isAr, hidden, floating, backHref, shortlistOnly, onView, onShortlistOnly, onRename, onAddZone, onDelete }: BoardToolbarProps) {
+  const { undo, redo, canUndo, canRedo } = useApp();
   const box = floating ? "pointer-events-auto rounded-card border border-hairline bg-card p-space-2 shadow-pop" : "";
   return (
     <div
@@ -49,6 +51,11 @@ export function BoardToolbar({ board, view, isAr, hidden, floating, backHref, sh
           where everything else is, and it is the one a keyboard can drive. */}
       {/* The kit's "choose one" pill (MARKYOS_UI §2.5), not a hand-made one. */}
       <div className={`ms-auto flex items-center gap-ctl-row ${box}`}>
+        <IconButton icon="undo" iconSize={16} size="sm" onClick={() => undo()} disabled={!canUndo} label={isAr ? "تراجع" : "Undo"} />
+        {/* The undo glyph turned round, as in the builder, so the pair mirrors in both directions. */}
+        <IconButton icon="undo" iconSize={16} size="sm" className="[&_.la-undo]:-scale-x-100" onClick={() => redo()} disabled={!canRedo} label={isAr ? "إعادة" : "Redo"} />
+      </div>
+      <div className={`flex items-center gap-ctl-row ${box}`}>
         <SegmentedControl
           label={isAr ? "طريقة العرض" : "View"}
           options={VIEW_TABS.map((t) => ({ value: t.key, label: isAr ? t.ar : t.en, icon: t.icon }))}

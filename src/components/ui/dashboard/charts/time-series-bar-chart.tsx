@@ -69,7 +69,8 @@ export default function TimeSeriesBarChart({ data: inputData, highlightIndex, fo
             >
               {show && (
                 <span aria-hidden="true" className="tabular-nums absolute z-10 -translate-y-full whitespace-nowrap rounded-lg bg-solid px-2 py-0.5 text-caption font-semibold text-solid-ink" style={{ bottom: `${(d.value / max) * 100}%`, ...(i === 0 ? { insetInlineStart: 0 } : i === data.length - 1 ? { insetInlineEnd: 0 } : {}) }}>
-                  {text}
+                  {/* The plot runs left to right; its words keep their own direction. */}
+                  <bdi>{text}</bdi>
                 </span>
               )}
               <span

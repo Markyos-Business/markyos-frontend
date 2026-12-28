@@ -66,6 +66,7 @@ import {
   KeyTerm,
   VoiceChannel,
   DigitStyle,
+  ToneScale,
 } from "@/types";
 import type { SectionOptions } from "@/features/guideline-site/utils/section-options";
 import { between, nBetween } from "@/lib/doc/core/order";
@@ -319,7 +320,7 @@ interface AppContextValue {
    */
   saveKeyTerm: (workspaceId: string, id: string, patch: Partial<KeyTerm>, fresh?: KeyTerm) => void;
   /** Personality & tone: the channel registers and the digit style. */
-  setVoiceProfile: (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle }) => void;
+  setVoiceProfile: (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle; toneScale?: ToneScale }) => void;
   /** Overview: skip a project-path step, or take the skip back. */
   setPathSkip: (workspaceId: string, step: PathStepKey, skipped: boolean) => void;
   /** Overview: the moodboard chosen as the brand's direction, or none. */
@@ -1735,7 +1736,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setVoiceProfile = useCallback(
-    (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle }) => {
+    (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle; toneScale?: ToneScale }) => {
       mutateWorkspace(workspaceId, (ws) => touchWorkspace(ws, { strategy: { ...ws.strategy, ...patch } }));
     },
     [mutateWorkspace, touchWorkspace]

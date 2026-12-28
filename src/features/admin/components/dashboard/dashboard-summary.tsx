@@ -1,7 +1,8 @@
 import { MetricCard, Stagger } from "@/components/ui";
 import type { AdminStats } from "../../types";
+import { money } from "../billing/format";
 
-/** The four platform totals; activation and team counts explain their scope. */
+/** The platform totals, then money and Nabeeh when the API sends them. */
 export function DashboardSummary({ stats, loading, isAr }: {
   stats: AdminStats | null;
   loading: boolean;
@@ -31,6 +32,19 @@ export function DashboardSummary({ stats, loading, isAr }: {
       note: t("Unique people", "أشخاص فريدون"),
     },
   ];
+  const month = stats?.revenue?.months.at(-1);
+  if (stats?.revenue) {
+    cards.push(
+      { label: t("Collected this month", "المحصّل هذا الشهر"), value: money(month?.net ?? 0, "usd", isAr ? "ar" : "en"), note: t("After refunds", "بعد المبالغ المستردة") },
+      { label: t("Paying subscriptions", "الاشتراكات المدفوعة"), value: number(stats.revenue.subscriptions), note: t("Running now on PayPal", "سارية الآن عبر PayPal") },
+    );
+  }
+  if (stats?.ai) {
+    cards.push(
+      { label: t("Nabeeh · 24 hours", "نبيه · 24 ساعة"), value: number(stats.ai.last24h), note: t("Finished tasks", "مهام منجزة") },
+      { label: t("Nabeeh · 30 days", "نبيه · 30 يومًا"), value: number(stats.ai.last30d), note: t("Finished tasks", "مهام منجزة") },
+    );
+  }
   return (
     <section aria-label={t("Platform overview", "نظرة عامة على المنصة")} aria-busy={loading}>
       <Stagger className="grid grid-cols-2 gap-space-3 xl:grid-cols-4">

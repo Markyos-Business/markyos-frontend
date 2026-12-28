@@ -24,6 +24,14 @@ const en = {
     empty: { ar: "Nothing written in Arabic yet.", en: "Nothing written in English yet." },
     otherLanguage: (n: number, lang: "en" | "ar") => `${n} more in the ${lang === "ar" ? "Arabic" : "English"} draft, counted in the score.`,
   },
+  history: {
+    title: "Saved checks",
+    empty: "No checks saved yet. Save a check and its score is kept here.",
+    failed: "The saved checks couldn't be loaded.",
+    retry: "Try again",
+    clean: "Nothing flagged",
+    languages: { en: "English", ar: "Arabic", both: "English and Arabic" },
+  },
   save: {
     score: "Score",
     scoreOf: (n: number) => `${n} / 100`,
@@ -58,6 +66,14 @@ const ar: ComplianceCopy = {
     clean: { title: "لا ملاحظات", body: "النص مطابق لقواعد هذه العلامة." },
     empty: { ar: "لم يُكتب نص عربي بعد.", en: "لم يُكتب نص إنجليزي بعد." },
     otherLanguage: (n, lang) => `${n} ملاحظات أخرى في المسودة ${lang === "ar" ? "العربية" : "الإنجليزية"}، وتُحتسب في الدرجة.`,
+  },
+  history: {
+    title: "سجل الفحوصات المحفوظة",
+    empty: "لا فحوصات محفوظة بعد. احفظ فحصًا وتبقى درجته هنا.",
+    failed: "تعذّر تحميل الفحوصات المحفوظة.",
+    retry: "إعادة المحاولة",
+    clean: "لا ملاحظات",
+    languages: { en: "الإنجليزية", ar: "العربية", both: "العربية والإنجليزية" },
   },
   save: {
     score: "الدرجة",

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { ActionsDropdown, AlertBanner, Badge, Button, EmptyState, Icon, Skeleton, Stagger, useDialog, useToast } from "@/components/ui";
 import { STATUS_META, formatDay, publicUrl, sendForm } from "@/features/discovery";
 import { KIND_META, LANGUAGE_META } from "../../constants";
-import { useDiscoveryFeed } from "../../hooks/discovery/use-discovery-feed";
+import type { useDiscoveryFeed } from "../../hooks/discovery/use-discovery-feed";
 import { deleteNote, setIncluded } from "../../api/call-notes.api";
 import type { FeedCall, FeedForm } from "../../types";
 import { callDay } from "../../utils/format";
@@ -16,7 +16,8 @@ import { errorText } from "@/lib/api/errorText";
 type Section = "questionnaires" | "calls";
 
 type DiscoveryViewProps = {
-  brandId: string;
+  /** Read by the page, which also counts it on the tabs. */
+  feed: ReturnType<typeof useDiscoveryFeed>;
   brandSlug: string;
   isAr: boolean;
   /** Which part is open; the top bar's tabs choose it (Analysis is the third tab, drawn by its own view). */
@@ -35,10 +36,10 @@ const formHref = (slug: string, form: FeedForm) => `/w/${slug}/forms/${form.id}/
  * questionnaire they fill in (with its share link right there, since sending
  * it is the point) and the notes from calls. The analysis reads both.
  */
-export function DiscoveryView({ brandId, brandSlug, isAr, section }: DiscoveryViewProps) {
+export function DiscoveryView({ feed, brandSlug, isAr, section }: DiscoveryViewProps) {
   const t = (en: string, ar: string) => (isAr ? ar : en);
   const copy = useAccountCopy(isAr);
-  const { data, error, loading, reload } = useDiscoveryFeed(brandId);
+  const { data, error, loading, reload } = feed;
   const items = data?.items ?? [];
   const forms = items.filter((i): i is FeedForm => i.type === "form");
   const calls = items.filter((i): i is FeedCall => i.type === "call");

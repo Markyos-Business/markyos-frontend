@@ -9,6 +9,7 @@ import { Lang, Workspace } from "@/types";
 import { InlineText, MiniInput } from "../../shared/inputs";
 import { VoiceChannelsSection } from "./voice-channels";
 import { hasVoicePerChannel } from "@/lib/data/accountExperience";
+import { ToneScaleCard } from "./tone-scale";
 import { VoiceDraftPanel } from "./voice-draft-panel";
 
 export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
@@ -77,6 +78,7 @@ export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
           </Button>
         </form>
       )}
+      <ToneScaleCard ws={ws} isAr={isAr} />
       {ws.strategy.voiceTraits.length === 0 ? (
         <EmptyHint>
           {isAr

@@ -214,6 +214,14 @@ export interface VoiceChannel {
 }
 
 /** Whether the brand writes 0-9 or ٠-٩ in Arabic. */
+/** Where the voice sits between two poles, 0 to 100 each; a pole nobody has set is absent. */
+export interface ToneScale {
+  /** Warm and friendly (0) to formal and neutral (100). */
+  formal?: number;
+  /** Direct and short (0) to poetic and detailed (100). */
+  detailed?: number;
+}
+
 export type DigitStyle = "western" | "arabic_indic";
 
 export interface VoiceTrait {
@@ -332,6 +340,8 @@ export interface BrandStrategy {
   voiceChannels?: VoiceChannel[];
   /** Personality & tone: the digits the brand writes in Arabic. */
   digits?: DigitStyle;
+  /** Personality & tone: the two tone sliders. */
+  toneScale?: ToneScale;
   /**
    * Sections the brand added itself (ticket 24 Dec 2026), after the built-in
    * ones and in this order. Older brands have none.

@@ -90,8 +90,10 @@ export function AlignmentPanel({ formId, isAr, answersHref }: { formId: string; 
               {t("Leadership alignment report", "تقرير التوافق القيادي")}
             </h2>
             {themes.length > 0 && (
-              <Badge tone={agreed === themes.length ? "success" : "neutral"}>
-                {t(`${agreed} of ${themes.length} themes agreed`, `المتفق عليه: ${agreed} من ${themes.length}`)}
+              // Stitch e3: the share agreed, with what it counts on hover and for a screen reader.
+              <Badge tone={agreed === themes.length ? "success" : agreed * 2 >= themes.length ? "warning" : "danger"} title={t(`${agreed} of ${themes.length} themes agreed`, `المتفق عليه: ${agreed} من ${themes.length}`)}>
+                {t(`${Math.round((agreed / themes.length) * 100)}% agreement`, `توافق ${Math.round((agreed / themes.length) * 100)}%`)}
+                <span className="sr-only"> · {t(`${agreed} of ${themes.length} themes agreed`, `المتفق عليه: ${agreed} من ${themes.length}`)}</span>
               </Badge>
             )}
           </div>
