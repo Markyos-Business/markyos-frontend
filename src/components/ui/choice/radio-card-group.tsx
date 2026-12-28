@@ -6,12 +6,12 @@ import { useRadioNavigation } from "./use-radio-navigation";
 type RadioCardOption<T extends string> = {
   value: T;
   label: string;
-  /** A line under the label saying what choosing it means. */
-  hint: string;
+  /** A line under the label saying what choosing it means. Every look but `bare` shows it. */
+  hint?: string;
   /** A short fact under the hint, e.g. "33 questions · 25 min" (`plain` and side-by-side cards). */
   meta?: string;
-  /** An icon name from the icon set. */
-  icon: string;
+  /** An icon name from the icon set. Every look but `plain` and `bare` shows it. */
+  icon?: string;
 };
 
 type RadioCardGroupProps<T extends string> = {
@@ -39,13 +39,15 @@ type RadioCardGroupProps<T extends string> = {
    * one takes the accent edge and the canvas fill (Stitch b7).
    */
   plain?: boolean;
+  /** The name alone, centred, all choices in one row on every width: a short list of channels (Stitch v04). */
+  bare?: boolean;
   error?: string;
 };
 
 const COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "md:grid-cols-3" } as const;
 
 /** Two or more cards acting as one single-choice group, each with a line of explanation. */
-const RadioCardGroup = <T extends string>({ label, options, value, onChange, columns = 2, compact = false, inline = false, plain = false, error }: RadioCardGroupProps<T>) => {
+const RadioCardGroup = <T extends string>({ label, options, value, onChange, columns = 2, compact = false, inline = false, plain = false, bare = false, error }: RadioCardGroupProps<T>) => {
   const chosen = options.find((o) => o.value === value);
   // One Tab stop, arrow keys between cards (mirrored in Arabic), like native radios.
   const { group, radioProps } = useRadioNavigation({ items: options, value, onChange });
@@ -56,9 +58,9 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
         role="radiogroup"
         aria-label={label}
         aria-invalid={error ? true : undefined}
-        className={compact ? "grid grid-cols-3 gap-space-3" : `grid grid-cols-1 gap-space-6 ${COLUMNS[columns]}`}
+        className={bare ? "grid auto-cols-fr grid-flow-col gap-space-4" : compact ? "grid grid-cols-3 gap-space-3" : `grid grid-cols-1 gap-space-6 ${COLUMNS[columns]}`}
       >
-        {options.map(({ value: optionValue, label: name, hint, icon, meta }) => {
+        {options.map(({ value: optionValue, label: name, hint, icon = "circle", meta }) => {
           const active = value === optionValue;
           // White cards with a hairline; the chosen one takes the accent edge and ring (Stitch a2, 25 Dec 2026).
           const edge = active ? "border-accent shadow-[0_0_0_1px_var(--accent)]" : error ? "border-danger" : "border-hairline";
@@ -68,15 +70,17 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
               {active && <span className="size-2.5 rounded-full bg-accent" />}
             </span>
           );
-          const stacked = !compact && !inline && columns > 1;
+          const stacked = !bare && !compact && !inline && columns > 1;
           return (
             <button
               key={optionValue}
               type="button"
               {...radioProps({ value: optionValue })}
               onClick={() => onChange(optionValue)}
-              className={`rounded-card border transition-[border-color,box-shadow,background-color] ${plain && active ? "bg-canvas" : inline && active ? "bg-surface-1" : "bg-card"} ${edge} ${
-                inline
+              className={`rounded-card border transition-[border-color,box-shadow,background-color] ${(plain || bare) && active ? "bg-canvas" : inline && active ? "bg-surface-1" : "bg-card"} ${edge} ${
+                bare
+                  ? `grid min-h-ctl-lg place-items-center px-space-3 py-space-4 text-center text-body text-text ${active ? "font-semibold" : ""}`
+                  : inline
                   ? "flex items-start gap-space-4 p-space-6 text-start"
                   : compact
                   ? "flex flex-col items-center gap-space-2 px-space-3 py-space-5 text-center"
@@ -85,7 +89,9 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
                     : "flex items-center gap-space-5 px-space-6 py-space-5 text-start"
               }`}
             >
-              {inline ? (
+              {bare ? (
+                name
+              ) : inline ? (
                 <>
                   <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${active ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}><Icon name={icon} size={16} /></span>
                   <span className="min-w-0 flex-1">

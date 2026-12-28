@@ -54,11 +54,11 @@ export function IdentityPreview({ ws, lang, onEdit, onSave }: { ws: Workspace; l
         </div>
 
         <div className="grid grid-cols-1 gap-space-6 sm:grid-cols-2">
-          <div className="flex flex-col gap-space-4 rounded-card border border-hairline bg-surface-1 p-space-6">
+          <div className="flex flex-col gap-space-4 rounded-card border border-hairline bg-canvas p-space-6">
             <h2 className="text-body font-semibold text-text">{p(c.savedColors)}</h2>
             {ws.colors.length ? <Swatches ws={ws} /> : <p className="text-body text-text-muted">{p(c.noColors)}</p>}
           </div>
-          <div className="flex min-w-0 flex-col gap-space-3 rounded-card border border-hairline bg-surface-1 p-space-6">
+          <div className="flex min-w-0 flex-col gap-space-3 rounded-card border border-hairline bg-canvas p-space-6">
             <h2 className="text-body font-semibold text-text">{p(c.font)}</h2>
             <bdi dir="ltr" className="truncate text-start text-caption text-text-muted rtl:text-end">{mainFont(ws)}</bdi>
             <p dir={ar ? "rtl" : "ltr"} className="text-h5 text-text" style={{ fontFamily: ar ? fonts.arabic : fonts.latin }}>
@@ -72,7 +72,7 @@ export function IdentityPreview({ ws, lang, onEdit, onSave }: { ws: Workspace; l
         <h2 className="text-h5 font-bold text-text">{p(c.status)}</h2>
         <ul className="flex flex-col gap-space-3">
           {has.map((row) => (
-            <li key={row.label} className={`flex items-center justify-between gap-space-4 rounded-lg px-space-5 py-space-4 text-body ${row.there ? "bg-surface-1 text-text" : "border border-dashed border-line-strong text-text-muted"}`}>
+            <li key={row.label} className={`flex items-center justify-between gap-space-4 rounded-lg px-space-5 py-space-4 text-body ${row.there ? "bg-canvas text-text" : "border border-dashed border-line-strong text-text-muted"}`}>
               {row.label}
               <Badge tone={row.there ? "success" : "neutral"}>{p(row.there ? c.present : c.missing)}</Badge>
             </li>

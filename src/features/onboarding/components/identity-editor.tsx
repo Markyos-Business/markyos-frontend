@@ -12,7 +12,7 @@ import { IDENTITY_COPY as c, TASK_COPY } from "../task-copy";
 import { TaskCard } from "./task-shell";
 
 const Group = ({ title, side, children }: { title: string; side?: ReactNode; children: ReactNode }) => (
-  <div role="group" aria-label={title} className="flex flex-col gap-space-4 rounded-card border border-hairline bg-surface-1 p-space-6">
+  <div role="group" aria-label={title} className="flex flex-col gap-space-4 rounded-card border border-hairline bg-canvas p-space-6">
     <div className="flex min-h-ctl-sm items-center justify-between gap-space-4">
       <h2 className="text-body font-semibold text-text">{title}</h2>
       {side}
@@ -139,7 +139,7 @@ function MiniGuide({ ws, lang }: { ws: Workspace; lang: Lang }) {
   const ink = bestInkOn(primary)?.ink ?? "#ffffff";
   return (
     <section aria-label={p(c.live)} className="overflow-hidden rounded-card border border-hairline bg-card lg:col-span-2" data-identity-preview>
-      <div className="flex items-center justify-between gap-space-5 border-b border-hairline bg-surface-1 px-space-8 py-space-5 text-caption text-text-muted">
+      <div className="flex items-center justify-between gap-space-5 border-b border-hairline bg-canvas px-space-8 py-space-5 text-caption text-text-muted">
         <span>{p(c.live)}</span>
         <span className="flex items-center gap-space-2">
           <Icon name="lock" size={14} />
@@ -172,12 +172,12 @@ function MiniGuide({ ws, lang }: { ws: Workspace; lang: Lang }) {
   );
 }
 
-/** The saved colours as tiles, each with its hex in ink that reads on it. */
+/** The saved colours as small tiles, each with its hex in ink that reads on it (Stitch a5e). */
 export function Swatches({ ws }: { ws: Workspace }) {
   return (
     <ul className="flex flex-wrap gap-space-3">
       {ws.colors.slice(0, MAX_QUICK_COLORS).map((s) => (
-        <li key={s.id} dir="ltr" className="flex h-14 min-w-24 flex-1 items-end rounded-lg px-space-4 py-space-3 text-caption shadow-edge" style={{ background: s.hex, color: bestInkOn(s.hex)?.ink }}>
+        <li key={s.id} dir="ltr" className="flex h-10 items-center rounded-lg px-space-5 font-mono text-caption shadow-edge" style={{ background: s.hex, color: bestInkOn(s.hex)?.ink }}>
           {s.hex.toUpperCase()}
         </li>
       ))}

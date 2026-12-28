@@ -181,6 +181,9 @@ test("a new company starts in Arabic and goes to its voice", async ({ page }) =>
 
   // Then the voice on a text: an example, the review of it, and the way on.
   await expect(page.locator("[data-voice-try]")).toContainText("دافئون بلا تكلّف");
+  // The channels are one choice in a row, and the month's checks left are said (Stitch v04).
+  await page.getByRole("radio", { name: "بريد" }).click();
+  await expect(page.getByRole("radio", { name: "بريد" })).toBeChecked();
   await page.getByRole("button", { name: "استخدم مثالاً" }).click();
   await expect(page.getByRole("textbox")).toHaveValue(/تشكيلتنا الجديدة/);
   await page.getByRole("button", { name: "فحص النص" }).click();
@@ -233,6 +236,18 @@ test("someone who joined on an invitation is welcomed once", async ({ page }) =>
   await page.goto("/brands");
   await expect(page.getByText("Sanabel Bakery").first()).toBeVisible();
   await expect(page).toHaveURL(/\/brands$/);
+});
+
+test("a collaborator's welcome says whose projects they are", async ({ page }) => {
+  const owner = await newStudio("Layla Haddad", { trial: true });
+  const brand = await newBrand(owner, "Sanabel Bakery", { client: false });
+  const guest = await newStudio("Omar Aziz", { trial: true });
+  djangoShell(
+    `from apps.accounts.models import User; from apps.accounts import onboarding as o; from apps.brands.models import Membership, Workspace; from django.conf import settings as s; u=User.objects.get(email=${JSON.stringify(guest.email)}); w=Workspace.objects.get(pk=${JSON.stringify(brand.id)}); w.data["team"]=[{"id":"own","name":"Layla Haddad","email":w.owner.email,"role":"owner"},{"id":"guest","name":"Omar Aziz","email":u.email,"role":"editor"}]; w.save(); Membership.objects.get_or_create(workspace=w, email=u.email, defaults={"role":"editor"}); s.ONBOARDING_AUTOSTART=True; print(o.start(u))`
+  );
+  await signIn(page, guest);
+  await page.waitForURL(/\/welcome/);
+  await expect(page.getByRole("heading", { name: "Your projects with" })).toContainText("Layla Haddad");
 });
 
 test("an account without onboarding never sees the wizard", async ({ page }) => {

@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { AlertBanner, Avatar, Badge, Button, CopyButton, Icon, SegmentedControl, TextareaField } from "@/components/ui";
+import { useId, useState } from "react";
+import { AlertBanner, Avatar, Badge, Button, CopyButton, Icon, RadioCardGroup, TextareaField, labelClasses } from "@/components/ui";
 import { applyAllFixes, byImportance, type ToneFlag } from "@/features/compliance";
 import { useSyncStatus } from "@/contexts/useSyncStatus";
+import { useRequest } from "@/hooks/useRequest";
+import { getAiLimits } from "@/lib/api/aiLimits";
 import { errorText } from "@/lib/api/errorText";
 import type { Lang, Workspace } from "@/types";
 import { checkTone, trackOnboarding } from "../api/onboarding.api";
@@ -28,6 +30,8 @@ export function VoiceTry({ ws, lang }: { ws: Workspace; lang: Lang }) {
   const [result, setResult] = useState<Result | null>(null);
   // The server checks against the saved voice, so a voice approved a moment ago has to land first.
   const { status } = useSyncStatus();
+  const checks = useRequest(() => getAiLimits(ws.id), ws.id).data?.tools.quick_check;
+  const textId = useId();
   const landing = status === "pending" || status === "saving";
   const traits = ws.strategy.voiceTraits ?? [];
   const nameOf = (t: (typeof traits)[number]) => (ar ? t.traitAr || t.trait : t.trait || t.traitAr) ?? "";
@@ -59,25 +63,29 @@ export function VoiceTry({ ws, lang }: { ws: Workspace; lang: Lang }) {
           </Button>
         }
       />
-      <p className="flex flex-wrap items-center gap-space-3 rounded-lg border border-hairline bg-surface-1 px-space-6 py-space-4 text-caption text-text">
+      <p className="flex flex-wrap items-center gap-space-3 rounded-lg border border-hairline bg-canvas px-space-6 py-space-4 text-caption text-text">
         <Icon name="check-circle" size={16} className="shrink-0 text-success" />
         <span className="font-semibold text-success">{p(c.approved)}</span>
         <bdi>{traits.map(nameOf).filter(Boolean).join(" • ")}</bdi>
       </p>
-      <SegmentedControl fullWidth label={p(c.channel)} options={options(TRY_CHANNELS, lang)} value={channel} onChange={setChannel} />
       <div className="flex flex-col gap-space-3">
-        <TextareaField label={p(c.text)} dir="auto" rows={6} maxLength={MAX_CHARS} value={text} onChange={(e) => setText(e.target.value)} />
-        <div className="flex justify-end">
+        <span aria-hidden className={labelClasses}>{p(c.channel)}</span>
+        <RadioCardGroup bare label={p(c.channel)} options={options(TRY_CHANNELS, lang)} value={channel} onChange={setChannel} />
+      </div>
+      <div className="flex flex-col gap-space-3">
+        <div className="flex items-center justify-between gap-space-4">
+          <label htmlFor={textId} className={labelClasses}>{p(c.text)}</label>
           <Button variant="ghost" size="sm" onClick={() => setText(p(c.sampleText))}>
             {p(c.sample)}
           </Button>
         </div>
+        <TextareaField id={textId} dir="auto" rows={6} maxLength={MAX_CHARS} value={text} onChange={(e) => setText(e.target.value)} />
       </div>
       <AlertBanner tone="danger" message={error ?? undefined} />
       <div className="flex flex-wrap items-center justify-between gap-ctl-row">
         <span className="flex items-center gap-space-3 text-caption text-text-muted">
           <Icon name="info-circle" size={16} className="shrink-0" />
-          {p(c.usesOne)}
+          {p(checks?.limit && checks.left !== null ? c.usesOneOf(checks.left, checks.limit) : c.usesOne)}
         </span>
         <Button variant="primary" size="lg" loading={busy || (landing && !!text.trim())} disabled={!text.trim() || !traits.length} onClick={() => void check()}>
           {p(c.check)}
@@ -112,7 +120,7 @@ function VoiceResult({ ws, lang, result, channel, onEdit }: { ws: Workspace; lan
         </Badge>
       </div>
 
-      <section className="flex flex-col gap-space-3 rounded-card border border-hairline bg-surface-1 p-space-6">
+      <section className="flex flex-col gap-space-3 rounded-card border border-hairline bg-canvas p-space-6">
         <h2 className="text-caption text-text-muted">{p(c.original)}</h2>
         <p dir="auto" className="whitespace-pre-wrap text-body text-text">{result.text}</p>
       </section>
@@ -136,7 +144,7 @@ function VoiceResult({ ws, lang, result, channel, onEdit }: { ws: Workspace; lan
       )}
 
       {suggestion !== result.text && (
-        <section className="flex flex-col gap-space-4 rounded-card border-2 border-accent bg-surface-1 p-space-6" data-voice-suggestion>
+        <section className="flex flex-col gap-space-4 rounded-card border-2 border-accent bg-canvas p-space-6" data-voice-suggestion>
           <div className="flex flex-wrap items-center justify-between gap-space-4">
             <h2 className="text-body font-semibold text-text">{p(c.suggested)}</h2>
             <CopyButton variant="secondary" size="sm" text={suggestion} label={p(c.copySuggested)} copiedMessage={p(c.copied)} failedMessage={p(c.copyFailed)} />

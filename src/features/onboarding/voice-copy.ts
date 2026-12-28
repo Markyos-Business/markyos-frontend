@@ -119,6 +119,8 @@ export const VOICE_COPY = {
     "Hey everyone!!! Our AMAZING new collection just dropped and honestly it's the best thing ever. Don't miss out, buy now before it's gone forever!!!",
     "مرحباً بالجميع!!! وصلت تشكيلتنا الجديدة المذهلة وهي بصراحة أفضل شيء على الإطلاق. لا تفوّتوها، اشتروا الآن قبل أن تنفد للأبد!!!"
   ),
+  usesOneOf: (left: number, limit: number) =>
+    t(`This uses one of the month's tone checks (${left} of ${limit} left). The text isn't saved.`, `يستخدم هذا الفحص واحداً من فحوص النبرة لهذا الشهر (متبقي ${left} من ${limit}). لا يُحفظ النص.`),
   usesOne: t("This uses one of the month's tone checks. The text isn't saved.", "يستخدم هذا الفحص واحداً من فحوص النبرة لهذا الشهر. لا يُحفظ النص."),
   check: t("Check the text", "فحص النص"),
   checking: t("Nabeeh is checking…", "نبيه يفحص…"),
