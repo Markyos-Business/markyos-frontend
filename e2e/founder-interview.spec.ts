@@ -99,6 +99,17 @@ test("a founder with a file is asked only about what it doesn't say", async ({ p
   await expect(page.locator("[data-turn=assistant]").last()).toContainText("ideal customer");
 });
 
+test("a founder who skips the goal still finds Nabeeh first", async ({ page }) => {
+  const founder = await newStudio("Nour Haddad", { trial: true, type: "company" });
+  startOnboarding(founder, "en");
+  await signIn(page, founder);
+  await page.waitForURL(/\/start\/about/);
+  await page.getByLabel("Workspace name").fill("Harbour Books");
+  await page.getByRole("button", { name: "Skip to the workspace" }).click();
+  await page.waitForURL(/\/overview/, { timeout: 30_000 });
+  await expect(page.getByRole("complementary", { name: "Your first steps" }).getByRole("listitem").first()).toHaveText("Start the strategy");
+});
+
 test("a studio's brand has no founder interview", async ({ page }) => {
   const studio = await newStudio("Layla Haddad", { trial: true });
   const brand = await newBrand(studio);

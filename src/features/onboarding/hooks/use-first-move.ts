@@ -85,10 +85,12 @@ export function useFirstMove(onboarding: ActiveOnboarding, save: (patch: Onboard
       const name = (answers.orgName ?? orgName).trim();
       // A company works on one brand, its own, so its workspace is that brand.
       const home = brands[0] ?? (side === "company" && name ? createWorkspace(name) : null);
-      await save({ ...answers, step: "done", firstMove: firstMove || "skip" });
+      // No goal picked: a company's first steps start from its strategy, with Nabeeh.
+      const goal = answers.goal || onboarding.goal || (side === "company" ? "strategy" : "");
+      await save({ ...answers, ...(goal && { goal }), step: "done", firstMove: firstMove || "skip" });
       router.push(home && side === "company" ? `/w/${home.slug}/overview` : "/brands");
     },
-    [brands, createWorkspace, firstMove, orgName, save, side, router]
+    [brands, createWorkspace, firstMove, onboarding.goal, orgName, save, side, router]
   );
 
   /** The demo brand: look around a finished one first, and start a real one from there. */
