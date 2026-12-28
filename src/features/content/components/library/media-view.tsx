@@ -58,12 +58,8 @@ export function MediaView() {
     <div className="flex flex-col gap-space-8">
       <PageHeader
         title={t.title}
-        description={
-          <span className="flex flex-wrap items-center gap-space-4">
-            {t.description}
-            {media.data && <Badge>{t.count(all.length)}</Badge>}
-          </span>
-        }
+        description={t.description}
+        status={media.data && <Badge>{t.count(all.length)}</Badge>}
         actions={
           me.data?.canContribute ? (
             <UploadButton variant="primary" multiple onFiles={(files) => void upload(files)} disabled={uploading} icon={<Icon name="upload" size={16} />}>

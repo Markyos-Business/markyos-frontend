@@ -89,7 +89,7 @@ export function MessageDetailView({ id }: { id: string }) {
       <PageHeader
         title={m.name || m.email}
         breadcrumb={back}
-        description={t.topics[m.topic] ?? m.topic}
+        status={t.topics[m.topic] ?? m.topic}
         actions={
           <Button variant="primary" href={replyHref(m)} icon={<Icon name="envelope" size={16} />}>
             {t.reply}

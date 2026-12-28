@@ -168,7 +168,7 @@ function ProjectOverview({ data, slug, isAr, copy, site, offInDemo, onSkip, onHa
   for (const step of data.steps ?? []) {
     const name = copy.steps[step.key];
     if (step.state === "skipped") menu.push({ label: copy.path.unskip(name), icon: "undo", onSelect: () => onSkip(step.key, false) });
-    else if (step.key === stage) menu.push({ label: copy.path.skip(name), icon: "minus-circle", onSelect: () => onSkip(step.key, true) });
+    else if (step.state !== "done") menu.push({ label: copy.path.skip(name), icon: "minus-circle", onSelect: () => onSkip(step.key, true) });
   }
   const header = (
     <OverviewHeader

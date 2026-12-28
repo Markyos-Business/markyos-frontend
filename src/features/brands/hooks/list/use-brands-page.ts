@@ -46,6 +46,11 @@ export function useBrandsPage() {
   const limitNote = c.limitNote(lang === "ar" ? type.arLabel : type.label, brandLimit, brandLimit === 1 ? home.noun : home.nounPlural);
 
   if (!hydrated || !state.session) return null;
+  const roles = workspaces.map((ws) => ({ workspace: ws, role: roleOn(ws, state.session) }));
+  const shared = myWorkspaces.filter((w) => roleOn(w, state.session) !== "owner").length;
+  // The pills go with the last shared brand, so what they had picked goes too.
+  const filter = shared > 0 ? only : null;
+  const brands = roles.filter(({ role }) => !filter || (role === "owner") === (filter === "owned"));
   // A client reviewer's home is what was shared with them, nothing to create.
   const reviewer = isReviewerOnly(myWorkspaces, state.session);
 
@@ -67,12 +72,12 @@ export function useBrandsPage() {
         if (atLimit) return router.push("/brands/new");
         gate(() => router.push("/brands/new"));
       },
-      brands: workspaces.map((ws) => ({ workspace: ws, role: roleOn(ws, state.session) })).filter(({ role }) => !only || (role === "owner") === (only === "owned")),
-      counts: { owned, shared: myWorkspaces.filter((w) => roleOn(w, state.session) !== "owner").length },
-      only,
+      brands,
+      counts: { owned, shared },
+      only: filter,
       onOnly: setOnly,
       allBrands: myWorkspaces.map((ws) => ({ workspace: ws, role: roleOn(ws, state.session) })),
-      onClearSearch: query.trim() && workspaces.length === 0 ? () => setQuery("") : null,
+      onClearSearch: query.trim() && brands.length === 0 ? () => { setQuery(""); setOnly(null); } : null,
       empty: !reviewer && !atLimit && myWorkspaces.length === 0,
       atLimit,
       limitNote,

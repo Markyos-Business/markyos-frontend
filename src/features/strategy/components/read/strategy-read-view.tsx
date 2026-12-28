@@ -18,8 +18,10 @@ const CHAPTER_OF: Record<string, string> = { "vision-mission": "vision", "core-v
 
 /** Read mode (Stitch c8): the whole strategy in one card, as the client's link shows it. */
 export function StrategyReadView({ ws, isAr, lang, edit }: { ws: Workspace; isAr: boolean; lang: Lang; edit: StrategyPageState["edit"] }) {
-  // The section list moves through the document here: opening a section scrolls to its chapter.
-  const opened = useRef(edit.tab);
+  // The section list moves through the document here: opening a section scrolls
+  // to its chapter, on arrival too, since each section is its own route. The
+  // first one starts at the top, under the document's title.
+  const opened = useRef<string>("purpose");
   useEffect(() => {
     if (opened.current === edit.tab) return;
     opened.current = edit.tab;
@@ -30,7 +32,7 @@ export function StrategyReadView({ ws, isAr, lang, edit }: { ws: Workspace; isAr
   return (
     <div className="mk-column-wide min-h-0 flex-1 overflow-auto pb-24 pt-space-10">
       <div className="grid w-full grid-cols-1 content-start gap-space-8 lg:grid-cols-4">
-      <StrategySectionNav wsId={ws.id} slug={ws.slug} sections={strategySections(ws.strategy)} current={edit.tab} empty={edit.emptyTabs} toWrite={edit.toWrite} lang={lang} isAr={isAr} canEdit={canEdit} />
+      <StrategySectionNav wsId={ws.id} slug={ws.slug} sections={strategySections(ws.strategy)} current={edit.tab} empty={edit.emptyTabs} toWrite={edit.toWrite} lang={lang} isAr={isAr} canEdit={canEdit} mode="read" />
       <article className="flex min-w-0 flex-col lg:col-span-3 gap-space-10 rounded-card border border-hairline bg-card p-space-8 sm:p-space-10">
         <header className="flex flex-wrap items-center justify-between gap-space-6 border-b border-hairline pb-space-6">
           <div className="flex min-w-0 flex-col items-start gap-space-3">

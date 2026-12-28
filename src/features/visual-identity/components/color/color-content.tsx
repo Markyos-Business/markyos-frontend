@@ -8,16 +8,29 @@ import { ColorEditorModal } from "./color-editor-modal";
 import { ExtractFromLogoModal } from "./extract-from-logo-modal";
 import { ContrastReport } from "@/features/guideline-site";
 import { ColorSwatch, SlotKind, Workspace } from "@/types";
+import { textLevel } from "../../utils/text-level";
 import { contrastRatio, hexToRgb, rgbToCmyk } from "@/lib/utils";
 import { useColorNameTranslations } from "../../hooks/use-color-name-translations";
 import { nameLang, needsNameTranslation } from "@/lib/data/colorNames";
 
 type EditorState = { mode: "add" } | { mode: "edit"; color: ColorSwatch };
 
-/** How a colour does as text at its best, on white or on black: AAA, AA, or large text only. */
-function bestLevel(hex: string): "AAA" | "AA" | "AA18" {
-  const best = Math.max(contrastRatio(hex, "#FFFFFF") ?? 0, contrastRatio(hex, "#000000") ?? 0);
-  return best >= 7 ? "AAA" : best >= 4.5 ? "AA" : "AA18";
+/** How a colour reads as text on white and on black, each on its own: one of the two always passes. */
+function TextLevels({ hex, isAr }: { hex: string; isAr: boolean }) {
+  return (
+    <div className="flex flex-wrap gap-space-2 pt-space-2">
+      {([["#FFFFFF", isAr ? "على الأبيض" : "On white"], ["#000000", isAr ? "على الأسود" : "On black"]] as const).map(([ground, label]) => {
+        const level = textLevel(hex, ground);
+        if (!level) return null;
+        return (
+          <Badge key={ground} shape="tag" tone={level === "AAA" || level === "AA" ? "success" : "warning"}
+            title={isAr ? "تباين هذا اللون حين يُكتب به نص على هذه الخلفية" : "This colour's contrast when text is written in it on that ground"}>
+            {label} {level === "fail" ? (isAr ? "ضعيف" : "Low") : level === "AA18" ? "AA 18+" : level}
+          </Badge>
+        );
+      })}
+    </div>
+  );
 }
 
 type ColourValueProps = { label: string; value: string; shown: string; name: string; isAr: boolean; onCopy: (label: string, value: string) => void };
@@ -94,7 +107,6 @@ export function ColorContent({ ws }: { ws: Workspace }) {
         {ws.colors.map((c) => {
           const rgb = hexToRgb(c.hex);
           const cmyk = rgb ? rgbToCmyk(rgb) : null;
-          const level = bestLevel(c.hex);
           const other = nameLang(c.name) === "ar" ? "en" : "ar";
           const missing = !!c.name.trim() && needsNameTranslation(c);
           const usage = [colorRoleName(c.role, isAr), colorUsage(c, isAr)].filter(Boolean).join(" · ");
@@ -107,11 +119,11 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                     {c.name}
                     {c.isPrimary && <span>{isAr ? " (الأساسي)" : " (Primary)"}</span>}
                   </span>
-                  <Badge shape="tag" tone={level === "AA18" ? "warning" : "success"} title={isAr ? "أفضل تباين له كنص على الأبيض أو الأسود" : "Its best contrast as text, on white or black"}>{level === "AA18" ? "AA 18+" : level}</Badge>
                 </div>
                 <ColourValue label="HEX" value={c.hex.toUpperCase()} shown={c.hex.toUpperCase()} name={c.name} isAr={isAr} onCopy={copyValue} />
                 {rgb && <ColourValue label="RGB" value={`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`} shown={`${rgb.r} · ${rgb.g} · ${rgb.b}`} name={c.name} isAr={isAr} onCopy={copyValue} />}
                 {cmyk && <ColourValue label="CMYK" value={`cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`} shown={`${cmyk.c} ${cmyk.m} ${cmyk.y} ${cmyk.k}`} name={c.name} isAr={isAr} onCopy={copyValue} />}
+                <TextLevels hex={c.hex} isAr={isAr} />
                 <div className="mt-auto flex items-end justify-between gap-space-3 pt-space-2">
                   <div className="flex min-w-0 flex-col">
                     {/* The name in the other language, or that there isn't one yet: the

@@ -797,6 +797,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    */
   const [slugMoves, setSlugMoves] = useState<Record<string, string>>({});
   const [syncNotice, setSyncNotice] = useState<SyncNotice | null>(null);
+  /** Brands the server said are gone (`onLost`): undo must not bring one back. */
+  const [lostBrands, setLostBrands] = useState<string[]>([]);
   const notify = (message: SyncNotice["message"], tone: SyncNotice["tone"] = "danger", action?: SyncNotice["action"]) =>
     setSyncNotice((prev) => ({ id: (prev?.id ?? 0) + 1, message, tone, action }));
   /** When a viewer's edit was last refused, so a burst of them says so once. */
@@ -857,6 +859,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           // Taken off the team, or deleted elsewhere: the brand leaves this browser too.
           onLost: (ws, owned) => {
             setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== ws.id) }));
+            setLostBrands((prev) => [...prev, ws.id]);
             // A demo deleted in another tab just goes.
             if (ws.isDemo) return;
             if (owned) {
@@ -956,6 +959,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    * twice. Same shape and same sharing as the undo stack — a step is one array.
    */
   const redoStack = useRef<Workspace[][]>([]);
+  /** Takes a brand that is gone out of undo's and redo's reach. */
+  const dropFromHistory = useCallback((workspaceId: string) => {
+    const without = (list: Workspace[]) => list.filter((w) => w.id !== workspaceId);
+    undoStack.current = undoStack.current.map(without);
+    redoStack.current = redoStack.current.map(without);
+  }, []);
+  useEffect(() => lostBrands.forEach(dropFromHistory), [lostBrands, dropFromHistory]);
   const [depth, setDepth] = useState({ undo: 0, redo: 0 });
   /**
    * The committed state, readable from a callback that must not re-create
@@ -1620,11 +1630,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   /** Takes a brand that is gone off the screen, and out of undo's reach. */
   const forgetBrand = useCallback((workspaceId: string) => {
-    const without = (list: Workspace[]) => list.filter((w) => w.id !== workspaceId);
-    undoStack.current = undoStack.current.map(without);
-    redoStack.current = redoStack.current.map(without);
-    setState((prev) => ({ ...prev, workspaces: without(prev.workspaces) }));
-  }, []);
+    dropFromHistory(workspaceId);
+    setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== workspaceId) }));
+  }, [dropFromHistory]);
 
   const deleteBrand = useCallback(
     async (workspaceId: string) => {

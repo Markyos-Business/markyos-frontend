@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useApp } from "@/contexts/AppContext";
 import { useBrandPage } from "@/contexts/pageGuards";
 import { capabilitiesOn } from "@/lib/data/access";
@@ -19,6 +19,9 @@ export function useStrategyPage(slug: string, section: string) {
   const { uiLang, state } = useApp();
   const page = useBrandPage(slug);
   const router = useRouter();
+  // In the address, not in state: each section is its own route, and the page
+  // starts over when it changes.
+  const requestedMode: StrategyMode = useSearchParams().get("mode") === "read" ? "read" : "edit";
   // A custom section's address is valid while the brand has that section; it
   // can only be judged once the brand has loaded.
   const custom = page ? customSectionsOf(page.workspace.strategy) : [];
@@ -31,9 +34,8 @@ export function useStrategyPage(slug: string, section: string) {
   const last = custom.at(-1);
   const fallback: SectionKey = section.startsWith("custom-") ? (last ? customSectionKey(last.id) : "terms") : "purpose";
   useEffect(() => {
-    if (loaded && !valid) router.replace(strategySectionHref(slug, fallback));
-  }, [loaded, valid, router, slug, fallback]);
-  const [requestedMode, setMode] = useState<StrategyMode>("edit");
+    if (loaded && !valid) router.replace(strategySectionHref(slug, fallback, requestedMode));
+  }, [loaded, valid, router, slug, fallback, requestedMode]);
   const [importOpen, setImportOpen] = useState(false);
   if (!page) return null;
   const { workspace: ws, isAr } = page;
@@ -93,7 +95,7 @@ export function useStrategyPage(slug: string, section: string) {
     },
     actions: {
       ws, isAr, mode, canEdit,
-      onMode: (next: StrategyMode) => { if (canEdit) setMode(next); },
+      onMode: (next: StrategyMode) => { if (canEdit) window.history.replaceState(null, "", strategySectionHref(slug, tab, next)); },
       onImport: () => { if (canEdit) setImportOpen(true); },
     },
     importOpen: canEdit && importOpen,

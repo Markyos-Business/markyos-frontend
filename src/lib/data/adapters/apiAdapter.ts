@@ -151,6 +151,14 @@ export function isApiAdapter(repo: BrandRepository): repo is ApiAdapter {
 const SYNC_DELAY_MS = 1000;
 const RETRY_DELAY_MS = 5000;
 
+/**
+ * The API itself saying this brand isn't on the account: its 404 carries a
+ * `detail`. The host's 404 while the API is being deployed is an HTML page or
+ * a body of its own, and must never read as "your brand is gone".
+ */
+const saysNotFound = (err: ApiError) =>
+  err.status === 404 && typeof (err.data as { detail?: unknown } | null)?.detail === "string";
+
 export function createApiAdapter(options: {
   /**
    * A brand the server holds a newer or corrected copy of. `previousSlug` is
@@ -357,8 +365,10 @@ export function createApiAdapter(options: {
         } else if (err.status === 409 && body?.data) {
           // A create that had already gone through (a retry).
           await adopt(body as ServerBrand, ws.slug);
-        } else if (err.status === 0 || err.status >= 500 || err.status === 429) {
-          retry = true; // offline or server trouble — try again shortly
+        } else if (err.status === 0 || err.status >= 500 || err.status === 429 || (known && err.status === 404 && !saysNotFound(err))) {
+          // Offline or server trouble (a proxy's own 404 during a deploy
+          // included): keep the edits and try again shortly.
+          retry = true;
         } else if (known && (err.status === 400 || err.status === 403)) {
           // Refused: handed to someone without an account, an address that
           // is taken, a role that no longer saves. Going back to the stored
@@ -369,7 +379,7 @@ export function createApiAdapter(options: {
           refusedThisRun = true;
           options.onRefused(ws, err);
           answer(ws, false);
-        } else if ((known && err.status === 404) || (!known && err.status === 410)) {
+        } else if ((known && saysNotFound(err)) || (!known && err.status === 410)) {
           // Gone: off this account, or deleted (a create of a deleted brand
           // answers 410, so an old copy here never brings it back).
           synced.delete(ws.id);
@@ -429,7 +439,7 @@ export function createApiAdapter(options: {
       try {
         await api(`/brands/${encodeURIComponent(workspaceId)}/`, { method: "DELETE" }).catch((err) => {
           // Already deleted, from another tab or device.
-          if (!(err instanceof ApiError) || err.status !== 404) throw err;
+          if (!(err instanceof ApiError) || !saysNotFound(err)) throw err;
         });
         synced.delete(workspaceId);
         forgetFiles();

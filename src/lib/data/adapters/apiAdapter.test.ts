@@ -114,7 +114,7 @@ describe("a demo brand", () => {
   });
 
   it("counts as deleted when the server no longer has it", async () => {
-    vi.mocked(api).mockRejectedValueOnce(new ApiError("Not found.", 404));
+    vi.mocked(api).mockRejectedValueOnce(new ApiError("Not found.", 404, {}, { detail: "Not found." }));
     await expect(adapter().deleteBrand("demo-1")).resolves.toBeUndefined();
     vi.mocked(api).mockRejectedValueOnce(new ApiError("down", 503));
     await expect(adapter().deleteBrand("demo-1")).rejects.toThrow("down");
@@ -152,7 +152,7 @@ describe("a brand deleted for good", () => {
       await repo.save(state);
       await vi.advanceTimersByTimeAsync(1000);
       const edited = { ...state, workspaces: [{ ...ws, name: "Edited" }] };
-      vi.mocked(api).mockRejectedValueOnce(new ApiError("Not found.", 404));
+      vi.mocked(api).mockRejectedValueOnce(new ApiError("Not found.", 404, {}, { detail: "Not found." }));
       await repo.save(edited);
       await vi.advanceTimersByTimeAsync(1000);
       expect(onLost).toHaveBeenCalledWith(edited.workspaces[0], true);
@@ -165,6 +165,35 @@ describe("a brand deleted for good", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  // The host's own 404s while the API is being deployed: a page, or Railway's JSON.
+  it.each([null, { status: "error", code: 404, message: "Application not found" }])("keeps the brand and its edits when a 404 isn't the API's (%j)", async (body) => {
+    vi.useFakeTimers();
+    try {
+      const { repo, onLost, onRefused } = watched();
+      const state = signedInState();
+      await repo.save(state);
+      await vi.advanceTimersByTimeAsync(1000);
+      calls.length = 0;
+      vi.mocked(api).mockRejectedValueOnce(new ApiError("Something went wrong.", 404, {}, body));
+      await repo.save({ ...state, workspaces: [{ ...state.workspaces[0], name: "Edited" }] });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(calls).toEqual([]);
+      // Sent again on its own once the API is back.
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(calls).toEqual([{ path: `/brands/${state.workspaces[0].id}/`, method: "PUT" }]);
+      expect(onLost).not.toHaveBeenCalled();
+      expect(onRefused).not.toHaveBeenCalled();
+      await repo.endSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("isn't called deleted on a 404 that isn't the API's", async () => {
+    vi.mocked(api).mockRejectedValueOnce(new ApiError("Something went wrong.", 404));
+    await expect(watched().repo.deleteBrand("b1")).rejects.toThrow("Something went wrong.");
   });
 
   it("stays when the server refuses the delete", async () => {
