@@ -52,6 +52,8 @@ export interface ParsedStrategy {
   /** Lines that read as headings but matched nothing known. Surfacing these is
    *  what turns "found nothing" into "found these, didn't recognise them". */
   unmatched: string[];
+  /** What no recognised section took, whole, under its own heading ("" when it has none), with where it is (0-100). */
+  others?: { title: string; text: string; at: number }[];
 }
 
 const MAX_TEXT_LENGTH = 1200;
@@ -388,6 +390,7 @@ export function parseStrategyDocument(rawText: string): ParsedStrategy {
     return hardEnd;
   }
 
+  const taken = new Set<number>();
   matches.forEach((m, mi) => {
     const start = m.index + 1;
     const nextMatched = mi + 1 < matches.length ? matches[mi + 1].index : lines.length;
@@ -395,6 +398,8 @@ export function parseStrategyDocument(rawText: string): ParsedStrategy {
     const body = lines.slice(start, end);
     const nonEmpty = body.filter((l) => l.trim().length > 0);
     if (nonEmpty.length === 0) return;
+
+    for (let i = m.index; i < end; i++) taken.add(i);
 
     const headingText = lines[m.index].trim();
 
@@ -426,6 +431,26 @@ export function parseStrategyDocument(rawText: string): ParsedStrategy {
       }
     }
   });
+
+  // Everything else in the document, so it can still be placed by hand.
+  const others: { title: string; lines: string[]; from: number }[] = [];
+  let open = false;
+  lines.forEach((line, i) => {
+    if (taken.has(i)) {
+      open = false;
+    } else if (looksLikeHeading(line)) {
+      others.push({ title: line.trim().replace(/^[\s#*_>]+/, "").replace(/^[\d٠-٩]+[.)\-–]\s+/, "").replace(/[*_:：\s]+$/, ""), lines: [], from: i });
+      open = true;
+    } else if (open) {
+      others[others.length - 1].lines.push(line);
+    } else if (line.trim()) {
+      others.push({ title: "", lines: [line], from: i });
+      open = true;
+    }
+  });
+  result.others = others
+    .map((o) => ({ title: o.title, text: o.lines.join("\n").trim(), at: Math.round((100 * o.from) / lines.length) }))
+    .filter((o) => o.text);
 
   // Only report unrecognised headings the reader would actually wonder about:
   // drop anything that ended up inside a matched section's body anyway.

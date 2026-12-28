@@ -53,11 +53,73 @@ test("a file fills every Strategy section the person ticks", async ({ page }) =>
   await expect(notPlaced).toContainText("barista classes");
   await expect(notPlaced).toContainText("End");
   await expect(dialog.locator("[data-strategy-dropped]")).toContainText("1 item(s) were left out");
+  // A part left over goes where the person says, in one step.
+  await notPlaced.getByRole("combobox", { name: /barista classes/ }).click();
+  await page.getByRole("option", { name: "New section" }).click();
   // Leave the competitor out.
   await dialog.locator('[data-review-row="competitors.0"] input').uncheck();
-  await dialog.getByRole("button", { name: "Add 5 to Strategy" }).click();
-  await expect(page.getByText("Added 5 to Lomont's Strategy from lomont.md.")).toBeVisible();
+  await dialog.getByRole("button", { name: "Add 6 to Strategy" }).click();
+  await expect(page.getByText("Added 6 to Lomont's Strategy from lomont.md.")).toBeVisible();
   await expect(page.getByText("We help families in Riyadh slow down over a good cup.").first()).toBeVisible();
+});
+
+test("parts no field takes become sections, and nothing written is replaced unasked", async ({ page }) => {
+  const studio = await newStudio("Layla Haddad");
+  const brand = await newBrand(studio, "Liqa");
+  djangoShell(
+    [
+      "from apps.brands.models import Workspace",
+      `w = Workspace.objects.get(pk=${JSON.stringify(brand.id)})`,
+      `w.data.setdefault("strategy", {}).update({"purpose": "Our own purpose.", "vision": "", "customSections": [{"id": "cs1", "title": "", "titleAr": "التسعير والعضوية", "body": "", "bodyAr": "<p>السعر القديم.</p>"}]})`,
+      "w.save()",
+    ].join("; "),
+  );
+  await signIn(page, studio);
+  await page.route("**/ai/strategy-read/", (route) =>
+    route.fulfill({
+      json: {
+        proposal: {
+          ...PROPOSAL,
+          unplaced: [],
+          customSections: [
+            { title: "", titleAr: "قصة العلامة ومعنى الاسم", body: "", bodyAr: "بدأت لقاء من طاولة واحدة.\n- قصير\n- سهل النطق" },
+            { title: "", titleAr: "التسعير والعضوية", body: "", bodyAr: "العضوية الشهرية ٢٤٠ ريالًا." },
+            { title: "", titleAr: "قرارات مقترح تغييرها", body: "", bodyAr: "نقل الحجز إلى الموقع." },
+          ],
+          notPlaced: [{ title: "Evidence", text: "68% came back within a month.", excerpt: "68% came back within a month.", at: 90 }],
+          notPlacedCount: 1,
+        },
+      },
+    }),
+  );
+  await page.goto(`/w/${brand.slug}/strategy`);
+  await page.getByRole("button", { name: "More" }).click();
+  await page.getByRole("menuitem", { name: "Fill from a file" }).click();
+  const dialog = page.getByRole("dialog", { name: "Fill Strategy from a file" });
+  await dialog.locator('input[type="file"]').setInputFiles({ name: "liqa.md", mimeType: "text/markdown", buffer: Buffer.from(DOC) });
+  // The purpose is already written: shown beside the file's, and left unticked.
+  const purpose = dialog.locator('[data-review-row="texts.purpose.en"]');
+  await expect(purpose.getByRole("checkbox")).not.toBeChecked();
+  await expect(purpose.locator("[data-review-replaces]")).toContainText("Our own purpose.");
+  // Sections start ticked; one with a name the brand has goes after its text.
+  const story = dialog.locator('[data-review-row="customSections.0"]');
+  await expect(story.getByRole("checkbox")).toBeChecked();
+  await expect(story.getByRole("combobox")).toContainText("New section");
+  await expect(dialog.locator('[data-review-row="customSections.1"]').getByRole("combobox")).toContainText("التسعير والعضوية");
+  await dialog.locator('[data-review-row="customSections.2"]').getByRole("checkbox").uncheck();
+  await dialog.getByRole("combobox", { name: "Where to put: Evidence" }).click();
+  await page.getByRole("option", { name: "Vision" }).click();
+  // Five fields and items, two sections, one part.
+  await dialog.getByRole("button", { name: "Add 8 to Strategy" }).click();
+  await expect(page.getByText("Added 8 to Liqa's Strategy from liqa.md.")).toBeVisible();
+  const saved = JSON.parse(
+    djangoShell(`import json; from apps.brands.models import Workspace; print(json.dumps(Workspace.objects.get(pk=${JSON.stringify(brand.id)}).data["strategy"]))`),
+  );
+  expect(saved.purpose).toBe("Our own purpose.");
+  expect(saved.vision).toBe("68% came back within a month.");
+  expect(saved.customSections).toHaveLength(2);
+  expect(saved.customSections[0].bodyAr).toBe("<p>السعر القديم.</p><p>العضوية الشهرية ٢٤٠ ريالًا.</p>");
+  expect(saved.customSections[1]).toMatchObject({ titleAr: "قصة العلامة ومعنى الاسم", bodyAr: "بدأت لقاء من طاولة واحدة.\n- قصير\n- سهل النطق" });
 });
 
 test.describe("without the reader", () => {
@@ -74,9 +136,11 @@ test("recognised headings still fill, and it says so", async ({ page }) => {
   const dialog = page.getByRole("dialog", { name: "Fill Strategy from a file" });
   await dialog
     .locator('input[type="file"]')
-    .setInputFiles({ name: "plan.md", mimeType: "text/markdown", buffer: Buffer.from("# Purpose\n\nWe help families slow down.\n\n# Vision\n\nEvery home, one good cup.\n") });
+    .setInputFiles({ name: "plan.md", mimeType: "text/markdown", buffer: Buffer.from("# Purpose\n\nWe help families slow down.\n\n# Vision\n\nEvery home, one good cup.\n\n# Brand story\n\nWe began with one table in Riyadh.\n") });
   await expect(dialog.getByText("only sections with recognised headings were found", { exact: false })).toBeVisible();
   await expect(dialog.locator("[data-strategy-review]")).toContainText("Purpose (English)");
+  // A heading it doesn't know keeps its text, to place by hand.
+  await expect(dialog.locator("[data-strategy-not-placed]")).toContainText("We began with one table in Riyadh.");
 });
 });
 

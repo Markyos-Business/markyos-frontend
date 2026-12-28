@@ -37,6 +37,7 @@ describe("strategy proposal", () => {
       "keyTerms.1",
     ]);
     expect(rows[0].replaces).toBe(true);
+    expect(rows[0].now).toBe("Old purpose");
     expect(rows[1].replaces).toBe(false);
   });
 

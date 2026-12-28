@@ -5,6 +5,7 @@
  * Strategy page's "Fill from a file", Nabeeh's "Review and add to Strategy"
  * and AI Connector drafts. Nothing is saved until the person applies it.
  */
+import { richToPlainText } from "@/components/ui";
 import { api } from "@/lib/api/client";
 import type { ParsedStrategy } from "@/lib/docParse";
 import type { BrandStrategy, KeyTerm, Objective, StrategyTextField } from "@/types";
@@ -31,6 +32,8 @@ export type ProposedOption = { name: string; nameAr: string; idea: string; ideaA
 export type ProposedTrait = { trait: string; traitAr: string; doExample: string; doExampleAr: string; dontExample: string; dontExampleAr: string };
 export type ProposedTerm = Omit<KeyTerm, "id">;
 
+export type ProposedSection = { title: string; titleAr: string; body: string; bodyAr: string };
+
 export type StrategyProposal = {
   texts: Partial<Record<StrategyTextField, Pair>>;
   coreValues: ProposedValue[];
@@ -40,13 +43,15 @@ export type StrategyProposal = {
   positioningOptions: ProposedOption[];
   voiceTraits: ProposedTrait[];
   keyTerms: ProposedTerm[];
+  /** Parts no field takes, each to become a section of the brand's own (28 Dec 2026; absent on older drafts). */
+  customSections?: ProposedSection[];
   unplaced: string[];
   found: number;
   fileName?: string;
   /** Fields the document didn't fill: they stay empty (ticket 14 Dec 2026). */
   missing?: (StrategyTextField | ReviewGroup)[];
-  /** The document's paragraphs nothing came from, with where they are (0-100). */
-  notPlaced?: { excerpt: string; at: number }[];
+  /** What nothing came from, with where it is (0-100): its heading and whole text (older drafts have only the excerpt). */
+  notPlaced?: { excerpt: string; at: number; title?: string; text?: string }[];
   notPlacedCount?: number;
   /** Items left out because their text wasn't the document's own words. */
   dropped?: number;
@@ -76,7 +81,9 @@ export function fromParsed(p: ParsedStrategy): StrategyProposal {
     positioningOptions: [],
     voiceTraits: (p.voiceTraits ?? []).map((t) => ({ trait: t.trait, traitAr: "", doExample: t.doExample, doExampleAr: "", dontExample: t.dontExample, dontExampleAr: "" })),
     keyTerms: [],
-    unplaced: p.unmatched,
+    // A heading with text under it is listed with that text instead.
+    unplaced: p.unmatched.filter((u) => !(p.others ?? []).some((o) => o.title && u.includes(o.title))),
+    notPlaced: (p.others ?? []).map((o) => ({ ...o, excerpt: o.text })),
     found: 0,
   };
   proposal.found = rowsOf(proposal, false).length;
@@ -98,11 +105,13 @@ export type ReviewRow = {
   label: string;
   /** What will be added, in the document's own words. */
   preview: string;
-  /** Text fields only: the field already has text, which adding replaces. */
+  /** Text fields only: the field already has other text, which adding replaces. */
   replaces?: boolean;
+  /** The text it would replace. */
+  now?: string;
 };
 
-const FIELD_LABEL: Record<StrategyTextField, { en: string; ar: string }> = {
+export const FIELD_LABEL: Record<StrategyTextField, { en: string; ar: string }> = {
   purpose: { en: "Purpose", ar: "الغاية" },
   mission: { en: "Mission", ar: "الرسالة" },
   vision: { en: "Vision", ar: "الرؤية" },
@@ -111,7 +120,7 @@ const FIELD_LABEL: Record<StrategyTextField, { en: string; ar: string }> = {
   uvp: { en: "Unique value proposition", ar: "عرض القيمة الفريد" },
 };
 
-export const GROUP_LABEL: Record<ReviewGroup, { en: string; ar: string }> = {
+export const GROUP_LABEL: Record<ReviewGroup | "customSections", { en: string; ar: string }> = {
   texts: { en: "Text fields", ar: "الحقول النصية" },
   coreValues: { en: "Core values", ar: "القيم الجوهرية" },
   personas: { en: "Personas", ar: "الشخصيات" },
@@ -120,6 +129,7 @@ export const GROUP_LABEL: Record<ReviewGroup, { en: string; ar: string }> = {
   positioningOptions: { en: "Positioning options", ar: "خيارات التموضع" },
   voiceTraits: { en: "Voice traits", ar: "سمات الصوت" },
   keyTerms: { en: "Term base", ar: "قاموس المصطلحات" },
+  customSections: { en: "New sections", ar: "أقسام جديدة" },
 };
 
 const both = (en: string, ar: string) => [en, ar].filter(Boolean).join(" · ");
@@ -156,7 +166,7 @@ export function rowsOf(p: StrategyProposal, isAr: boolean, current?: BrandStrate
         group: "texts",
         label: `${t(FIELD_LABEL[f])} (${lang === "ar" ? (isAr ? "عربي" : "Arabic") : isAr ? "إنجليزي" : "English"})`,
         preview: value,
-        replaces: Boolean(now.trim()) && now.trim() !== value.trim(),
+        ...(richToPlainText(now).trim() && now.trim() !== value.trim() ? { replaces: true, now: richToPlainText(now) } : { replaces: false }),
       });
     }
   }
