@@ -6,7 +6,7 @@ import { useToast, Icon, Button, CopyButton } from "@/components/ui";
 import { ShareScope, Workspace } from "@/types";
 import { demoOff } from "@/lib/data/demo";
 import { formatRelative } from "@/lib/utils";
-import { strategyReading } from "@/features/guideline-site";
+import { strategyReading, withoutInternal } from "@/features/guideline-site";
 
 /**
  * Read-only links to this brand's thinking.
@@ -192,7 +192,7 @@ export function ShareLinksPanel({
  * so a missing switch on the other side is no surprise.
  */
 function OneLanguageNote({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
-  const { lang, switchable } = strategyReading(ws.strategy, ws.primaryLocale);
+  const { lang, switchable } = strategyReading(withoutInternal(ws).strategy, ws.primaryLocale);
   if (switchable) return null;
   const note =
     lang === "ar"

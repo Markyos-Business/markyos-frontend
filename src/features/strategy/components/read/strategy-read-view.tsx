@@ -50,7 +50,7 @@ export function StrategyReadView({ ws, isAr, lang, edit }: { ws: Workspace; isAr
         </header>
 
         <div className="flex max-w-prose flex-col gap-space-8">
-          <StrategyDocument ws={ws} isAr={isAr} lang={lang} showMissing />
+          <StrategyDocument ws={ws} isAr={isAr} lang={lang} showMissing showInternal />
           <WorkingMaterial ws={ws} lang={lang} />
           <StrategyProgress ws={ws} isAr={isAr} />
         </div>

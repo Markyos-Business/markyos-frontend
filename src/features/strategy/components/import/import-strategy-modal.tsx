@@ -90,6 +90,8 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
   const [chosen, setChosen] = useState<Set<string>>(() => (source.kind === "proposal" ? firstChoice(source.proposal, isAr, ws) : new Set()));
   const pieces = useMemo(() => (proposal ? piecesOf(proposal) : []), [proposal]);
   const [places, setPlaces] = useState<Record<string, Place>>(() => (source.kind === "proposal" ? firstPlaces(source.proposal, ws) : {}));
+  /** Parts whose new section stays with the team, off the guideline site. */
+  const [internal, setInternal] = useState<ReadonlySet<string>>(new Set());
   const [applying, setApplying] = useState(false);
 
   const stageLabel = (stage: Stage) =>
@@ -99,6 +101,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
     setProposal(p);
     setChosen(firstChoice(p, isAr, ws));
     setPlaces(firstPlaces(p, ws));
+    setInternal(new Set());
     setStep("review");
   };
 
@@ -217,7 +220,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
 
   /** The text fields the ticked rows set in this same save: what a part sent to one goes after. */
   const replaced = Object.fromEntries(rows.filter((r) => r.group === "texts" && chosen.has(r.id)).map((r) => [r.id.split(".")[1] + (r.id.endsWith(".ar") ? "Ar" : ""), r.preview]));
-  const plan = planPlaces(pieces, places, ws.strategy, replaced);
+  const plan = planPlaces(pieces, places, ws.strategy, replaced, internal);
   const problem =
     plan.problem?.kind === "sections"
       ? t(
@@ -243,15 +246,34 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
         ? t("Goes after what is written there now.", "يُضاف بعد المكتوب هناك الآن.")
         : undefined;
     return (
-      <Select
-        className="w-full sm:max-w-xs"
-        aria-label={t(`Where to put: ${piece.title || piece.text.slice(0, 40)}`, `أين يوضع: ${piece.title || piece.text.slice(0, 40)}`)}
-        placeholder={t("Choose where to put it", "اختر مكانه")}
-        options={!piece.proposed && place ? [...options, { value: "none", label: t("Leave it out", "لا تضفه") }] : options}
-        value={place}
-        hint={goes}
-        onValueChange={(v) => setPlace(piece.id, v)}
-      />
+      <div className="flex flex-col gap-space-3">
+        <Select
+          className="w-full sm:max-w-xs"
+          aria-label={t(`Where to put: ${piece.title || piece.text.slice(0, 40)}`, `أين يوضع: ${piece.title || piece.text.slice(0, 40)}`)}
+          placeholder={t("Choose where to put it", "اختر مكانه")}
+          options={!piece.proposed && place ? [...options, { value: "none", label: t("Leave it out", "لا تضفه") }] : options}
+          value={place}
+          hint={goes}
+          onValueChange={(v) => setPlace(piece.id, v)}
+        />
+        {place === "new" && (
+          <label className="flex cursor-pointer items-start gap-ctl-icon text-caption text-text-muted">
+            <input
+              type="checkbox"
+              checked={internal.has(piece.id)}
+              onChange={(e) =>
+                setInternal((prev) => {
+                  const next = new Set(prev);
+                  if (e.target.checked) next.add(piece.id);
+                  else next.delete(piece.id);
+                  return next;
+                })
+              }
+            />
+            {t("Internal: keep it off the guideline site", "داخلي: لا يظهر في موقع الدليل")}
+          </label>
+        )}
+      </div>
     );
   };
 
@@ -380,8 +402,8 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
               <h3 className="text-label text-text-muted">{t(GROUP_LABEL.customSections.en, GROUP_LABEL.customSections.ar)}</h3>
               <p className="text-caption text-text-muted">
                 {t(
-                  "No built-in field takes these, so each becomes a section. Sections also appear on the guideline site and in print: untick what should stay internal.",
-                  "لا يناسب هذه أيُّ حقل أساسي، فيصير كلٌّ منها قسمًا. تظهر الأقسام أيضًا في موقع الدليل وفي النسخة المطبوعة، فألغِ تحديد ما ينبغي أن يبقى داخليًا.",
+                  "No built-in field takes these, so each becomes a section. Sections also appear on the guideline site and in print: mark what should stay with your team as internal.",
+                  "لا يناسب هذه أيُّ حقل أساسي، فيصير كلٌّ منها قسمًا. تظهر الأقسام أيضًا في موقع الدليل وفي النسخة المطبوعة، فحدّد «داخلي» لما ينبغي أن يبقى بين فريقك.",
                 )}
               </p>
               {sections.map((piece) => {
