@@ -86,8 +86,8 @@ test("parts no field takes become sections, and nothing written is replaced unas
             { title: "", titleAr: "التسعير والعضوية", body: "", bodyAr: "العضوية الشهرية ٢٤٠ ريالًا." },
             { title: "", titleAr: "قرارات مقترح تغييرها", body: "", bodyAr: "نقل الحجز إلى الموقع." },
           ],
-          notPlaced: [{ title: "Evidence", text: "68% came back within a month.", excerpt: "68% came back within a month.", at: 90 }],
-          notPlacedCount: 1,
+          notPlaced: [{ title: "Evidence", text: "68% came back within a month.", excerpt: "68% came back within a month.", at: 90 }, { title: "What we stand for", text: "- Warmth: a seat for everyone.\n- Calm: no phones.", excerpt: "- Warmth", at: 95 }],
+          notPlacedCount: 2,
         },
       },
     }),
@@ -109,14 +109,19 @@ test("parts no field takes become sections, and nothing written is replaced unas
   await dialog.locator('[data-review-row="customSections.2"]').getByRole("checkbox").uncheck();
   await dialog.getByRole("combobox", { name: "Where to put: Evidence" }).click();
   await page.getByRole("option", { name: "Vision" }).click();
-  // Five fields and items, two sections, one part.
-  await dialog.getByRole("button", { name: "Add 8 to Strategy" }).click();
-  await expect(page.getByText("Added 8 to Liqa's Strategy from liqa.md.")).toBeVisible();
+  // A part that lists values becomes one value per line.
+  await dialog.getByRole("combobox", { name: "Where to put: What we stand for" }).click();
+  await page.getByRole("option", { name: "Core values" }).click();
+  await expect(dialog.locator('[data-review-row="notPlaced.1"]')).toContainText("Adds: Warmth, Calm");
+  // Five fields and items, two sections, two parts.
+  await dialog.getByRole("button", { name: "Add 9 to Strategy" }).click();
+  await expect(page.getByText("Added 9 to Liqa's Strategy from liqa.md.")).toBeVisible();
   const saved = JSON.parse(
     djangoShell(`import json; from apps.brands.models import Workspace; print(json.dumps(Workspace.objects.get(pk=${JSON.stringify(brand.id)}).data["strategy"]))`),
   );
   expect(saved.purpose).toBe("Our own purpose.");
   expect(saved.vision).toBe("68% came back within a month.");
+  expect(saved.coreValues.map((v: { title: string }) => v.title)).toEqual(["Care", "Warmth", "Calm"]);
   expect(saved.customSections).toHaveLength(2);
   expect(saved.customSections[0].bodyAr).toBe("<p>السعر القديم.</p><p>العضوية الشهرية ٢٤٠ ريالًا.</p>");
   expect(saved.customSections[1]).toMatchObject({ titleAr: "قصة العلامة ومعنى الاسم", bodyAr: "بدأت لقاء من طاولة واحدة.\n- قصير\n- سهل النطق" });
