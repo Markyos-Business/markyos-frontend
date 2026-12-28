@@ -216,3 +216,17 @@ export const test = base.extend<{ consoleErrors: string[]; expectedErrors: RegEx
 });
 
 export { expect };
+
+/**
+ * Draws the pages opened after this in one theme. The app is light until
+ * someone picks dark, whatever the device says, so `emulateMedia` alone leaves
+ * it light. Call it once signed in, then `expectTheme` after the page opens.
+ */
+export async function setTheme(page: Page, theme: "light" | "dark") {
+  await page.emulateMedia({ colorScheme: theme });
+  await page.evaluate((t) => localStorage.setItem("markyos:theme", t), theme);
+}
+
+export async function expectTheme(page: Page, theme: "light" | "dark") {
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+}
