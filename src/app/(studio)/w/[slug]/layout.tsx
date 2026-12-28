@@ -86,9 +86,10 @@ export default function WorkspaceLayout({
     }
     if (ws) return;
     // The server moved this brand to a free address after it was created
-    // here; follow it, keeping whichever page of the brand was open.
+    // here; follow it, keeping whichever page of the brand was open and what
+    // it was opened with (`?source=interview` on a first task).
     const moved = slugMoves[params.slug];
-    if (moved) router.replace(pathname.replace(`/w/${params.slug}`, `/w/${moved}`));
+    if (moved) router.replace(pathname.replace(`/w/${params.slug}`, `/w/${moved}`) + window.location.search);
     else router.replace("/brands");
   }, [hydrated, state.session, ws, router, params.slug, slugMoves, pathname]);
 

@@ -126,7 +126,8 @@ export function ChatComposer({
           ref={field}
           id={`${id}-input`}
           rows={1}
-          dir="auto"
+          // Empty, it follows the page, so an Arabic placeholder ends on its own side.
+          dir={value ? "auto" : undefined}
           value={value}
           maxLength={maxLength}
           placeholder={placeholder}

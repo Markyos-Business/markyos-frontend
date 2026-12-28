@@ -30,7 +30,7 @@ const brandPages: Record<string, Name> = {
   moodboard: ["Moodboards", "الألواح الإلهامية"], brief: ["Brand brief", "ملخص العلامة"], team: ["Team", "الفريق"],
   compliance: ["Check", "التدقيق"], mockups: ["Mockups", "صانع النماذج"], departments: ["Departments", "الأقسام"], discovery: ["Discovery", "الاكتشاف"],
   forms: ["Questionnaires", "الاستبيانات"], drafts: ["Drafts", "المسودات"], nabeeh: ["Nabeeh", "نبيه"],
-  settings: ["Settings", "الإعدادات"], "voice-setup": ["Brand voice", "نبرة العلامة"],
+  settings: ["Settings", "الإعدادات"], "strategy-setup": ["Brand strategy", "استراتيجية العلامة"], "voice-setup": ["Brand voice", "نبرة العلامة"],
   "first-identity": ["First identity", "الهوية الأولى"], "first-files": ["First files", "الملفات الأولى"], handover: ["Handover", "التسليم"],
 };
 

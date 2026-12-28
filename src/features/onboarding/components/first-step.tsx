@@ -6,6 +6,7 @@ import { useInterfaceLang } from "@/contexts/useInterfaceLang";
 import { FIRST_TASK, ONBOARDING_COPY as c, PROJECT_TYPES, options, pick } from "../copy";
 import { useFirstMove } from "../hooks/use-first-move";
 import type { ActiveOnboarding, OnboardingPatch } from "../types";
+import { strategyWays, type StrategyStart } from "../strategy-copy";
 import { OnboardingShell } from "./onboarding-shell";
 
 /** The "Add a new one…" choice in the list of brands. */
@@ -20,7 +21,7 @@ const NEW = "new";
 export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding; onSave: (patch: OnboardingPatch) => Promise<unknown> }) {
   const { lang } = useInterfaceLang();
   const company = onboarding.side === "company";
-  const goal = FIRST_TASK[onboarding.goal] ? onboarding.goal : company ? "voice" : "discovery";
+  const goal = FIRST_TASK[onboarding.goal] ? onboarding.goal : company ? "strategy" : "discovery";
   const task = FIRST_TASK[goal];
   const move = useFirstMove(onboarding, onSave);
   const [chosen, setChosen] = useState(move.brands[0]?.id ?? NEW);
@@ -28,6 +29,7 @@ export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
   const [name, setName] = useState(company ? onboarding.orgName : "");
   const [type, setType] = useState("new_brand");
   const [source, setSource] = useState<"paste" | "questions">("paste");
+  const [way, setWay] = useState<StrategyStart>("file");
   const [errors, setErrors] = useState<{ name?: string; form?: string }>({});
   const [busy, setBusy] = useState<"" | "start" | "skip" | "back" | "demo">("");
 
@@ -43,14 +45,14 @@ export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
   }
 
   const fresh = chosen === NEW;
-  // The writing check asks about guidelines, not a name: it's the company's own brand.
-  const asksName = goal !== "check";
+  // The strategy and the writing check ask what they have, not a name: it's the company's own brand.
+  const asksName = goal !== "check" && goal !== "strategy";
 
   function start(e: FormEvent) {
     e.preventDefault();
     if (fresh && !name.trim()) return setErrors({ name: pick(c.brandError, lang) });
     move.withBrand(fresh ? { name: name.trim() } : { id: chosen }, (brand) =>
-      void run("start", () => move.open(goal, brand, { name: fresh ? name.trim() : brand.name, template: type, lang, source: goal === "voice" ? "questions" : source }))
+      void run("start", () => move.open(goal, brand, { name: fresh ? name.trim() : brand.name, template: type, lang, source: goal === "voice" ? "questions" : source, way }))
     );
   }
 
@@ -83,6 +85,7 @@ export function FirstStep({ onboarding, onSave }: { onboarding: ActiveOnboarding
           />
         )}
         {goal === "discovery" && <SegmentedControl fullWidth label={pick(c.typeLabel, lang)} options={options(PROJECT_TYPES, lang)} value={type} onChange={setType} />}
+        {goal === "strategy" && <RadioCardGroup columns={1} label={pick(task.title, lang)} value={way} onChange={setWay} options={strategyWays(lang)} />}
         {goal === "check" && (
           <RadioCardGroup
             columns={1}

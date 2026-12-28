@@ -22,6 +22,7 @@ export const GOALS: Record<OnboardingSide, Goal[]> = {
     { value: "handoff", ...t("Deliver a brand", "تسليم علامة لعميل"), hint: t("See what's ready and copy a summary", "مراجعة الجاهزية وملخص التسليم"), icon: "handshake" },
   ],
   company: [
+    { value: "strategy", ...t("Build our strategy", "بناء استراتيجيتنا"), hint: t("Nabeeh reads what you have, or asks you", "يقرأ نبيه ما لديك، أو يسألك"), icon: "forum" },
     { value: "hub", ...t("Set up our brand", "إعداد علامتنا الحالية"), hint: t("One logo, colour or font is enough", "شعار أو لون أو خط واحد يكفي للبداية"), icon: "palette" },
     { value: "voice", ...t("Define our voice", "تأسيس نبرة علامتنا"), hint: t("Quick questions, then a draft you edit", "أسئلة سريعة تنتج مسودة قابلة للتعديل"), icon: "voice" },
     { value: "check", ...t("Check our writing", "مراجعة نص"), hint: t("Compare a text with your brand voice", "افحص نصاً أو منشوراً وفق نبرة علامتك"), icon: "spellcheck" },
@@ -60,6 +61,12 @@ export const FIRST_TASK: Record<string, FirstTask> = {
     sub: t("Pick a project to review its handover, or name one and add its identity first.", "حدد مشروعاً لمراجعة ملخص التسليم أو أضف اسماً لرفع الهوية أولاً."),
     cta: t("Review the handover", "مراجعة التسليم"),
     label: t("Project name", "اسم المشروع"),
+  },
+  strategy: {
+    eyebrow: t("Start with Nabeeh", "لنبدأ مع نبيه"),
+    title: t("Do you have a strategy already?", "هل لديك استراتيجية جاهزة؟"),
+    sub: t("Nabeeh reads the one you have and asks only about the gaps, or builds a first one with you.", "يقرأ نبيه استراتيجيتك ويسأل عمّا ينقصها فقط، أو يبني معك استراتيجية أولى."),
+    cta: t("Continue", "متابعة"),
   },
   hub: {
     eyebrow: t("Start setting up our brand", "لنبدأ بإعداد علامتنا الحالية"),
@@ -219,6 +226,7 @@ export const CHECKLIST: Record<ChecklistItemId, T> = {
   identity: t("Add the identity", "إضافة الهوية"),
   review_draft: t("Review the draft", "مراجعة المسودة"),
   open_guide: t("Open the guide", "فتح الدليل"),
+  strategy: t("Start the strategy", "بدء الاستراتيجية"),
   voice: t("Set the brand voice", "ضبط النبرة"),
   tone_check: t("Check a real text", "فحص نص حقيقي"),
   files: t("Add a file", "إضافة ملف"),

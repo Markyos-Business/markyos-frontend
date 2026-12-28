@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ActionsDropdown, Modal } from "@/components/ui";
 import { SegmentedToggle } from "@/components/ui";
+import { accountCapabilities } from "@/lib/data/accountExperience";
 import type { StrategyPageState } from "../../hooks/use-strategy-page";
 import { ShareStrategy } from "./share-strategy";
 import { TranslateStrategy } from "../translate/translate-strategy";
@@ -14,7 +16,10 @@ import { TranslateStrategy } from "../translate/translate-strategy";
  */
 export function StrategyActions({ ws, isAr, mode, canEdit, onMode, onImport }: StrategyPageState["actions"]) {
   const [translating, setTranslating] = useState(false);
+  const router = useRouter();
   if (!canEdit) return null;
+  // Nabeeh's interview about what's missing: a company's own brand (its onboarding, 1 Dec 2026).
+  const interview = accountCapabilities(ws.ownerAccountType ?? "studio").companyAi && !ws.isDemo;
   return (
     <div className="flex items-center gap-ctl-row">
       {/* While reading, the client link sits on the page itself, beside the title (Stitch c8). */}
@@ -34,6 +39,7 @@ export function StrategyActions({ ws, isAr, mode, canEdit, onMode, onImport }: S
         items={[
           { label: isAr ? "تعبئة لغة أخرى" : "Fill another language", icon: "language", onSelect: () => setTranslating(true) },
           { label: isAr ? "املأ من ملف" : "Fill from a file", icon: "upload", onSelect: onImport },
+          ...(interview ? [{ label: isAr ? "أجب عن أسئلة نبيه" : "Answer Nabeeh's questions", icon: "forum", onSelect: () => router.push(`/w/${ws.slug}/strategy-setup?source=interview`) }] : []),
         ]}
       />
       {translating && (

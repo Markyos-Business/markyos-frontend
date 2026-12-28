@@ -67,6 +67,7 @@ const PAGES = [
   ["first identity", `/w/${SLUG}/first-identity`],
   ["first files", `/w/${SLUG}/first-files`],
   ["handover", `/w/${SLUG}/handover`],
+  ["strategy setup", `/w/${SLUG}/strategy-setup`],
   ["voice setup", `/w/${SLUG}/voice-setup`],
   ["board", "/studio/board"],
   ["account", "/account"],

@@ -12,6 +12,7 @@ export type ChecklistItemId =
   | "identity"
   | "review_draft"
   | "open_guide"
+  | "strategy"
   | "voice"
   | "tone_check"
   | "files"

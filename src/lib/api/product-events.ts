@@ -7,6 +7,8 @@ export type ProductEventName =
   | "brief_created"
   | "brief_shared"
   | "brief_answers_viewed"
+  | "strategy_source_chosen"
+  | "strategy_started"
   | "voice_source_chosen"
   | "voice_draft_generated"
   | "voice_accepted"

@@ -79,7 +79,8 @@ export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept
         <ImportStrategyModal
           ws={workspace}
           onClose={onReviewClose}
-          source={{ kind: "proposal", proposal: reviewing.proposal, fileName: reviewing.proposal.fileName || (isAr ? "المستند" : "the document"), onApplied: onReviewed }}
+          source={{ kind: "proposal", proposal: reviewing.proposal, fileName: reviewing.proposal.fileName || (isAr ? "المستند" : "the document") }}
+          onApplied={onReviewed}
         />
       )}
     </div>

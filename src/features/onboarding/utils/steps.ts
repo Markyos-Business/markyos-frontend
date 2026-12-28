@@ -1,7 +1,7 @@
 import type { ChecklistItemId } from "../types";
 
 /** The pages that are one first task each: they take the whole window, so the first-steps card stays off them. */
-export const TASK_PAGE = /^\/w\/[^/]+\/(voice-setup|first-identity|first-files|handover)(\/|$)/;
+export const TASK_PAGE = /^\/w\/[^/]+\/(strategy-setup|voice-setup|first-identity|first-files|handover)(\/|$)/;
 
 /** Where each first step is done, on one brand. */
 export function stepHref(id: ChecklistItemId, slug: string | null): string {
@@ -20,6 +20,8 @@ export function stepHref(id: ChecklistItemId, slug: string | null): string {
       return `${base}/first-identity?step=preview`;
     case "open_guide":
       return `${base}/builder`;
+    case "strategy":
+      return `${base}/strategy-setup`;
     case "voice":
       return `${base}/voice-setup`;
     case "tone_check":

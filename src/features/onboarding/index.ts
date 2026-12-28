@@ -26,6 +26,7 @@ export { trackOnboarding } from "./api/onboarding.api";
 
 // The first tasks on a brand, each under /w/[slug]/.
 export const VoiceSetup = dynamic(() => import("./components/voice-setup").then((m) => m.VoiceSetup));
+export const StrategySetup = dynamic(() => import("./components/strategy-setup").then((m) => m.StrategySetup));
 export const FirstIdentity = dynamic(() => import("./components/first-identity").then((m) => m.FirstIdentity));
 export const FirstFiles = dynamic(() => import("./components/first-files").then((m) => m.FirstFiles));
 export const Handover = dynamic(() => import("./components/handover").then((m) => m.Handover));

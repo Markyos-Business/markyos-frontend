@@ -134,6 +134,7 @@ for (const theme of ["dark", "light"]) {
     "first-identity",
     "first-files",
     "handover",
+    "strategy-setup",
     "voice-setup",
     "forms",
     "moodboard",
