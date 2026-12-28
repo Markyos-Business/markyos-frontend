@@ -9,7 +9,7 @@ import { extractDocument, parseStrategyDocument } from "@/lib/docParse";
 import { uid } from "@/lib/utils";
 import type { Workspace } from "@/types";
 import { partlyUnreadable, readFailure, unreadablePdf, UNREADABLE_NOTE, UNREADABLE_STOP } from "../../import/read-errors";
-import { alreadyThere, applyPlaces, firstPlace, MAX_SECTIONS, piecesOf, placedCount, placeOptions, planPlaces, type Piece, type Place } from "../../import/places";
+import { alreadyThere, applyPlaces, firstPlace, itemsOf, MAX_SECTIONS, piecesOf, placedCount, placeOptions, planPlaces, type Piece, type Place, type PlaceList } from "../../import/places";
 import { applyProposal, fieldName, fromParsed, GROUP_LABEL, placeIn, readStrategy, rowsOf, type ReviewGroup, type StrategyProposal } from "../../import/proposal";
 
 /**
@@ -169,7 +169,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
     setApplying(true);
     const fields = applyProposal(proposal, chosen, ws.id, ws.strategy, actions, uid);
     const placedParts = placedCount(pieces, places);
-    const holdsPlaces = placedParts ? applyPlaces(plan, ws.id, actions) : null;
+    const holdsPlaces = placedParts ? applyPlaces(plan, ws.id, actions, ws.strategy) : null;
     const added = fields + placedParts;
     if (added === 0) {
       setApplying(false);
@@ -236,6 +236,12 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
     const [kind, ref] = [place.split(".")[0], place.slice(place.indexOf(".") + 1)];
     const key = piece.lang === "ar" ? `${ref}Ar` : ref;
     const written = kind === "section" || (kind === "text" && Boolean((ws.strategy as unknown as Record<string, string | undefined>)[key]?.trim() || replaced[key]));
+    const items = kind === "list" ? itemsOf(piece, ref as PlaceList).map((x) => x.name) : [];
+    const goes = items.length
+      ? `${t("Adds", "يضيف")}: ${items.join(isAr ? "، " : ", ")}`
+      : written
+        ? t("Goes after what is written there now.", "يُضاف بعد المكتوب هناك الآن.")
+        : undefined;
     return (
       <Select
         className="w-full sm:max-w-xs"
@@ -243,7 +249,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
         placeholder={t("Choose where to put it", "اختر مكانه")}
         options={!piece.proposed && place ? [...options, { value: "none", label: t("Leave it out", "لا تضفه") }] : options}
         value={place}
-        hint={written ? t("Goes after what is written there now.", "يُضاف بعد المكتوب هناك الآن.") : undefined}
+        hint={goes}
         onValueChange={(v) => setPlace(piece.id, v)}
       />
     );

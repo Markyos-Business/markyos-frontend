@@ -239,7 +239,7 @@ function joinParagraphs(lines: string[]): string {
   return paragraphs.join("\n\n");
 }
 
-function stripBullet(raw: string): string {
+export function stripBullet(raw: string): string {
   return raw
     .replace(/^[•\-*–—]\s*/, "")
     .replace(/^[\d٠-٩]+[.)]\s*/, "")

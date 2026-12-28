@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BrandStrategy } from "@/types";
 import { parseStrategyDocument } from "@/lib/docParse";
-import { applyPlaces, firstPlace, MAX_SECTIONS, piecesOf, placeOptions, planPlaces } from "./places";
+import { applyPlaces, firstPlace, itemsOf, MAX_SECTIONS, piecesOf, placeOptions, planPlaces } from "./places";
 import { fromParsed, type StrategyProposal } from "./proposal";
 
 // Ticket 28 Dec 2026: what no built-in field takes becomes a section, or goes where the person says.
@@ -30,8 +30,8 @@ describe("where a file's other parts go", () => {
     expect(firstPlace(pieces[1], again)).toBe("none");
   });
 
-  it("offers a new section, the brand's own sections and the text fields", () => {
-    expect(placeOptions(current, false).map((o) => o.value)).toEqual(["new", "section.p1", "text.purpose", "text.mission", "text.vision", "text.targetAudienceSummary", "text.positioningStatement", "text.uvp"]);
+  it("offers a new section, the brand's own sections the text fields and the lists", () => {
+    expect(placeOptions(current, false).map((o) => o.value)).toEqual(["new", "section.p1", "text.purpose", "text.mission", "text.vision", "text.targetAudienceSummary", "text.positioningStatement", "text.uvp", "list.coreValues", "list.personas", "list.competitors"]);
   });
 
   it("adds after what is written, never over it", () => {
@@ -62,14 +62,52 @@ describe("where a file's other parts go", () => {
   });
 
   it("applies the plan and checks the server holds it", () => {
-    const a = { setStrategyText: vi.fn(), addCustomSection: vi.fn(() => "n1"), updateCustomSection: vi.fn() };
+    const a = { setStrategyText: vi.fn(), addCustomSection: vi.fn(() => "n1"), updateCustomSection: vi.fn(), addToStrategy: vi.fn(), addCoreValue: vi.fn() };
     const plan = planPlaces(pieces, { "customSections.0": "new", "customSections.1": "section.p1", "notPlaced.0": "none" }, current);
-    const holds = applyPlaces(plan, "b1", a);
+    const holds = applyPlaces(plan, "b1", a, current);
     expect(a.addCustomSection).toHaveBeenCalledWith("b1", { title: "", titleAr: "قصة العلامة", body: "", bodyAr: "بدأت من طاولة واحدة." });
     expect(a.updateCustomSection).toHaveBeenCalledWith("b1", "p1", { body: "Old price.\n\nMonthly is 240." });
     expect(a.setStrategyText).not.toHaveBeenCalled();
     expect(holds({ customSections: [{ id: "p1", body: "Old price." }, { id: "n1" }] })).toBe(false);
     expect(holds({ customSections: [{ id: "p1", body: "Old price.\n\nMonthly is 240." }, { id: "n1" }] })).toBe(true);
+  });
+
+  it("makes one item per line of a list, or one of the whole part", () => {
+    const part = (text: string, lang: "en" | "ar" = "en") => ({ id: "x", title: "What we stand for", text, lang, proposed: false });
+    const of = (text: string, list: "coreValues" | "personas" | "competitors", lang?: "ar") => itemsOf(part(text, lang), list).map((x) => [x.name, x.role, x.text]);
+    expect(of("- Care: we greet every guest.\n- Honesty — we say the price first.\n- Calm", "coreValues")).toEqual([
+      ["Care", "", "we greet every guest."],
+      ["Honesty", "", "we say the price first."],
+      ["Calm", "", ""],
+    ]);
+    expect(of("سارة، مهندسة، ٣١ عامًا: انتقلت إلى جدة.\nمنى (مصممة): تعمل من البيت.", "personas", "ar")).toEqual([
+      ["سارة", "مهندسة، ٣١ عامًا", "انتقلت إلى جدة."],
+      ["منى", "مصممة", "تعمل من البيت."],
+    ]);
+    expect(of("Layla Haddad — Art Director: signs off every lockup.", "personas")).toEqual([["Layla Haddad", "Art Director", "signs off every lockup."]]);
+    // Prose, even with a list inside, stays whole under its heading.
+    const prose = "We compete with well-known clubs in the city.\n- Book Club: irregular";
+    expect(of(prose, "competitors")).toEqual([["What we stand for", "", prose]]);
+  });
+
+  it("adds list items to what is there, once, and checks them on the server", () => {
+    const a = { setStrategyText: vi.fn(), addCustomSection: vi.fn(), updateCustomSection: vi.fn(), addToStrategy: vi.fn(), addCoreValue: vi.fn() };
+    const parts = [
+      { id: "v", title: "القيم", text: "العناية: نرحب بكل ضيفة.", lang: "ar" as const, proposed: false },
+      { id: "c", title: "", text: "Book Club: irregular.", lang: "en" as const, proposed: false },
+    ];
+    const plan = planPlaces(parts, { v: "list.coreValues", c: "list.competitors" }, current);
+    const holds = applyPlaces(plan, "b1", a, current);
+    const value = { title: "العناية", titleAr: "العناية", description: "", descriptionAr: "نرحب بكل ضيفة." };
+    const rival = { name: "Book Club", notes: "irregular.", cells: {} };
+    expect(a.addCoreValue).toHaveBeenCalledWith("b1", value);
+    expect(a.addToStrategy).toHaveBeenCalledWith("b1", { personas: [], competitors: [rival] });
+    expect(holds({ coreValues: [value], competitors: [] })).toBe(false);
+    const saved = { coreValues: [{ ...value, id: "1" }], competitors: [{ ...rival, id: "2" }] };
+    expect(holds(saved)).toBe(true);
+    a.addCoreValue.mockClear();
+    applyPlaces(plan, "b1", a, { ...current, ...saved } as unknown as BrandStrategy);
+    expect(a.addCoreValue).not.toHaveBeenCalled();
   });
 
   it("reads older drafts, which have neither", () => {
