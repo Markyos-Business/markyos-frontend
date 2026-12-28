@@ -103,4 +103,5 @@ export function strategySections(s: BrandStrategy): StrategySection[] {
 }
 
 /** A section's own address (review item 4: every section is a route). */
-export const strategySectionHref = (slug: string, key: SectionKey) => `/w/${slug}/strategy/${key}`;
+/** A section's address; `read` keeps Read mode on, which the address carries. */
+export const strategySectionHref = (slug: string, key: SectionKey, mode: StrategyMode = "edit") => `/w/${slug}/strategy/${key}${mode === "read" ? "?mode=read" : ""}`;

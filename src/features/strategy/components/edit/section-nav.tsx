@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { Badge, Button, Icon, SelectInput } from "@/components/ui";
 import type { Lang } from "@/types";
-import { strategySectionHref, type SectionKey, type StrategySection } from "../../constants";
+import { strategySectionHref, type SectionKey, type StrategyMode, type StrategySection } from "../../constants";
 import { strategyCopy } from "../../copy";
 import { AddSectionDialog } from "./add-section-dialog";
 
@@ -30,6 +30,7 @@ export function StrategySectionNav({
   lang,
   isAr,
   canEdit = true,
+  mode = "edit",
 }: {
   wsId: string;
   slug: string;
@@ -44,6 +45,8 @@ export function StrategySectionNav({
   isAr: boolean;
   /** False for someone who only reads the strategy: no Add section. */
   canEdit?: boolean;
+  /** Read keeps the reader in Read mode from section to section. */
+  mode?: StrategyMode;
 }) {
   const c = strategyCopy(isAr).sections;
   const list = useRef<HTMLOListElement>(null);
@@ -82,7 +85,7 @@ export function StrategySectionNav({
         aria-label={c.nav}
         value={current}
         options={options}
-        onChange={(key) => router.push(strategySectionHref(slug, key as SectionKey))}
+        onChange={(key) => router.push(strategySectionHref(slug, key as SectionKey, mode))}
       />
       <ol
         ref={list}
@@ -94,7 +97,7 @@ export function StrategySectionNav({
           return (
             <li key={t.key} className="shrink-0">
               <Link
-                href={strategySectionHref(slug, t.key)}
+                href={strategySectionHref(slug, t.key, mode)}
                 aria-current={on ? "page" : undefined}
                 // button-audit-ignore: a link in the sections list, drawn as a nav item
                 className={`flex min-h-ctl-md items-center gap-space-2 rounded-control border px-space-3 py-space-2 text-body font-semibold ${

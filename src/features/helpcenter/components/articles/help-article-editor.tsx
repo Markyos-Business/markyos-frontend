@@ -85,7 +85,7 @@ export function HelpArticleEditor({ id }: { id: string }) {
       <PageHeader
         title={name}
         breadcrumb={<Link href={LIST}>{t.back}</Link>}
-        description={
+        status={
           <span className="inline-flex flex-wrap items-center gap-ctl-row">
             <StatusDots status={{ en: statusOf("en"), ar: statusOf("ar") }} />
             {saveLabel && <span role="status" className="text-caption text-text-muted">{saveLabel}</span>}

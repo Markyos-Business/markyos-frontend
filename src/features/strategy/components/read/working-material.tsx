@@ -19,7 +19,7 @@ export function WorkingMaterial({ ws, lang }: { ws: Workspace; lang: Lang }) {
       <span className="text-overline uppercase text-text-faint">{isAr ? "مواد العمل" : "Working material"}</span>
 
       {objectives.length > 0 && (
-        <div className="flex flex-col gap-space-5">
+        <div id="strategy-objectives" className="flex flex-col gap-space-5">
           <h2 className="text-h3 font-bold">{isAr ? "الأهداف" : "Objectives"}</h2>
           {OBJECTIVE_KINDS.map((group) => {
             const items = objectives.filter((o) => o.kind === group.value);
@@ -47,7 +47,7 @@ export function WorkingMaterial({ ws, lang }: { ws: Workspace; lang: Lang }) {
       )}
 
       {positioningOptions.length > 0 && (
-        <div className="flex flex-col gap-space-5">
+        <div id="strategy-positioning-options" className="flex flex-col gap-space-5">
           <h2 className="text-h3 font-bold">{isAr ? "خيارات التموضع" : "Positioning options"}</h2>
           {positioningOptions.map((o) => {
             const notes = (isAr ? o.notesAr : o.notes) ?? [];

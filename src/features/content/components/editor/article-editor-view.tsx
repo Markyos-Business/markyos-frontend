@@ -113,7 +113,7 @@ function Editor({ id, taxonomy }: { id: string; taxonomy: Taxonomy }) {
       <PageHeader
         title={title}
         breadcrumb={<Link href={`/admin/cms?kind=${doc.kind}`}>{kindLabel(doc.kind, lang)}</Link>}
-        description={
+        status={
           <span className="inline-flex flex-wrap items-center gap-ctl-row">
             <StatusDot tone={doc.isPublished ? (doc.hasUnpublishedChanges || editor.dirty ? "warning" : "success") : "neutral"} label={status} />
             {editor.dirty && <span className="text-caption text-text-muted">{t.unsaved}</span>}

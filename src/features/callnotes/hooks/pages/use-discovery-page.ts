@@ -2,7 +2,7 @@
 
 import { useApp } from "@/contexts/AppContext";
 import { useBrandPage } from "@/contexts/pageGuards";
-import { roleOn } from "@/lib/data/access";
+import { canEdit, roleOn } from "@/lib/data/access";
 import { useUrlTab } from "@/hooks/useUrlTab";
 import type { TopBarTab } from "@/features/shell";
 import { PAGE_SECTION } from "../../constants";
@@ -34,7 +34,7 @@ export function useDiscoveryPage(slug: string) {
   const role = roleOn(workspace, state.session);
   return {
     isAr,
-    canEdit: role === "owner" || role === "editor",
+    canEdit: canEdit(role),
     tab,
     shell: { workspace, section: PAGE_SECTION.en, arSection: PAGE_SECTION.ar,
       title: { en: "Discovery and analysis", ar: "الاكتشاف والتحليل" },
