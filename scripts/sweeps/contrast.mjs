@@ -105,6 +105,9 @@ for (const theme of ["dark", "light"]) {
     viewport: { width: 1440, height: 900 },
     colorScheme: theme,
   });
+  // The app is light until someone picks dark, whatever the device says, so
+  // colorScheme alone measured the light theme twice (28 Dec 2026).
+  await ctx.addInitScript((t) => localStorage.setItem("markyos:theme", t), theme);
   const page = await ctx.newPage();
 
   await page.goto(`${BASE}/login?lang=en`);
@@ -149,6 +152,8 @@ for (const theme of ["dark", "light"]) {
     await page.goto(`${BASE}/w/${WS}/${slug}`);
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(600);
+    const drawn = await page.evaluate(() => document.documentElement.dataset.theme);
+    if (drawn !== theme) throw new Error(`${slug} was drawn in the ${drawn} theme, not ${theme}: nothing measured here would count`);
 
     // Walk every tab, not just the page's default one. Measuring only the
     // default tab is what once hid seven of Visual identity's eight panels.

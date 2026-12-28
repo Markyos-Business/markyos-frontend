@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { djangoShell, expect, newBrand, newStudio, signIn, test } from "./fixtures";
+import { djangoShell, expect, expectTheme, newBrand, newStudio, signIn, test, setTheme } from "./fixtures";
 
 /**
  * One style for form controls (review, 22 Nov 2026; MARKYOS_UI §2.6,
@@ -122,9 +122,10 @@ for (const lang of ["en", "ar"] as const) {
     ];
     const problems: Problem[] = [];
     for (const scheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme: scheme });
+      await setTheme(page, scheme);
       for (const [path, where, act] of screens) {
         await page.goto(path);
+        await expectTheme(page, scheme);
         await page.waitForLoadState("networkidle").catch(() => {});
         if (act) await act(page);
         await page.waitForTimeout(400);
@@ -140,8 +141,9 @@ test("a focused field keeps its accent border under the pointer", async ({ page 
   const brand = await newBrand(studio);
   await signIn(page, studio);
   for (const scheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: scheme });
+    await setTheme(page, scheme);
     await page.goto(`/w/${brand.slug}/strategy/vision-mission`);
+    await expectTheme(page, scheme);
     await page.locator("main button.mk-field:not([role=combobox])").first().click(); // opens the editor, focused, pointer still on it
     // The rich-text editor: the text has focus, its field frame shows it (focus-within).
     await expect(page.locator('main [contenteditable="true"]').first()).toBeFocused();
