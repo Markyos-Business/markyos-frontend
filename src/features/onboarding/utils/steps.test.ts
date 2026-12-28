@@ -14,11 +14,14 @@ describe("first steps", () => {
   it("open on their own task, or on a new brand when there is none", () => {
     expect(stepHref("identity", "one")).toBe("/w/one/first-identity");
     expect(stepHref("tone_check", "one")).toBe("/w/one/voice-setup?step=try");
+    expect(stepHref("strategy", "one")).toBe("/w/one/strategy-setup");
     expect(stepHref("files", null)).toBe("/brands/new");
   });
 
   it("know the pages the card stays off", () => {
     expect(TASK_PAGE.test("/w/one/first-files")).toBe(true);
+    expect(TASK_PAGE.test("/w/one/strategy-setup")).toBe(true);
+    expect(TASK_PAGE.test("/w/one/strategy/purpose")).toBe(false);
     expect(TASK_PAGE.test("/w/one/overview")).toBe(false);
   });
 });

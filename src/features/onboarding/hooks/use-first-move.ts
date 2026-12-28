@@ -12,7 +12,7 @@ import { handoverItems } from "../utils/handover";
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-type Details = { name: string; template: string; lang: "en" | "ar"; source: "paste" | "questions" };
+type Details = { name: string; template: string; lang: "en" | "ar"; source: "paste" | "questions"; way: "file" | "interview" };
 
 /**
  * What the wizard's buttons do. A new brand saves in the background, so the
@@ -63,6 +63,9 @@ export function useFirstMove(onboarding: ActiveOnboarding, save: (patch: Onboard
         href = `${base}/forms/${form.id}/edit`;
       } else if (goal === "projects" || goal === "files") {
         href = `${base}/first-files`;
+      } else if (goal === "strategy") {
+        void trackOnboarding("strategy_source_chosen", { source: details.way }, brand.id);
+        href = `${base}/strategy-setup?source=${details.way}`;
       } else if (goal === "voice" || goal === "check") {
         void trackOnboarding("voice_source_chosen", { source: details.source }, brand.id);
         href = `${base}/voice-setup?source=${details.source}`;

@@ -77,6 +77,7 @@ const PAGES = [
   "first-identity",
   "first-files",
   "handover",
+  "strategy-setup",
   "voice-setup",
   "forms",
   "moodboard",

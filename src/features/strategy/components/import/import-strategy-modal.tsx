@@ -15,12 +15,14 @@ import { applyProposal, fieldName, fromParsed, GROUP_LABEL, placeIn, readStrateg
 /**
  * Where the document comes from: a file picked here, a file attached to a
  * Nabeeh chat (read on the server by its id), or a proposal already read,
- * such as an AI Connector draft (`onApplied` then records the decision).
+ * such as an AI Connector draft or Nabeeh's interview.
  */
 export type StrategySource =
-  | { kind: "file" }
+  | { kind: "file"; /** Already chosen: read as the dialog opens. */ file?: File }
   | { kind: "attachment"; attachmentId: string; fileName: string }
-  | { kind: "proposal"; proposal: StrategyProposal; fileName: string; onApplied?: () => void | Promise<void> };
+  | { kind: "proposal"; proposal: StrategyProposal; fileName: string }
+  /** What Nabeeh wrote from its interview: a draft, not a file's words. */
+  | { kind: "interview"; proposal: StrategyProposal };
 
 type Step = "pick" | "reading" | "review" | "saving";
 
@@ -74,22 +76,26 @@ const firstPlaces = (p: StrategyProposal, ws: Workspace) => Object.fromEntries(p
  * what to add and says where anything still left goes. Without the reader (no plan, limit used) the
  * browser's heading matcher fills what it recognises, and says so.
  */
-export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: { ws: Workspace; onClose: () => void; source?: StrategySource }) {
+export function ImportStrategyModal({ ws, onClose, onApplied, source = { kind: "file" } }: { ws: Workspace; onClose: () => void; /** After what was chosen is saved, before it closes. */ onApplied?: () => void | Promise<void>; source?: StrategySource }) {
   const actions = useAppActions();
   const { showToast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const isAr = actions.uiLang(ws) === "ar";
   const t = (en: string, ar: string) => (isAr ? ar : en);
 
-  const [step, setStep] = useState<Step>(source.kind === "file" ? "pick" : source.kind === "attachment" ? "reading" : "review");
-  const [fileName, setFileName] = useState(source.kind === "file" ? "" : source.fileName);
+  /** Read already: straight to the review. */
+  const given = "proposal" in source ? source.proposal : null;
+  const interview = source.kind === "interview";
+
+  const [step, setStep] = useState<Step>(source.kind === "file" ? (source.file ? "reading" : "pick") : source.kind === "attachment" ? "reading" : "review");
+  const [fileName, setFileName] = useState(source.kind === "file" ? (source.file?.name ?? "") : source.kind === "interview" ? "" : source.fileName);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [proposal, setProposal] = useState<StrategyProposal | null>(source.kind === "proposal" ? source.proposal : null);
+  const [proposal, setProposal] = useState<StrategyProposal | null>(given);
   const rows = useMemo(() => (proposal ? rowsOf(proposal, isAr, ws.strategy) : []), [proposal, isAr, ws.strategy]);
-  const [chosen, setChosen] = useState<Set<string>>(() => (source.kind === "proposal" ? firstChoice(source.proposal, isAr, ws) : new Set()));
+  const [chosen, setChosen] = useState<Set<string>>(() => (given ? firstChoice(given, isAr, ws) : new Set()));
   const pieces = useMemo(() => (proposal ? piecesOf(proposal) : []), [proposal]);
-  const [places, setPlaces] = useState<Record<string, Place>>(() => (source.kind === "proposal" ? firstPlaces(source.proposal, ws) : {}));
+  const [places, setPlaces] = useState<Record<string, Place>>(() => (given ? firstPlaces(given, ws) : {}));
   /** Parts whose new section stays with the team, off the guideline site. */
   const [internal, setInternal] = useState<ReadonlySet<string>>(new Set());
   const [applying, setApplying] = useState(false);
@@ -108,8 +114,10 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
   // A Nabeeh chat's file is read as soon as the dialog opens.
   const started = useRef(false);
   useEffect(() => {
-    if (source.kind !== "attachment" || started.current) return;
+    if (started.current) return;
     started.current = true;
+    if (source.kind === "file" && source.file) void handleFile(source.file);
+    if (source.kind !== "attachment") return;
     readStrategy(ws.id, { attachmentId: source.attachmentId })
       .then(({ proposal: p }) => show(p))
       .catch((e) => {
@@ -205,8 +213,13 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
         return;
       }
     }
-    if (source.kind === "proposal") await source.onApplied?.();
-    showToast(t(`Added ${added} to ${ws.name}'s Strategy from ${fileName}.`, `أُضيف ${added} إلى استراتيجية ${ws.name} من ${fileName}.`), "success");
+    await onApplied?.();
+    showToast(
+      interview
+        ? t(`Added ${added} to ${ws.name}'s Strategy.`, `أُضيف ${added} إلى استراتيجية ${ws.name}.`)
+        : t(`Added ${added} to ${ws.name}'s Strategy from ${fileName}.`, `أُضيف ${added} إلى استراتيجية ${ws.name} من ${fileName}.`),
+      "success",
+    );
     onClose();
   }
 
@@ -299,8 +312,8 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
     <Modal
       size="md"
       onClose={onClose}
-      title={t("Fill Strategy from a file", "املأ الاستراتيجية من ملف")}
-      description={t(
+      title={interview ? t("Review what Nabeeh wrote", "راجع ما كتبه نبيه") : t("Fill Strategy from a file", "املأ الاستراتيجية من ملف")}
+      description={interview ? t("Written from your answers. Choose what to add; you can edit it all in the Strategy.", "كُتبت من إجاباتك. اختر ما تضيفه، ويمكنك تعديلها كلها في الاستراتيجية.") : t(
         "Nabeeh places the document's own words in the Strategy fields, and makes a section of what no field takes. Review them and choose what to add.",
         "يضع نبيه كلمات المستند نفسها في حقول الاستراتيجية، ويجعل ما لا يناسب أي حقل قسمًا مستقلًا. راجعها واختر ما تضيفه.",
       )}
