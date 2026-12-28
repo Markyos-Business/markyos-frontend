@@ -76,7 +76,7 @@ test("a new founder with no strategy is interviewed in Arabic, leaves, comes bac
 test("a founder with a file is asked only about what it doesn't say", async ({ page }) => {
   test.setTimeout(120_000);
   const founder = await newStudio("Nour Haddad", { trial: true, type: "company" });
-  const brand = await newBrand(founder, "Harbour Books");
+  const brand = await newBrand(founder, "Harbour Books", { client: false });
   await signIn(page, founder);
   await page.goto(`/w/${brand.slug}/strategy-setup`);
   await page.getByRole("radio", { name: /Yes, I have a file/ }).click();
