@@ -84,7 +84,8 @@ export function NabeehPanelProvider({ workspace, isAr, children }: { workspace: 
     setChatKey((k) => k + 1);
     setView("chat");
   };
-  const onPage = /^\/w\/[^/]+\/nabeeh(\/|$)/.test(pathname ?? "");
+  // The interview is a talk with Nabeeh too: no second way in beside it.
+  const onPage = /^\/w\/[^/]+\/(nabeeh|strategy-setup)(\/|$)/.test(pathname ?? "");
   const available = API_ENABLED && canEdit(role) && !workspace.companyFree;
 
   // Ctrl+J (⌘J on a Mac) opens and closes the panel from anywhere, as in

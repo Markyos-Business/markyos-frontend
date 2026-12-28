@@ -45,10 +45,10 @@ test("a new founder with no strategy is interviewed in Arabic, leaves, comes bac
   await expect(page.locator("[data-turn=assistant]")).toContainText("لماذا وُجدت الشركة");
   const say = (text: string) => answer(page, text, "إجابتك", "إرسال");
   await say("حتى يعود أهل الحي إلى خبز طازج كل صباح.");
-  await expect(page.locator("[data-interview-progress]")).toContainText("السؤال 2 من 8");
+  await expect(page.locator("[data-interview-progress]")).toContainText("السؤال 2 من نحو 8");
   await page.getByRole("button", { name: "تخطي هذا السؤال" }).click();
   await expect(page.getByText("تم التخطي")).toBeVisible();
-  await expect(page.locator("[data-interview-progress]")).toContainText("السؤال 3 من 8");
+  await expect(page.locator("[data-interview-progress]")).toContainText("السؤال 3 من نحو 8");
 
   // Left and opened again: the same place, from the first steps.
   await page.getByRole("button", { name: "إكمال لاحقًا" }).click();

@@ -59,7 +59,7 @@ function Body({ ws, source }: { ws: Workspace; source: StrategyStart | null }) {
   return (
     <TaskShell ws={ws} lang={lang} screen="strategy" stage={view === "chat" ? "chat" : view} width="medium" badge={<Badge>{pick(c.page, lang)}</Badge>}>
       {view === "loading" && <Waiting label={pick(c.thinking, lang)} />}
-      {view === "failed" && <Notice lang={lang} title={pick(c.loadFailed, lang)} action={<Button onClick={() => void controls.refresh()}>{pick(c.retry, lang)}</Button>} />}
+      {view === "failed" && <Notice lang={lang} title={pick(c.loadFailed, lang)} action={<Button variant="primary" onClick={() => void controls.refresh()}>{pick(c.retry, lang)}</Button>} />}
       {view === "choose" && <Choose lang={lang} onChoose={setWay} />}
       {view === "file" && <GiveFile lang={lang} onFile={setFile} onNone={() => setWay("interview")} />}
       {view === "intro" && <Intro ws={ws} lang={lang} controls={controls} afterFile={added === "file"} onFile={() => setWay("file")} onLater={() => router.push(home)} />}
@@ -74,11 +74,11 @@ function Body({ ws, source }: { ws: Workspace; source: StrategyStart | null }) {
           error={controls.error}
           action={
             view === "write" ? (
-              <Button size="lg" iconEnd={<Icon name="sparkles" size={16} />} onClick={() => void controls.draft()}>
+              <Button variant="primary" size="lg" iconEnd={<Icon name="sparkles" size={16} />} onClick={() => void controls.draft()}>
                 {pick(c.writeConfirm, lang)}
               </Button>
             ) : (
-              <Button size="lg" onClick={() => setReviewing(true)}>
+              <Button variant="primary" size="lg" onClick={() => setReviewing(true)}>
                 {pick(c.review, lang)}
               </Button>
             )
@@ -100,7 +100,7 @@ function Body({ ws, source }: { ws: Workspace; source: StrategyStart | null }) {
           sub={pick(view === "empty" ? c.nothingSub : c.emptyDraft, lang)}
           error={controls.error}
           action={
-            <Button size="lg" loading={busy === "close"} onClick={() => void controls.close()}>
+            <Button variant="primary" size="lg" loading={busy === "close"} onClick={() => void controls.close()}>
               {pick(c.startAgain, lang)}
             </Button>
           }
@@ -214,11 +214,11 @@ function Intro({ ws, lang, controls, afterFile, onFile, onLater }: { ws: Workspa
       <AlertBanner message={(ws.companyFree ? p(c.noNabeeh) : error) ?? undefined} tone={ws.companyFree ? "info" : "danger"} />
       <div className="flex flex-wrap items-center gap-ctl-row">
         {ws.companyFree ? (
-          <Button size="lg" href={byHand}>
+          <Button variant="primary" size="lg" href={byHand}>
             {p(c.byHand)}
           </Button>
         ) : (
-          <Button size="lg" loading={busy === "start"} onClick={() => void controls.start()}>
+          <Button variant="primary" size="lg" loading={busy === "start"} onClick={() => void controls.start()}>
             {p(c.start)}
           </Button>
         )}
@@ -254,7 +254,7 @@ function Done({ ws, lang, gaps, onRest }: { ws: Workspace; lang: Lang; gaps: str
         </div>
       )}
       <div className="flex flex-wrap items-center gap-ctl-row">
-        <Button size="lg" href={`/w/${ws.slug}/strategy`}>
+        <Button variant="primary" size="lg" href={`/w/${ws.slug}/strategy`}>
           {p(c.open)}
         </Button>
         {gaps.length > 0 && (

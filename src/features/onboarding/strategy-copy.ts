@@ -62,7 +62,7 @@ export const STRATEGY_COPY = {
   noNabeeh: t("Nabeeh isn't on the free plan. You can still write your strategy by hand.", "نبيه ليس ضمن الخطة المجانية. ما زال بإمكانك كتابة استراتيجيتك يدويًا."),
   // The chat
   chatTitle: t("Your talk with Nabeeh", "حديثك مع نبيه"),
-  progress: (n: number, of: number) => t(`Question ${n} of ${of} at most`, `السؤال ${n} من ${of} كحد أقصى`),
+  progress: (n: number, of: number) => t(`Question ${n} of about ${of}`, `السؤال ${n} من نحو ${of}`),
   answer: t("Your answer", "إجابتك"),
   placeholder: t("Answer in your own words…", "أجب بكلماتك…"),
   send: t("Send", "إرسال"),

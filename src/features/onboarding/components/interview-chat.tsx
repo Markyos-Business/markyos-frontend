@@ -85,7 +85,7 @@ export function InterviewChat({ interview, controls, lang, onLater }: { intervie
         )}
       </ol>
 
-      <div className="flex flex-col gap-space-4">
+      <div ref={end} className="flex flex-col gap-space-4">
         <AlertBanner message={error ?? undefined} />
         <ChatComposer
           label={p(c.answer)}
@@ -109,7 +109,6 @@ export function InterviewChat({ interview, controls, lang, onLater }: { intervie
             </Button>
           )}
         </div>
-        <div ref={end} />
       </div>
     </TaskCard>
   );
