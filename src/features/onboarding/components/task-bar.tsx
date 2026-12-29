@@ -3,12 +3,16 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button, Icon, LangToggle, MarkyosLogo } from "@/components/ui";
+import { HelpButton, type HelpScreen } from "@/features/helpcenter";
 import { useInterfaceLang } from "@/contexts/useInterfaceLang";
 import type { Lang } from "@/types";
 import { trackOnboarding } from "../api/onboarding.api";
 import { ONBOARDING_COPY as c, pick } from "../copy";
 
 export type SaveStateKind = "idle" | "saving" | "saved" | "failed";
+
+/** Each first-run screen's article; the others open the help home. */
+const HELP: Partial<Record<string, HelpScreen>> = { strategy: "start.strategy", voice: "start.voice", files: "start.files", identity: "start.identity" };
 
 /** Whether what was typed is kept, said in the bar: nothing until something was saved. */
 export function SaveState({ state, savedLabel = c.saved, lang, onRetry }: { state: SaveStateKind; savedLabel?: { en: string; ar: string }; lang: Lang; onRetry?: () => void }) {
@@ -61,6 +65,7 @@ export function TaskBar({ screen, brand, brandHref, badge, state }: { screen: st
       </div>
       <div className="flex shrink-0 items-center gap-space-5">
         {state}
+        <HelpButton labelled={brand ? "wide" : true} screen={HELP[screen]} />
         <LangToggle
           value={lang}
           onChange={(next) => {

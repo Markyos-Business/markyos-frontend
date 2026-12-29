@@ -9,7 +9,7 @@ export default function NabeehPage() {
   const page = useNabeehPage(slug);
   if (!page) return null;
   return (
-    <PageShell {...page.shell}>
+    <PageShell {...page.shell} help="brand.nabeeh">
       <NabeehPageView {...page.view} />
     </PageShell>
   );

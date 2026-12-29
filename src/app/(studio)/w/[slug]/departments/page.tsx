@@ -11,6 +11,7 @@ export default function DepartmentsPage() {
   return (
     <PageShell
       {...page.shell}
+      help="brand.departments"
       tabsRight={page.actions && <AddDepartmentButton onAdd={page.onAdd} isAr={page.view.isAr} />}
       right={page.actions ? <DepartmentActions {...page.actions} /> : undefined}
     >

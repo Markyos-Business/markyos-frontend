@@ -9,7 +9,7 @@ export default function FormBuilderPage() {
   const page = useFormBuilderPage(slug, formId);
   if (!page) return null;
   return (
-    <PageShell {...page.shell} status={<SaveStatus {...page.status} />} right={<BuilderActions {...page.actions} />} offline={<NeedsServer isAr={page.isAr} />}>
+    <PageShell {...page.shell} help="brand.questionEditor" status={<SaveStatus {...page.status} />} right={<BuilderActions {...page.actions} />} offline={<NeedsServer isAr={page.isAr} />}>
       <BuilderView {...page.view} />
     </PageShell>
   );
