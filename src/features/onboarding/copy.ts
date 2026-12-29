@@ -216,6 +216,7 @@ const COPY = {
   checklistPath: t("Your goal:", "المسار:"),
   checklistNext: t("Keep going", "متابعة العمل"),
   checklistChange: t("Change goal", "تغيير الهدف"),
+  checklistTour: t("New here? Take the 5-minute tour", "جديد هنا؟ خذ جولة في 5 دقائق"),
   checklistRestore: t("Show first steps again", "استعادة خطوات البداية"),
 };
 

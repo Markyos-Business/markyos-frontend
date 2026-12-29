@@ -9,7 +9,7 @@ export default function MockupsPage() {
   const page = useMockupsPage(slug);
   if (!page) return null;
   return (
-    <PageShell {...page.shell}>
+    <PageShell {...page.shell} help="brand.mockups">
       <MockupsContent ws={page.ws} isAr={page.isAr} />
     </PageShell>
   );

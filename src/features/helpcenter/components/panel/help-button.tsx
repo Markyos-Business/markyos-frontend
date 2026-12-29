@@ -1,15 +1,25 @@
 "use client";
 
-import { IconButton } from "@/components/ui";
+import { Button, Icon, IconButton } from "@/components/ui";
 import { HELP_SCREENS, type HelpScreen } from "../../help-map";
 import { useHelpCopy } from "../../hooks/use-help-copy";
 import { useHelpPanel } from "./help-panel-provider";
 
-/** The ? on a screen: opens the Help panel on that screen's article (help-map.ts). */
-/** The header's ? button, on every brand page: the screen's own article when it has one, else the help home. */
-export function HelpButton({ screen }: { screen?: HelpScreen }) {
+/**
+ * A screen's Help button: opens the panel on the screen's own article
+ * (help-map.ts), else on the help home. The app's header shows the ? alone;
+ * `labelled` spells it out for people who are new (the first-run screens);
+ * "wide" does so from tablet width up, where a phone needs the room.
+ */
+export function HelpButton({ screen, labelled }: { screen?: HelpScreen; labelled?: boolean | "wide" }) {
   const { h } = useHelpCopy();
   const panel = useHelpPanel();
   if (!panel) return null;
-  return <IconButton icon="question-circle" label={h.panel.openFor} onClick={() => panel.openHelp(screen ? HELP_SCREENS[screen] : undefined)} />;
+  const open = () => panel.openHelp(screen ? HELP_SCREENS[screen] : undefined);
+  if (!labelled) return <IconButton icon="question-circle" label={h.panel.openFor} onClick={open} />;
+  return (
+    <Button variant="ghost" size="sm" icon={<Icon name="question-circle" size={16} />} onClick={open}>
+      <span className={labelled === "wide" ? "max-sm:sr-only" : undefined}>{h.panel.open}</span>
+    </Button>
+  );
 }

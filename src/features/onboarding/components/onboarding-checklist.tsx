@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Badge, Button, Icon, IconButton, useToast } from "@/components/ui";
+import { HELP_SCREENS, useHelpPanel } from "@/features/helpcenter";
 import { useApp } from "@/contexts/AppContext";
 import { useInterfaceLang } from "@/contexts/useInterfaceLang";
 import { CHECKLIST, GOALS, ONBOARDING_COPY as c, pick } from "../copy";
@@ -37,6 +38,7 @@ export function OnboardingChecklist() {
   const path = usePathname();
   const router = useRouter();
   const { showToast } = useToast();
+  const help = useHelpPanel();
   const [busy, setBusy] = useState(false);
   const active = !!onboarding?.active && onboarding.step === "done";
   // The card only draws after the onboarding state has loaded in the browser,
@@ -142,6 +144,12 @@ export function OnboardingChecklist() {
                   {pick(c.checklistChange, lang)}
                 </Button>
               </div>
+              {/* The tour is written for company accounts. */}
+              {help && onboarding.side === "company" && (
+                <Button variant="ghost" size="sm" className="self-start" icon={<Icon name="question-circle" size={16} />} onClick={() => help.openHelp(HELP_SCREENS["start.company"])}>
+                  {pick(c.checklistTour, lang)}
+                </Button>
+              )}
             </>
           )}
         </div>

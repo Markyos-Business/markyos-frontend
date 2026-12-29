@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertBanner, AppDate, Button, CheckboxField, EmptyState, Icon, SearchField, Skeleton, TextareaField } from "@/components/ui";
+import { AlertBanner, AppDate, Button, CheckboxField, Icon, SearchField, Skeleton, TextareaField } from "@/components/ui";
 import { useRequest } from "@/hooks/useRequest";
 import { marketingHref } from "@/lib/marketing";
 import { sanitizeRichHtml } from "@/lib/safeHtml";
@@ -121,13 +121,22 @@ function ArticleView({ slug, onBack, onOpen }: { slug: string; onBack: () => voi
   const article = useRequest(() => getAppHelpArticle(slug, lang), `help-panel:${slug}:${lang}`);
   const a = article.data;
 
+  // No such article (or not yet): say so, over the search and the rest of the help.
+  if (!article.loading && !a) {
+    return (
+      <div className="flex flex-col gap-space-6">
+        <AlertBanner tone="info" message={`${p.missing.title} ${p.missing.body}`} />
+        <Front onOpen={onOpen} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-space-6">
       <Button variant="ghost" size="sm" icon={<Icon name="arrow-left" size={16} />} onClick={onBack} className="self-start">
         {p.back}
       </Button>
       {article.loading && !a && <Skeleton className="h-64 rounded-card" />}
-      {!article.loading && !a && <EmptyState icon="search" title={p.missing.title} description={p.missing.body} />}
       {a && (
         <article lang={a.locale} dir={a.locale === "ar" ? "rtl" : "ltr"} className="flex flex-col gap-space-5">
           {!a.inLocale && <AlertBanner tone="info" message={p.notInLocale} />}

@@ -9,7 +9,7 @@ export default function DraftsPage() {
   const page = useDraftsPage(slug);
   if (!page) return null;
   return (
-    <PageShell {...page.shell}>
+    <PageShell {...page.shell} help="brand.drafts">
       <DraftsView {...page.view} />
     </PageShell>
   );
