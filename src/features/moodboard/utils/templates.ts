@@ -134,9 +134,9 @@ export const MOODBOARD_TEMPLATES: MoodboardTemplate[] = [
   {
     key: "brand-identity",
     title: "Brand identity",
-    arTitle: "هوية علامة",
+    arTitle: "هوية براند",
     description: "A new brand direction, from imagery through to voice.",
-    arDescription: "اتجاه جديد لعلامة، من الصور إلى نبرة الصوت.",
+    arDescription: "اتجاه جديد لبراند، من الصور إلى نبرة الصوت.",
     icon: "shapes",
     zones: [IMAGERY, PALETTE, TYPE, TEXTURE, WORDS, REFERENCES, UNSORTED],
   },
@@ -165,7 +165,7 @@ export const MOODBOARD_TEMPLATES: MoodboardTemplate[] = [
         instructions:
           "The equity worth protecting. A rebrand that throws away what customers already recognise is a new brand wearing an old name.",
         arInstructions:
-          "الرصيد الذي يستحق الحماية. إعادة التصميم التي تتخلّص مما يعرفه العملاء هي علامة جديدة تحمل اسمًا قديمًا.",
+          "الرصيد الذي يستحق الحماية. إعادة التصميم التي تتخلّص مما يعرفه العملاء هي براند جديد يحمل اسمًا قديمًا.",
         placeholders: [{ kind: "note", size: "m", hint: "What must survive", arHint: "ما يجب أن يبقى" }],
       },
       {
@@ -185,9 +185,9 @@ export const MOODBOARD_TEMPLATES: MoodboardTemplate[] = [
   {
     key: "sub-brand",
     title: "Sub-brand",
-    arTitle: "علامة فرعية",
+    arTitle: "براند فرعي",
     description: "A brand inside a parent system, which it has to belong to.",
-    arDescription: "علامة داخل نظام أم، يجب أن تنتمي إليه.",
+    arDescription: "براند داخل نظام أم، يجب أن ينتمي إليه.",
     icon: "layer-group",
     zones: [
       {
@@ -197,7 +197,7 @@ export const MOODBOARD_TEMPLATES: MoodboardTemplate[] = [
         instructions:
           "The system this has to live inside. Everything below is a variation on it, not an escape from it.",
         arInstructions: "النظام الذي يجب أن تعيش داخله. كل ما تحته تنويع عليه، لا هروب منه.",
-        placeholders: [{ kind: "asset", size: "m", hint: "The parent brand", arHint: "العلامة الأم" }],
+        placeholders: [{ kind: "asset", size: "m", hint: "The parent brand", arHint: "البراند الأم" }],
       },
       IMAGERY,
       {
@@ -206,7 +206,7 @@ export const MOODBOARD_TEMPLATES: MoodboardTemplate[] = [
         arTitle: "امتداد الألوان",
         instructions:
           "Colours that extend the parent palette rather than replacing it. One or two is usually the whole answer.",
-        arInstructions: "ألوان تمتدّ من لوحة العلامة الأم لا تستبدلها. لون أو لونان يكفيان غالبًا.",
+        arInstructions: "ألوان تمتدّ من لوحة البراند الأم لا تستبدلها. لون أو لونان يكفيان غالبًا.",
       },
       TYPE,
       WORDS,

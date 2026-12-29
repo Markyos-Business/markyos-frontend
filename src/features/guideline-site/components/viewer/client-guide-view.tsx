@@ -45,7 +45,7 @@ export function ClientGuideView({ slug, page }: { slug: string; page?: string })
         title="Not published yet"
         arTitle="لم يُنشر بعد"
         body="This brand guideline hasn't been published yet. Check back once its owner shares it."
-        arBody="لم يُنشر دليل العلامة هذا بعد. يمكنك العودة إليه عندما يشاركه مالك العلامة."
+        arBody="لم يُنشر دليل البراند هذا بعد. يمكنك العودة إليه عندما يشاركه مالك البراند."
         isAr={v.unpublishedLocale ? v.unpublishedLocale === "ar" : readerAr}
       />
     );

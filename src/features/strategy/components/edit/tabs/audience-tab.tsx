@@ -55,8 +55,8 @@ export function AudienceTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
           <MachineDraftFlag isAr={uiLang(ws) === "ar"} />
         )}
         <EditableField
-          label={isAr ? "لمن هذه العلامة" : "Who this is for"}
-          placeholder={isAr ? "لمن بُنيت هذه العلامة فعلًا؟" : "Who is this brand actually built for?"}
+          label={isAr ? "لمن هذا البراند" : "Who this is for"}
+          placeholder={isAr ? "لمن بُني هذا البراند فعلًا؟" : "Who is this brand actually built for?"}
           value={summaryDraft ?? summary}
           editing={summaryDraft !== null}
           multiline

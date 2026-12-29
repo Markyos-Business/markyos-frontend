@@ -137,7 +137,7 @@ export function CompetitiveTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
       {rows.length === 0 ? (
         <EmptyHint>
           {isAr
-            ? "لا يوجد منافسون بعد — من الذي تنافسه هذه العلامة فعلًا؟"
+            ? "لا يوجد منافسون بعد — من الذي ينافسه هذا البراند فعلًا؟"
             : "No competitors yet — who is this brand actually up against?"}
         </EmptyHint>
       ) : (

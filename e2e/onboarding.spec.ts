@@ -157,7 +157,7 @@ test("a new company starts in Arabic and goes to its voice", async ({ page }) =>
   await expect.poll(() => brandField(studio, "w.name"), { timeout: 15_000 }).toBe("مخبز السنابل");
 
   // Five questions: up to three qualities, never one of them in both lists.
-  await expect(page.getByRole("heading", { name: "صف لنا أسلوب علامتك" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "صف لنا أسلوب براندك" })).toBeVisible();
   await page.getByRole("button", { name: "اقتراح نبرة" }).click();
   await expect(page.getByText("اختر صفة واحدة على الأقل.")).toBeVisible();
   const qualities = page.getByRole("group", { name: "اختر حتى ثلاث صفات" });
@@ -170,7 +170,7 @@ test("a new company starts in Arabic and goes to its voice", async ({ page }) =>
   await page.getByRole("button", { name: "اقتراح نبرة" }).click();
 
   // The review: editable cards, then approving saves into Personality & tone.
-  await expect(page.getByRole("heading", { name: "هل تشبه هذه النبرة علامتك؟" })).toBeVisible({ timeout: 25_000 });
+  await expect(page.getByRole("heading", { name: "هل تشبه هذه النبرة براندك؟" })).toBeVisible({ timeout: 25_000 });
   await expect(page.locator("[data-voice-review=draft]")).toBeVisible();
   await expect(page.locator("[data-voice-trait]")).toHaveCount(3);
   await page.locator("[data-voice-trait]").first().getByLabel("السمة").fill("دافئون بلا تكلّف");
@@ -189,7 +189,7 @@ test("a new company starts in Arabic and goes to its voice", async ({ page }) =>
   await page.getByRole("button", { name: "فحص النص" }).click();
   await expect(page.locator("[data-voice-result]")).toBeVisible({ timeout: 25_000 });
   await expect.poll(() => EVENTS(studio)).toContain("tone_check_completed");
-  await page.getByRole("link", { name: "فتح العلامة" }).click();
+  await page.getByRole("link", { name: "فتح البراند" }).click();
   await page.waitForURL(/\/overview/);
   await expect(page.getByRole("complementary", { name: "خطواتك الأولى" })).toBeVisible();
 });
@@ -357,12 +357,12 @@ test("a company tries the example in Arabic", async ({ page }) => {
   await signIn(page, company);
   await page.waitForURL(/\/start\/about/);
   await page.getByLabel("اسم مساحة العمل").fill("مخبز السنابل");
-  await page.getByRole("radio", { name: /تأسيس نبرة علامتنا/ }).click();
+  await page.getByRole("radio", { name: /تأسيس نبرة براندنا/ }).click();
   await page.getByRole("button", { name: "متابعة" }).click();
   await page.waitForURL(/\/start\/first/);
   await page.getByRole("button", { name: "تجربة مثال" }).click();
   await page.waitForURL(/\/w\/sunbula[^/]*\/overview/);
-  await expect(page.locator("[data-demo-banner]")).toContainText("هذه تجربة. لن تتغير علامتك.");
+  await expect(page.locator("[data-demo-banner]")).toContainText("هذه تجربة. لن يتغير براندك.");
   await expect(page.getByRole("heading", { name: "سنبلة" }).first()).toBeVisible();
   expect(demos(company, "w.primary_locale")).toBe("['ar']");
 });

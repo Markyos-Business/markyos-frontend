@@ -41,10 +41,10 @@ type ThemeSendViewProps = {
 const readyMessage = (lang: Lang, accountType: AccountType) =>
   accountType === "company"
     ? lang === "ar"
-      ? "مرحباً، هذا استبيان قصير عن علامتنا، رأيك يهمنا:"
+      ? "مرحباً، هذا استبيان قصير عن براندنا، رأيك يهمنا:"
       : "Hi, here's a short questionnaire about our brand. Your view matters:"
     : lang === "ar"
-      ? "مرحباً، هذا استبيان قصير يساعدنا على فهم علامتكم قبل أن نبدأ:"
+      ? "مرحباً، هذا استبيان قصير يساعدنا على فهم براندكم قبل أن نبدأ:"
       : "Hi, here's a short form that helps us understand your brand before we start:";
 
 /** A WhatsApp share link with the message and the form's link. */
@@ -209,8 +209,8 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
               label={t("“Made with Markyos” badge", "شارة «صُنع بماركيوس»")}
               hint={
                 badgeHidden
-                  ? t("This brand's forms don't show the badge. Its plan or trial hides it.", "لا تظهر الشارة على نماذج هذه العلامة، فخطتها أو تجربتها تخفيها.")
-                  : t("Forms from a free brand show a small badge in the corner. Upgrading removes it from every public page.", "تظهر شارة صغيرة في زاوية نماذج العلامات المجانية. الترقية تزيلها من كل الصفحات العامة.")
+                  ? t("This brand's forms don't show the badge. Its plan or trial hides it.", "لا تظهر الشارة على نماذج هذا البراند، فخطته أو تجربته تخفيها.")
+                  : t("Forms from a free brand show a small badge in the corner. Upgrading removes it from every public page.", "تظهر شارة صغيرة في زاوية نماذج البراندات المجانية. الترقية تزيلها من كل الصفحات العامة.")
               }
               right={null}
             />

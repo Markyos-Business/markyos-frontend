@@ -59,7 +59,7 @@ export function BrandPlanOptions({ ws, typeLabel, isAr }: BrandPlanOptionsProps)
                 : `Trial until ${date(paidUntil)}, ${trialDaysLeft(paidUntil) === 1 ? "1 day" : `${trialDaysLeft(paidUntil)} days`} left. It started when you signed up; choose a plan to keep your plan's tools.`
             : t(
                 "No active plan. Your first guideline site is free with the Made with Markyos badge; other brands need a plan to go live.",
-                "لا توجد خطة مفعّلة. موقع دليلك الأول مجاني وتظهر عليه شارة «صُنع بماركيوس»، وتحتاج العلامات الأخرى إلى خطة لنشر مواقعها.",
+                "لا توجد خطة مفعّلة. موقع دليلك الأول مجاني وتظهر عليه شارة «صُنع بماركيوس»، وتحتاج البراندات الأخرى إلى خطة لنشر مواقعها.",
               )
         }
         right={
@@ -122,7 +122,7 @@ export function BrandPlanOptions({ ws, typeLabel, isAr }: BrandPlanOptionsProps)
             name={planName}
             price={price}
             period={t("/month", "/شهريًا")}
-            description={t("A monthly plan for this brand's guideline. Cancel any time.", "خطة شهرية لدليل هذه العلامة، ويمكن إلغاؤها في أي وقت.")}
+            description={t("A monthly plan for this brand's guideline. Cancel any time.", "خطة شهرية لدليل هذا البراند، ويمكن إلغاؤها في أي وقت.")}
             action={
               <Button variant="primary" onClick={() => upgrade.open({ ws, reason: "billing" })}>
                 {t("Subscribe", "اشترك")}
@@ -135,7 +135,7 @@ export function BrandPlanOptions({ ws, typeLabel, isAr }: BrandPlanOptionsProps)
       <p className="text-[12px] text-text-faint">
         {t(
           "Plans apply to this brand. Payments go through PayPal and the plan activates once PayPal confirms it.",
-          "تخص الخطط هذه العلامة. يتم الدفع عبر PayPal، وتُفعَّل الخطة بعد أن يؤكدها PayPal.",
+          "تخص الخطط هذا البراند. يتم الدفع عبر PayPal، وتُفعَّل الخطة بعد أن يؤكدها PayPal.",
         )}
       </p>
     </Section>

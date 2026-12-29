@@ -6,7 +6,7 @@ export const COMPLIANCE_TABS = [
   // Brand Brain: the AI quick tone check. A company's only, like Ask.
   { key: "tone", label: "Tone check", arLabel: "فحص النبرة", companyOnly: true },
   // Brand Brain: answers from the brand's own words.
-  { key: "ask", label: "Ask the Brand", arLabel: "اسأل علامتك", companyOnly: true },
+  { key: "ask", label: "Ask the Brand", arLabel: "اسأل براندك", companyOnly: true },
 ] as const;
 
 export type ComplianceTab = (typeof COMPLIANCE_TABS)[number]["key"];

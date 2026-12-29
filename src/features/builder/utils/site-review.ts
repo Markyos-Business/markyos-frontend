@@ -62,7 +62,7 @@ export function reviewSite(ws: Workspace): SiteReport {
           : "يستخدم الدليل قيمة افتراضية إلى أن تضيف هذا.",
         pageId: null,
         pageName: "Brand setup",
-        arPageName: "إعداد العلامة",
+        arPageName: "إعداد البراند",
         href: step.href,
       };
     });

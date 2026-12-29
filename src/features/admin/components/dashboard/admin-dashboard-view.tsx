@@ -30,7 +30,7 @@ export function AdminDashboardView() {
     <DashboardProvider lang={lang}>
       <DashboardHeader
         title={t("Dashboard", "لوحة المعلومات")}
-        subtitle={t("Account growth, brand activity and follow-up in one place.", "نمو الحسابات ونشاط العلامات والمتابعة في مكان واحد.")}
+        subtitle={t("Account growth, brand activity and follow-up in one place.", "نمو الحسابات ونشاط البراندات والمتابعة في مكان واحد.")}
         primaryAction={<Button href="/admin/users" variant="primary">{t("Manage users", "إدارة المستخدمين")}</Button>}
         secondaryActions={
           <Button variant="secondary" size="sm" icon={<Icon name="sync" size={16} />} onClick={refresh} disabled={(loading || activity.loading) && !refreshing} loading={refreshing} loadingText={t("Refreshing…", "جارٍ التحديث…")}>
@@ -55,8 +55,8 @@ export function AdminDashboardView() {
           {data && (
             <div className="order-4 grid min-w-0 grid-cols-1 items-start gap-space-5 sm:grid-cols-3">
               <Breakdown title={t("Accounts by type", "الحسابات حسب النوع")} empty={t("Nothing yet.", "لا شيء بعد.")} counts={data.users.byType} labels={isAr ? AR_ACCOUNT_TYPE_LABELS : ACCOUNT_TYPE_LABELS} order={["studio", "freelancer", "company", "none"]} />
-              <Breakdown title={t("Brands by stage", "العلامات حسب المرحلة")} empty={t("Nothing yet.", "لا شيء بعد.")} counts={data.brands.byStage} labels={isAr ? AR_STAGE_LABELS : STAGE_LABELS} order={STAGE_ORDER} />
-              <Breakdown title={t("Brands by plan", "العلامات حسب الخطة")} empty={t("Nothing yet.", "لا شيء بعد.")} counts={data.brands.byPlan} labels={isAr ? AR_PLAN_LABELS : PLAN_LABELS} />
+              <Breakdown title={t("Brands by stage", "البراندات حسب المرحلة")} empty={t("Nothing yet.", "لا شيء بعد.")} counts={data.brands.byStage} labels={isAr ? AR_STAGE_LABELS : STAGE_LABELS} order={STAGE_ORDER} />
+              <Breakdown title={t("Brands by plan", "البراندات حسب الخطة")} empty={t("Nothing yet.", "لا شيء بعد.")} counts={data.brands.byPlan} labels={isAr ? AR_PLAN_LABELS : PLAN_LABELS} />
             </div>
           )}
         </div>

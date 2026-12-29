@@ -44,7 +44,7 @@ export function PositioningOptionsTab({ ws, lang }: { ws: Workspace; lang: Lang 
 
   async function choose(o: PositioningOption) {
     const ok = await confirm({
-      title: isAr ? `استخدام «${text(o, "name")}» كتموضع للعلامة؟` : `Use “${text(o, "name")}” as the brand's positioning?`,
+      title: isAr ? `استخدام «${text(o, "name")}» كتموضع للبراند؟` : `Use “${text(o, "name")}” as the brand's positioning?`,
       body: isAr
         ? "تحل جملة تموضع هذا الخيار محل جملة التموضع الحالية."
         : "This option's positioning replaces the current positioning statement.",
@@ -53,7 +53,7 @@ export function PositioningOptionsTab({ ws, lang }: { ws: Workspace; lang: Lang 
     });
     if (!ok) return;
     choosePositioningOption(ws.id, o.id, lang);
-    showToast(isAr ? "أصبح هذا الخيار تموضع العلامة." : "Now the brand's positioning.", "success");
+    showToast(isAr ? "أصبح هذا الخيار تموضع البراند." : "Now the brand's positioning.", "success");
   }
 
   return (
@@ -78,7 +78,7 @@ export function PositioningOptionsTab({ ws, lang }: { ws: Workspace; lang: Lang 
       {options.length === 0 ? (
         <EmptyHint>
           {isAr
-            ? "لا توجد خيارات بعد — المسارات التي تُوزن قبل اختيار تموضع العلامة."
+            ? "لا توجد خيارات بعد — المسارات التي تُوزن قبل اختيار تموضع البراند."
             : "No options yet — the routes weighed before one becomes the brand's positioning."}
         </EmptyHint>
       ) : (
@@ -114,7 +114,7 @@ export function PositioningOptionsTab({ ws, lang }: { ws: Workspace; lang: Lang 
                     value={text(o, "positioning")}
                     isAr={isAr}
                     multiline
-                    placeholder={isAr ? "لـ[الجمهور]، [العلامة] هي…" : "For [audience], [brand] is the…"}
+                    placeholder={isAr ? "لـ[الجمهور]، [البراند] هو…" : "For [audience], [brand] is the…"}
                     className="text-body"
                     onCommit={(next) => setText(o, "positioning", next)}
                   />
@@ -144,7 +144,7 @@ export function PositioningOptionsTab({ ws, lang }: { ws: Workspace; lang: Lang 
                 </Field>
                 {!inUse && text(o, "positioning").trim() && (
                   <Button variant="secondary" size="sm" className="self-start" icon={<Icon name="check" size={16} />} onClick={() => void choose(o)}>
-                    {isAr ? "استخدام كتموضع للعلامة" : "Use as the brand's positioning"}
+                    {isAr ? "استخدام كتموضع للبراند" : "Use as the brand's positioning"}
                   </Button>
                 )}
               </article>

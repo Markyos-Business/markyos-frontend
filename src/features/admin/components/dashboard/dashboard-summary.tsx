@@ -22,7 +22,7 @@ export function DashboardSummary({ stats, loading, isAr }: {
       note: t("Unique accounts", "حسابات فريدة"),
     },
     {
-      label: t("Brands", "العلامات"),
+      label: t("Brands", "البراندات"),
       value: number(stats?.brands.total),
       note: stats ? t(`${number(stats.brands.shared)} with a team`, `${number(stats.brands.shared)} لديها فريق`) : t("Across the platform", "عبر المنصة"),
     },

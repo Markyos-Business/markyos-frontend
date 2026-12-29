@@ -35,7 +35,7 @@ export function AccountTypeSection({ account }: { account: Account }) {
         }}>
           <p className="text-body text-text-muted">{t(
             "Your invitations keep working. Choose who your account is for before creating your own brands. You choose once; later changes need admin approval. This does not start a paid subscription.",
-            "ستظل دعواتك تعمل. اختر الفئة المناسبة لحسابك قبل إنشاء علاماتك الخاصة. تختار مرة واحدة؛ تحتاج التغييرات اللاحقة إلى موافقة المسؤول. لا يؤدي هذا الاختيار إلى بدء اشتراك مدفوع.",
+            "ستظل دعواتك تعمل. اختر الفئة المناسبة لحسابك قبل إنشاء برانداتك الخاصة. تختار مرة واحدة؛ تحتاج التغييرات اللاحقة إلى موافقة المسؤول. لا يؤدي هذا الاختيار إلى بدء اشتراك مدفوع.",
           )}</p>
           <AlertBanner message={error} />
           <RadioField

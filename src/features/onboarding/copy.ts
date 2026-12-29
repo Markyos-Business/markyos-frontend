@@ -16,16 +16,16 @@ type Goal = Opt & { hint: T; icon: string };
 /** What someone can start with (Stitch a5, A02): the goal opens its task and orders the first steps. */
 export const GOALS: Record<OnboardingSide, Goal[]> = {
   studio: [
-    { value: "discovery", ...t("Start a new brand", "بناء علامة جديدة"), hint: t("A questionnaire to share with your client", "استبيان اكتشاف ومشاركة مع العميل"), icon: "clipboard-list" },
+    { value: "discovery", ...t("Start a new brand", "بناء براند جديد"), hint: t("A questionnaire to share with your client", "استبيان اكتشاف ومشاركة مع العميل"), icon: "clipboard-list" },
     { value: "sites", ...t("Create guidelines", "إنشاء دليل هوية"), hint: t("Add the logo and colours for a first draft", "ارفع الشعار والألوان لمسودة فورية"), icon: "palette" },
-    { value: "projects", ...t("Manage a brand", "إدارة علامة قائمة"), hint: t("Keep its files in one library", "تنظيم الملفات والأصول في المكتبة"), icon: "folder" },
-    { value: "handoff", ...t("Deliver a brand", "تسليم علامة لعميل"), hint: t("See what's ready and copy a summary", "مراجعة الجاهزية وملخص التسليم"), icon: "handshake" },
+    { value: "projects", ...t("Manage a brand", "إدارة براند قائم"), hint: t("Keep its files in one library", "تنظيم الملفات والأصول في المكتبة"), icon: "folder" },
+    { value: "handoff", ...t("Deliver a brand", "تسليم براند لعميل"), hint: t("See what's ready and copy a summary", "مراجعة الجاهزية وملخص التسليم"), icon: "handshake" },
   ],
   company: [
     { value: "strategy", ...t("Build our strategy", "بناء استراتيجيتنا"), hint: t("Nabeeh reads what you have, or asks you", "يقرأ نبيه ما لديك، أو يسألك"), icon: "forum" },
-    { value: "hub", ...t("Set up our brand", "إعداد علامتنا الحالية"), hint: t("One logo, colour or font is enough", "شعار أو لون أو خط واحد يكفي للبداية"), icon: "palette" },
-    { value: "voice", ...t("Define our voice", "تأسيس نبرة علامتنا"), hint: t("Quick questions, then a draft you edit", "أسئلة سريعة تنتج مسودة قابلة للتعديل"), icon: "voice" },
-    { value: "check", ...t("Check our writing", "مراجعة نص"), hint: t("Compare a text with your brand voice", "افحص نصاً أو منشوراً وفق نبرة علامتك"), icon: "spellcheck" },
+    { value: "hub", ...t("Set up our brand", "إعداد براندنا الحالي"), hint: t("One logo, colour or font is enough", "شعار أو لون أو خط واحد يكفي للبداية"), icon: "palette" },
+    { value: "voice", ...t("Define our voice", "تأسيس نبرة براندنا"), hint: t("Quick questions, then a draft you edit", "أسئلة سريعة تنتج مسودة قابلة للتعديل"), icon: "voice" },
+    { value: "check", ...t("Check our writing", "مراجعة نص"), hint: t("Compare a text with your brand voice", "افحص نصاً أو منشوراً وفق نبرة براندك"), icon: "spellcheck" },
     { value: "files", ...t("Organise our files", "تنظيم ملفاتنا"), hint: t("One library, with access for the team", "مكتبة مركزية بصلاحيات للفريق"), icon: "folder" },
   ],
 };
@@ -35,7 +35,7 @@ type FirstTask = { eyebrow: T; title: T; sub: T; cta: T; label?: T };
 /** The start of each goal's task (Stitch a5, A03). */
 export const FIRST_TASK: Record<string, FirstTask> = {
   discovery: {
-    eyebrow: t("Start with a new brand", "لنبدأ ببناء علامة جديدة"),
+    eyebrow: t("Start with a new brand", "لنبدأ ببناء براند جديد"),
     title: t("What kind of project is it?", "ما نوع المشروع؟"),
     sub: t("Name the client and the project type, and we'll prepare the questionnaire.", "حدّد اسم العميل ونوع المشروع لتجهيز استبيان البداية."),
     cta: t("Prepare the questionnaire", "تجهيز الاستبيان"),
@@ -49,14 +49,14 @@ export const FIRST_TASK: Record<string, FirstTask> = {
     label: t("Guide project name", "اسم مشروع الدليل"),
   },
   projects: {
-    eyebrow: t("Start managing a brand", "لنبدأ بإدارة علامة قائمة"),
-    title: t("Which brand will you manage?", "أي علامة ستدير؟"),
+    eyebrow: t("Start managing a brand", "لنبدأ بإدارة براند قائم"),
+    title: t("Which brand will you manage?", "أي براند ستدير؟"),
     sub: t("Pick a project you have, or make a new file space for the client.", "اختر مشروعاً قائماً أو أنشئ مساحة ملفات جديدة للعميل."),
     cta: t("Open the files", "فتح الملفات"),
-    label: t("Brand or client name", "اسم العلامة أو العميل"),
+    label: t("Brand or client name", "اسم البراند أو العميل"),
   },
   handoff: {
-    eyebrow: t("Start a handover", "لنبدأ بتسليم علامة لعميل"),
+    eyebrow: t("Start a handover", "لنبدأ بتسليم براند لعميل"),
     title: t("Which project is ready?", "ما المشروع الجاهز للتسليم؟"),
     sub: t("Pick a project to review its handover, or name one and add its identity first.", "حدد مشروعاً لمراجعة ملخص التسليم أو أضف اسماً لرفع الهوية أولاً."),
     cta: t("Review the handover", "مراجعة التسليم"),
@@ -69,18 +69,18 @@ export const FIRST_TASK: Record<string, FirstTask> = {
     cta: t("Continue", "متابعة"),
   },
   hub: {
-    eyebrow: t("Start setting up our brand", "لنبدأ بإعداد علامتنا الحالية"),
-    title: t("What's your brand called?", "ما اسم علامتك؟"),
+    eyebrow: t("Start setting up our brand", "لنبدأ بإعداد براندنا الحالي"),
+    title: t("What's your brand called?", "ما اسم براندك؟"),
     sub: t("One logo, colour or font is enough for a first draft of the guide.", "شعار أو لون أو خط واحد يكفي لإنشاء مسودة الدليل."),
     cta: t("Add the identity", "إضافة الهوية"),
-    label: t("Brand name", "اسم العلامة"),
+    label: t("Brand name", "اسم البراند"),
   },
   voice: {
-    eyebrow: t("Start defining our voice", "لنبدأ بتأسيس نبرة علامتنا"),
-    title: t("What's your brand called?", "ما اسم علامتك؟"),
+    eyebrow: t("Start defining our voice", "لنبدأ بتأسيس نبرة براندنا"),
+    title: t("What's your brand called?", "ما اسم براندك؟"),
     sub: t("Then a few quick questions make a draft you can edit and approve.", "ثم أسئلة سريعة تنتج مسودة نبرة قابلة للتعديل والاعتماد."),
     cta: t("Start the questions", "بدء الأسئلة"),
-    label: t("Brand name", "اسم العلامة"),
+    label: t("Brand name", "اسم البراند"),
   },
   check: {
     eyebrow: t("Start checking our writing", "لنبدأ بمراجعة نص"),
@@ -90,10 +90,10 @@ export const FIRST_TASK: Record<string, FirstTask> = {
   },
   files: {
     eyebrow: t("Start organising our files", "لنبدأ بتنظيم ملفاتنا"),
-    title: t("Which brand are these files for?", "لأي علامة هذه الملفات؟"),
+    title: t("Which brand are these files for?", "لأي براند هذه الملفات؟"),
     sub: t("Who can open the library follows your team's access.", "الوصول إلى المكتبة والملفات يُضبط حسب صلاحيات الفريق."),
     cta: t("Open the library", "فتح المكتبة"),
-    label: t("Brand name", "اسم العلامة"),
+    label: t("Brand name", "اسم البراند"),
   },
 };
 
@@ -140,9 +140,9 @@ export const HEARD_FROM: Opt[] = [
 
 /** Project types: the three questionnaire templates that already exist. */
 export const PROJECT_TYPES: Opt[] = [
-  { value: "new_brand", ...t("New brand", "علامة جديدة") },
-  { value: "rebrand", ...t("Rebrand", "إعادة بناء علامة") },
-  { value: "sub_brand", ...t("Sub brand", "علامة فرعية") },
+  { value: "new_brand", ...t("New brand", "براند جديد") },
+  { value: "rebrand", ...t("Rebrand", "إعادة بناء براند") },
+  { value: "sub_brand", ...t("Sub brand", "براند فرعي") },
 ];
 
 const COPY = {
@@ -174,7 +174,7 @@ const COPY = {
   continue: t("Continue", "متابعة"),
   wrongType: t("Wrong account type? See your account settings.", "اخترت نوع حساب خطأ؟ راجع إعدادات حسابك."),
   brandLabel: t("Project", "المشروع"),
-  companyBrandLabel: t("Brand", "العلامة"),
+  companyBrandLabel: t("Brand", "البراند"),
   newBrand: t("Add a new one…", "إضافة جديد..."),
   brandError: t("Add a name.", "أضف اسماً."),
   clientPlaceholder: t("e.g. Ward Café", "مثال: مقهى ورد"),
@@ -188,19 +188,19 @@ const COPY = {
   tryDemo: t("Try the example", "تجربة مثال"),
   demoOpening: t("Opening the example", "جارٍ فتح المثال"),
   demoFailed: t("The example couldn't open. Try again in a moment.", "تعذّر فتح المثال. حاول مجدداً بعد قليل."),
-  demoBrands: t("Back to brands", "العودة إلى العلامات"),
+  demoBrands: t("Back to brands", "العودة إلى البراندات"),
   demoTitle: {
     studio: t("This is a demo. Your projects won't change.", "هذه تجربة. لن تتغير مشاريعك."),
-    company: t("This is a demo. Your brand won't change.", "هذه تجربة. لن تتغير علامتك."),
+    company: t("This is a demo. Your brand won't change.", "هذه تجربة. لن يتغير براندك."),
   },
   demoOff: t("Publishing, sharing, handover and invitations are off here.", "النشر والمشاركة والتسليم والدعوات معطّلة في الوضع التجريبي."),
   demoReturn: {
     studio: t("Back to my project", "العودة إلى مشروعي"),
-    company: t("Back to my brand", "العودة إلى علامتي"),
+    company: t("Back to my brand", "العودة إلى براندي"),
   },
   demoStart: {
     studio: t("Start my own project", "بدء مشروعي"),
-    company: t("Start my own brand", "بدء علامتي"),
+    company: t("Start my own brand", "بدء براندي"),
   },
   voiceA: t("Yes, I'll paste them", "نعم، سألصقها"),
   voiceALine: t("Copy them from your guide.", "انسخها من دليلكم."),

@@ -47,7 +47,7 @@ export function useTeamPage(slug: string) {
       : limits.seatsAcrossAccount
         ? billingCopy(page.isAr).v52.seatsFull
       : page.isAr
-        ? `امتلأت مقاعد المحرّرين (${editorLimit}) في هذه العلامة. أضف الأشخاص كمشاهدين أو عملاء.`
+        ? `امتلأت مقاعد المحرّرين (${editorLimit}) في هذا البراند. أضف الأشخاص كمشاهدين أو عملاء.`
         : `This brand has its ${editorLimit} editor seats filled. Add people as a viewer or client.`;
 
   return {

@@ -10,7 +10,7 @@ const en = {
     tagline: "Tagline (English)",
     taglineAr: "Tagline (Arabic)",
     taglineHint: "A short line that sums up the brand",
-    taglineArHint: "سطر قصير يلخّص العلامة",
+    taglineArHint: "سطر قصير يلخّص البراند",
     /** Under an empty tagline whose other language is written (language parity, 28 Nov 2026). */
     taglineMissingAr: "Not written in Arabic yet: the Arabic guideline shows the English tagline.",
     taglineMissingEn: "Not written in English yet: the English guideline shows the Arabic tagline.",
@@ -34,7 +34,7 @@ const ar: SettingsCopy = {
     tagline: "الشعار الترويجي (بالإنجليزية)",
     taglineAr: "الشعار الترويجي (بالعربية)",
     taglineHint: "A short line that sums up the brand",
-    taglineArHint: "سطر قصير يلخّص العلامة",
+    taglineArHint: "سطر قصير يلخّص البراند",
     taglineMissingAr: "لم يُكتب بالعربية بعد: يعرض الدليل العربي الشعار الإنجليزي.",
     taglineMissingEn: "لم يُكتب بالإنجليزية بعد: يعرض الدليل الإنجليزي الشعار العربي.",
     language: "لغة الدليل",
@@ -43,8 +43,8 @@ const ar: SettingsCopy = {
     foundedHint: "مثل: 2019",
     saved: "تم الحفظ.",
     overview: "مقدمة الدليل",
-    overviewInfo: "النص الافتتاحي لدليل العلامة المنشور، بلغة العلامة.",
-    overviewHint: "من هي العلامة، ولمن، وما الذي يميزها.",
+    overviewInfo: "النص الافتتاحي لدليل البراند المنشور، بلغة البراند.",
+    overviewHint: "ما هو البراند، ولمن، وما الذي يميزه.",
   },
 };
 

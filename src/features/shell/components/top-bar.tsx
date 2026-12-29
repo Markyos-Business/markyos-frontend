@@ -52,7 +52,7 @@ export function TopBar({ workspace, section, arSection, right, tabs, tabsRight, 
         <SidebarMenuButton />
         {/* Every brand page starts where the brands are, so the way back is always the first step. */}
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-space-4"><Breadcrumb label={isAr ? "مسار الصفحة" : "Breadcrumb"} items={[
-          { label: isAr ? "العلامات" : "Brands", href: "/brands" },
+          { label: isAr ? "البراندات" : "Brands", href: "/brands" },
           { label: workspace.name, href: `/w/${workspace.slug}/overview` },
           { label: isAr && arSection ? arSection : section },
         ]} />{status}</div>

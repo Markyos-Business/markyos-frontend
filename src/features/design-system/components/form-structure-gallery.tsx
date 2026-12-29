@@ -190,7 +190,7 @@ const WorkspaceSettings = ({ state, t }: { state: DemoState; t: Tr }) => {
             render={({ field }) => (
               <ToggleField
                 label={t("Weekly digest", "الملخص الأسبوعي")}
-                description={t("Every Sunday at 9:00, what changed across your brands.", "كل أحد الساعة 9:00، ما تغيّر في علاماتك.")}
+                description={t("Every Sunday at 9:00, what changed across your brands.", "كل أحد الساعة 9:00، ما تغيّر في برانداتك.")}
                 checked={field.value}
                 onChange={field.onChange}
               />
@@ -205,7 +205,7 @@ const WorkspaceSettings = ({ state, t }: { state: DemoState; t: Tr }) => {
 
 const brandSchema = (t: Tr) =>
   z.object({
-    brand: z.string().trim().min(1, t("Enter the brand's name.", "أدخل اسم العلامة.")),
+    brand: z.string().trim().min(1, t("Enter the brand's name.", "أدخل اسم البراند.")),
     market: z.string().min(1, t("Choose a launch market.", "اختر سوق الإطلاق.")),
     about: z.string().max(280, t("Keep it to 280 characters.", "اجعله 280 حرفًا كحد أقصى.")),
   });
@@ -213,13 +213,13 @@ type Brand = z.input<ReturnType<typeof brandSchema>>;
 
 /** "Brand details": a card section, a two-column grid and the actions row. */
 const BrandDetails = ({ t }: { t: Tr }) => (
-  <Form label={t("New brand", "علامة جديدة")} schema={brandSchema(t)} defaultValues={{ brand: "", market: "", about: "" }} onSubmit={() => wait(800)} successMessage={t("Brand created.", "أُنشئت العلامة.")}>
-    <FormSection variant="card" icon="palette" title={t("Brand details", "تفاصيل العلامة")} description={t("You can change these later in Settings.", "يمكنك تغييرها لاحقًا من الإعدادات.")}>
+  <Form label={t("New brand", "براند جديد")} schema={brandSchema(t)} defaultValues={{ brand: "", market: "", about: "" }} onSubmit={() => wait(800)} successMessage={t("Brand created.", "أُنشئ البراند.")}>
+    <FormSection variant="card" icon="palette" title={t("Brand details", "تفاصيل البراند")} description={t("You can change these later in Settings.", "يمكنك تغييرها لاحقًا من الإعدادات.")}>
       <FormGrid columns={2}>
         <FormField<Brand, "brand">
           name="brand"
-          label={t("Brand name", "اسم العلامة")}
-          render={({ field, id, error }) => <InputField label={t("Brand name", "اسم العلامة")} id={id} required placeholder={t("Al Nakheel Dates", "تمور النخيل")} {...field} error={error} />}
+          label={t("Brand name", "اسم البراند")}
+          render={({ field, id, error }) => <InputField label={t("Brand name", "اسم البراند")} id={id} required placeholder={t("Al Nakheel Dates", "تمور النخيل")} {...field} error={error} />}
         />
         <FormField<Brand, "market">
           name="market"
@@ -235,7 +235,7 @@ const BrandDetails = ({ t }: { t: Tr }) => (
         </FormGrid.Item>
       </FormGrid>
     </FormSection>
-    <FormActions submitLabel={t("Create brand", "إنشاء العلامة")} cancelLabel={t("Clear", "مسح")} />
+    <FormActions submitLabel={t("Create brand", "إنشاء البراند")} cancelLabel={t("Clear", "مسح")} />
   </Form>
 );
 

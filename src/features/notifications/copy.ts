@@ -18,7 +18,7 @@ export function notificationText(item:NotificationItem,isAr:boolean){
     help_published:t("Your Help article is live","مقالتك في مركز المساعدة منشورة الآن"),
     help_sent_back:t("Changes requested on your Help article","طُلبت تعديلات على مقالتك في مركز المساعدة"),
   };
-  if(item.kind==="brand.added")return {...addedToBrand(item,isAr),open:t("Open brand","فتح العلامة"),about:"",tone:"neutral" as const};
+  if(item.kind==="brand.added")return {...addedToBrand(item,isAr),open:t("Open brand","فتح البراند"),about:"",tone:"neutral" as const};
   const discovery=item.kind.startsWith("discovery.");
   return {
     /** The row's pill: the questionnaire it's about. */
@@ -43,7 +43,7 @@ function addedToBrand(item:NotificationItem,isAr:boolean){
   const roles:Record<string,string>=PEOPLE_COPY[isAr?"ar":"en"].roles;
   const role=typeof item.data.role==="string"?roles[item.data.role]??"":"";
   const actor=typeof item.data.actor==="string"?item.data.actor:"";
-  const title=isAr?(brand?`أُضفت إلى \u2068${brand}\u2069`:"أُضفت إلى علامة"):(brand?`You were added to ${brand}`:"You were added to a brand");
+  const title=isAr?(brand?`أُضفت إلى \u2068${brand}\u2069`:"أُضفت إلى براند"):(brand?`You were added to ${brand}`:"You were added to a brand");
   const by=actor?(isAr?`أضافك \u2068${actor}\u2069`:`Added by ${actor}`):"";
   return {title,body:[role,by].filter(Boolean).join(" · ")};
 }

@@ -29,7 +29,7 @@ export function TeamList({ ws, isAr, canGovern, isOwner, editorsFull, editorsFul
   const rowActions = (m: TeamMember): ActionItem[] => [
     { label: t("Change role", "تغيير الدور"), icon: "user-shield", onSelect: () => { setRoleChoice(m.role); setChanging(m); } },
     { label: t("Make owner", "تعيين مالكًا"), icon: "key", onSelect: () => void transfer(m) },
-    { label: t("Remove from brand", "إزالة من العلامة"), icon: "user-slash", tone: "danger", onSelect: () => void remove(m) },
+    { label: t("Remove from brand", "إزالة من البراند"), icon: "user-slash", tone: "danger", onSelect: () => void remove(m) },
   ];
 
   return (

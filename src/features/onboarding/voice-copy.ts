@@ -52,9 +52,9 @@ export const TRY_CHANNELS: Opt[] = [
 ];
 
 export const VOICE_COPY = {
-  page: t("Brand voice", "نبرة العلامة"),
+  page: t("Brand voice", "نبرة البراند"),
   // V01
-  pasteTitle: t("How does your brand speak?", "كيف تتحدث علامتك؟"),
+  pasteTitle: t("How does your brand speak?", "كيف يتحدث براندك؟"),
   pasteHelper: t("Paste your voice guidelines in Arabic or English. Nabeeh suggests a draft, and you review it before it's saved.", "ألصق إرشادات النبرة بالعربية أو الإنجليزية. يقترح نبيه مسودة تراجعها قبل الحفظ."),
   pasteLabel: t("Written voice guidelines", "إرشادات النبرة المكتوبة"),
   pasteButton: t("Draft the voice", "إنشاء مسودة النبرة"),
@@ -66,7 +66,7 @@ export const VOICE_COPY = {
   switchToPaste: t("I have written guidelines", "لدي إرشادات مكتوبة"),
   reading: t("Nabeeh is reading…", "نبيه يقرأ…"),
   // V02
-  questionsTitle: t("Describe how your brand sounds", "صف لنا أسلوب علامتك"),
+  questionsTitle: t("Describe how your brand sounds", "صف لنا أسلوب براندك"),
   questionsHelper: t("Five quick groups make a first voice you can edit. It isn't a full strategy.", "خمس مجموعات سريعة تُنتج نبرة مبدئية قابلة للتعديل، وليست استراتيجية كاملة."),
   q1: t("Pick up to three qualities", "اختر حتى ثلاث صفات"),
   q2: t("What style do you avoid?", "ما الأسلوب الذي تتجنبه؟"),
@@ -84,9 +84,9 @@ export const VOICE_COPY = {
   // V03
   fromNabeeh: t("Nabeeh's suggestion", "اقتراح نبيه"),
   byHand: t("Set up by hand", "إعداد يدوي"),
-  reviewTitle: t("Does this sound like your brand?", "هل تشبه هذه النبرة علامتك؟"),
+  reviewTitle: t("Does this sound like your brand?", "هل تشبه هذه النبرة براندك؟"),
   reviewSub: t("Saving is your call. Change any card or word before you approve the voice.", "قرار الحفظ لك. عدّل أي بطاقة أو كلمة قبل اعتماد النبرة."),
-  manualTitle: t("Write your brand's voice", "اكتب نبرة علامتك"),
+  manualTitle: t("Write your brand's voice", "اكتب نبرة براندك"),
   manualSub: t("Name one to three traits, with an example of each.", "سمِّ من سمة إلى ثلاث، مع مثال على كل منها."),
   redo: t("Answer again", "إعادة الأسئلة"),
   repaste: t("Change the text", "تعديل النص"),
@@ -102,13 +102,13 @@ export const VOICE_COPY = {
   say: t("Say", "قل"),
   sayAr: t("In Arabic", "بالعربية"),
   avoid: t("Not", "لا تقل"),
-  saveBack: t("Save and go to the brand", "حفظ والعودة للعلامة"),
+  saveBack: t("Save and go to the brand", "حفظ والعودة للبراند"),
   approve: t("Approve the voice", "اعتماد النبرة"),
   retry: t("Try again", "إعادة المحاولة"),
   fallback: t("We couldn't finish the draft this time. Fill it in yourself, or try again in a moment.", "لم نكمل المسودة هذه المرة. أكملها بنفسك، أو أعد المحاولة بعد قليل."),
   needOneTrait: t("Name at least one trait.", "اكتب سمة واحدة على الأقل."),
   // V04
-  tryTitle: t("Try your brand's voice on a text", "جرّب نبرة علامتك على نص"),
+  tryTitle: t("Try your brand's voice on a text", "جرّب نبرة براندك على نص"),
   trySub: t("Paste a text and pick where it runs, to see the approved guidelines at work.", "ألصق نصك واختر القناة لترى تطبيقاً مباشراً للإرشادات المعتمدة."),
   editVoice: t("Edit the voice", "تعديل النبرة"),
   approved: t("Approved voice:", "النبرة المعتمدة:"),
@@ -130,11 +130,11 @@ export const VOICE_COPY = {
   original: t("Original text", "النص الأصلي"),
   note: t("Linked to a voice rule", "ملاحظة مرتبطة بقاعدة النبرة"),
   rule: { trait: (name: string) => t(`Rule: ${name || "voice trait"}`, `القاعدة: ${name || "سمة النبرة"}`), term: t("Rule: words we avoid", "القاعدة: كلمات ممنوعة"), register: t("Rule: writing level", "القاعدة: المستوى اللغوي"), clarity: t("Clarity", "الوضوح") },
-  noNotes: t("Nothing to change. This reads like the brand.", "لا شيء يحتاج إلى تغيير. النص يشبه العلامة."),
+  noNotes: t("Nothing to change. This reads like the brand.", "لا شيء يحتاج إلى تغيير. النص يشبه البراند."),
   suggested: t("Suggested text", "المقترح البديل"),
   copySuggested: t("Copy the suggestion", "نسخ المقترح"),
   copied: t("Suggestion copied.", "نُسخ المقترح."),
   copyFailed: t("Couldn't copy the text.", "تعذّر نسخ النص."),
   editText: t("Edit the text", "تعديل النص"),
-  openBrand: t("Open the brand", "فتح العلامة"),
+  openBrand: t("Open the brand", "فتح البراند"),
 };

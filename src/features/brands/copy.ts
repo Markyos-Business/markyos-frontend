@@ -45,34 +45,34 @@ const en = {
 };
 
 const ar: typeof en = {
-  search: "ابحث في العلامات",
-  searchPlaceholder: "ابحث عن علامة…",
-  title: "العلامات التجارية",
-  subtitle: "أدِر علاماتك التجارية أو تابع العمل على العلامات المُشاركة معك.",
-  owned: (n) => `علاماتك (${n})`,
+  search: "ابحث في البراندات",
+  searchPlaceholder: "ابحث عن براند…",
+  title: "البراندات",
+  subtitle: "أدِر برانداتك أو تابع العمل على البراندات المُشاركة معك.",
+  owned: (n) => `برانداتك (${n})`,
   sharedWithMe: (n) => `مُشاركة معك (${n})`,
-  yourBrands: "علاماتك",
+  yourBrands: "برانداتك",
   summary: (count, shared, owned, limit) =>
-    `${count} ${count === 1 ? "علامة" : "علامات"} · ${shared} منشورة${limit !== null ? ` · ${owned} من ${limit} مستخدمة` : ""}`,
+    `${count} ${count === 1 ? "براند" : "براندات"} · ${shared} منشورة${limit !== null ? ` · ${owned} من ${limit} مستخدمة` : ""}`,
   limitNote: (type, limit, noun) => `تملك ${limit} ${noun}، وهو الحد الأقصى لحساب ${type}.`,
   reviewPlans: "قارن الخطط",
   continueSetup: (done, total) => `متابعة الإعداد (${done} من ${total})`,
   continueSetupLabel: (brand, done, total, step) => `متابعة إعداد \u2068${brand}\u2069: اكتملت ${done} من ${total} خطوات. التالي: ${step}.`,
   lastEdited: "آخر تعديل",
   nameAz: "الاسم أ–ي",
-  newWorkspace: "إنشاء علامة جديدة",
+  newWorkspace: "إنشاء براند جديد",
   newWorkspaceLine: "ابدأ من الصفر أو استورد دليل هوية حالي",
-  firstTitle: "ابدأ بأول علامة تجارية في مساحتك",
-  firstLine: "تجمع كل علامة استبيان الاكتشاف، الاستراتيجية، الأصول، ودليل الهوية التفاعلي في رابط واحد منظّم.",
-  noMatchTitle: "لا توجد علامة مطابقة لبحثك",
-  noMatchLine: "جرّب كتابة اسم آخر أو امسح حقل البحث لعرض جميع العلامات.",
+  firstTitle: "ابدأ بأول براند في مساحتك",
+  firstLine: "يجمع كل براند استبيان الاكتشاف، الاستراتيجية، الأصول، ودليل الهوية التفاعلي في رابط واحد منظّم.",
+  noMatchTitle: "لا يوجد براند مطابق لبحثك",
+  noMatchLine: "جرّب كتابة اسم آخر أو امسح حقل البحث لعرض جميع البراندات.",
   clearSearch: "مسح البحث",
-  welcome: "ابدأ علامة لتبني دليلها.",
+  welcome: "ابدأ براندًا لتبني دليله.",
   welcomeNext: "التالي في",
   nextStep: "الخطوة التالية الموصى بها",
-  nextLine: (done, total) => (done ? `اكتملت ${done} من ${total} خطوات إعداد. هذه هي الخطوة التالية.` : "أولى خطوات إعداد العلامة."),
+  nextLine: (done, total) => (done ? `اكتملت ${done} من ${total} خطوات إعداد. هذه هي الخطوة التالية.` : "أولى خطوات إعداد البراند."),
   setupProgress: "تقدّم الإعداد",
-  welcomeAllSet: "كل علامة تعمل عليها مكتملة الإعداد. ابدأ علامة جديدة متى شئت.",
+  welcomeAllSet: "كل براند تعمل عليه مكتمل الإعداد. ابدأ براندًا جديدًا متى شئت.",
   welcomeForms: "الاستبيانات",
   welcomePeople: "الأشخاص",
   published: "منشور",
@@ -92,7 +92,7 @@ export function brandsCopyFor(type: AccountType, lang: Lang): typeof en {
   const copy = BRANDS_COPY[lang];
   const experience = accountExperience(type, lang);
   return { ...copy, summary: (count, shared, owned, limit) => lang === "ar"
-    ? `${count} ${count === 1 ? "علامة" : "علامات"} · ${shared} ${experience.sharedAudience}${limit !== null ? ` · ${owned} من ${limit} مستخدمة` : ""}`
+    ? `${count} ${count === 1 ? "براند" : "براندات"} · ${shared} ${experience.sharedAudience}${limit !== null ? ` · ${owned} من ${limit} مستخدمة` : ""}`
     : `${count} brand${count === 1 ? "" : "s"} · ${shared} ${experience.sharedAudience}${limit !== null ? ` · ${owned} of ${limit} used` : ""}`,
   };
 }

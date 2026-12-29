@@ -43,7 +43,7 @@ export function TypeLabView({ isAr, fontCss, anyUploaded, latin, arabic }: TypeL
           <span>
             {t(
               "No brand font file is applied yet, so this is previewing the interface font. Upload a .woff2 on the Typography tab: these numbers only transfer if they were measured on the real face.",
-              "لم يُطبَّق ملف خط للعلامة بعد، لذلك تعرض المعاينة خط الواجهة. ارفع ملف ‎.woff2 من تبويب الخطوط، فهذه القيم لا تصح إلا إذا قيست على الخط الحقيقي."
+              "لم يُطبَّق ملف خط للبراند بعد، لذلك تعرض المعاينة خط الواجهة. ارفع ملف ‎.woff2 من تبويب الخطوط، فهذه القيم لا تصح إلا إذا قيست على الخط الحقيقي."
             )}
           </span>
         </div>

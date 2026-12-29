@@ -25,8 +25,8 @@ export function TeamView(view: TeamPageView) {
             <Badge tone="neutral">{isAr ? "دورك: " : "Your role: "}{ROLE_LABELS[myRole][isAr ? "ar" : "en"]}</Badge>
           </div>
           <p className="text-body text-text-muted">{hasClient
-            ? isAr ? "أعضاء العلامة المشاركون، صلاحيات الوصول، وملاحظات العميل وقائمة الاعتماد." : "The people on this brand, what each can do, the client's notes and the approval queue."
-            : isAr ? "أعضاء العلامة المشاركون، صلاحيات الوصول، وقائمة الاعتماد." : "The people on this brand, what each can do, and the approval queue."}</p>
+            ? isAr ? "أعضاء البراند المشاركون، صلاحيات الوصول، وملاحظات العميل وقائمة الاعتماد." : "The people on this brand, what each can do, the client's notes and the approval queue."
+            : isAr ? "أعضاء البراند المشاركون، صلاحيات الوصول، وقائمة الاعتماد." : "The people on this brand, what each can do, and the approval queue."}</p>
         </div>
         {canGovern && (
           <Button variant={adding ? "secondary" : "primary"} icon={adding ? undefined : <Icon name="user-plus" size={16} />} aria-expanded={adding} disabledReason={demoOff(ws, isAr)} onClick={() => setAdding((v) => !v)}>

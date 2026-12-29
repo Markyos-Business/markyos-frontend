@@ -66,7 +66,7 @@ export function AssetColorContent({ ws }: { ws: Workspace }) {
   if (ws.colors.length === 0) return (
     <div className={COLUMN}>
       <div className="rounded-card border border-hairline bg-card p-space-10">
-        <EmptyState icon="palette" title={t("Add your brand colours first", "أضف ألوان العلامة أولًا")}
+        <EmptyState icon="palette" title={t("Add your brand colours first", "أضف ألوان البراند أولًا")}
           description={t("A design's colours are checked against the approved palette, so the palette comes first.", "لا يمكن فحص ألوان التصاميم قبل تعريف لوحة الألوان المعتمدة في الهوية البصرية.")}
           action={<Button variant="primary" href={`/w/${ws.slug}/visual-identity?tab=color`}>{t("Add colours", "إضافة الألوان")}</Button>} />
       </div>

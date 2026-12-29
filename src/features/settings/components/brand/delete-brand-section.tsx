@@ -39,10 +39,10 @@ export function DeleteBrandSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
       }
       const ok = await confirm({
         title: t(`Delete ${ws.name}?`, `حذف «\u2068${ws.name}\u2069»؟`),
-        body: t("This can't be undone, and we can't bring the brand back.", "لا يمكن التراجع عن ذلك، ولا يمكننا استعادة العلامة."),
+        body: t("This can't be undone, and we can't bring the brand back.", "لا يمكن التراجع عن ذلك، ولا يمكننا استعادة البراند."),
         consequences: deleteConsequences(ws, isAr, Date.now()),
         confirmPhrase: ws.name,
-        confirmLabel: t("Delete the brand", "حذف العلامة"),
+        confirmLabel: t("Delete the brand", "حذف البراند"),
         tone: "danger",
         isAr,
       });
@@ -55,18 +55,18 @@ export function DeleteBrandSection({ ws, isAr }: { ws: Workspace; isAr: boolean 
       // Something changed while they were confirming.
       const blocker = err instanceof ApiError ? (err.data as { blocker?: DeleteBlocker } | null)?.blocker : undefined;
       if (blocker) return explain(blocker);
-      showToast(errorText(err, isAr ? "ar" : "en", { en: "Couldn't delete the brand. Try again.", ar: "تعذّر حذف العلامة. حاول مرة أخرى." }), "danger");
+      showToast(errorText(err, isAr ? "ar" : "en", { en: "Couldn't delete the brand. Try again.", ar: "تعذّر حذف البراند. حاول مرة أخرى." }), "danger");
     }
   }
 
   return (
-    <Section title={t("Delete this brand", "حذف هذه العلامة")}>
+    <Section title={t("Delete this brand", "حذف هذا البراند")}>
       <Row
-        label={t("Delete it for good", "حذفها نهائيًا")}
-        hint={t("Removes the brand and everything in it, for you and everyone on it.", "يزيل العلامة وكل ما فيها، لك ولكل من يعمل عليها.")}
+        label={t("Delete it for good", "حذفه نهائيًا")}
+        hint={t("Removes the brand and everything in it, for you and everyone on it.", "يزيل البراند وكل ما فيه، لك ولكل من يعمل عليه.")}
         right={
           <Button variant="danger" size="sm" icon={<Icon name="trash" size={16} />} loading={busy} onClick={() => void remove()}>
-            {t("Delete the brand", "حذف العلامة")}
+            {t("Delete the brand", "حذف البراند")}
           </Button>
         }
       />

@@ -93,7 +93,7 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
             autoFocus
           />
           <SelectField
-            label={isAr ? "العلامة التجارية" : "Brand"}
+            label={isAr ? "البراند" : "Brand"}
             value={brandId}
             onChange={(value) => setBrandId(value)}
             options={brands.map((b) => ({ value: b.id, label: b.name }))}

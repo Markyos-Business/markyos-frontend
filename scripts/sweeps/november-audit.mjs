@@ -43,7 +43,7 @@ try {
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${route} overflow ${width} ${lang}`);
   }
   await page.goto(`${base}/account?tab=billing&lang=${lang}`,{waitUntil:'networkidle'});
-  assert(await page.getByText(lang==='ar'?/الخطط المدفوعة تخص كل علامة/:/Paid plans apply per brand/).count());
+  assert(await page.getByText(lang==='ar'?/الخطط المدفوعة تخص كل براند/:/Paid plans apply per brand/).count());
   assert.equal(errors.length,0,errors.join('\n'));results.push({type,lang,width,fonts});await context.close();
  }
  for(const lang of ['en','ar']) {

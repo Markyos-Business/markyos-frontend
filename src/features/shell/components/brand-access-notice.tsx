@@ -14,9 +14,9 @@ export function BrandAccessNotice({ workspace, isAr }: { workspace: Workspace; i
         <PageHeader title={isAr ? "المراجعة" : "Review"} />
         <EmptyState
           icon="lock"
-          title={isAr ? "هذه صفحة داخلية لفريق العلامة." : "This is an internal team page."}
+          title={isAr ? "هذه صفحة داخلية لفريق البراند." : "This is an internal team page."}
           description={isAr
-            ? "تصل استبيانات الاستكشاف وتقارير التحليل إلى المراجعين عبر روابط مشاركة يرسلها مالك العلامة. اطلب منه الرابط، أو عُد إلى محتوى العلامة المتاح لك."
+            ? "تصل استبيانات الاستكشاف وتقارير التحليل إلى المراجعين عبر روابط مشاركة يرسلها مالك البراند. اطلب منه الرابط، أو عُد إلى محتوى البراند المتاح لك."
             : "Reviewers see discovery forms and analysis through shared links from the brand owner. Ask the owner for a link, or return to the brand content available to you."}
           action={
             <div className="flex flex-wrap justify-center gap-ctl-row">

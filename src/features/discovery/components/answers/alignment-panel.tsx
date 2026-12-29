@@ -63,7 +63,7 @@ export function AlignmentPanel({ formId, isAr, answersHref }: { formId: string; 
     a.limit === null
       ? null
       : !a.onPlan || a.limit === 0
-        ? t("Alignment reports aren't on this brand's plan", "تقارير التوافق ليست ضمن خطة هذه العلامة")
+        ? t("Alignment reports aren't on this brand's plan", "تقارير التوافق ليست ضمن خطة هذا البراند")
         : isAr
           ? `يتبقى ${plural("ar", a.left ?? 0, { zero: "لا شيء", one: "تقرير واحد", two: "تقريران", few: "{n} تقارير", many: "{n} تقريرًا", other: "{n} تقرير" })} من ${a.limit} هذا الشهر · تتجدد في ${formatDayMonth(new Date(`${a.renewsOn}T00:00:00Z`), "ar")}`
           : `${plural("en", a.left ?? 0, { one: "{n} report", other: "{n} reports" })} left of ${a.limit} this month · renews ${formatDayMonth(new Date(`${a.renewsOn}T00:00:00Z`), "en")}`);

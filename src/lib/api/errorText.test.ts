@@ -54,7 +54,7 @@ describe("an AI tool at its monthly limit (pricing v5.1)", () => {
     expect(errorText(limited({ onPlan: false, limit: 0, renewsOn: "2026-12-01" }), "en")).toBe(
       "This AI tool isn't on this brand's plan."
     );
-    expect(errorText(limited(null), "ar")).toBe("هذه الأداة ليست ضمن خطة هذه العلامة.");
+    expect(errorText(limited(null), "ar")).toBe("هذه الأداة ليست ضمن خطة هذا البراند.");
     // A plan whose limit is 0 hasn't "used" anything: the tool isn't on it.
     expect(errorText(limited({ onPlan: true, limit: 0, renewsOn: "2026-12-01" }), "en")).toBe(
       "This AI tool isn't on this brand's plan."

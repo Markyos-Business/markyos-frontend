@@ -70,7 +70,7 @@ export function ObjectivesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
       {objectives.length === 0 ? (
         <EmptyHint>
           {isAr
-            ? "لا توجد أهداف بعد — ما الذي يجب أن يحققه هذا العمل للعمل وللعلامة."
+            ? "لا توجد أهداف بعد — ما الذي يجب أن يحققه هذا العمل للعمل وللبراند."
             : "No objectives yet — what this work has to achieve, for the business and for the brand."}
         </EmptyHint>
       ) : (

@@ -82,7 +82,7 @@ const CHAPTER_META: Record<ChapterKey, { words: [string, string]; arWords: [stri
     words: ["Brand", "Foundation"],
     arWords: ["أساس", "الهوية"],
     hint: "The beliefs, values, and personality traits that define who this brand is at its core.",
-    arHint: "المعتقدات والقيم وسمات الشخصية التي تحدد جوهر هذه العلامة.",
+    arHint: "المعتقدات والقيم وسمات الشخصية التي تحدد جوهر هذا البراند.",
   },
   visual: {
     words: ["Visual", "Identity"],
@@ -369,7 +369,7 @@ export function StudioSignal(props: TemplateProps) {
           id="chapter-ds"
           code={String(extraChapterBase + 1).padStart(2, "0")}
           words={isAr ? ["نظام", "التصميم"] : ["Design", "System"]}
-          description={isAr ? "المكوّنات القابلة لإعادة الاستخدام — بألوان هذه العلامة وخطوطها فعليًا." : "The reusable components, rendered in this brand's own colors and type — not a generic kit."}
+          description={isAr ? "المكوّنات القابلة لإعادة الاستخدام — بألوان هذا البراند وخطوطه فعليًا." : "The reusable components, rendered in this brand's own colors and type — not a generic kit."}
         >
           {(["ds-buttons", "ds-badges", "ds-inputs", "ds-cards"] as const).map((id, i) => (
             <Panel

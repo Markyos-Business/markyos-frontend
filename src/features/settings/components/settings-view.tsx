@@ -53,7 +53,7 @@ export function SettingsView({ ws, isAr, typeLabel, clientLink, canGovern, canEd
           tone="info"
           message={
             isAr
-              ? "الوصول والعلامة التجارية يغيّرها مالك العلامة فقط. يمكنك تعديل التصميم والرموز."
+              ? "الوصول والبراند يغيّرهما مالك البراند فقط. يمكنك تعديل التصميم والرموز."
               : "Only the brand's owner can change access and branding. You can still change design and tokens."
           }
         />
