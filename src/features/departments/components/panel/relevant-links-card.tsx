@@ -14,14 +14,14 @@ export function RelevantLinksCard({ ws, view, isAr }: RelevantLinksCardProps) {
   const { removeDeptItem } = useAppActions();
   const [adding, setAdding] = useState(false);
   return (
-    <div className="mk-surface flex flex-col gap-3.5 rounded-card bg-surface-1 p-5">
+    <div className="flex flex-col gap-space-4 rounded-card border border-hairline bg-card p-space-6">
       <div className="flex items-center justify-between">
-        <span className="text-[15px] font-semibold">{isAr ? "روابط ذات صلة" : "Relevant links"}</span>
-        <Button variant="ghost" onClick={() => setAdding((v) => !v)} className="text-[12px] font-semibold">
+        <span className="text-h5 font-bold">{isAr ? "روابط ذات صلة" : "Relevant links"}</span>
+        <Button variant="ghost" onClick={() => setAdding((v) => !v)} size="sm">
           {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}
         </Button>
       </div>
-      <p className="-mt-2 text-[12px] text-text-faint">
+      <p className="-mt-2 text-caption text-text-muted">
         {isAr
           ? "لا شيء هنا نسخة؛ كل عنصر يُسحب مباشرة، فتعديل الاستراتيجية أو أي قسم يحدّث هذا تلقائيًا."
           : "Nothing here is a copy — every item is pulled live, so editing Strategy or a section updates this automatically."}
@@ -56,12 +56,12 @@ function LinkedItem({ ws, item, isAr, onRemove }: { ws: Workspace; item: DeptIte
     if (ok) onRemove();
   };
   return (
-    <div className="mk-surface flex items-start gap-ctl-row rounded-card bg-surface-2 p-3.5">
+    <div className="flex items-start gap-ctl-row rounded-control border border-hairline p-space-5">
       <Icon name={icon} size={15} className="mt-0.5 shrink-0 text-accent-text" />
       <div className="min-w-0 flex-1">
-        <div className="text-[13px] font-medium">{title}</div>
-        <div className="mt-0.5 text-[12px] text-text-secondary">{body}</div>
-        {item.relevanceNote && <div className="mt-1 text-caption text-text-faint">Why: {item.relevanceNote}</div>}
+        <div className="text-body font-semibold">{title}</div>
+        <div className="text-caption text-text-muted">{body}</div>
+        {item.relevanceNote && <div className="mt-1 text-caption text-text-faint">{isAr ? "السبب: " : "Why: "}{item.relevanceNote}</div>}
       </div>
       <ActionsDropdown
         iconOnly

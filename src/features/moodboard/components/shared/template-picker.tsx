@@ -38,7 +38,7 @@ export function TemplatePicker({ isAr, onPick, onUpload, hasBoard }: TemplatePic
           >
             <Icon name={t.icon} size={16} className="mt-0.5 shrink-0 text-accent-text" />
             <span className="min-w-0">
-              <span dir="auto" className="bidi-auto block text-[12.5px] font-medium">
+              <span dir="auto" className="bidi-auto block text-[12.5px] font-semibold">
                 {isAr ? t.arTitle : t.title}
               </span>
               <span dir="auto" className="bidi-auto mt-0.5 block text-caption text-text-faint">

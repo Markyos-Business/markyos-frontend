@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Button, Icon } from "@/components/ui";
+import { Icon } from "@/components/ui";
 import { formatDay } from "@/features/discovery";
 import { useRequest } from "@/hooks/useRequest";
 import { KIND_META } from "../../constants";
@@ -18,33 +18,23 @@ export function RelatedCalls({ brandId, brandSlug, formId, isAr }: RelatedCallsP
   const notes = data?.results ?? [];
 
   return (
-    <section aria-label={t("Related calls", "المكالمات المرتبطة")} className="mk-surface flex flex-col gap-space-5 rounded-card bg-surface-1 p-space-8 print:hidden">
-      <h2 className="text-h5 font-medium">{t("Related calls", "المكالمات المرتبطة")}</h2>
+    <section aria-label={t("Related calls", "المكالمات المرتبطة")} className="mt-space-3 flex flex-col gap-space-2 border-t border-hairline px-space-3 pb-space-2 pt-space-4 print:hidden">
+      <h2 className="text-caption font-semibold text-text-faint">{t("Related calls", "المكالمات المرتبطة")}</h2>
       {notes.length === 0 ? (
         <p className="text-caption text-text-muted">{t("No calls linked to this questionnaire.", "لا مكالمات مرتبطة بهذا الاستبيان.")}</p>
       ) : (
-        <ul className="flex flex-col gap-space-4">
+        <ul className="flex flex-col gap-space-2">
           {notes.map((n) => (
-            <li key={n.id} className="flex items-start gap-space-4">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-on-soft">
-                <Icon name="phone" size={16} />
-              </span>
-              <span className="flex min-w-0 flex-col items-start">
-                <Link href={callHref(brandSlug, n.id)} className="bidi-plain max-w-full truncate text-body font-medium text-text hover:text-accent-text">
-                  {n.title}
-                </Link>
-                <span className="text-caption text-text-muted">
-                  {formatDay(callDay(n.callDate), isAr)} · {KIND_META[n.kind][isAr ? "ar" : "en"]}
-                </span>
-              </span>
+            <li key={n.id}>
+              <Link /* button-audit-ignore: a plain text link in a list */ href={callHref(brandSlug, n.id)} title={KIND_META[n.kind][isAr ? "ar" : "en"]} className="mk-tap flex min-w-0 items-center gap-space-2 text-caption font-semibold text-text">
+                <Icon name="phone" size={14} className="shrink-0" />
+                <span className="min-w-0 truncate">{n.title} ({formatDay(callDay(n.callDate), isAr)})</span>
+              </Link>
             </li>
           ))}
         </ul>
       )}
-      <Button variant="ghost" href={`/w/${brandSlug}/discovery/calls/new`}>
-        <Icon name="plus" size={16} />
-        {t("Add call notes", "إضافة ملاحظات مكالمة")}
-      </Button>
+      <Link /* button-audit-ignore: a plain text link under the list */ href={`/w/${brandSlug}/discovery/calls/new`} className="mk-tap self-start text-caption font-semibold text-text-muted">{t("Add call notes", "إضافة ملاحظات مكالمة")}</Link>
     </section>
   );
 }

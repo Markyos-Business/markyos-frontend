@@ -75,7 +75,7 @@ export function PrintAnswersView({ formId, responseId }: { formId: string; respo
       ) : (
         data.sections.map((s) => (
           <section key={s.id} className="flex flex-col">
-            <h2 className="pb-space-2 text-h4 font-medium" dir="auto">
+            <h2 className="pb-space-2 text-h4 font-bold" dir="auto">
               {textIn(s.title, lang)}
             </h2>
             {s.questions.map((q) => (

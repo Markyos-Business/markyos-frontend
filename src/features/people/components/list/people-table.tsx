@@ -1,6 +1,6 @@
 "use client";
 
-import { Avatar, Button, DataTable, EmptyState, Icon, Tag } from "@/components/ui";
+import { Avatar, Badge, Button, DataTable, EmptyState, Icon, Tag } from "@/components/ui";
 import type { ActionItem, DataColumn } from "@/components/ui";
 import { initialsFor } from "@/lib/utils";
 import { ROLE_TONE } from "../../constants";
@@ -23,15 +23,16 @@ export function PeopleTable({ page, onInvite, onRemoveEverywhere }: PeopleTableP
     {
       key: "person",
       header: t.person,
+      width: 320,
       sortValue: (p) => p.name,
       cell: (p) => (
         <div className="flex min-w-0 items-center gap-space-4">
-          <Avatar initials={initialsFor(p.name)} size={32} />
+          <Avatar initials={initialsFor(p.name)} size={36} />
           <div className="min-w-0">
-            <div dir="auto" className="truncate font-medium text-text">
+            <div dir="auto" className="truncate font-semibold text-text">
               {p.name}
             </div>
-            <div dir="ltr" className="truncate text-start text-caption text-text-muted">
+            <div dir="ltr" className="truncate text-start font-mono text-caption text-text-faint">
               {p.email}
             </div>
           </div>
@@ -46,7 +47,7 @@ export function PeopleTable({ page, onInvite, onRemoveEverywhere }: PeopleTableP
       // A row of brand chips: wrapped on a phone, not cut to "Nadeen Studio · C".
       mobileWide: true,
       cell: (p) => (
-        <div className="flex flex-wrap gap-space-3">
+        <div className="flex flex-wrap gap-1.5">
           {p.brands.map((b) => (
             <Tag key={b.workspaceId} tone={ROLE_TONE[b.role]}>
               <span dir="auto">{b.brandName}</span> · {c.roles[b.role]}
@@ -55,6 +56,16 @@ export function PeopleTable({ page, onInvite, onRemoveEverywhere }: PeopleTableP
         </div>
       ),
     },
+    // Only once the server has said who is waiting: never guessed.
+    ...(page.waiting
+      ? [{
+          key: "status",
+          header: t.status,
+          width: 180,
+          sortValue: (p: Person) => (page.waiting?.includes(p.email.toLowerCase()) ? 1 : 0),
+          cell: (p: Person) => (page.waiting?.includes(p.email.toLowerCase()) ? <Badge tone="warning">{t.waiting}</Badge> : <Badge tone="success">{t.active}</Badge>),
+        }]
+      : []),
   ];
 
   const rowActions = (p: Person): ActionItem[] => [
@@ -82,7 +93,7 @@ export function PeopleTable({ page, onInvite, onRemoveEverywhere }: PeopleTableP
         title={c.empty.noPeopleTitle}
         description={c.empty.noPeopleBody}
         action={
-          <Button variant="primary" size="sm" icon={<Icon name="user-plus" size={18} />} onClick={onInvite}>
+          <Button variant="primary" size="sm" icon={<Icon name="user-plus" size={16} />} onClick={onInvite}>
             {c.invite}
           </Button>
         }

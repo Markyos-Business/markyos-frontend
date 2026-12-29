@@ -59,7 +59,7 @@ export function TableSelectGallery() {
   const common = { labels: selectLabels, dir };
   return <UiStringsProvider lang={lang}><main lang={lang} dir={dir} data-table-select-gallery className="min-h-screen min-w-0 bg-canvas text-text">
     <header className="sticky top-0 z-sticky flex flex-wrap items-center justify-between gap-space-4 bg-canvas px-space-6 py-space-4 shadow-rule-b">
-      <div><Link href="/design-system" className="text-caption text-accent-text underline">{t("UI library", "مكتبة الواجهة")}</Link><h1 className="text-h3 font-medium">{t("Tables & selects", "الجداول والاختيار")}</h1></div>
+      <div><Link href="/design-system" className="text-caption text-accent-text underline">{t("UI library", "مكتبة الواجهة")}</Link><h1 className="text-h3 font-semibold">{t("Tables & selects", "الجداول والاختيار")}</h1></div>
       <div className="flex items-center gap-space-3"><Button variant="secondary" size="sm" onClick={() => setLang(lang === "en" ? "ar" : "en")} data-gallery-language>{isAr ? "English" : "العربية"}</Button><ThemeToggle isAr={isAr} /></div>
     </header>
     <div className="mx-auto flex max-w-[1440px] min-w-0 flex-col gap-space-8 px-space-4 py-space-8 sm:px-space-8">
@@ -85,7 +85,7 @@ export function TableSelectGallery() {
         <p role="status" className="text-caption text-text-muted">{lastAction}</p>
       </section>
       <section aria-label={t("Select families", "عائلات الاختيار")} className="flex min-w-0 flex-col gap-space-5">
-        <h2 className="text-h4 font-medium">{t("Select families", "عائلات الاختيار")}</h2>
+        <h2 className="text-h4 font-semibold">{t("Select families", "عائلات الاختيار")}</h2>
         <div className="grid min-w-0 gap-space-6 rounded-card bg-surface-1 p-space-5 shadow-edge min-[720px]:grid-cols-2">
           <Select {...common} label={t("Basic select", "اختيار أساسي")} options={cityOptions} hint={t("Select a city.", "اختر مدينة.")} />
           <Combobox {...common} label={t("Searchable single", "اختيار واحد قابل للبحث")} options={cityOptions} />
@@ -99,7 +99,7 @@ export function TableSelectGallery() {
         </div>
       </section>
       <section aria-label={t("Select states", "حالات الاختيار")} className="flex min-w-0 flex-col gap-space-5 rounded-card bg-surface-1 p-space-5 shadow-edge">
-        <h2 className="text-h4 font-medium">{t("Select states", "حالات الاختيار")}</h2>
+        <h2 className="text-h4 font-semibold">{t("Select states", "حالات الاختيار")}</h2>
         <Select {...common} label={t("Select state", "حالة الاختيار")} value={selectState} options={selectStates.map((value,i)=>({value,label:isAr?arSelectStates[i]:value}))} onValueChange={setSelectState} />
         {selectState === "loading" || selectState === "error" ? <AsyncSelect key={selectState} {...common} label={t("State example", "مثال الحالة")} loadOptions={stateLoader} /> : selectState === "max" ? <MultiSelect {...common} label={t("State example", "مثال الحالة")} options={cityOptions} defaultValue={["Riyadh","Dubai"]} maxSelections={2} /> : selectState === "no-results" ? <Combobox {...common} label={t("State example", "مثال الحالة")} options={cityOptions} search="Jeddah" /> : <Select key={selectState} {...common} label={t("State example", "مثال الحالة")} hint={t("Select the campaign city.", "اختر مدينة الحملة.")} options={selectState === "no-options" ? [] : cityOptions} disabled={selectState === "disabled"} readOnly={selectState === "read-only"} error={selectState === "invalid" ? t("Select a city to continue.", "اختر مدينة للمتابعة.") : undefined} success={selectState === "success"} defaultValue={["read-only","success"].includes(selectState)?"Riyadh":""} />}
       </section>

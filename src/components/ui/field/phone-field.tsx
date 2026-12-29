@@ -71,7 +71,7 @@ const PhoneField = ({
           options={DIAL_CODES.map((d) => ({ value: d.code, label: d.label }))}
           panelWidth={200}
           disabled={state.disabled || state.locked || state.readOnly}
-          triggerClassName="h-full bg-transparent font-medium text-text outline-none"
+          triggerClassName="h-full bg-transparent font-semibold text-text outline-none"
         />
       }
     >

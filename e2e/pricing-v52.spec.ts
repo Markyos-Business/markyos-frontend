@@ -158,7 +158,7 @@ test("with every seat taken, someone who edits another brand can still be added 
   await call(`/brands/${home.id}/`, { method: "PUT", token: studio.token, body: { version: stored.version, data: { ...stored.data, team: [...stored.data.team, ...people] } } });
   await signIn(page, studio);
   await page.goto(`/w/${other.slug}/team`);
-  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await page.getByRole("button", { name: /^Invite a member/ }).click();
   // A new person: no seat left.
   await page.getByLabel("Email").fill(`new-${home.id}@example.com`);
   await expect(page.getByText("All your account's seats are taken.", { exact: false })).toBeVisible();
@@ -240,7 +240,7 @@ test("a Studio plan bought before account plans shows as that brand's own plan, 
   await signIn(page, studio);
   await page.goto("/account?tab=billing");
   await expect(page.getByText("Brand plans from before")).toBeVisible();
-  await expect(page.getByText("1 brand has a plan of its own, managed from its Billing tab.")).toBeVisible();
+  await expect(page.getByText("1 brand has a plan of its own, managed from its Plan and billing tab.")).toBeVisible();
   await expect(page.getByText("Own plan", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Choose a plan" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Manage billing" })).toHaveAttribute("href", new RegExp(brand.slug));

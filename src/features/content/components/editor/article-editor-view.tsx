@@ -94,7 +94,7 @@ function Editor({ id, taxonomy }: { id: string; taxonomy: Taxonomy }) {
     <Tooltip content={t.previewHelp} side="bottom">
       <Button
         variant="secondary"
-        icon={<Icon name="external-link-alt" size={18} />}
+        icon={<Icon name="external-link-alt" size={16} />}
         onClick={() => void editor.preview(previewLocale)}
         disabled={!!editor.busy}
       >
@@ -113,7 +113,7 @@ function Editor({ id, taxonomy }: { id: string; taxonomy: Taxonomy }) {
       <PageHeader
         title={title}
         breadcrumb={<Link href={`/admin/cms?kind=${doc.kind}`}>{kindLabel(doc.kind, lang)}</Link>}
-        description={
+        status={
           <span className="inline-flex flex-wrap items-center gap-ctl-row">
             <StatusDot tone={doc.isPublished ? (doc.hasUnpublishedChanges || editor.dirty ? "warning" : "success") : "neutral"} label={status} />
             {editor.dirty && <span className="text-caption text-text-muted">{t.unsaved}</span>}
@@ -139,11 +139,11 @@ function Editor({ id, taxonomy }: { id: string; taxonomy: Taxonomy }) {
         secondaryActions={<><VersionHistory id={id} version={doc.version} canWrite={canWrite} dirty={editor.dirty} busy={!!editor.busy} onRestore={editor.restore}/>{          canPublish ? (
             <>
               {doc.isPublished && (
-                <Button variant="secondary" icon={<Icon name="eye-slash" size={18} />} onClick={() => void editor.unpublish()} disabled={!!editor.busy}>
+                <Button variant="secondary" icon={<Icon name="eye-slash" size={16} />} onClick={() => void editor.unpublish()} disabled={!!editor.busy}>
                   {t.takeDown}
                 </Button>
               )}
-              <Button variant="danger" icon={<Icon name="trash" size={18} />} onClick={() => void remove()} disabled={!!editor.busy}>
+              <Button variant="danger" icon={<Icon name="trash" size={16} />} onClick={() => void remove()} disabled={!!editor.busy}>
                 {t.remove}
               </Button>
             </>
@@ -164,7 +164,7 @@ function Editor({ id, taxonomy }: { id: string; taxonomy: Taxonomy }) {
         </section>
 
         <aside className="mk-surface flex flex-col gap-field-stack self-start rounded-card bg-surface-1 p-space-8">
-          <h2 className="text-h5 font-medium">{t.details}</h2>
+          <h2 className="text-h5 font-bold">{t.details}</h2>
           <InputField label={f.slug} value={draft.slug} dir="ltr" readOnly={!canWrite} onChange={(e) => editor.patch({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "-") })} />
           <DatePicker label={f.date} value={draft.publishedOn} readOnly={!canWrite} onChange={(value) => editor.patch({ publishedOn: value })} />
           <SelectField

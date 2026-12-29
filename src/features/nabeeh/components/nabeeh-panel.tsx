@@ -1,5 +1,6 @@
 "use client";
 
+import { demoTriesLeft } from "@/lib/data/demo";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, ChatComposer, EmptyHint, Icon, RichText, Skeleton, TypingDots, useDialog, useToast } from "@/components/ui";
@@ -152,7 +153,7 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick, onBusy }: Omit<P
     }
   }
 
-  const left = allowance?.enforced && allowance.limit !== null && allowance.left !== null ? (allowance.trial ? c.trialLeft : c.left)(allowance.left, allowance.limit) : null;
+  const left = allowance?.enforced && allowance.limit !== null && allowance.left !== null ? demoTriesLeft(allowance, isAr) ?? (allowance.trial ? c.trialLeft : c.left)(allowance.left, allowance.limit) : null;
   const empty = !loading && messages.length === 0 && !pending;
 
   return (
@@ -240,8 +241,8 @@ export function Chat({ workspace, isAr, chatId, onChat, onPick, onBusy }: Omit<P
           footer={
             <>
               <span>
-                <kbd className="font-sans font-medium text-text">{c.keysSend[0]}</kbd> {c.keysSend[1]} ·{" "}
-                <kbd className="font-sans font-medium text-text">{c.keysLine[0]}</kbd> {c.keysLine[1]}
+                <kbd className="font-sans font-semibold text-text">{c.keysSend[0]}</kbd> {c.keysSend[1]} ·{" "}
+                <kbd className="font-sans font-semibold text-text">{c.keysLine[0]}</kbd> {c.keysLine[1]}
               </span>
               {left && <span>· {left}</span>}
             </>
@@ -260,7 +261,7 @@ function Welcome({ c, brand, onStart, hasPage, listening }: { c: NabeehCopy; bra
     <div className="flex flex-col gap-space-6 py-space-6" data-nabeeh-welcome>
       <Avatar variant="nabeeh" size={96} appear state={listening ? "listening" : "resting"} />
       <div className="flex flex-col gap-space-3">
-        <h3 className="text-h4 font-medium text-text">
+        <h3 className="text-h4 font-bold text-text">
           <bdi>{c.greeting(brand)}</bdi>
         </h3>
         <p className="text-body text-text-muted">{c.intro}</p>
@@ -369,13 +370,13 @@ export function History({ workspace, isAr, onPick, activeId }: HistoryProps) {
             className={`relative flex items-center gap-space-4 rounded-card p-space-5 ${chat.id === activeId ? "bg-accent-soft" : "bg-surface-sunken"}`}
             data-nabeeh-chat-row
           >
-            <Icon name="history" size={18} className="shrink-0 text-text-muted" />
+            <Icon name="history" size={16} className="shrink-0 text-text-muted" />
             <div className="flex min-w-0 flex-1 flex-col gap-space-1">
               {/* The title opens the chat and stretches over the row. */}
               <button /* button-audit-ignore: a row's title link, stretched over the row */
                 type="button"
                 onClick={() => onPick(chat.id)}
-                className="truncate text-start text-body font-medium text-text after:absolute after:inset-0 after:content-['']"
+                className="truncate text-start text-body font-semibold text-text after:absolute after:inset-0 after:content-['']"
               >
                 <bdi dir="auto">{title}</bdi>
               </button>

@@ -37,7 +37,7 @@ export function HelpVersionHistory({ id, version, canWrite, onRestore }: Props) 
 
   return (
     <>
-      <Button variant="secondary" icon={<Icon name="history" size={18} />} onClick={() => { setRows(null); setOpen(true); }}>
+      <Button variant="secondary" icon={<Icon name="history" size={16} />} onClick={() => { setRows(null); setOpen(true); }}>
         {t.open}
       </Button>
       <Popup open={open} onOpenChange={setOpen} title={t.title} description={t.description} size="md" dir={lang === "ar" ? "rtl" : "ltr"}>
@@ -55,7 +55,7 @@ export function HelpVersionHistory({ id, version, canWrite, onRestore }: Props) 
             {rows.map((row) => (
               <li key={row.number} className="flex items-center gap-ctl-row py-space-4 shadow-rule-b last:shadow-none">
                 <div className="min-w-0 flex-1">
-                  <p className="text-body font-medium">{t.version(row.number)}</p>
+                  <p className="text-body font-semibold">{t.version(row.number)}</p>
                   <p className="flex flex-wrap gap-x-space-3 text-caption text-text-muted">
                     <AppDate value={row.updatedAt} format="datetime" locale={lang === "ar" ? "ar-u-nu-latn" : "en-GB"} />
                     {row.createdBy && <bdi dir="auto">{row.createdBy}</bdi>}

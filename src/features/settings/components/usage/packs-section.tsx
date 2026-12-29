@@ -84,7 +84,7 @@ export function PacksSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   useEffect(() => {
     if (!returned || handled.current || !API_ENABLED) return;
     handled.current = true;
-    const clear = () => router.replace(`/w/${ws.slug}/settings`, { scroll: false });
+    const clear = () => router.replace(`/w/${ws.slug}/settings?tab=billing`, { scroll: false });
     if (returned === "cancelled") {
       showToast(t("Payment cancelled. Nothing was charged.", "أُلغي الدفع، ولم يُخصم شيء."), "default");
       clear();
@@ -139,7 +139,7 @@ export function PacksSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   };
 
   return (
-    <Section title={t("Packs", "الحزم")} icon="box">
+    <Section title={t("Packs", "الحزم")}>
       <p className="text-body text-text-muted">
         {t(
           "Extra AI uses, bought once and used after the month's limit runs out.",

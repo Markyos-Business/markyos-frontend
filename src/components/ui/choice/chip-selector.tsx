@@ -9,21 +9,27 @@ type ChipSelectorProps<V extends string> = {
   /** The group's accessible name. */
   label: string;
   options: readonly Chip<V>[];
+  /** How a chosen chip is filled: `ink` for a firm yes, `danger` for things to avoid. */
+  tone?: "accent" | "ink" | "danger";
   className?: string;
 } & ({ multiple?: false; value: V | null; onChange: (value: V) => void } | { multiple: true; value: readonly V[]; onChange: (value: V[]) => void });
 
-const CHIP = "flex h-8 items-center gap-space-2 whitespace-nowrap rounded-lg px-space-4 text-caption font-medium transition-[background-color,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50";
-const OFF = "bg-surface-2 text-text-muted shadow-edge hover:text-text";
-const ON = "bg-accent-soft text-accent-on-soft shadow-edge-accent";
+const CHIP = "flex h-8 items-center gap-space-2 whitespace-nowrap rounded-full border px-space-5 text-caption font-semibold transition-[background-color,color,box-shadow] disabled:cursor-not-allowed disabled:opacity-50";
+const OFF = "border-hairline bg-canvas text-text-muted hover:text-text";
+const ON = {
+  accent: "border-accent bg-accent-soft text-accent-on-soft",
+  ink: "border-accent bg-accent text-accent-ink",
+  danger: "border-danger bg-danger-soft text-danger",
+};
 
 /**
  * Filter chips. Single choice is a radio group (one Tab stop, arrow keys);
  * `multiple` is a row of toggle buttons, each saying whether it's pressed and
- * showing a tick, so state is never colour alone. Chips with text use the
- * button radius, not a pill (spec §2.5).
+ * showing a tick, so state is never colour alone. They are pills
+ * (Stitch a5b, Dec 2026).
  */
 const ChipSelector = <V extends string>(props: ChipSelectorProps<V>) => {
-  const { label, options, className = "" } = props;
+  const { label, options, tone = "accent", className = "" } = props;
   const { group, radioProps } = useRadioNavigation({
     items: options,
     value: props.multiple ? null : props.value,
@@ -52,7 +58,7 @@ const ChipSelector = <V extends string>(props: ChipSelectorProps<V>) => {
               aria-pressed={on}
               disabled={o.disabled}
               onClick={() => props.onChange(on ? props.value.filter((v) => v !== o.value) : [...props.value, o.value])}
-              className={`${CHIP} ${on ? ON : OFF}`}
+              className={`${CHIP} ${on ? ON[tone] : OFF}`}
             >
               {on && <Icon name="check" size={16} />}
               {o.label}
@@ -67,7 +73,7 @@ const ChipSelector = <V extends string>(props: ChipSelectorProps<V>) => {
   return (
     <div ref={group} role="radiogroup" aria-label={label} className={`flex flex-wrap gap-space-3 ${className}`}>
       {options.map((o) => (
-        <button key={o.value} type="button" {...radioProps(o)} disabled={o.disabled} onClick={() => props.onChange(o.value)} className={`${CHIP} ${o.value === props.value ? ON : OFF}`}>
+        <button key={o.value} type="button" {...radioProps(o)} disabled={o.disabled} onClick={() => props.onChange(o.value)} className={`${CHIP} ${o.value === props.value ? ON[tone] : OFF}`}>
           {o.label}
           {count(o)}
         </button>

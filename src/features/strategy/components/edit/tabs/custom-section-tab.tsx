@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { ActionsDropdown, EditableField, Section, richIsEmpty, useDialog, useToast } from "@/components/ui";
+import { ActionsDropdown, EditableField, Section, richIsEmpty, ToggleField, useDialog, useToast } from "@/components/ui";
 import { customIn, customSectionsOf } from "@/features/guideline-site";
 import type { CustomSection, Lang, Workspace } from "@/types";
 import { strategyCopy } from "../../../copy";
@@ -12,7 +12,8 @@ import { InlineText } from "../../shared/inputs";
 /**
  * A section the brand added itself (ticket 24 Dec 2026): its name and its
  * text, in the language being edited, with a ⋯ menu to move it among the
- * brand's own sections or delete it.
+ * brand's own sections or delete it. Marked internal (28 Dec 2026), it stays
+ * with the team.
  */
 export function CustomSectionTab({ ws, lang, section }: { ws: Workspace; lang: Lang; section: CustomSection }) {
   const { updateCustomSection, moveCustomSection, removeCustomSection, uiLang } = useAppActions();
@@ -37,8 +38,8 @@ export function CustomSectionTab({ ws, lang, section }: { ws: Workspace; lang: L
 
   return (
     <Section
+      lead
       title={name}
-      icon="file-alt"
       right={
         <ActionsDropdown
           iconOnly
@@ -52,14 +53,15 @@ export function CustomSectionTab({ ws, lang, section }: { ws: Workspace; lang: L
         />
       }
     >
-      <p dir="auto" className="bidi-auto -mt-space-1 text-caption text-text-muted">{c.hint}</p>
+      <p dir="auto" className="bidi-auto -mt-space-1 text-caption text-text-muted">{section.internal ? c.hintInternal : c.hint}</p>
+      <ToggleField label={c.internal} description={c.internalNote} checked={Boolean(section.internal)} onChange={(internal) => updateCustomSection(ws.id, section.id, { internal })} />
       {/* Labelled like Content below, so the name reads as something to change. */}
       <span className="-mb-space-3 text-ui-xs text-text-muted">{c.name}</span>
       <InlineText
         value={shown.title}
         isAr={isAr}
         placeholder={c.name}
-        className="text-body font-medium"
+        className="text-body font-semibold"
         onCommit={(next) => {
           // A section always has a name in one language or the other: the
           // server refuses one with neither, which would stop the whole save.

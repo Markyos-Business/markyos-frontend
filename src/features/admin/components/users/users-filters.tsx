@@ -13,6 +13,7 @@ export function UsersFilters({ filters, values, filtered, clearFilters, searchKe
   const f = c.filters;
   return (
     <FilterBar
+      card
       active={filtered}
       filterCount={[values.role, values.status, values.type, values.lang, values.from || values.to].filter(Boolean).length}
       onClear={clearFilters}

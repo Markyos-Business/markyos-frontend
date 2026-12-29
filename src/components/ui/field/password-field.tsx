@@ -83,6 +83,8 @@ const PasswordField = ({ strength = false, strings, warning, onKeyDown, onKeyUp,
           label={shown ? (strings?.hide ?? t.hidePassword) : (strings?.show ?? t.showPassword)}
           icon={shown ? "eye-slash" : "eye"}
           disabled={rest.disabled}
+          // Fits inside the field, so a password box is as tall as the email box above it.
+          size="sm"
           className="-me-space-2 text-text-muted"
         />
       }
@@ -95,7 +97,7 @@ const PasswordField = ({ strength = false, strings, warning, onKeyDown, onKeyUp,
                   <span key={i} className={`h-0.75 flex-1 rounded-sm transition-colors duration-base ${i < rating.score ? BAR[rating.score] : "bg-surface-3"}`} />
                 ))}
               </div>
-              <span className={`shrink-0 text-caption font-medium ${INK[rating.score]}`}>
+              <span className={`shrink-0 text-caption font-semibold ${INK[rating.score]}`}>
                 {rating.label ? labels[rating.label] : levels[rating.score]}
               </span>
             </div>

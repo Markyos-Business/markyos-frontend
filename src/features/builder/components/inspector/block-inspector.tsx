@@ -38,7 +38,7 @@ export function BlockInspector({
 
   return (
     <div className="flex flex-col gap-field-stack">
-      <span className="text-caption font-medium tracking-[.08em] text-text-faint uppercase">
+      <span className="text-caption font-semibold tracking-[.08em] text-text-faint uppercase">
         {isAr ? "إعدادات العنصر" : "Block settings"}
       </span>
 
@@ -78,8 +78,8 @@ export function BlockInspector({
                     }`}
                   >
                     <Icon name="file-alt" size={14} className="shrink-0 text-accent-text" />
-                    <span className="flex-1 min-w-0 truncate text-[12px]">{a.fileName}</span>
-                    <span className="shrink-0 text-[10.5px] text-text-faint">{formatBytes(a.sizeKB)}</span>
+                    <span className="flex-1 min-w-0 truncate text-caption">{a.fileName}</span>
+                    <span className="shrink-0 text-caption text-text-faint">{formatBytes(a.sizeKB)}</span>
                   </button>
                 );
               })}
@@ -209,7 +209,7 @@ export function BlockInspector({
               </div>
             ))}
           </div>
-          <Button variant="ghost" onClick={() => onChange({ socialLinks: [...links, { id: uid(), platform: "", url: "" }] })} className="self-start text-[12px] font-semibold">
+          <Button variant="ghost" onClick={() => onChange({ socialLinks: [...links, { id: uid(), platform: "", url: "" }] })} className="self-start text-caption font-semibold">
             {isAr ? "+ إضافة رابط" : "+ Add link"}
           </Button>
         </>
@@ -242,7 +242,7 @@ export function BlockInspector({
 
       {block.kind === "spacer" && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-caption font-medium text-text-faint">{isAr ? "الحجم" : "Size"}</span>
+          <span className="text-caption font-semibold text-text-faint">{isAr ? "الحجم" : "Size"}</span>
           <ChipPicker
             tone="accent"
             options={(["sm", "md", "lg"] as const).map((s) => ({ value: s, label: s.toUpperCase() }))}

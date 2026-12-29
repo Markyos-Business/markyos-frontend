@@ -66,6 +66,7 @@ import {
   KeyTerm,
   VoiceChannel,
   DigitStyle,
+  ToneScale,
 } from "@/types";
 import type { SectionOptions } from "@/features/guideline-site/utils/section-options";
 import { between, nBetween } from "@/lib/doc/core/order";
@@ -282,6 +283,11 @@ interface AppContextValue {
    */
   syncNotice: SyncNotice | null;
   createWorkspace: (name: string) => Workspace;
+  /** The signed-in person's onboarding demo brand «سنبلة» / Sunbula: the one
+   *  they have, or a new one stored by the server. Null when it can't open. */
+  openDemo: () => Promise<Workspace | null>;
+  /** Deletes that demo brand. Rejects with the request's error when it couldn't. */
+  deleteBrand: (workspaceId: string) => Promise<void>;
   /** The brand's own language — what the client sees first. */
   setPrimaryLocale: (workspaceId: string, primaryLocale: Lang) => void;
   /** The signed-in person's interface language. `null` follows the brand. */
@@ -314,7 +320,7 @@ interface AppContextValue {
    */
   saveKeyTerm: (workspaceId: string, id: string, patch: Partial<KeyTerm>, fresh?: KeyTerm) => void;
   /** Personality & tone: the channel registers and the digit style. */
-  setVoiceProfile: (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle }) => void;
+  setVoiceProfile: (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle; toneScale?: ToneScale }) => void;
   /** Overview: skip a project-path step, or take the skip back. */
   setPathSkip: (workspaceId: string, step: PathStepKey, skipped: boolean) => void;
   /** Overview: the moodboard chosen as the brand's direction, or none. */
@@ -739,7 +745,8 @@ function withServerWorkspaces(state: AppState, server: Workspace[]): AppState {
     ...state,
     workspaces: [
       ...server,
-      ...state.workspaces.filter((w) => !ids.has(w.id) && !removedFrom(w)),
+      // A demo the server no longer has was deleted, on another device say.
+      ...state.workspaces.filter((w) => !ids.has(w.id) && !removedFrom(w) && !w.isDemo),
     ],
   };
 }
@@ -791,6 +798,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    */
   const [slugMoves, setSlugMoves] = useState<Record<string, string>>({});
   const [syncNotice, setSyncNotice] = useState<SyncNotice | null>(null);
+  /** Brands the server said are gone (`onLost`): undo must not bring one back. */
+  const [lostBrands, setLostBrands] = useState<string[]>([]);
   const notify = (message: SyncNotice["message"], tone: SyncNotice["tone"] = "danger", action?: SyncNotice["action"]) =>
     setSyncNotice((prev) => ({ id: (prev?.id ?? 0) + 1, message, tone, action }));
   /** When a viewer's edit was last refused, so a burst of them says so once. */
@@ -848,9 +857,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
               },
               "default"
             ),
-          // Taken off the team: the brand leaves this browser too.
-          onLost: (ws) => {
+          // Taken off the team, or deleted elsewhere: the brand leaves this browser too.
+          onLost: (ws, owned) => {
             setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== ws.id) }));
+            setLostBrands((prev) => [...prev, ws.id]);
+            // A demo deleted in another tab just goes.
+            if (ws.isDemo) return;
+            if (owned) {
+              notify({
+                en: `"${ws.name}" is no longer in your account. It was deleted or handed over from another tab or device, and edits made since weren't saved.`,
+                ar: `لم تعد «${ws.name}» في حسابك. حُذفت أو نُقلت ملكيتها من تبويب أو جهاز آخر، ولم يُحفظ ما عدّلته بعدها.`,
+              });
+              return;
+            }
             notify({ en: `You no longer have access to "${ws.name}".`, ar: `لم يعد بإمكانك الوصول إلى «${ws.name}».` });
           },
         })
@@ -941,6 +960,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
    * twice. Same shape and same sharing as the undo stack — a step is one array.
    */
   const redoStack = useRef<Workspace[][]>([]);
+  /** Takes a brand that is gone out of undo's and redo's reach. */
+  const dropFromHistory = useCallback((workspaceId: string) => {
+    const without = (list: Workspace[]) => list.filter((w) => w.id !== workspaceId);
+    undoStack.current = undoStack.current.map(without);
+    redoStack.current = redoStack.current.map(without);
+  }, []);
+  useEffect(() => lostBrands.forEach(dropFromHistory), [lostBrands, dropFromHistory]);
   const [depth, setDepth] = useState({ undo: 0, redo: 0 });
   /**
    * The committed state, readable from a callback that must not re-create
@@ -1508,6 +1534,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // reached with no session — it would otherwise appear in no gallery at
       // all and be unreachable except by typing its URL.
       ownerAccountId: stateRef.current.session?.accountId ?? DEMO_ACCOUNT_ID,
+      // The server sends this back on the next load; until then a company's
+      // new brand would pass for a studio's (no tone tab, client roles).
+      ownerAccountType:
+        stateRef.current.accounts.find((a) => a.id === stateRef.current.session?.accountId)?.accountType ?? undefined,
       slug,
       name,
       initials: initialsFor(name),
@@ -1580,6 +1610,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, workspaces: [ws, ...prev.workspaces] }));
     return ws;
   }, []);
+
+  const openDemo = useCallback(async (): Promise<Workspace | null> => {
+    // Asked for as the page loads, this runs before the ref below has the
+    // session that just arrived; a tick later it does.
+    await Promise.resolve();
+    const current = stateRef.current;
+    const me = current.session?.accountId;
+    if (!me || !isApiAdapter(repo)) return null;
+    const mine = current.workspaces.find((w) => w.isDemo && w.ownerAccountId === me);
+    if (mine) return mine;
+    const stored = await repo.openDemo(current);
+    if (!stored) return null;
+    setState((prev) => ({
+      ...prev,
+      workspaces: [stored, ...prev.workspaces.filter((w) => w.id !== stored.id)],
+    }));
+    return stored;
+  }, [repo]);
+
+  /** Takes a brand that is gone off the screen, and out of undo's reach. */
+  const forgetBrand = useCallback((workspaceId: string) => {
+    dropFromHistory(workspaceId);
+    setState((prev) => ({ ...prev, workspaces: prev.workspaces.filter((w) => w.id !== workspaceId) }));
+  }, [dropFromHistory]);
+
+  const deleteBrand = useCallback(
+    async (workspaceId: string) => {
+      if (!isApiAdapter(repo)) return;
+      await repo.deleteBrand(workspaceId);
+      forgetBrand(workspaceId);
+    },
+    [repo, forgetBrand]
+  );
 
   /** The brand's own language. Owner-level: it changes what the client sees. */
   const setPrimaryLocale = useCallback(
@@ -1673,7 +1736,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const setVoiceProfile = useCallback(
-    (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle }) => {
+    (workspaceId: string, patch: { voiceChannels?: VoiceChannel[]; digits?: DigitStyle; toneScale?: ToneScale }) => {
       mutateWorkspace(workspaceId, (ws) => touchWorkspace(ws, { strategy: { ...ws.strategy, ...patch } }));
     },
     [mutateWorkspace, touchWorkspace]
@@ -3881,6 +3944,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       requestPasswordReset,
       resetPassword,
       createWorkspace,
+      openDemo,
+      deleteBrand,
       setPrimaryLocale,
       setAdminLang,
       uiLang,
@@ -4038,6 +4103,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       requestPasswordReset,
       resetPassword,
       createWorkspace,
+      openDemo,
+      deleteBrand,
       setPrimaryLocale,
       setAdminLang,
       uiLang,

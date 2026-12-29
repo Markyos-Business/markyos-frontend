@@ -28,7 +28,7 @@ type CallNoteEditorProps = {
 
 const Card = ({ title, children }: { title: string; children: React.ReactNode }) => (
   <section className="mk-surface flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-8 sm:p-space-10">
-    <h2 className="text-h5 font-medium">{title}</h2>
+    <h2 className="text-h5 font-bold">{title}</h2>
     {children}
   </section>
 );
@@ -141,7 +141,7 @@ export function CallNoteEditor({ brandId, team, note, noteHref, backHref, isAr }
             <Button variant="secondary" onClick={() => void cancel()}>
               {t("Cancel", "إلغاء")}
             </Button>
-            <Button variant="primary" onClick={() => void save()} disabled={submitting || reading} icon={<Icon name="check" size={18} />}>
+            <Button variant="primary" onClick={() => void save()} disabled={submitting || reading} icon={<Icon name="check" size={16} />}>
               {note ? t("Done", "تم") : t("Save notes", "حفظ الملاحظات")}
             </Button>
           </div>

@@ -9,7 +9,7 @@ export default function BrandFormsPage() {
   const page = useBrandFormsPage(slug);
   if (!page) return null;
   return (
-    <PageShell {...page.shell} offline={<NeedsServer isAr={page.isAr} />}>
+    <PageShell {...page.shell} help="brand.questionnaires" offline={<NeedsServer isAr={page.isAr} />}>
       <FormsListView {...page.view} />
     </PageShell>
   );

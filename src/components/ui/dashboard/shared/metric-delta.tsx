@@ -42,7 +42,7 @@ export default function MetricDelta({ value, unit = "%", goodWhen = "up", compar
   const tone = deltaTone(value, goodWhen);
   const Icon = value > 0 ? ArrowUpRight : value < 0 ? ArrowDownRight : Minus;
   return (
-    <span className={clsx("tabular-nums inline-flex h-6 shrink-0 items-center gap-1 rounded-lg border px-2 text-caption font-medium", onBrand ? "border-transparent bg-solid text-solid-ink" : TONE[tone], className)}>
+    <span className={clsx("tabular-nums inline-flex h-6 shrink-0 items-center gap-1 rounded-lg border px-2 text-caption font-semibold", onBrand ? "border-transparent bg-solid text-solid-ink" : TONE[tone], className)}>
       <Icon className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden="true" />
       <span aria-hidden="true" dir="ltr">{formatDelta(value, unit)}</span>
       <span className="sr-only">

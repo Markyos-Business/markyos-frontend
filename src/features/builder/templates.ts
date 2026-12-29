@@ -261,6 +261,13 @@ export const TEMPLATE_SETS: Record<GuidelineTemplate, Template[]> = {
     CTA_BANNER,
     CASE_STUDY,
   ],
+  // The designer's templates take the inserts that suit their shape: the two
+  // scrolling guides the reference sections, the bento the tile-like ones, the
+  // presentation one block per slide.
+  editorial: [MISSION_VALUES, CASE_STUDY, VOICE_DO_DONT, RESOURCES],
+  bento: [STATS_ROW, GALLERY_SHOWCASE, CTA_BANNER, CASE_STUDY],
+  spec: [VOICE_DO_DONT, RESOURCES, FAQ_SECTION, CONTACT_SECTION],
+  slides: [MISSION_VALUES, CASE_STUDY, STATS_ROW, GALLERY_SHOWCASE],
   // In Deck every block becomes a slide of its own, so these are described in
   // slides rather than sections — a three-block combo adds three slides, and
   // saying "one section" would be misleading here.
@@ -286,6 +293,12 @@ export const TEMPLATE_SETS: Record<GuidelineTemplate, Template[]> = {
  * language, card treatment and type scale — so a picker that described only
  * where the nav sits would be describing the smallest of the differences.
  */
+/** A picker entry described by its own design system. */
+function meta(id: "editorial" | "bento" | "spec" | "slides") {
+  const d = DESIGN_SYSTEMS[id];
+  return { name: d.name, arName: d.arName, description: d.note, arDescription: d.arNote };
+}
+
 export const STYLE_META: Record<GuidelineTemplate, { name: string; arName: string; description: string; arDescription: string }> = {
   vault: {
     name: DESIGN_SYSTEMS.vault.name,
@@ -317,6 +330,10 @@ export const STYLE_META: Record<GuidelineTemplate, { name: string; arName: strin
     description: DESIGN_SYSTEMS.mosaic.note,
     arDescription: DESIGN_SYSTEMS.mosaic.arNote,
   },
+  editorial: meta("editorial"),
+  bento: meta("bento"),
+  spec: meta("spec"),
+  slides: meta("slides"),
   deck: {
     name: DESIGN_SYSTEMS.deck.name,
     arName: DESIGN_SYSTEMS.deck.arName,

@@ -27,7 +27,7 @@ const FilterSelectField = ({ label, hideLabel = false, icon, size = "md", active
   const labelId = `fs-${useId()}`;
   return (
     <span title={rest.options.find(option => option.value === rest.value)?.label} data-filter-control data-active={active || undefined} className="flex min-w-0 items-center gap-space-3 text-caption text-text-muted group-data-[expanded=true]/filter-panel:flex-col group-data-[expanded=true]/filter-panel:items-stretch">
-      <span id={labelId} className={hideLabel ? "sr-only font-medium group-data-[expanded=true]/filter-panel:not-sr-only" : "font-medium"}>
+      <span id={labelId} className={hideLabel ? "sr-only font-semibold group-data-[expanded=true]/filter-panel:not-sr-only" : "font-semibold"}>
         {label}
       </span>
       <Listbox
@@ -35,7 +35,7 @@ const FilterSelectField = ({ label, hideLabel = false, icon, size = "md", active
         aria-labelledby={labelId}
         panelWidth={240}
         leading={icon ? <Icon name={icon} size={16} className="shrink-0 text-text-muted" /> : undefined}
-        valueClassName={`font-medium ${rest.disabled ? "text-text-disabled" : active ? "text-accent-on-soft" : "text-text"}`}
+        valueClassName={`font-semibold ${rest.disabled ? "text-text-disabled" : active ? "text-accent-on-soft" : "text-text"}`}
         // The field shape (MARKYOS_UI §2.6), not a box: a sort or filter
         // select beside a search field is the same control family. The active
         // tint comes from `[data-active]` on the wrapper (tailwind/base.js).

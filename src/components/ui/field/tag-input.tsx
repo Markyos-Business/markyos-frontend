@@ -106,7 +106,7 @@ const TagInput = ({ label, info, value, onChange, max, placeholder, onBlur, clas
           onClick={() => input.current?.focus()}
         >
           {value.map((tag) => (
-            <span key={tag} className="flex h-6.5 items-center gap-space-1 rounded-md bg-surface-2 ps-space-3 pe-space-1 text-caption font-medium text-text shadow-edge" dir="auto">
+            <span key={tag} className="flex h-6.5 items-center gap-space-1 rounded-md bg-surface-2 ps-space-3 pe-space-1 text-caption font-semibold text-text shadow-edge" dir="auto">
               {tag}
               {!blocked && (
                 <button
@@ -154,7 +154,7 @@ const TagInput = ({ label, info, value, onChange, max, placeholder, onBlur, clas
           />
           {(state.validating || state.locked) && (
             <span className="ms-auto flex shrink-0 items-center text-text-muted">
-              <Icon name={state.validating ? "circle-notch" : "lock"} size={18} className={state.validating ? "animate-spin" : ""} />
+              <Icon name={state.validating ? "circle-notch" : "lock"} size={16} className={state.validating ? "animate-spin" : ""} />
             </span>
           )}
         </div>

@@ -34,7 +34,7 @@ test("editors on a brand without a plan point to subscribing it", async ({ page 
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/team`);
-  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await page.getByRole("button", { name: /^Invite a member/ }).click();
   // Studio buys one plan for the account, so the words are the account's (QA M4).
   await expect(page.getByText("Your account has no plan, and its editor room is used. Choose a plan to add editors across your brands, or add them as viewers.")).toBeVisible();
   await page.getByRole("button", { name: "Choose a plan", exact: true }).click();
@@ -46,7 +46,7 @@ test("a Studio trial has its plan's editor seats (QA 12 Dec 2026)", async ({ pag
   const brand = await newBrand(studio, "Sahara Tea");
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/team`);
-  await page.getByRole("button", { name: "Invite", exact: true }).click();
+  await page.getByRole("button", { name: /^Invite a member/ }).click();
   await expect(page.getByRole("textbox", { name: "Email" })).toBeVisible();
   await expect(page.getByText(/editor room is used|seats are full|editor seats filled/)).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Choose a plan", exact: true })).toHaveCount(0);

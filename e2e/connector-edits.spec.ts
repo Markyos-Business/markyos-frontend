@@ -109,8 +109,7 @@ test("an editor's AI tool proposes a change; it's saved only once accepted, and 
   await expect(card.locator("[data-field-change]")).toContainText("Sell good tea.");
   await expect(card.locator("[data-field-change]")).toContainText("Brew a better cup for every road trip in the Gulf.");
   await expect(card).toContainText("Names who it's for.");
-  await card.getByRole("button", { name: /draft actions/ }).click();
-  await page.getByRole("menuitem", { name: "Accept" }).click();
+  await card.getByRole("button", { name: /^Approve and add/ }).click();
   await page.getByRole("button", { name: "Replace it" }).click();
   await expect(page.getByText(/Accepted into/)).toBeVisible();
 
@@ -140,6 +139,7 @@ test("the tool withdraws a waiting proposal, and a viewer's tool only reads", as
   await page.goto(`/w/${brand.slug}/drafts`);
   await expect(page.locator("[data-field-change]")).toHaveCount(0);
   await page.getByRole("tab", { name: /Decided/ }).click();
+  await page.getByRole("button", { name: "Details", exact: true }).click();
   await expect(page.locator("[data-field-change]")).toContainText("Withdrawn by the AI tool.");
 
   const viewerPage = await newPage(browser);

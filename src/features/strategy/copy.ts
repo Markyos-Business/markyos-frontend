@@ -7,6 +7,10 @@ const en = {
   sections: {
     nav: "Strategy sections",
     sequence: "Previous and next section",
+    previous: "Previous",
+    next: "Next",
+    nabeehAsk: "Want to refine this section first? Talk it through with Nabeeh.",
+    nabeehTalk: "Talk to Nabeeh",
     empty: "Nothing here yet",
     /** A section written in one language with fields still missing in the one being edited. */
     toWrite: (n: number, language: string) => `${n} ${n === 1 ? "field" : "fields"} still to write in ${language}`,
@@ -27,6 +31,10 @@ const en = {
     create: "Add section",
     added: "Section added.",
     hint: "A section of your own. Write it here; it appears on the guideline site and in print once it has content.",
+    internal: "Internal section",
+    internalBadge: "Internal",
+    internalNote: { on: "Only your team sees it", off: "Shown on the guideline site" },
+    hintInternal: "A section for your team. It stays off the guideline site, share links and the printed copy, and comes off a live site straight away. To show it there again, switch this off and publish.",
     body: "Content",
     bodyPlaceholder: "Write this section.",
     unnamed: "Untitled section",
@@ -37,6 +45,12 @@ const en = {
     removeTitle: (name: string) => `Delete “${name}”?`,
     removeBody: "Its content in both languages is deleted, and it comes off the guideline site.",
     removed: "Section deleted.",
+  },
+  toneScale: {
+    title: "Tone of voice scale",
+    poles: { formal: ["Warm and friendly", "Formal and neutral"], detailed: ["Direct and short", "Poetic and detailed"] } as Record<"formal" | "detailed", [string, string]>,
+    /** What a screen reader hears for a position. */
+    reads: ([start, end]: [string, string], value: number) => (value === 50 ? "Balanced" : value < 50 ? `${100 - value}% ${start}` : `${value}% ${end}`),
   },
   keyTerms: {
     title: "Term base",
@@ -104,6 +118,10 @@ const ar: StrategyCopy = {
   sections: {
     nav: "أقسام الاستراتيجية",
     sequence: "القسم السابق والتالي",
+    previous: "السابق",
+    next: "التالي",
+    nabeehAsk: "هل تحتاج لصقل هذا القسم قبل اعتماده؟ تحدّث مع نبيه.",
+    nabeehTalk: "تحدّث مع نبيه",
     empty: "لا يوجد محتوى بعد",
     toWrite: (n: number, language: string) => (n === 1 ? `حقل واحد بقي لكتابته ب${language}` : n === 2 ? `حقلان بقيا لكتابتهما ب${language}` : `${n} حقول بقيت لكتابتها ب${language}`),
     toWriteTotal: (n: number, sections: number, language: string) =>
@@ -122,6 +140,10 @@ const ar: StrategyCopy = {
     create: "إضافة القسم",
     added: "تمت إضافة القسم.",
     hint: "قسم خاص بك. اكتبه هنا، ويظهر في موقع الدليل وفي النسخة المطبوعة متى كان فيه محتوى.",
+    internal: "قسم داخلي",
+    internalBadge: "داخلي",
+    internalNote: { on: "يراه فريقك فقط", off: "يظهر في موقع الدليل" },
+    hintInternal: "قسم لفريقك. لا يظهر في موقع الدليل ولا في روابط المشاركة ولا في النسخة المطبوعة، ويُزال من الموقع المنشور فورًا. لإظهاره من جديد أوقف هذا الخيار ثم انشر.",
     body: "المحتوى",
     bodyPlaceholder: "اكتب هذا القسم.",
     unnamed: "قسم بلا اسم",
@@ -132,6 +154,11 @@ const ar: StrategyCopy = {
     removeTitle: (name: string) => `حذف «${name}»؟`,
     removeBody: "يُحذف محتواه باللغتين، ويُزال من موقع الدليل.",
     removed: "تم حذف القسم.",
+  },
+  toneScale: {
+    title: "مقياس نبرة الصوت",
+    poles: { formal: ["دافئة وودودة", "رسمية ومحايدة"], detailed: ["مباشرة وموجزة", "شاعرية وتفصيلية"] } as Record<"formal" | "detailed", [string, string]>,
+    reads: ([start, end]: [string, string], value: number) => (value === 50 ? "متوازنة" : value < 50 ? `${start} ${100 - value}%` : `${end} ${value}%`),
   },
   keyTerms: {
     title: "قاموس المصطلحات",

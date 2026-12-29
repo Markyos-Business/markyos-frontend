@@ -1,33 +1,32 @@
 "use client";
 
-import { AlertBanner, Button } from "@/components/ui";
-import { RadioCardGroup, labelClasses } from "@/components/ui";
+import { AlertBanner, Button, Icon } from "@/components/ui";
+import { RadioCardGroup } from "@/components/ui";
 import { ACCOUNT_TYPES, ACCOUNT_TYPE_KEYS } from "@/constants/accountTypes";
-import type { GoogleSignInState } from "../../hooks/shared/use-google-sign-in";
 import type { SignupFormState } from "../../hooks/signup/use-signup-form";
-import { SocialSignIn } from "../shared/social-sign-in";
 import { useAuthLang } from "../../hooks/shared/use-auth-lang";
 
 /**
  * Step one: choose who the account is for before either signup method.
  */
-export function SignupTypeStep({ form, google }: { form: SignupFormState; google: GoogleSignInState }) {
+export function SignupTypeStep({ form }: { form: SignupFormState }) {
   const { lang, c } = useAuthLang();
   return (
-    <div className="flex flex-col gap-4">
-      <form onSubmit={form.toDetails} className="flex flex-col gap-4" noValidate>
+    <div className="flex flex-col items-center gap-space-6">
+      <form onSubmit={form.toDetails} className="flex w-full flex-col items-center gap-space-10" noValidate>
         <AlertBanner message={form.errors.form} />
-        <div className="flex flex-col gap-space-3">
+        <div className="flex w-full flex-col gap-space-3">
           {/* Asked first and never preselected: it decides the plans, limits
-              and wording the account gets. */}
-          <span className={labelClasses}>{c.signup.who}</span>
+              and wording the account gets. Side by side from tablet width (Stitch a2). */}
+          <span className="sr-only">{c.signup.who}</span>
           <RadioCardGroup
             label={c.signup.who}
-            columns={1}
+            columns={3}
             options={ACCOUNT_TYPE_KEYS.map((key) => ({
               value: key,
-              label: lang === "ar" ? ACCOUNT_TYPES[key].arLabel : ACCOUNT_TYPES[key].label,
-              hint: lang === "ar" ? ACCOUNT_TYPES[key].arDescription : ACCOUNT_TYPES[key].description,
+              label: ACCOUNT_TYPES[key].signup[lang].name,
+              hint: ACCOUNT_TYPES[key].signup[lang].line,
+              meta: ACCOUNT_TYPES[key].signup[lang].includes,
               icon: ACCOUNT_TYPES[key].icon,
             }))}
             value={form.accountType}
@@ -35,12 +34,15 @@ export function SignupTypeStep({ form, google }: { form: SignupFormState; google
             error={form.errors.accountType}
           />
         </div>
+        <p className="flex items-center gap-space-2 text-body text-text-muted">
+          <Icon name="lightbulb" size={18} className="text-text" />
+          {c.signup.ownBrand}
+        </p>
         {/* Waits for a choice, so the cards read as the thing to do first. */}
-        <Button type="submit" variant="primary" className="mt-1 w-full" disabled={!form.accountType}>
+        <Button type="submit" variant="primary" className="w-full max-w-xs" iconEnd={<Icon name="arrow-right" size={16} />} disabled={!form.accountType}>
           {c.signup.continue}
         </Button>
       </form>
-      {form.accountType && <SocialSignIn google={google} />}
     </div>
   );
 }

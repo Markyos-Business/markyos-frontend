@@ -75,10 +75,10 @@ const UploadList = ({ label, items, onCancel, onRetry, onRemove, doneText }: Upl
         {items.map((i) => (
           <li key={i.id} className="flex items-center gap-space-4 rounded-widget bg-surface-1 px-space-5 py-space-4 shadow-edge">
             <span aria-hidden className={`flex size-9.5 shrink-0 items-center justify-center rounded-lg ${TILE[i.status]}`}>
-              <Icon name={GLYPH[i.status]} size={18} />
+              <Icon name={GLYPH[i.status]} size={16} />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-space-1">
-              <span className="truncate text-body font-medium text-text" dir="auto">
+              <span className="truncate text-body font-semibold text-text" dir="auto">
                 {i.name}
               </span>
               {i.status === "uploading" ? (

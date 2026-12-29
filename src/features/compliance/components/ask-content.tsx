@@ -1,5 +1,6 @@
 "use client";
 
+import { demoTriesLeft } from "@/lib/data/demo";
 import { useState } from "react";
 import { ActionsDropdown, AlertBanner, Avatar, Badge, Button, EmptyHint, formatDayMonth, FormDialog, PageHeader, SurfaceCard, TextareaField, useDialog, useToast } from "@/components/ui";
 import { useAppActions, useSession } from "@/contexts/AppContext";
@@ -18,7 +19,7 @@ type AskAnswer = {
   found: boolean;
   points: { text: string; sources: Source[] }[];
   gapId: string | null;
-  allowance?: { limit: number | null; left: number | null; enforced: boolean };
+  allowance?: { limit: number | null; left: number | null; enforced: boolean; demo?: boolean };
 };
 type Gap = { id: string; question: string; askedBy: string | null; askedAt: string };
 
@@ -102,7 +103,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
 
   const allowance = answer?.allowance;
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto px-space-10 py-space-9" data-ask>
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column-wide pb-24 pt-space-8" data-ask>
       <PageHeader title={c.title} description={c.description} />
 
       {/* Asking edits nothing of the brand, so viewers type here too. */}
@@ -122,7 +123,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
             {c.ask}
           </Button>
           {allowance?.enforced && allowance.limit !== null && allowance.left !== null && (
-            <span className="text-caption text-text-muted">{c.left(allowance.left, allowance.limit)}</span>
+            <span className="text-caption text-text-muted">{demoTriesLeft(allowance, lang === "ar") ?? c.left(allowance.left, allowance.limit)}</span>
           )}
         </div>
         {error && <AlertBanner tone="danger" message={error} />}
@@ -132,7 +133,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
 
       {answer?.found && (
         <SurfaceCard className="flex flex-col gap-space-6" data-ask-answer>
-          <h3 className="flex items-center gap-space-3 text-h5 font-medium text-text">
+          <h3 className="flex items-center gap-space-3 text-h5 font-bold text-text">
             <Avatar variant="nabeeh" size={24} />
             {c.answer}
           </h3>
@@ -157,7 +158,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
       {keeps && (
         <SurfaceCard className="flex flex-col gap-space-6" data-ask-gaps>
           <div className="flex flex-col gap-space-2">
-            <h3 className="text-h5 font-medium text-text">{c.gaps}</h3>
+            <h3 className="text-h5 font-bold text-text">{c.gaps}</h3>
             <p className="text-body text-text-muted">{c.gapsHint}</p>
           </div>
           {gaps && gaps.length === 0 && <EmptyHint>{c.noGaps}</EmptyHint>}
@@ -166,7 +167,7 @@ export function AskContent({ ws }: { ws: Workspace }) {
               {gaps.map((gap) => (
                 <li key={gap.id} className="flex items-center gap-space-5 rounded-card bg-surface-sunken p-space-6" data-ask-gap>
                   <div className="flex min-w-0 flex-1 flex-col gap-space-1">
-                    <bdi dir="auto" className="text-body font-medium text-text">{gap.question}</bdi>
+                    <bdi dir="auto" className="text-body font-semibold text-text">{gap.question}</bdi>
                     <span className="text-caption text-text-muted">
                       {gap.askedBy ? c.askedBy(gap.askedBy, formatDayMonth(new Date(gap.askedAt), lang, true)) : formatDayMonth(new Date(gap.askedAt), lang, true)}
                     </span>

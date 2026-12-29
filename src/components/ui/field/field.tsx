@@ -88,7 +88,8 @@ type FieldProps = FieldState & {
 const fieldClasses = (size: FieldSize = "md") => (size === "sm" ? "mk-field w-full mk-field-sm" : "mk-field w-full");
 
 /** A field's title: 12px, muted, weight 400, at the value's inset. */
-const labelClasses = "cursor-pointer px-space-5 text-caption text-text-muted";
+// Flush with the box and in the text colour (Stitch, 25 Dec 2026): the underline-era inset is gone.
+const labelClasses = "cursor-pointer text-caption font-semibold text-text";
 
 /** The note's tone, in order of precedence. */
 function noteOf({ error, warning, success, hint, locked, lockedReason }: FieldState) {
@@ -200,7 +201,7 @@ const Field = ({
   );
 
   const labelRow = (label || labelRight) && (
-    <div className="flex min-h-5 items-center justify-between gap-space-3 pe-space-5">
+    <div className="flex min-h-5 items-center justify-between gap-space-3">
       {label && (
         <span className="flex items-center gap-space-2">
           <label id={`${id}-label`} htmlFor={id} className={labelClasses}>
@@ -214,7 +215,7 @@ const Field = ({
           {optional && <span className="text-caption text-text-faint">{strings?.optional ?? t.optional}</span>}
           {info && (
             <Tooltip content={info}>
-              <button type="button" aria-label={t.moreAbout(label)} className="mk-tap flex text-text-faint">
+              <button type="button" aria-label={t.moreAbout(label)} className="mk-tap -my-1 flex text-text-faint">
                 <Icon name="info-circle" size={16} />
               </button>
             </Tooltip>
@@ -228,7 +229,7 @@ const Field = ({
   // Always in the page, so a live region exists before there is anything to
   // say; empty, it takes no room.
   const noteRow = (
-    <div className={`flex items-start justify-between gap-space-4 px-space-5 text-caption ${note || count ? "" : "sr-only"}`}>
+    <div className={`flex items-start justify-between gap-space-4 text-caption ${note || count ? "" : "sr-only"}`}>
       <span id={noteId} aria-live={error ? "assertive" : "polite"} className={note ? NOTE_INK[note.tone] : ""}>
         {note?.text}
       </span>
@@ -283,7 +284,7 @@ const COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" };
 /** A titled group of fields: a real `<fieldset>` and `<legend>`, so the group is announced. */
 const Fieldset = ({ legend, description, columns = 1, density = "default", disabled, className = "", children }: FieldsetProps) => (
   <fieldset disabled={disabled} className={`flex min-w-0 flex-col ${density === "compact" ? "gap-field-stack-compact" : "gap-field-stack"} ${className}`}>
-    <legend className="flex flex-col gap-space-1 text-h5 font-medium text-text">
+    <legend className="flex flex-col gap-space-1 text-h5 font-semibold text-text">
       {legend}
       {description && <span className="text-caption font-normal text-text-muted">{description}</span>}
     </legend>

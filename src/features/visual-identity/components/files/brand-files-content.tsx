@@ -1,14 +1,15 @@
 "use client";
 
 import { type ReactNode, useMemo, useRef, useState } from "react";
-import { Button, IconButton, PageHeader, SearchField, SegmentedControl, SortControl, ToggleButton } from "@/components/ui";
+import { Badge, Button, IconButton, PageHeader, SearchField, SegmentedControl, SortControl, ToggleButton } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
 import { useToast, useDialog, Icon, EmptyHint, EmptyState, Modal } from "@/components/ui";
 import { AssetThumb } from "@/components/ui";
 import { Asset, AssetStatus, AssetType, SlotKind, Workspace } from "@/types";
 import { fileToDataUrl, formatBytes, formatRelative } from "@/lib/utils";
-import { fontMetaFromFileName, isFontFile } from "../../utils/font-file";
+import { assetFromFile } from "../../utils/asset-file";
 import { BulkBar, downloadFiles } from "./bulk-bar";
+import { FOLDERS, FolderCards, type FolderKey, folderOf, formatsOf } from "./asset-folders";
 
 const TYPE_META: Record<AssetType | "logo", { label: string; arLabel: string; icon: string }> = {
   logo: { label: "Logo", arLabel: "شعار", icon: "shapes" },
@@ -37,15 +38,6 @@ const EDITABLE_TYPES: AssetType[] = [
   "pdf",
   "export",
 ];
-
-function inferType(file: File): AssetType {
-  const name = file.name.toLowerCase();
-  if (file.type === "application/pdf" || name.endsWith(".pdf")) return "pdf";
-  if (isFontFile(file)) return "font";
-  if (name.includes("icon")) return "icon";
-  if (file.type.startsWith("image/")) return "photo";
-  return "export";
-}
 
 /**
  * Only approved files reach a published guideline, an export or a public
@@ -106,6 +98,9 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [detail, setDetail] = useState<Asset | null>(null);
   const [sort, setSort] = useState<SortKey>("newest");
+  // The folder cards filter by group of types; the grid groups files under the folders (Stitch c9).
+  const [folder, setFolder] = useState<FolderKey | "all">("all");
+  const [view, setView] = useState<"grid" | "list">("grid");
   // Counts the nested dragenter/dragleave pairs the browser fires as the
   // pointer crosses child elements — a plain boolean flickers off the moment
   // the cursor moves over a card inside the drop zone.
@@ -138,7 +133,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
     return [...logoRows, ...managerRows].sort((a, b) => b.uploadedAt - a.uploadedAt);
   }, [ws]);
 
-  const allTags = useMemo(() => [...new Set(rows.flatMap((r) => r.tags))].sort(), [rows]);
+  const allTags = useMemo(() => [...new Set(rows.filter((r) => r.source !== "logo").flatMap((r) => r.tags))].sort(), [rows]);
 
   /**
    * How many files each type and each status would give you.
@@ -181,6 +176,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
   const filtered = rows
     .filter((r) => {
       if (typeFilter !== "all" && r.type !== typeFilter) return false;
+      if (folder !== "all" && folderOf(r.type) !== folder) return false;
       // The three fixed logo slots are not Assets and carry no status, so a
       // status filter simply doesn't apply to them — hiding them under
       // "Exploration" would imply the brand's own lockup might be provisional.
@@ -196,6 +192,23 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
     .sort(SORTERS[sort]);
 
   const isAr = uiLang(ws) === "ar";
+
+  // Each folder's count and formats, from the files the other filters leave.
+  const folderStats = useMemo(() => {
+    const counts = { marks: 0, type: 0, imagery: 0, documents: 0 } as Record<FolderKey, number>;
+    const names = { marks: [], type: [], imagery: [], documents: [] } as Record<FolderKey, string[]>;
+    const q = query.trim().toLowerCase();
+    for (const r of rows) {
+      if (statusFilter !== "all" && (!r.asset || r.asset.status !== statusFilter)) continue;
+      if (tagFilter && !r.tags.includes(tagFilter)) continue;
+      if (q && !r.fileName.toLowerCase().includes(q) && !r.tags.some((t) => t.toLowerCase().includes(q))) continue;
+      const k = folderOf(r.type);
+      counts[k] += 1;
+      names[k].push(r.fileName);
+    }
+    const formats = Object.fromEntries(FOLDERS.map((f) => [f.key, formatsOf(names[f.key])])) as Record<FolderKey, string>;
+    return { counts, formats };
+  }, [rows, query, statusFilter, tagFilter]);
 
   function toggleSelect(key: string) {
     setSelected((prev) => {
@@ -213,22 +226,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
     // would report 0 even though the upload itself already succeeded.
     const list = Array.from(files);
     for (const file of list) {
-      const url = await fileToDataUrl(file);
-      const type = inferType(file);
-      addAsset(ws.id, {
-        type,
-        fileName: file.name,
-        url,
-        sizeKB: file.size / 1024,
-        tags: [],
-        // Without this, every weight of a family uploaded as its own unrelated
-        // entry and `font-weight: 600` was faked by the browser instead of
-        // reaching the semibold file. See lib/fontFile.ts on why the name is
-        // the source and why the studio can correct it.
-        ...(type === "font"
-          ? { font: { ...fontMetaFromFileName(file.name), source: "upload" as const } }
-          : {}),
-      });
+      addAsset(ws.id, await assetFromFile(file));
     }
     showToast(
       isAr ? `تم رفع ${list.length} ملفًا.` : `${list.length} asset${list.length === 1 ? "" : "s"} uploaded.`,
@@ -280,9 +278,140 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
     setSelected(new Set());
   }
 
+  // One file as a card in the grid.
+  const renderCard = (r: Row) => (
+            <div
+              key={r.key}
+              className="flex flex-col overflow-hidden rounded-card border border-hairline bg-card"
+            >
+              <div className={`relative grid place-items-center overflow-hidden border-b border-hairline bg-canvas ${r.type === "photo" ? "h-28" : "h-32"}`}>
+                {IMAGE_TYPES.has(r.type) && r.url ? (
+                  // Measured against `--canvas` — the well it is actually
+                  // drawn in — rather than against "is the theme dark". Those
+                  // are different grounds, and the thumbnail is the only way to
+                  // tell two files apart here.
+                  <AssetThumb
+                    src={r.url}
+                    alt=""
+                    ground="--canvas"
+                    adapt={r.type !== "photo"}
+                    // A photo fills its tile, so two photos can be told apart at
+                    // a glance; marks and graphics stay whole, never cropped.
+                    style={r.type === "photo" ? { width: "100%", height: "100%", objectFit: "cover" } : { maxHeight: 80, maxWidth: "80%" }}
+                  />
+                ) : (
+                  <Icon name={TYPE_META[r.type].icon} size={26} style={{ color: "var(--text-faint)" }} />
+                )}
+                {/* The box stays 18px; the button around it is 28, so the
+                    target is comfortable without the tick growing into the
+                    thumbnail it sits on. */}
+                <button /* button-audit-ignore: an 18px tick box over the file's thumbnail */
+                  type="button"
+                  onClick={() => toggleSelect(r.key)}
+                  aria-label={isAr ? `تحديد ${r.fileName}` : `Select ${r.fileName}`}
+                  aria-pressed={selected.has(r.key)}
+                  className="absolute top-[5px] start-[5px] w-[28px] h-ctl-xs grid place-items-center cursor-pointer"
+                >
+                  <span
+                    className="w-[18px] h-[18px] rounded-sm grid place-items-center"
+                    style={{
+                      // Unticked is an empty box on the card colour: the dark
+                      // scrim it used to sit on read as already ticked.
+                      background: selected.has(r.key) ? "var(--accent)" : "var(--surface-1)",
+                      boxShadow: selected.has(r.key) ? "none" : "inset 0 0 0 1.5px var(--hairline-strong)",
+                    }}
+                  >
+                    {selected.has(r.key) && <Icon name="check" size={12} style={{ color: "var(--accent-ink)" }} />}
+                  </span>
+                </button>
+                {/* Approved is the norm and needs no badge; the two states that
+                    change what happens to a file on publish do. Marked
+                    aria-hidden because the same word is announced as part of
+                    the details button's label below, and hearing it twice per
+                    card makes a grid of files tedious to listen through. */}
+                {r.asset && r.asset.status !== "approved" && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute end-space-3 top-space-3 rounded-full px-space-3 py-px text-caption font-semibold"
+                    style={{
+                      background: r.asset.status === "exploration" ? "var(--warning)" : "var(--surface-3)",
+                      color: r.asset.status === "exploration" ? "var(--status-ink)" : "var(--text-muted)",
+                    }}
+                  >
+                    {isAr ? STATUS_META[r.asset.status].arLabel : STATUS_META[r.asset.status].label}
+                  </span>
+                )}
+              </div>
+              <div className={`flex flex-col gap-space-1 ${r.type === "photo" ? "p-space-3" : "p-space-6"}`}>
+                <div className="flex min-h-ctl-xs items-center justify-between gap-space-2">
+                  <span dir="ltr" className="min-w-0 flex-1 truncate font-mono text-caption text-text rtl:text-end">{r.fileName}</span>
+                  {/* A photo is a name and a size; a mark also says it is approved (Stitch c9). */}
+                  {r.type === "photo" && <span dir="ltr" className="shrink-0 font-mono text-caption text-text-faint">{formatBytes(r.sizeKB)}</span>}
+                  {r.type !== "photo" && (r.source === "logo" || r.asset?.status === "approved") && <Badge tone="success">{isAr ? STATUS_META.approved.arLabel : STATUS_META.approved.label}</Badge>}
+                  {r.source === "logo" && <IconButton icon="sliders" iconSize={16} size="xs" onClick={onManageLogo} label={isAr ? `إدارة ${r.fileName} من تبويب الشعار` : `Manage ${r.fileName} on Logo system`} />}
+                  {r.source === "manager" && r.asset && (
+                    <IconButton
+                      icon="ellipsis-h"
+                      iconSize={16}
+                      size="xs"
+                      onClick={() => setDetail(r.asset!)}
+                      label={
+                        isAr
+                          ? `تفاصيل ${r.fileName} — ${STATUS_META[r.asset.status].arLabel}`
+                          : `Details for ${r.fileName} — ${STATUS_META[r.asset.status].label}`
+                      }
+                    />
+                  )}
+                </div>
+                {r.type !== "photo" && (
+                  <span className="text-caption text-text-faint">
+                    {isAr ? TYPE_META[r.type].arLabel : TYPE_META[r.type].label} · <bdi dir="ltr">{formatBytes(r.sizeKB)}</bdi>
+                  </span>
+                )}
+              </div>
+            </div>
+  );
+
+  // One file as a row in the list view: thumbnail, name, type, size, date and its details.
+  const renderRow = (r: Row) => (
+    <li key={r.key} className="flex items-center gap-space-4 bg-surface-0 px-space-5 py-space-3">
+      <button /* button-audit-ignore: the row's tick box, as on the card */
+        type="button"
+        onClick={() => toggleSelect(r.key)}
+        aria-label={isAr ? `تحديد ${r.fileName}` : `Select ${r.fileName}`}
+        aria-pressed={selected.has(r.key)}
+        className="grid size-ctl-xs shrink-0 cursor-pointer place-items-center"
+      >
+        <span className={`grid size-4 place-items-center rounded-sm ${selected.has(r.key) ? "bg-accent" : "bg-surface-0 shadow-[inset_0_0_0_1.5px_var(--hairline-strong)]"}`}>
+          {selected.has(r.key) && <Icon name="check" size={16} className="text-accent-ink" />}
+        </span>
+      </button>
+      <span className="grid size-10 shrink-0 place-items-center overflow-hidden rounded-control bg-canvas">
+        {IMAGE_TYPES.has(r.type) && r.url ? (
+          <AssetThumb src={r.url} alt="" ground="--canvas" adapt={r.type !== "photo"} style={r.type === "photo" ? { width: "100%", height: "100%", objectFit: "cover" } : { maxHeight: 28, maxWidth: "80%" }} />
+        ) : (
+          <Icon name={TYPE_META[r.type].icon} size={16} className="text-text-faint" />
+        )}
+      </span>
+      <span dir="auto" className="bidi-auto min-w-0 flex-1 truncate font-mono text-caption text-text">{r.fileName}</span>
+      <span className="hidden text-caption text-text-muted sm:inline">{isAr ? TYPE_META[r.type].arLabel : TYPE_META[r.type].label}</span>
+      {r.asset && r.asset.status !== "approved" && (
+        <span className="text-caption text-text-muted">{isAr ? STATUS_META[r.asset.status].arLabel : STATUS_META[r.asset.status].label}</span>
+      )}
+      <span className="w-16 shrink-0 text-end font-mono text-caption text-text-faint">{formatBytes(r.sizeKB)}</span>
+      <span className="hidden w-24 shrink-0 text-end text-caption text-text-faint md:inline">{formatRelative(r.uploadedAt)}</span>
+      {r.source === "manager" && r.asset ? (
+        <IconButton icon="ellipsis-h" iconSize={16} size="xs" onClick={() => setDetail(r.asset!)}
+          label={isAr ? `تفاصيل ${r.fileName} — ${STATUS_META[r.asset.status].arLabel}` : `Details for ${r.fileName} — ${STATUS_META[r.asset.status].label}`} />
+      ) : (
+        <Button variant="ghost" size="sm" onClick={onManageLogo}>{isAr ? "تبويب الشعار" : "Logo system"}</Button>
+      )}
+    </li>
+  );
+
   return (
     <div
-      className="flex-1 min-h-0 px-7 py-6.5 flex flex-col gap-5 overflow-auto relative"
+      className="flex-1 min-h-0 mk-column-wide pb-24 pt-space-10 flex flex-col gap-space-8 overflow-auto relative"
       // Dropping files anywhere on the page uploads them. The button stays,
       // because drag-and-drop is undiscoverable on its own and impossible with
       // a keyboard.
@@ -318,8 +447,8 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
       <PageHeader
         title={isAr ? title.ar : title.en}
         description={isAr
-              ? "شعاراتك وخطوطك وصورك في مكتبة واحدة. أعد استخدام الملفات نفسها في أنحاء هوية علامتك."
-              : "Keep your logos, fonts and images in one library. Reuse the same files throughout your brand identity."}
+              ? "رتّب ملفات الهوية حسب المجلد والاستخدام، وأعد استخدامها في أنحاء العلامة."
+              : "Keep the brand's files by folder and use, and reuse them across the brand."}
         actions={<>
         <input
           ref={inputRef}
@@ -331,13 +460,26 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
             e.target.value = "";
           }}
         />
-        <Button variant="primary" icon={<Icon name="upload" size={18} />} onClick={() => inputRef.current?.click()} className="shrink-0">
-          {isAr ? "رفع ملف" : "Upload asset"}
+        <Button variant="primary" icon={<Icon name="upload-file" size={16} />} onClick={() => inputRef.current?.click()} className="shrink-0">
+          {isAr ? "رفع ملفات" : "Upload files"}
         </Button>
         </>}
       />
 
-      <div className="flex items-center gap-ctl-row flex-wrap">
+      {rows.length > 0 && (
+        <FolderCards counts={folderStats.counts} formats={folderStats.formats} active={folder} onSelect={setFolder} isAr={isAr} />
+      )}
+
+      <div className="flex flex-wrap items-center justify-between gap-space-6">
+        <button /* button-audit-ignore: the filter pill that clears the folder, drawn as the comp's (Stitch c9) */
+          type="button"
+          aria-pressed={folder === "all"}
+          onClick={() => setFolder("all")}
+          className={`mk-tap mk-shaped flex h-ctl-sm cursor-pointer items-center rounded-full border px-space-6 text-caption font-semibold tabular-nums ${folder === "all" ? "border-accent bg-accent text-accent-ink" : "border-hairline bg-surface-0 text-text"}`}
+        >
+          {isAr ? `عرض الكل (${rows.length})` : `View all (${rows.length})`}
+        </button>
+        <div className="flex flex-wrap items-center gap-space-3 max-sm:w-full">
         <SearchField
           label={isAr ? "ابحث في الأسماء والوسوم" : "Search names and tags"}
           value={query}
@@ -352,30 +494,25 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
           onChange={(value) => setSort((value || "newest") as SortKey)}
           options={(["oldest", "name", "largest"] as const).map((k) => ({ value: k, label: isAr ? SORT_META[k].arLabel : SORT_META[k].label }))}
         />
+          <SegmentedControl
+            iconOnly
+            label={isAr ? "طريقة العرض" : "View"}
+            options={[
+              { value: "grid", label: isAr ? "شبكة" : "Grid", icon: "th-large" },
+              { value: "list", label: isAr ? "قائمة" : "List", icon: "list-ul" },
+            ]}
+            value={view}
+            onChange={(v) => setView(v as "grid" | "list")}
+          />
+        </div>
       </div>
 
       {/* Type, status and tags each on a labelled row: run together, a status
           chip read like one more file type. On a phone each row scrolls
           sideways instead of stacking five rows of chips above the files. */}
       <div className="flex flex-col gap-space-3">
-        <FilterRow label={isAr ? "النوع" : "Type"}>
-          <Chip label={isAr ? "الكل" : "All"} count={rows.length} active={typeFilter === "all"} onClick={() => setTypeFilter("all")} />
-          {/* Only the types this workspace actually has — plus whichever one is
-              selected, so pressing a chip can never make it vanish under the
-              pointer. */}
-          {(Object.keys(TYPE_META) as (AssetType | "logo")[])
-            .filter((t) => (facets.byType.get(t) ?? 0) > 0 || typeFilter === t)
-            .map((t) => (
-              <Chip
-                key={t}
-                label={isAr ? TYPE_META[t].arLabel : TYPE_META[t].label}
-                count={facets.byType.get(t) ?? 0}
-                active={typeFilter === t}
-                onClick={() => setTypeFilter(typeFilter === t ? "all" : t)}
-              />
-            ))}
-        </FilterRow>
-        {(Object.keys(STATUS_META) as AssetStatus[]).some((s) => (facets.byStatus.get(s) ?? 0) > 0 || statusFilter === s) && (
+        {/* One status is no choice: the row shows once files differ. */}
+        {(statusFilter !== "all" || facets.byStatus.size > 1) && (
           <FilterRow label={isAr ? "الحالة" : "Status"}>
             {(Object.keys(STATUS_META) as AssetStatus[])
               .filter((s) => (facets.byStatus.get(s) ?? 0) > 0 || statusFilter === s)
@@ -439,6 +576,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
             onClick={() => {
               setQuery("");
               setTypeFilter("all");
+              setFolder("all");
               setStatusFilter("all");
               setTagFilter(null);
             }}
@@ -447,114 +585,34 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5">
-          {filtered.map((r) => (
-            <div
-              key={r.key}
-              className="rounded-card overflow-hidden"
-              /*
-               * Surface step *and* hairline, which is the separation rule this
-               * design system states. On the light theme the step alone is
-               * #ffffff on #eeeef2 — a difference you have to look for — so a
-               * grid of files read as one pale slab with no edges, and the
-               * thumbnail well inside it was invisible against its own card.
-               */
-              style={{ background: "var(--surface-1)", boxShadow: "inset 0 0 0 1px var(--hairline-strong)" }}
-            >
-              <div
-                className="h-[110px] relative grid place-items-center overflow-hidden rounded-t-card"
-                style={{ background: "var(--surface-2)", boxShadow: "inset 0 -1px 0 var(--hairline)" }}
-              >
-                {IMAGE_TYPES.has(r.type) && r.url ? (
-                  // Measured against `--surface-2` — the well it is actually
-                  // drawn in — rather than against "is the theme dark". Those
-                  // are different grounds, and the thumbnail is the only way to
-                  // tell two files apart here.
-                  <AssetThumb
-                    src={r.url}
-                    alt=""
-                    ground="--surface-2"
-                    adapt={r.type !== "photo"}
-                    // A photo fills its tile, so two photos can be told apart at
-                    // a glance; marks and graphics stay whole, never cropped.
-                    style={r.type === "photo" ? { width: "100%", height: "100%", objectFit: "cover" } : { maxHeight: 80, maxWidth: "80%" }}
-                  />
-                ) : (
-                  <Icon name={TYPE_META[r.type].icon} size={26} style={{ color: "var(--text-faint)" }} />
-                )}
-                {/* The box stays 18px; the button around it is 28, so the
-                    target is comfortable without the tick growing into the
-                    thumbnail it sits on. */}
-                <button /* button-audit-ignore: an 18px tick box over the file's thumbnail */
-                  type="button"
-                  onClick={() => toggleSelect(r.key)}
-                  aria-label={isAr ? `تحديد ${r.fileName}` : `Select ${r.fileName}`}
-                  aria-pressed={selected.has(r.key)}
-                  className="absolute top-[5px] start-[5px] w-[28px] h-ctl-xs grid place-items-center cursor-pointer"
-                >
-                  <span
-                    className="w-[18px] h-[18px] rounded-sm grid place-items-center"
-                    style={{
-                      // Unticked is an empty box on the card colour: the dark
-                      // scrim it used to sit on read as already ticked.
-                      background: selected.has(r.key) ? "var(--accent)" : "var(--surface-1)",
-                      boxShadow: selected.has(r.key) ? "none" : "inset 0 0 0 1.5px var(--hairline-strong)",
-                    }}
-                  >
-                    {selected.has(r.key) && <Icon name="check" size={12} style={{ color: "var(--accent-ink)" }} />}
-                  </span>
-                </button>
-                {/* Approved is the norm and needs no badge; the two states that
-                    change what happens to a file on publish do. Marked
-                    aria-hidden because the same word is announced as part of
-                    the details button's label below, and hearing it twice per
-                    card makes a grid of files tedious to listen through. */}
-                {r.asset && r.asset.status !== "approved" && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-[7px] end-[7px] text-caption font-semibold px-1.5 py-[3px] rounded-sm"
-                    style={{
-                      background: r.asset.status === "exploration" ? "var(--warning)" : "var(--surface-3)",
-                      color: r.asset.status === "exploration" ? "var(--status-ink)" : "var(--text-muted)",
-                    }}
-                  >
-                    {isAr ? STATUS_META[r.asset.status].arLabel : STATUS_META[r.asset.status].label}
-                  </span>
-                )}
-              </div>
-              <div className="p-3 flex flex-col gap-1.5">
-                <div className="flex items-center justify-between gap-ctl-row">
-                  <span className="text-[12px] font-medium truncate">{r.fileName}</span>
-                  {r.source === "manager" && r.asset && (
-                    <IconButton
-                      icon="ellipsis-h"
-                      iconSize={16}
-                      size="xs"
-                      onClick={() => setDetail(r.asset!)}
-                      label={
-                        isAr
-                          ? `تفاصيل ${r.fileName} — ${STATUS_META[r.asset.status].arLabel}`
-                          : `Details for ${r.fileName} — ${STATUS_META[r.asset.status].label}`
-                      }
-                    />
+        <div className="flex flex-col gap-space-8">
+          {FOLDERS.map((f, n) => ({ f, n, list: filtered.filter((r) => folderOf(r.type) === f.key) }))
+            .filter((g) => g.list.length > 0)
+            .map(({ f, n, list }) => (
+              <section key={f.key} aria-labelledby={`folder-${f.key}`} className="flex flex-col gap-space-4">
+                <div className="flex items-center justify-between gap-ctl-row pb-space-3 shadow-rule-b">
+                  <h2 id={`folder-${f.key}`} className="text-h5 font-semibold text-text">
+                    <span className="tabular-nums">{String(n + 1).padStart(2, "0")}</span> · {isAr ? f.arLabel : f.label}
+                  </h2>
+                  {/* The whole folder at once, like the comp's "download logo pack". */}
+                  {list.some((r) => r.url) ? (
+                    <Button variant="ghost" size="sm" icon={<Icon name="download" size={16} />} onClick={() => {
+                      const got = downloadFiles(list);
+                      showToast(isAr ? `نُزّل ${got} ملفًا.` : `Downloaded ${got} file${got === 1 ? "" : "s"}.`, "success");
+                    }}>
+                      {isAr ? `تنزيل المجلد (${list.length})` : `Download folder (${list.length})`}
+                    </Button>
+                  ) : (
+                    <span className="font-mono text-caption text-text-muted">{isAr ? `${list.length} ملفات` : `${list.length} files`}</span>
                   )}
                 </div>
-                <div className="flex items-center gap-ctl-row flex-wrap">
-                  <span className="text-caption font-semibold px-1.5 py-[3px] rounded-sm" style={{ background: "var(--surface-2)", color: "var(--text-faint)" }}>
-                    {isAr ? TYPE_META[r.type].arLabel : TYPE_META[r.type].label}
-                  </span>
-                  <span className="text-caption" style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-faint)" }}>
-                    {formatBytes(r.sizeKB)}
-                  </span>
-                </div>
-                {r.source === "logo" && (
-                  <Button variant="ghost" size="sm" onClick={onManageLogo} className="self-start">
-                    {isAr ? "الإدارة من تبويب الشعار" : "Manage on Logo system"}
-                  </Button>
+                {view === "grid" ? (
+                  <div className="grid grid-cols-1 gap-space-6 sm:grid-cols-2 lg:grid-cols-3">{list.map((r) => renderCard(r))}</div>
+                ) : (
+                  <ul className="divide-y divide-hairline overflow-hidden rounded-card border border-hairline">{list.map((r) => renderRow(r))}</ul>
                 )}
-              </div>
-            </div>
-          ))}
+              </section>
+            ))}
         </div>
       )}
 
@@ -620,7 +678,7 @@ function Chip({
       {count !== undefined && (
         <span
           // No extra fade: muted text at 65% fell under 4.5:1 (axe).
-          className="tabular-nums font-medium"
+          className="tabular-nums font-semibold"
           style={{ fontFamily: "ui-monospace, Menlo, monospace" }}
         >
           {count}
@@ -689,7 +747,7 @@ function AssetDetailModal({
           }}
           // Reads as the drawer's title until focused; then the field's focus
           // underline says it is editable.
-          className="mk-field bidi-auto -mx-ctl-px-md min-w-0 flex-1 bg-transparent text-h5 font-medium"
+          className="mk-field bidi-auto -mx-ctl-px-md min-w-0 flex-1 bg-transparent text-h5 font-semibold"
         />
       }
     >
@@ -700,7 +758,7 @@ function AssetDetailModal({
           point, and worth saying plainly rather than leaving to be
           discovered. */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+        <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
           {isAr ? "الحالة" : "Status"}
         </span>
         <SegmentedControl
@@ -739,7 +797,7 @@ function AssetDetailModal({
           has to be correctable — otherwise a pattern filed as "export" is
           invisible everywhere it matters. */}
       <div className="flex flex-col gap-1.5">
-        <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+        <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
           {isAr ? "النوع" : "Type"}
         </span>
         <div className="flex flex-wrap gap-ctl-row">
@@ -767,7 +825,7 @@ function AssetDetailModal({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "الوسوم" : "Tags"}</span>
+        <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "الوسوم" : "Tags"}</span>
         <div className="flex flex-wrap gap-ctl-row">
           {asset.tags.map((t) => (
             <span key={t} className="text-caption px-2 py-1 rounded-md flex items-center gap-ctl-row" style={{ background: "var(--surface-2)", color: "var(--text-secondary)" }}>
@@ -796,7 +854,7 @@ function AssetDetailModal({
 
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between">
-          <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "سجل الإصدارات" : "Version history"}</span>
+          <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>{isAr ? "سجل الإصدارات" : "Version history"}</span>
           <input
             ref={versionInputRef}
             type="file"

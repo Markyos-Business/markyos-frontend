@@ -19,7 +19,7 @@ export function GoogleSignupStep({ google }: { google: GoogleSignInState }) {
     <AuthShell title={c.google.welcome(name ?? "")} subtitle={c.google.lastThing}>
       <div className="flex flex-col gap-4">
         <p className="text-caption text-text-muted">
-          {c.google.signingUpAs} <span dir="ltr" className="font-medium text-text">{email}</span>
+          {c.google.signingUpAs} <span dir="ltr" className="font-semibold text-text">{email}</span>
         </p>
         <AlertBanner message={google.error} />
         <div className="flex flex-col gap-space-2">

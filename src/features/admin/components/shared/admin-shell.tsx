@@ -1,6 +1,6 @@
 "use client";
 
-import { ReactNode, useEffect } from "react";
+import { ReactNode, useEffect, useMemo, useState } from "react";
 import { useDocumentLang, useInterfaceLang } from "@/contexts/useInterfaceLang";
 import { usePathname, useRouter } from "next/navigation";
 import { API_ENABLED } from "@/lib/api/client";
@@ -8,9 +8,10 @@ import { useApp, useCurrentAccount } from "@/contexts/AppContext";
 import { AccountMenu } from "@/features/account";
 import { CMS_HOME, useCmsNav } from "@/features/content";
 import { AppLayout, PageContainer } from "@/features/shell";
-import { AppSidebar, AppTopBar } from "@/components/ui";
+import { AppSidebar, AppTopBar, HeaderSlotContext } from "@/components/ui";
 import { UiStringsProvider } from "@/components/ui";
 import { ADMIN_NAV, SHELL_COPY } from "../../constants";
+import { SectionTabs } from "./section-tabs";
 import { SIDEBAR_RAILS } from "@/lib/sidebarRails";
 
 /**
@@ -38,6 +39,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
 }
 
 function AdminFrame({ children }: { children: ReactNode }) {
+  // The page's own title and actions are drawn in the top bar (Stitch f1–f12).
+  const [titleSlot, setTitleSlot] = useState<HTMLElement | null>(null);
+  const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null);
+  const slot = useMemo(() => ({ title: titleSlot, actions: actionSlot }), [titleSlot, actionSlot]);
   const account = useCurrentAccount();
   const router = useRouter();
   const pathname = usePathname();
@@ -73,33 +78,44 @@ function AdminFrame({ children }: { children: ReactNode }) {
       }))
     : [];
   const sections = [...platform, ...cms.sections];
-  const current = sections.flatMap((s) => s.items).find((i) => i.active);
+  const tabs = cms.sections.flatMap((s) => s.items).find((i) => i.active)?.tabs ?? [];
 
   return (
     <UiStringsProvider lang={lang}>
     <AppLayout
       dir={isAr ? "rtl" : "ltr"}
+      // Platform work, not the studio's: no trial or beta bar over it.
+      notices={false}
       style={{ fontFamily: isAr ? "var(--font-arabic)" : "var(--font-sans)" }}
       sidebar={
         <AppSidebar
           label={copy.area}
           title={copy.area}
+          areaTag="ADMIN"
+          headings
           titleHref={platformAdmin ? "/admin" : CMS_HOME}
           isAr={isAr}
           storageKey={SIDEBAR_RAILS.admin}
           sections={sections}
-          footer={[{ key: "notifications", label: isAr ? "الإشعارات" : "Notifications", icon: "bell", href: "/notifications" }, { key: "studio", label: copy.back, icon: "arrow-left", href: "/brands" }]}
+          footer={[{ key: "studio", label: copy.back, icon: "arrow-left", href: "/brands" }]}
         />
       }
       topbar={
         <AppTopBar
-          title={current?.label}
+          title={<div ref={setTitleSlot} className="flex min-w-0 items-center gap-space-3" />}
           // Mode and language live in the account menu, as on every other page.
-          right={<AccountMenu />}
+          right={<><div ref={setActionSlot} className="flex flex-wrap items-center gap-space-3 [--control-height-md:32px]" /><AccountMenu /></>}
         />
       }
     >
-      <PageContainer>{children}</PageContainer>
+      <HeaderSlotContext.Provider value={slot}>
+        <PageContainer spaced width="fluid" footer={false}>
+          <div className="mk-large-cards flex flex-1 flex-col gap-space-8">
+          <SectionTabs label={isAr ? "شاشات القسم" : "Section screens"} tabs={tabs} />
+          {children}
+          </div>
+        </PageContainer>
+      </HeaderSlotContext.Provider>
     </AppLayout>
     </UiStringsProvider>
   );

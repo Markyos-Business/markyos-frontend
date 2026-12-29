@@ -41,6 +41,8 @@ for (const lang of LANGS) {
           await page.goto(path);
           await page.waitForLoadState("networkidle");
           await expect(page.locator("html")).toHaveAttribute("lang", lang);
+          // The network can go quiet before the page has drawn: measure once it has its heading.
+          await page.locator("h1:visible").first().waitFor({ timeout: 15_000 }).catch(() => undefined);
           const shape = await page.evaluate(() => ({
             overflow: document.documentElement.scrollWidth - window.innerWidth,
             h1s: [...document.querySelectorAll("h1")].filter(h => (h as HTMLElement).offsetParent !== null).length,

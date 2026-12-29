@@ -9,15 +9,15 @@ import { PAGE_SECTION } from "../constants";
 export function useTypeLabPage(slug: string) {
   const page = useBrandPage(slug);
   const [latinText, setLatinText] = useState("Brand governance that works in both directions.");
-  const [latinSize, setLatinSize] = useState(40);
-  const [latinLeading, setLatinLeading] = useState(1.2);
-  const [latinTracking, setLatinTracking] = useState(-0.02);
-  const [latinWeight, setLatinWeight] = useState<number>(600);
+  const [latinSize, setLatinSize] = useState(22);
+  const [latinLeading, setLatinLeading] = useState(1.5);
+  const [latinTracking, setLatinTracking] = useState(0);
+  const [latinWeight, setLatinWeight] = useState<number>(700);
 
   const [arabicText, setArabicText] = useState("إدارة الهوية البصرية التي تعمل باتجاهين.");
-  const [arabicSize, setArabicSize] = useState(36);
+  const [arabicSize, setArabicSize] = useState(28);
   const [arabicLeading, setArabicLeading] = useState(1.5);
-  const [arabicWeight, setArabicWeight] = useState<number>(500);
+  const [arabicWeight, setArabicWeight] = useState<number>(700);
 
   if (!page) return null;
   const ws = page.workspace;

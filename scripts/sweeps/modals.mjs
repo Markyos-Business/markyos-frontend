@@ -98,6 +98,9 @@ await escapes("the strategy importer", async () => {
 
 await page.goto(`${BASE}/w/${SLUG}/departments`, { waitUntil: "networkidle" });
 await page.waitForTimeout(1200);
+// The page opens on the list of departments; the instructions are inside one.
+await page.locator("[data-department-card] button, [data-department-card] a").first().click();
+await page.waitForTimeout(600);
 await escapes("the instructions importer", click('button:has-text("Build from file")'));
 
 /* Focus goes back where it came from.

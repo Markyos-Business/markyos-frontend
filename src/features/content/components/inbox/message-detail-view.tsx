@@ -89,21 +89,21 @@ export function MessageDetailView({ id }: { id: string }) {
       <PageHeader
         title={m.name || m.email}
         breadcrumb={back}
-        description={t.topics[m.topic] ?? m.topic}
+        status={t.topics[m.topic] ?? m.topic}
         actions={
-          <Button variant="primary" href={replyHref(m)} icon={<Icon name="envelope" size={18} />}>
+          <Button variant="primary" href={replyHref(m)} icon={<Icon name="envelope" size={16} />}>
             {t.reply}
           </Button>
         }
         secondaryActions={
-          <Button variant="danger" icon={<Icon name="trash" size={18} />} onClick={() => void remove()}>
+          <Button variant="danger" icon={<Icon name="trash" size={16} />} onClick={() => void remove()}>
             {t.delete}
           </Button>
         }
       />
       <div className="grid gap-space-8 lg:grid-cols-[minmax(0,1fr)_360px]">
         <section className="mk-surface flex flex-col gap-space-5 rounded-card bg-surface-1 p-space-8" aria-labelledby="message-body">
-          <h2 id="message-body" className="text-h5 font-medium">{f.message}</h2>
+          <h2 id="message-body" className="text-h5 font-bold">{f.message}</h2>
           <p dir="auto" className="whitespace-pre-wrap break-words text-body text-text">{m.message}</p>
         </section>
         <aside className="mk-surface self-start rounded-card bg-surface-1 p-space-8">

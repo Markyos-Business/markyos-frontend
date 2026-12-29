@@ -20,6 +20,8 @@ export const baseStyles = [
       "background": "var(--canvas)",
       "color": "var(--text)",
       "font-family": "var(--font-sans)",
+      // Body text is 500 (Stitch design, 25 Dec 2026).
+      "font-weight": "500",
       "-webkit-font-smoothing": "antialiased",
       /* Inter's alternate glyph set, as the design system specifies. Arabic
        * faces simply ignore features they don't ship. */
@@ -33,18 +35,14 @@ export const baseStyles = [
    * it is switched off wherever text runs right-to-left.
    */
   /*
-   * Arabic interface type (UX audit F20): Plex Arabic first, so Arabic never
-   * borrows a system face, a step larger than Latin (15px body, 13px caption)
-   * at a 1.7 line height, which the marks above and below the line need.
+   * Arabic interface type: Plex Arabic first, so Arabic never borrows a system
+   * face, at the designer's sizes: 14px on 22px for body, 13px on 18px for
+   * captions (Stitch comps, 27 Dec 2026; it was 15px on 25.6px).
    */
   {
     "html:lang(ar)": {
       "--font-sans": "var(--font-plex-arabic), var(--font-inter), \"Inter\", system-ui, sans-serif",
       "--font-display": "var(--font-plex-arabic), var(--font-inter), \"Inter\", system-ui, sans-serif",
-      "--fs-body": "0.9375rem",
-      "--lh-body": "1.6rem",
-      "--fs-caption": "0.8125rem",
-      "--lh-caption": "1.375rem",
     },
   },
   {
@@ -72,6 +70,18 @@ export const baseStyles = [
   {
     "[dir=\"rtl\"] .bidi-auto": {
       "unicode-bidi": "isolate",
+    },
+  },
+  /*
+   * A one-line label under `dir="auto"` or in a `<bdi>` (a brand or a person's name) starts
+   * where the page does, not where its own script would: an Arabic name in the
+   * English interface otherwise jumps to the row's far end, away from its
+   * avatar. Chrome and Safari only know the prefixed value. `:where` keeps
+   * `text-center` and friends able to override it.
+   */
+  {
+    ":where(.truncate[dir=\"auto\"], bdi.truncate:not([dir]))": {
+      "text-align": ["-webkit-match-parent", "match-parent"],
     },
   },
   /*
@@ -434,9 +444,9 @@ export const baseStyles = [
     },
   },
   {
-    /* Placeholders are the one place the 40% ink is used (spec §2.3). */
+    /* Placeholders read in the muted ink, as every Stitch comp draws them. */
     "input::placeholder, textarea::placeholder": {
-      "color": "var(--text-disabled)",
+      "color": "var(--text-faint)",
     },
   },
   /*
@@ -981,10 +991,24 @@ export const baseStyles = [
    * Any inline `boxShadow` at a call site outranks this, which is the behaviour
    * wanted: a card that draws its own selection ring keeps drawing it.
    */
+  /*
+   * The page's column, for a pane that scrolls from edge to edge: centred by
+   * its own side padding, so the scrollbar stays at the pane's edge. 1024px for
+   * reading and lists, 1152px (`-wide`) for grids and tables (Stitch c1–c28).
+   */
+  {
+    ".mk-column, .mk-column-wide": {
+      "--column": "64rem",
+      "--column-pad": "1rem",
+      "padding-inline": "max(var(--column-pad), calc((100% - var(--column)) / 2 + var(--column-pad)))",
+    },
+    ".mk-column-wide": { "--column": "72rem" },
+    "@media (min-width: 640px)": { ".mk-column, .mk-column-wide": { "--column-pad": "2rem" } },
+  },
   // Kept above utility classes, as this rule was before it moved here: an
   // inline style on the element still wins (the :not guard).
   {
-    ".mk-surface:not([style*=\"box-shadow\"]), .mk-card:not([style*=\"box-shadow\"])": {
+    ".mk-surface:not([style*=\"box-shadow\"]):not(.border):not(.border-2), .mk-card:not([style*=\"box-shadow\"]):not(.border):not(.border-2)": {
       "box-shadow": "inset 0 0 0 1px var(--hairline-strong) !important",
     },
   },
@@ -1009,9 +1033,12 @@ export const baseStyles = [
   // Kept above utility classes, as this rule was before it moved here: an
   // inline style on the element still wins (the :not guard).
   {
-    ".mk-card:hover:not([style*=\"box-shadow\"]), .mk-card:focus-visible:not([style*=\"box-shadow\"])": {
+    ".mk-card:hover:not([style*=\"box-shadow\"]):not(.border):not(.border-2), .mk-card:focus-visible:not([style*=\"box-shadow\"]):not(.border):not(.border-2)": {
       "box-shadow": "inset 0 0 0 1px var(--accent-edge) !important",
     },
+    // A card with a border of its own shows the accent on that, never on a
+    // ring inside it (the two together drew a 2px edge).
+    ":is(.mk-card.border, .mk-card.border-2):is(:hover, :focus-visible)": { "border-color": "var(--accent)" },
   },
   /* Interactive surfaces settle rather than snap. */
   // Kept above utility classes, as this rule was before it moved here: an
@@ -1331,16 +1358,13 @@ export const baseStyles = [
     ".mk-field": {
       "display": "block",
       "border": "0",
-      // Form-control tokens (UX-CON-001, MARKYOS_UI §2.6): the underline is
-      // the only border, the control corner sits on the top edge, and every
-      // field, select and button of a size shares one height.
-      "border-bottom": "var(--control-border-width) solid var(--control-border)",
-      "border-start-start-radius": "var(--control-radius)",
-      "border-start-end-radius": "var(--control-radius)",
-      "border-end-start-radius": "0",
-      "border-end-end-radius": "0",
+      // Form-control tokens (MARKYOS_UI §2.6): a boxed field (Stitch design,
+      // 25 Dec 2026), a 1px border on every side, the control corner all
+      // round, and every field, select and button of a size shares a height.
+      "border": "var(--control-border-width) solid var(--control-border)",
+      "border-radius": "var(--control-radius)",
       "background": "var(--control-bg)",
-      // 9 + 21 + 9 + the underline = 40; the min-height takes it to 44 on a
+      // 9 + 21 + 9 + the borders = 40; the min-height takes it to 44 on a
       // touch screen. Labels and notes take the same inset as the value.
       "min-height": "var(--control-height-md)",
       "padding-block": "var(--control-padding-y-md)",
@@ -1362,10 +1386,20 @@ export const baseStyles = [
     "@media (hover: hover) and (pointer: fine)": {
       ".mk-field:hover:not(:disabled):not(:has(:disabled)):not([data-readonly]):not(:focus):not(:focus-within):not([aria-expanded=\"true\"])": {
         "background-color": "var(--control-bg-hover)",
-        "border-bottom-color": "var(--control-border-hover)",
+        "border-color": "var(--control-border-hover)",
       },
     },
   },
+  /*
+   * Fields inside a white card are the canvas grey (Stitch c9, c20, c23, c26);
+   * everywhere else a field is white. Set on the page's column.
+   */
+  { ".mk-quiet-fields": { "--control-bg": "var(--canvas)", "--control-bg-hover": "var(--canvas)" } },
+  // Pages whose cards take the larger 12px corner (Stitch c20, c23, c25).
+  { ".mk-large-cards": { "--card-radius": "12px" } },
+  // Onboarding's own softer scale (Stitch a5–a5f): 16px sheets, 12px controls
+  // at the 44px touch height; panels inside a sheet use rounded-frame (12px).
+  { ".mk-first-run": { "--card-radius": "16px", "--control-radius": "12px", "--control-height-md": "44px", "--control-height-lg": "44px" } },
   /*
    * Range slider: two real range inputs over one track. The inputs are
    * transparent and only their thumbs take the pointer, so each thumb is a
@@ -1421,32 +1455,31 @@ export const baseStyles = [
   },
   {
     ".mk-field::placeholder": {
-      "font-weight": "400",
-      "color": "var(--text-disabled)",
+      "color": "var(--text-faint)",
     },
   },
   {
-    // Focus is the underline at 2px: the second pixel is an inset shadow, so
-    // the field doesn't move. It is the field's focus indicator (the ring is
-    // switched off below), 4.9:1 against the field in both themes.
+    // Focus: the border takes the accent and a soft ring sits outside it,
+    // so the field doesn't move. It is the field's focus indicator (the
+    // outline is switched off below).
     ".mk-field:focus, .mk-field:focus-within, .mk-field[aria-expanded=\"true\"]": {
-      "border-bottom-color": "var(--control-border-focus)",
-      "box-shadow": "inset 0 calc(-1 * (var(--control-border-width-focus) - var(--control-border-width))) 0 var(--control-border-focus)",
+      "border-color": "var(--control-border-focus)",
+      "box-shadow": "0 0 0 3px var(--accent-ring)",
     },
   },
   {
     ".mk-field[aria-invalid=\"true\"], .mk-field:has([aria-invalid=\"true\"]), .mk-field[data-state=\"error\"]": {
-      "border-bottom-color": "var(--control-border-error)",
+      "border-color": "var(--control-border-error)",
     },
   },
   {
     ".mk-field[data-state=\"success\"]": {
-      "border-bottom-color": "var(--control-border-success)",
+      "border-color": "var(--control-border-success)",
     },
   },
   {
     ".mk-field[data-state=\"warning\"]": {
-      "border-bottom-color": "var(--control-border-warning)",
+      "border-color": "var(--control-border-warning)",
     },
   },
   {
@@ -1478,24 +1511,24 @@ export const baseStyles = [
     // without a pointer, so the states can be compared side by side.
     ".mk-field[data-preview=\"hover\"]": {
       "background-color": "var(--control-bg-hover)",
-      "border-bottom-color": "var(--control-border-hover)",
+      "border-color": "var(--control-border-hover)",
     },
     ".mk-field[data-preview=\"focus\"]": {
-      "border-bottom-color": "var(--control-border-focus)",
-      "box-shadow": "inset 0 calc(-1 * (var(--control-border-width-focus) - var(--control-border-width))) 0 var(--control-border-focus)",
+      "border-color": "var(--control-border-focus)",
+      "box-shadow": "0 0 0 3px var(--accent-ring)",
     },
   },
   {
     // A filter that is narrowing the list says so with the accent: its tint
-    // and an accent underline, the field shape otherwise unchanged.
+    // and an accent border, the field shape otherwise unchanged.
     "[data-filter-control][data-active] .mk-field, .mk-field[data-filter-control][data-active]": {
       "background": "var(--accent-soft)",
-      "border-bottom-color": "var(--control-border-focus)",
+      "border-color": "var(--control-border-focus)",
     },
   },
   {
     ".mk-field[data-readonly]": {
-      "border-bottom-style": "dashed",
+      "border-style": "dashed",
       "color": "var(--text-muted)",
     },
   },
@@ -1522,8 +1555,7 @@ export const baseStyles = [
   },
   {
     ".mk-field .mk-field-control::placeholder": {
-      "font-weight": "400",
-      "color": "var(--text-disabled)",
+      "color": "var(--text-faint)",
     },
   },
   {
@@ -1551,10 +1583,10 @@ export const baseStyles = [
   {
     // A Form in view mode (or locked): its fieldset is disabled, so nothing
     // can change, but each field reads as its value, not as a greyed-out
-    // control: no ground, no underline, the normal ink.
+    // control: no ground, no border, the normal ink.
     "[data-form-view] .mk-field, [data-form-view] .mk-field:disabled, [data-form-view] .mk-field:has(:disabled)": {
       "background": "transparent",
-      "border-bottom-color": "transparent",
+      "border-color": "transparent",
       "box-shadow": "none",
       "color": "var(--text)",
       "cursor": "default",
@@ -1569,17 +1601,19 @@ export const baseStyles = [
     "[data-form-view] .mk-field ::placeholder": { "color": "transparent" },
   },
   {
-    // A field shows focus on its underline, so the field and what you type into
-    // keep no ring. Buttons inside one (the rich-text toolbar, a reveal or clear
+    // A field shows focus on its border and ring, so the field and what you
+    // type into keep no outline. Buttons inside one (the rich-text toolbar, a reveal or clear
     // icon) are separate controls and keep the standard ring (WCAG 2.4.7).
     ":is(input, textarea, select, div, label, button).mk-field:focus-visible, .mk-field :focus-visible:not(button, [role=\"button\"])": {
       "outline": "none !important",
+    },
+    ".mk-field :focus-visible:not(button, [role=\"button\"])": {
       "border-radius": "0 !important",
     },
   },
   {
     // The compact field (size="sm"): inspectors, dense panels and rows. The
-    // same underline, a shorter block and a 12.5px value.
+    // same box, a shorter block and a 12.5px value.
     ".mk-field.mk-field-sm": {
       // 5 + 20 + 5 + the underline = 31; the min-height makes it 32.
       "min-height": "var(--control-height-sm)",

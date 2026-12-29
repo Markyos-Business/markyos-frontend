@@ -35,7 +35,7 @@ export function ConfirmEmailView() {
       <div className="flex flex-col gap-4">
         <p className="text-caption text-text-muted">
           {c.confirm.nowIs}{" "}
-          <span dir="ltr" className="font-medium text-text">
+          <span dir="ltr" className="font-semibold text-text">
             {result.email}
           </span>
         </p>

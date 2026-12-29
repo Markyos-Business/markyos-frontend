@@ -10,6 +10,7 @@ import { useAppActions, useCurrentAccount, useSession } from "@/contexts/AppCont
 import { ThemeToggle } from "@/components/ui";
 import { useInterfaceLang } from "@/contexts/useInterfaceLang";
 import { api, API_ENABLED } from "@/lib/api/client";
+import { useHiddenFirstSteps } from "@/features/onboarding";
 import type { MenuLink } from "../../types";
 
 /**
@@ -35,8 +36,10 @@ export const AccountMenu = memo(function AccountMenu({
   /**
    * `avatar` (top bar): the bell, then the avatar. `row` (sidebar bottom bar):
    * avatar, name and an ellipsis, without the bell, which stays in the top bar.
+   * `chip` (the brand top bar, Stitch shell): a pill with the avatar and the
+   * name, without the bell.
    */
-  variant?: "avatar" | "row";
+  variant?: "avatar" | "row" | "chip";
   /** In the collapsed rail the row is the avatar alone. */
   compact?: boolean;
 }) {
@@ -45,6 +48,7 @@ export const AccountMenu = memo(function AccountMenu({
   const isAr = isArProp ?? interfaceLang.isAr;
   const account = useCurrentAccount();
   const router = useRouter();
+  const showFirstSteps = useHiddenFirstSteps();
   const session = useSession();
   // One letter of the signed-in name (or email); never a made-up stand-in.
   const initials = initialsFor(account?.name || session?.name || session?.email || "");
@@ -84,35 +88,30 @@ export const AccountMenu = memo(function AccountMenu({
       align={variant === "row" ? "start" : "end"}
       // The trigger takes the shape of what it draws (the row's 8px corner,
       // the avatar's circle), so hover and the focus ring follow it: one shape.
-      triggerClassName={variant === "row" && !compact ? "mk-shaped gap-space-4 rounded-lg py-space-2 text-start" : "mk-shaped rounded-full"}
+      triggerClassName={variant === "row" && !compact ? "mk-shaped gap-space-4 rounded-lg py-space-2 text-start"
+        : variant === "chip" ? "mk-shaped flex h-9 items-center gap-space-2 rounded-full border border-hairline bg-surface-0 ps-space-1 pe-space-3"
+        : "mk-shaped rounded-full"}
       button={variant === "row" && !compact ? (
         <>
           <Avatar initials={initials} src={account?.avatarUrl} size={28} />
-          <span dir="auto" className="min-w-0 flex-1 truncate text-body font-medium text-text [text-align:match-parent]">{session?.name || session?.email}</span>
+          <span dir="auto" className="min-w-0 flex-1 truncate text-body font-semibold text-text">{session?.name || session?.email}</span>
+        </>
+      ) : variant === "chip" ? (
+        <>
+          <Avatar initials={initials} src={account?.avatarUrl} size={28} tone="accent" />
+          {/* Hidden on a phone, where the avatar is enough. */}
+          <span dir="auto" className="max-w-40 truncate text-body font-semibold text-text max-sm:hidden">{session?.name || (session?.email || "").split("@")[0]}</span>
+          <Icon name="angle-down" size={16} className="text-text-muted max-sm:hidden" />
         </>
       ) : <Avatar initials={initials} src={account?.avatarUrl} size={variant === "row" ? 28 : 40} />}
     >
       {(close) => (
         <div dir={isAr ? "rtl" : "ltr"} className="flex flex-col py-space-2">
           <div className="px-space-6 py-space-4 flex flex-col shadow-rule-b">
-            <span className="text-body font-medium truncate">{session?.name || (isAr ? "غير مسجل" : "Signed out")}</span>
+            <span className="text-body font-semibold truncate">{session?.name || (isAr ? "غير مسجل" : "Signed out")}</span>
             <span dir="ltr" className="text-caption truncate text-text-muted" style={{ textAlign: isAr ? "right" : "left" }}>
               {session?.email || "—"}
             </span>
-          </div>
-
-          {/* Mode and language, each named, on every page: the same place to change them everywhere. */}
-          <div className="flex flex-col gap-space-3 px-space-6 py-space-4 shadow-rule-b">
-            <div className="flex items-center justify-between gap-space-4">
-              <span className="text-body text-text-muted">{isAr ? "الوضع" : "Mode"}</span>
-              <ThemeToggle isAr={isAr} />
-            </div>
-            <div className="flex items-center justify-between gap-space-4">
-              <span className="text-body text-text-muted">{isAr ? "اللغة" : "Language"}</span>
-              {/* The page flips direction under the menu, which would leave it on
-                  the wrong side: close it once the choice is made. */}
-              <LangToggle value={interfaceLang.lang} onChange={(l) => { interfaceLang.setLang(l); close(); }} label={isAr ? "اللغة" : "Language"} scope="chrome" />
-            </div>
           </div>
 
           {/* The header shows these as a nav bar from tablet width up; only a
@@ -143,6 +142,34 @@ export const AccountMenu = memo(function AccountMenu({
             </Link>
           ))}
 
+          {showFirstSteps && (
+            <button /* button-audit-ignore: a menu item in the account menu, drawn like its neighbours */
+              type="button"
+              onClick={() => {
+                close();
+                showFirstSteps();
+              }}
+              className="mk-nav-item flex cursor-pointer items-center gap-space-4 px-space-6 py-space-4 text-start text-body text-text-secondary"
+            >
+              <Icon name="clipboard-list" size={16} style={{ color: "var(--text-muted)" }} />
+              {isAr ? "استعادة خطوات البداية" : "Show first steps again"}
+            </button>
+          )}
+
+          {/* Mode and language, each named, on every page: the same place to change them everywhere. */}
+          <div className="flex flex-col gap-space-3 border-b border-hairline px-space-6 pb-space-5 pt-space-2">
+            <div className="flex items-center justify-between gap-space-4">
+              <span className="text-body text-text-muted">{isAr ? "الوضع" : "Mode"}</span>
+              <ThemeToggle isAr={isAr} />
+            </div>
+            <div className="flex items-center justify-between gap-space-4">
+              <span className="text-body text-text-muted">{isAr ? "اللغة" : "Language"}</span>
+              {/* The page flips direction under the menu, which would leave it on
+                  the wrong side: close it once the choice is made. */}
+              <LangToggle value={interfaceLang.lang} onChange={(l) => { interfaceLang.setLang(l); close(); }} label={isAr ? "اللغة" : "Language"} scope="chrome" />
+            </div>
+          </div>
+
           <button /* button-audit-ignore: a menu item in the account menu, drawn like its neighbours */
             type="button"
             onClick={() => {
@@ -150,10 +177,9 @@ export const AccountMenu = memo(function AccountMenu({
               logout();
               router.replace("/login");
             }}
-            className="mk-nav-item flex items-center gap-space-4 px-space-6 py-space-4 text-body cursor-pointer text-start text-text-secondary shadow-rule-t"
-            
+            className="mk-nav-item flex items-center gap-space-4 px-space-6 py-space-4 text-body font-semibold cursor-pointer text-start text-danger!"
           >
-            <Icon name="sign-out-alt" size={16} style={{ color: "var(--text-muted)" }} />
+            <Icon name="sign-out-alt" size={16} />
             {isAr ? "تسجيل الخروج" : "Log out"}
           </button>
         </div>

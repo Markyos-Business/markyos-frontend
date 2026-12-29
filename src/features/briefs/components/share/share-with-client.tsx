@@ -21,7 +21,7 @@ export function ShareWithClient({ analysis, isAr }: { analysis: BriefAnalysis; i
 
   return (
     <>
-      <Button variant="secondary" icon={<Icon name="share-alt" size={18} />} onClick={share.start}>
+      <Button variant="secondary" icon={<Icon name="share-alt" size={16} />} onClick={share.start}>
         {t("Share with client", "مشاركة مع العميل")}
       </Button>
       <FormSheet
@@ -37,7 +37,7 @@ export function ShareWithClient({ analysis, isAr }: { analysis: BriefAnalysis; i
       >
         {live.length > 0 && (
           <section className="flex flex-col gap-space-3">
-            <h3 className="text-caption font-medium text-text-muted">{t("Links in use", "روابط مستخدمة")}</h3>
+            <h3 className="text-caption font-semibold text-text-muted">{t("Links in use", "روابط مستخدمة")}</h3>
             <ul className="flex flex-col gap-space-3">
               {live.map((link) => (
                 <li key={link.id} className="flex flex-col gap-space-2 rounded-widget bg-surface-2 p-space-5">
@@ -63,7 +63,7 @@ export function ShareWithClient({ analysis, isAr }: { analysis: BriefAnalysis; i
         )}
 
         <fieldset className="flex flex-col gap-field-stack-compact">
-          <legend className="mb-space-3 text-caption font-medium text-text-muted">{t("Sections in a new link", "أقسام الرابط الجديد")}</legend>
+          <legend className="mb-space-3 text-caption font-semibold text-text-muted">{t("Sections in a new link", "أقسام الرابط الجديد")}</legend>
           {SECTION_ORDER.map((key) => (
             <CheckboxField key={key} label={SECTION_META[key][lang]} checked={share.sections.includes(key)} onChange={() => share.toggle(key)} />
           ))}

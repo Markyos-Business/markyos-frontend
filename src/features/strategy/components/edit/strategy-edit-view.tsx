@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertBanner, Button, PageHeader } from "@/components/ui";
+import { AlertBanner, Button, SectionNumberContext } from "@/components/ui";
 import { SINGLE_TEXT_TABS, strategySections, strategySectionHref } from "../../constants";
 import type { StrategyPageState } from "../../hooks/use-strategy-page";
 import { AudienceTab } from "./tabs/audience-tab";
@@ -10,6 +10,7 @@ import { CustomSectionTab } from "./tabs/custom-section-tab";
 import { ObjectivesTab } from "./tabs/objectives-tab";
 import { PositioningOptionsTab } from "./tabs/positioning-options-tab";
 import { SingleTextTab } from "./tabs/single-text-tab";
+import { NabeehPrompt } from "./nabeeh-prompt";
 import { TabSequence } from "./tab-sequence";
 import { StrategySectionNav } from "./section-nav";
 import { strategyCopy } from "../../copy";
@@ -30,13 +31,13 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
   const custom = sections.find((t) => t.key === tab)?.custom;
   return (
     // The section list beside the section (a row above it under 1024px), in one scroll.
-    <div className="flex min-h-0 flex-1 overflow-auto px-7 py-6.5">
-    <div className="grid w-full max-w-[1100px] grid-cols-1 content-start gap-space-8 lg:grid-cols-[240px_minmax(0,820px)]">
+    <div className="flex min-h-0 flex-1 overflow-auto mk-column-wide pb-24 pt-space-10">
+    <div className="grid w-full grid-cols-1 content-start gap-space-8 lg:grid-cols-4">
     <StrategySectionNav wsId={ws.id} slug={slug} sections={sections} current={tab} empty={emptyTabs} toWrite={toWrite} lang={lang} isAr={isAr} />
-    <div className="flex min-w-0 flex-col gap-5">
-      {/* The page's own heading: without it the screen announced itself as an
-          unlabelled region containing eight unlabelled boxes. */}
-      <PageHeader title={isAr ? "الاستراتيجية" : "Strategy"} description={strategyCopy(isAr).sections.description} />
+    <div className="flex min-w-0 flex-col gap-space-8 lg:col-span-3">
+      {/* The page's own heading, for screen readers: on screen the numbered
+          section below is the title (Stitch c7). */}
+      <h1 className="sr-only">{isAr ? "الاستراتيجية" : "Strategy"}</h1>
       <TranslationNotice ws={ws} isAr={isAr} />
       {totalToWrite > 0 && (
         <AlertBanner
@@ -46,7 +47,9 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
           actionPlacement="below"
         />
       )}
-      <div key={`${tab}-${lang}`} className="flex flex-col gap-5">
+      <SectionNumberContext value={sections.findIndex((t) => t.key === tab) + 1 || null}>
+      {/* One sheet per section: its number and title, its parts, then the way on (Stitch c7). */}
+      <div key={`${tab}-${lang}`} className="flex flex-col gap-space-8 rounded-card border border-hairline bg-card p-space-8 sm:p-space-10">
         {single && <SingleTextTab ws={ws} lang={lang} {...single} />}
         {tab === "vision-mission" && <VisionMissionTab ws={ws} lang={lang} />}
         {tab === "objectives" && <ObjectivesTab ws={ws} lang={lang} />}
@@ -57,8 +60,10 @@ export function StrategyEditView({ ws, isAr, lang, tab, slug, emptyTabs, toWrite
         {tab === "tone" && <ToneTab ws={ws} lang={lang} />}
         {tab === "terms" && <KeyTermsSection ws={ws} isAr={isAr} />}
         {custom && <CustomSectionTab ws={ws} lang={lang} section={custom} />}
+        <NabeehPrompt isAr={isAr} />
+        <TabSequence current={tab} sections={sections} slug={slug} isAr={isAr} empty={emptyTabs} />
       </div>
-      <TabSequence current={tab} sections={sections} slug={slug} isAr={isAr} empty={emptyTabs} />
+      </SectionNumberContext>
     </div>
     </div>
     </div>

@@ -50,6 +50,7 @@ export * from "./listbox";
 export * from "./motion";
 export * from "./overlay";
 export * from "./page-header";
+export { HeaderSlotContext, type HeaderSlot } from "./header-slot";
 export * from "./progress";
 export * from "./rich-text";
 export * from "./section-ui";

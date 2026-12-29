@@ -48,7 +48,7 @@ export function PreviewModal({
         >
           <BrandMark src={pending.url} alt="" onDark={resolved === "dark"} style={{ width: 260 }} />
           <span
-            className="absolute start-4 top-3.5 text-caption font-medium uppercase"
+            className="absolute start-4 top-3.5 text-caption font-semibold uppercase"
             style={{ letterSpacing: ".12em", color: "var(--text-muted)" }}
           >
             {isAr ? "على الخلفية الداكنة" : "On canvas"} <span dir="ltr">#090909</span>
@@ -61,7 +61,7 @@ export function PreviewModal({
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={pending.url} alt="" style={{ width: 260 }} />
           <span
-            className="absolute start-4 top-3.5 text-caption font-medium uppercase"
+            className="absolute start-4 top-3.5 text-caption font-semibold uppercase"
             style={{ letterSpacing: ".12em", color: "#6c6c76" }}
           >
             {isAr ? "على الخلفية الفاتحة" : "On light"} <span dir="ltr">#F5F5F5</span>

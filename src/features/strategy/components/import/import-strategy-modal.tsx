@@ -2,24 +2,27 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { Button, Icon, Modal, useToast } from "@/components/ui";
+import { Button, Icon, Modal, Select, useToast } from "@/components/ui";
 import { api, API_ENABLED, ApiError } from "@/lib/api/client";
 import { errorText } from "@/lib/api/errorText";
 import { extractDocument, parseStrategyDocument } from "@/lib/docParse";
 import { uid } from "@/lib/utils";
 import type { Workspace } from "@/types";
 import { partlyUnreadable, readFailure, unreadablePdf, UNREADABLE_NOTE, UNREADABLE_STOP } from "../../import/read-errors";
+import { alreadyThere, applyPlaces, firstPlace, itemsOf, MAX_SECTIONS, piecesOf, placedCount, placeOptions, planPlaces, type Piece, type Place, type PlaceList } from "../../import/places";
 import { applyProposal, fieldName, fromParsed, GROUP_LABEL, placeIn, readStrategy, rowsOf, type ReviewGroup, type StrategyProposal } from "../../import/proposal";
 
 /**
  * Where the document comes from: a file picked here, a file attached to a
  * Nabeeh chat (read on the server by its id), or a proposal already read,
- * such as an AI Connector draft (`onApplied` then records the decision).
+ * such as an AI Connector draft or Nabeeh's interview.
  */
 export type StrategySource =
-  | { kind: "file" }
+  | { kind: "file"; /** Already chosen: read as the dialog opens. */ file?: File }
   | { kind: "attachment"; attachmentId: string; fileName: string }
-  | { kind: "proposal"; proposal: StrategyProposal; fileName: string; onApplied?: () => void | Promise<void> };
+  | { kind: "proposal"; proposal: StrategyProposal; fileName: string }
+  /** What Nabeeh wrote from its interview: a draft, not a file's words. */
+  | { kind: "interview"; proposal: StrategyProposal };
 
 type Step = "pick" | "reading" | "review" | "saving";
 
@@ -62,26 +65,39 @@ const GROUP_ORDER: ReviewGroup[] = ["texts", "coreValues", "personas", "competit
 /** Server refusals that mean "read by headings only" rather than "failed". */
 const FALLBACK = new Set(["limit_reached", "not_configured", "disabled", "plan_required", "company_paid"]);
 
+/** What starts ticked: everything but a text that would replace one already written (approved by ticking it). */
+const firstChoice = (p: StrategyProposal, isAr: boolean, ws: Workspace) => new Set(rowsOf(p, isAr, ws.strategy).filter((r) => !r.replaces).map((r) => r.id));
+const firstPlaces = (p: StrategyProposal, ws: Workspace) => Object.fromEntries(piecesOf(p).map((x) => [x.id, firstPlace(x, ws.strategy)]));
+
 /**
  * Fill Strategy from a document (14 Dec 2026). The server's reader places
- * the document's own words in every Strategy field, in their language; the
- * person ticks what to add. Without the reader (no plan, limit used) the
+ * the document's own words in every Strategy field, in their language, and
+ * makes a section of each part no field takes (28 Dec 2026); the person ticks
+ * what to add and says where anything still left goes. Without the reader (no plan, limit used) the
  * browser's heading matcher fills what it recognises, and says so.
  */
-export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: { ws: Workspace; onClose: () => void; source?: StrategySource }) {
+export function ImportStrategyModal({ ws, onClose, onApplied, source = { kind: "file" } }: { ws: Workspace; onClose: () => void; /** After what was chosen is saved, before it closes. */ onApplied?: () => void | Promise<void>; source?: StrategySource }) {
   const actions = useAppActions();
   const { showToast } = useToast();
   const inputRef = useRef<HTMLInputElement>(null);
   const isAr = actions.uiLang(ws) === "ar";
   const t = (en: string, ar: string) => (isAr ? ar : en);
 
-  const [step, setStep] = useState<Step>(source.kind === "file" ? "pick" : source.kind === "attachment" ? "reading" : "review");
-  const [fileName, setFileName] = useState(source.kind === "file" ? "" : source.fileName);
+  /** Read already: straight to the review. */
+  const given = "proposal" in source ? source.proposal : null;
+  const interview = source.kind === "interview";
+
+  const [step, setStep] = useState<Step>(source.kind === "file" ? (source.file ? "reading" : "pick") : source.kind === "attachment" ? "reading" : "review");
+  const [fileName, setFileName] = useState(source.kind === "file" ? (source.file?.name ?? "") : source.kind === "interview" ? "" : source.fileName);
   const [error, setError] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
-  const [proposal, setProposal] = useState<StrategyProposal | null>(source.kind === "proposal" ? source.proposal : null);
+  const [proposal, setProposal] = useState<StrategyProposal | null>(given);
   const rows = useMemo(() => (proposal ? rowsOf(proposal, isAr, ws.strategy) : []), [proposal, isAr, ws.strategy]);
-  const [chosen, setChosen] = useState<Set<string>>(() => new Set(source.kind === "proposal" ? rowsOf(source.proposal, isAr).map((r) => r.id) : []));
+  const [chosen, setChosen] = useState<Set<string>>(() => (given ? firstChoice(given, isAr, ws) : new Set()));
+  const pieces = useMemo(() => (proposal ? piecesOf(proposal) : []), [proposal]);
+  const [places, setPlaces] = useState<Record<string, Place>>(() => (given ? firstPlaces(given, ws) : {}));
+  /** Parts whose new section stays with the team, off the guideline site. */
+  const [internal, setInternal] = useState<ReadonlySet<string>>(new Set());
   const [applying, setApplying] = useState(false);
 
   const stageLabel = (stage: Stage) =>
@@ -89,15 +105,19 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
 
   const show = (p: StrategyProposal) => {
     setProposal(p);
-    setChosen(new Set(rowsOf(p, isAr).map((r) => r.id)));
+    setChosen(firstChoice(p, isAr, ws));
+    setPlaces(firstPlaces(p, ws));
+    setInternal(new Set());
     setStep("review");
   };
 
   // A Nabeeh chat's file is read as soon as the dialog opens.
   const started = useRef(false);
   useEffect(() => {
-    if (source.kind !== "attachment" || started.current) return;
+    if (started.current) return;
     started.current = true;
+    if (source.kind === "file" && source.file) void handleFile(source.file);
+    if (source.kind !== "attachment") return;
     readStrategy(ws.id, { attachmentId: source.attachmentId })
       .then(({ proposal: p }) => show(p))
       .catch((e) => {
@@ -158,14 +178,17 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
   async function apply() {
     if (!proposal) return;
     setApplying(true);
-    const added = applyProposal(proposal, chosen, ws.id, ws.strategy, actions, uid);
+    const fields = applyProposal(proposal, chosen, ws.id, ws.strategy, actions, uid);
+    const placedParts = placedCount(pieces, places);
+    const holdsPlaces = placedParts ? applyPlaces(plan, ws.id, actions, ws.strategy) : null;
+    const added = fields + placedParts;
     if (added === 0) {
       setApplying(false);
       showToast(t("Nothing selected to add.", "لم تحدد شيئًا لإضافته."), "danger");
       return;
     }
     // Saved on the server, in this brand, before it says so.
-    const marker = savedMarker(proposal, chosen);
+    const marker = holdsPlaces ?? savedMarker(proposal, chosen);
     if (API_ENABLED && marker) {
       setStep("saving");
       let saved = false;
@@ -190,8 +213,13 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
         return;
       }
     }
-    if (source.kind === "proposal") await source.onApplied?.();
-    showToast(t(`Added ${added} to ${ws.name}'s Strategy from ${fileName}.`, `أُضيف ${added} إلى استراتيجية ${ws.name} من ${fileName}.`), "success");
+    await onApplied?.();
+    showToast(
+      interview
+        ? t(`Added ${added} to ${ws.name}'s Strategy.`, `أُضيف ${added} إلى استراتيجية ${ws.name}.`)
+        : t(`Added ${added} to ${ws.name}'s Strategy from ${fileName}.`, `أُضيف ${added} إلى استراتيجية ${ws.name} من ${fileName}.`),
+      "success",
+    );
     onClose();
   }
 
@@ -203,14 +231,78 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
       return next;
     });
 
-  const selected = rows.filter((r) => chosen.has(r.id)).length;
+  /** The text fields the ticked rows set in this same save: what a part sent to one goes after. */
+  const replaced = Object.fromEntries(rows.filter((r) => r.group === "texts" && chosen.has(r.id)).map((r) => [r.id.split(".")[1] + (r.id.endsWith(".ar") ? "Ar" : ""), r.preview]));
+  const plan = planPlaces(pieces, places, ws.strategy, replaced, internal);
+  const problem =
+    plan.problem?.kind === "sections"
+      ? t(
+          `A Strategy holds up to ${MAX_SECTIONS} sections of its own. Leave out ${plan.problem.over}, or put them in a section you have.`,
+          `تتّسع الاستراتيجية لـ${MAX_SECTIONS} قسمًا مضافًا كحد أقصى. استبعد ${plan.problem.over}، أو ضعها في قسم موجود.`,
+        )
+      : plan.problem
+        ? t(`“${plan.problem.title}” would be too long. Put some of it in another section.`, `سيصبح «${plan.problem.title}» أطول من المسموح. ضع جزءًا منه في قسم آخر.`)
+        : null;
+  const sections = pieces.filter((p) => p.proposed);
+  const left = pieces.filter((p) => !p.proposed);
+  const options = placeOptions(ws.strategy, isAr);
+  const setPlace = (id: string, place: Place) => setPlaces((prev) => ({ ...prev, [id]: place }));
+  const whereTo = (piece: Piece) => {
+    const place = places[piece.id] ?? "";
+    const [kind, ref] = [place.split(".")[0], place.slice(place.indexOf(".") + 1)];
+    const key = piece.lang === "ar" ? `${ref}Ar` : ref;
+    const written = kind === "section" || (kind === "text" && Boolean((ws.strategy as unknown as Record<string, string | undefined>)[key]?.trim() || replaced[key]));
+    const items = kind === "list" ? itemsOf(piece, ref as PlaceList).map((x) => x.name) : [];
+    const goes = items.length
+      ? `${t("Adds", "يضيف")}: ${items.join(isAr ? "، " : ", ")}`
+      : written
+        ? t("Goes after what is written there now.", "يُضاف بعد المكتوب هناك الآن.")
+        : undefined;
+    return (
+      <div className="flex flex-col gap-space-3">
+        <Select
+          className="w-full sm:max-w-xs"
+          aria-label={t(`Where to put: ${piece.title || piece.text.slice(0, 40)}`, `أين يوضع: ${piece.title || piece.text.slice(0, 40)}`)}
+          placeholder={t("Choose where to put it", "اختر مكانه")}
+          options={!piece.proposed && place ? [...options, { value: "none", label: t("Leave it out", "لا تضفه") }] : options}
+          value={place}
+          hint={goes}
+          onValueChange={(v) => setPlace(piece.id, v)}
+        />
+        {place === "new" && (
+          <label className="flex cursor-pointer items-start gap-ctl-icon text-caption text-text-muted">
+            <input
+              type="checkbox"
+              checked={internal.has(piece.id)}
+              onChange={(e) =>
+                setInternal((prev) => {
+                  const next = new Set(prev);
+                  if (e.target.checked) next.add(piece.id);
+                  else next.delete(piece.id);
+                  return next;
+                })
+              }
+            />
+            {t("Internal: keep it off the guideline site", "داخلي: لا يظهر في موقع الدليل")}
+          </label>
+        )}
+      </div>
+    );
+  };
+
+  const selected = rows.filter((r) => chosen.has(r.id)).length + placedCount(pieces, places);
   const footer =
-    step === "review" && rows.length > 0 ? (
+    step === "review" && rows.length + pieces.length > 0 ? (
       <div className="flex flex-wrap items-center justify-end gap-ctl-row">
+        {problem && (
+          <p role="alert" className="me-auto min-w-0 text-caption text-danger">
+            {problem}
+          </p>
+        )}
         <Button variant="ghost" onClick={onClose}>
           {t("Cancel", "إلغاء")}
         </Button>
-        <Button onClick={apply} loading={applying} disabled={selected === 0}>
+        <Button onClick={apply} loading={applying} disabled={selected === 0 || Boolean(problem)}>
           {t(`Add ${selected} to Strategy`, `أضف ${selected} إلى الاستراتيجية`)}
         </Button>
       </div>
@@ -220,10 +312,10 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
     <Modal
       size="md"
       onClose={onClose}
-      title={t("Fill Strategy from a file", "املأ الاستراتيجية من ملف")}
-      description={t(
-        "Nabeeh places the document's own words in the Strategy fields. Review them and choose what to add.",
-        "يضع نبيه كلمات المستند نفسها في حقول الاستراتيجية. راجعها واختر ما تضيفه.",
+      title={interview ? t("Review what Nabeeh wrote", "راجع ما كتبه نبيه") : t("Fill Strategy from a file", "املأ الاستراتيجية من ملف")}
+      description={interview ? t("Written from your answers. Choose what to add; you can edit it all in the Strategy.", "كُتبت من إجاباتك. اختر ما تضيفه، ويمكنك تعديلها كلها في الاستراتيجية.") : t(
+        "Nabeeh places the document's own words in the Strategy fields, and makes a section of what no field takes. Review them and choose what to add.",
+        "يضع نبيه كلمات المستند نفسها في حقول الاستراتيجية، ويجعل ما لا يناسب أي حقل قسمًا مستقلًا. راجعها واختر ما تضيفه.",
       )}
       footer={footer}
     >
@@ -254,7 +346,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
             className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-card border-2 border-dashed border-hairline-strong py-10"
           >
             <Icon name="file-alt" size={22} className="text-text-muted" />
-            <span className="text-body font-medium">{t("Choose a .docx, .pdf, .md or .txt file", "اختر ملفًا")}</span>
+            <span className="text-body font-semibold">{t("Choose a .docx, .pdf, .md or .txt file", "اختر ملفًا")}</span>
           </button>
         </div>
       )}
@@ -277,7 +369,7 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
         <div className="flex flex-col gap-space-5" data-strategy-review>
           {error && <p className="rounded-card bg-danger-soft px-space-5 py-space-4 text-body text-danger">{error}</p>}
           {note && <p className="rounded-card bg-surface-2 px-space-5 py-space-4 text-body text-text-muted">{note}</p>}
-          {!error && rows.length === 0 && (
+          {!error && rows.length + pieces.length === 0 && (
             <p className="rounded-card bg-surface-2 px-space-5 py-space-4 text-body text-text-muted">
               {t(`Nothing in ${fileName} fits the Strategy fields.`, `لا شيء في ${fileName} يناسب حقول الاستراتيجية.`)}
             </p>
@@ -291,8 +383,8 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
                 {inGroup.map((r) => (
                   <label key={r.id} className="flex cursor-pointer items-start gap-ctl-icon rounded-card bg-surface-2 p-space-5" data-review-row={r.id}>
                     <input type="checkbox" className="mt-1" checked={chosen.has(r.id)} onChange={(e) => toggle(r.id, e.target.checked)} />
-                    <span className="flex min-w-0 flex-col gap-space-1">
-                      <bdi dir="auto" className="text-body font-medium text-text">
+                    <span className="flex min-w-0 flex-1 flex-col gap-space-1">
+                      <bdi dir="auto" className="text-body font-semibold text-text">
                         {r.label}
                       </bdi>
                       {r.preview && (
@@ -300,8 +392,17 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
                           {r.preview}
                         </bdi>
                       )}
-                      {r.replaces && chosen.has(r.id) && (
-                        <span className="text-caption text-warning">{t("Replaces the text written there now.", "يستبدل النص المكتوب هناك الآن.")}</span>
+                      {r.replaces && (
+                        <span className="flex flex-col gap-space-1 text-caption" data-review-replaces>
+                          <span className="text-warning">
+                            {chosen.has(r.id)
+                              ? t("Replaces the text written there now:", "يستبدل النص المكتوب هناك الآن:")
+                              : t("This field already has text. Tick to replace it:", "في هذا الحقل نص. حدّده ليحلّ محلّه:")}
+                          </span>
+                          <bdi dir="auto" className="whitespace-pre-line text-text-muted">
+                            {r.now}
+                          </bdi>
+                        </span>
                       )}
                     </span>
                   </label>
@@ -309,6 +410,47 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
               </section>
             );
           })}
+          {sections.length > 0 && (
+            <section className="flex flex-col gap-space-3" data-strategy-sections>
+              <h3 className="text-label text-text-muted">{t(GROUP_LABEL.customSections.en, GROUP_LABEL.customSections.ar)}</h3>
+              <p className="text-caption text-text-muted">
+                {t(
+                  "No built-in field takes these, so each becomes a section. Sections also appear on the guideline site and in print: mark what should stay with your team as internal.",
+                  "لا يناسب هذه أيُّ حقل أساسي، فيصير كلٌّ منها قسمًا. تظهر الأقسام أيضًا في موقع الدليل وفي النسخة المطبوعة، فحدّد «داخلي» لما ينبغي أن يبقى بين فريقك.",
+                )}
+              </p>
+              {sections.map((piece) => {
+                const on = placedCount([piece], places) > 0;
+                return (
+                  <div key={piece.id} className="flex flex-col gap-space-4 rounded-card bg-surface-2 p-space-5" data-review-row={piece.id}>
+                    <label className="flex cursor-pointer items-start gap-ctl-icon">
+                      <input
+                        type="checkbox"
+                        className="mt-1"
+                        checked={on}
+                        onChange={(e) => {
+                          const first = firstPlace(piece, ws.strategy);
+                          setPlace(piece.id, !e.target.checked ? "none" : first === "none" ? "new" : first);
+                        }}
+                      />
+                      <span className="flex min-w-0 flex-1 flex-col gap-space-1">
+                        <bdi dir="auto" className="text-body font-semibold text-text">
+                          {piece.title}
+                        </bdi>
+                        <bdi dir="auto" className="whitespace-pre-line text-body text-text-muted">
+                          {piece.text}
+                        </bdi>
+                        {!on && alreadyThere(piece, ws.strategy) && (
+                          <span className="text-caption text-text-muted">{t("Your section of this name already has this text.", "قسمك بهذا الاسم يحوي هذا النص.")}</span>
+                        )}
+                      </span>
+                    </label>
+                    {on && <div className="ps-space-8">{whereTo(piece)}</div>}
+                  </div>
+                );
+              })}
+            </section>
+          )}
           {proposal && (proposal.missing?.length ?? 0) > 0 && rows.length > 0 && (
             <section className="flex flex-col gap-space-3" data-strategy-missing>
               <h3 className="text-label text-text-muted">{t("Not in the file, left empty", "غير موجود في الملف، يبقى فارغًا")}</h3>
@@ -322,17 +464,25 @@ export function ImportStrategyModal({ ws, onClose, source = { kind: "file" } }: 
               </h3>
               <p className="text-caption text-text-muted">
                 {t(
-                  "No field took these. Add what matters by hand after saving, or leave it if it isn't strategy.",
-                  "لم يأخذها أي حقل. أضف ما يهمّ يدويًا بعد الحفظ، أو اتركه إن لم يكن من الاستراتيجية.",
+                  "Choose where each part that matters goes. A part with no place chosen isn't added.",
+                  "اختر مكان كل جزء يهمّك. ما لا تختار له مكانًا لا يُضاف.",
                 )}
               </p>
               <ul className="flex flex-col gap-space-2">
-                {proposal.notPlaced!.map((n, i) => (
-                  <li key={`${n.at}-${i}`} className="flex items-start gap-space-3 rounded-card bg-surface-2 p-space-4">
-                    <span className="shrink-0 text-caption text-text-muted">{placeIn(n.at, isAr)}</span>
-                    <bdi dir="auto" className="min-w-0 whitespace-pre-line text-body text-text-muted">
-                      {n.excerpt}
-                    </bdi>
+                {left.map((piece) => (
+                  <li key={piece.id} className="flex flex-col gap-space-4 rounded-card bg-surface-2 p-space-5" data-review-row={piece.id}>
+                    <div className="flex flex-col gap-space-1">
+                      <span className="text-caption text-text-muted">{placeIn(piece.at ?? 0, isAr)}</span>
+                      {piece.title && (
+                        <bdi dir="auto" className="text-body font-semibold text-text">
+                          {piece.title}
+                        </bdi>
+                      )}
+                      <bdi dir="auto" className="min-w-0 whitespace-pre-line text-body text-text-muted">
+                        {piece.text}
+                      </bdi>
+                    </div>
+                    {whereTo(piece)}
                   </li>
                 ))}
               </ul>

@@ -54,7 +54,7 @@ export function SubdomainSection({ ws, isAr }: { ws: Workspace; isAr: boolean })
   }
 
   return (
-    <Section title={t("Subdomain", "النطاق الفرعي")} icon="link">
+    <Section title={t("Subdomain", "النطاق الفرعي")}>
       <div className="flex flex-col gap-field-stack-compact">
         <div className="mk-field-row">
           <InputField

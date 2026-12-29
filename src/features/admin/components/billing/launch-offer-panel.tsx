@@ -50,11 +50,11 @@ export function LaunchOfferPanel({ state }: { state: LaunchOfferState }) {
           <KeyValueList items={items} />
           <p className="text-caption text-text-muted">{l.utcNote}</p>
           <div className="flex flex-wrap items-center gap-ctl-row">
-            <Button variant="primary" icon={<Icon name="calendar" size={18} />} onClick={() => state.setEditing(true)} disabled={offer.missingPlans.length > 0}>
+            <Button variant="primary" icon={<Icon name="calendar" size={16} />} onClick={() => state.setEditing(true)} disabled={offer.missingPlans.length > 0}>
               {running ? l.changeDates : l.setDates}
             </Button>
             {running && (
-              <Button variant="danger" icon={<Icon name="times" size={18} />} onClick={() => void state.end()} loading={state.ending}>
+              <Button variant="danger" icon={<Icon name="times" size={16} />} onClick={() => void state.end()} loading={state.ending}>
                 {l.end}
               </Button>
             )}

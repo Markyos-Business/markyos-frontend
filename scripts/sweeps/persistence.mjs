@@ -158,12 +158,13 @@ await page.reload();
 await page.waitForLoadState("networkidle");
 await page.waitForTimeout(700);
 
-const brandToggle = page.locator('[data-lang-toggle="brand"] [role="radio"]');
-const segs = await brandToggle.count();
-check("the Owner can set the brand's language from Settings", segs === 2, `${segs} segments`);
+const brandLanguage = page.getByRole("combobox", { name: "Guideline language" });
+const offered = await brandLanguage.count();
+check("the Owner can set the brand's language from Settings", offered === 1, `${offered} controls`);
 
-if (segs === 2) {
-  await brandToggle.nth(1).click(); // ع
+if (offered === 1) {
+  await brandLanguage.click();
+  await page.getByRole("option").first().click(); // Arabic
   await page.waitForTimeout(600);
   const wrote = await page.evaluate(() => {
     const s = JSON.parse(localStorage.getItem("markyos:v1"));
@@ -184,11 +185,8 @@ if (segs === 2) {
   await page.reload();
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(700);
-  const survived = await page
-    .locator('[data-lang-toggle="brand"] [role="radio"]')
-    .nth(1)
-    .getAttribute("aria-checked");
-  check("the brand's language survives a reload", survived === "true", `aria-checked=${survived}`);
+  const survived = await brandLanguage.textContent();
+  check("the brand's language survives a reload", /Arabic|العربية/.test(survived ?? ""), survived ?? "");
 
   // Leave the seed as it was found.
   await page.evaluate(() => {

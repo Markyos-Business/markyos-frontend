@@ -42,6 +42,15 @@ export interface AdminStats {
     byPlan: Record<string, number>;
   };
   members: { total: number; people: number };
+  /** Money collected, from PayPal's records: absent from an older API. */
+  revenue?: {
+    /** PayPal subscriptions running now. */
+    subscriptions: number;
+    /** The last six months, this one last; net of refunds, in US cents. */
+    months: { month: string; net: number }[];
+  };
+  /** Finished Nabeeh runs. */
+  ai?: { last24h: number; last30d: number; byUse: Partial<Record<"strategy" | "checks" | "writing" | "images" | "chat", number>> };
 }
 
 /** A row of `GET /admin/users/`. */
@@ -179,6 +188,8 @@ export interface AdminCheckout {
   id: string;
   /** Null once the brand was deleted. */
   brand: { id: string; name: string; slug: string } | null;
+  /** What a brand deleted since was called. */
+  deletedBrand?: string | null;
   owner: { id: string; email: string; name: string } | null;
   provider: AdminCheckoutProvider;
   plan: string;

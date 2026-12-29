@@ -1,5 +1,5 @@
 import type { ElementHandle, Page } from "@playwright/test";
-import { djangoShell, expect, newBrand, newStudio, signIn, test } from "./fixtures";
+import { djangoShell, expect, expectTheme, newBrand, newStudio, signIn, test, setTheme } from "./fixtures";
 
 /**
  * One shape per state (review, 22 Nov 2026): a ⋯ menu, a "More" menu, the
@@ -95,9 +95,10 @@ for (const lang of ["en", "ar"] as const) {
     const paths = ["/notifications", "/people", `${b}/strategy/purpose`, `${b}/settings`, `${b}/team`, `${b}/builder`];
     const problems: string[] = [];
     for (const scheme of ["light", "dark"] as const) {
-      await page.emulateMedia({ colorScheme: scheme });
+      await setTheme(page, scheme);
       for (const path of paths) {
         await page.goto(path);
+        await expectTheme(page, scheme);
         await page.waitForLoadState("networkidle").catch(() => {});
         await page.waitForTimeout(400);
         problems.push(...(await check(page, `${scheme} ${path.replace(brand.slug, "<b>")}`)));
@@ -122,9 +123,10 @@ test("links around a tile share its corner (admin and studio)", async ({ page })
   await page.setViewportSize({ width: 1366, height: 900 });
   const problems: string[] = [];
   for (const scheme of ["light", "dark"] as const) {
-    await page.emulateMedia({ colorScheme: scheme });
+    await setTheme(page, scheme);
     for (const path of ["/admin", "/admin/users", "/brands", "/people", `/w/${brand.slug}/overview`, "/no-such-page"]) {
       await page.goto(path);
+      await expectTheme(page, scheme);
       await page.waitForLoadState("networkidle").catch(() => {});
       problems.push(...(await page.evaluate((where) => {
         const out: string[] = [];

@@ -5,7 +5,7 @@ type ProgressProps = {
   value?: number;
   /** What the work is: "Uploading Riyadh.png". Required, so the bar is never anonymous. */
   label: string;
-  /** `sm` is the thin 4px line; `md` the spec's 6px rounded track (§6.10). Default `sm`. */
+  /** `sm` is the thin 4px line; `md` the rounded 8px track (Stitch b1). Default `sm`. */
   size?: "sm" | "md";
   tone?: ProgressTone;
   /** The percentage beside the bar. */
@@ -24,7 +24,7 @@ export function Progress({ value, label, size = "sm", tone = "accent", showValue
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={pct}
-      className={`min-w-0 flex-1 overflow-hidden ${size === "md" ? "h-1.5 rounded-full bg-ink-soft" : "h-1 bg-surface-2"}`}
+      className={`min-w-0 flex-1 overflow-hidden ${size === "md" ? "h-2 rounded-full bg-ink-soft" : "h-1 bg-surface-2"}`}
     >
       <div
         className={`h-full ${FILL[tone]} transition-[width] duration-base motion-reduce:transition-none ${size === "md" ? "rounded-full" : ""} ${pct === undefined ? "w-1/2 animate-pulse motion-reduce:animate-none" : ""}`}
@@ -36,7 +36,7 @@ export function Progress({ value, label, size = "sm", tone = "accent", showValue
   return (
     <div className="flex items-center gap-space-3">
       {bar}
-      <span dir="ltr" className="shrink-0 text-caption font-medium tabular-nums text-text-muted">
+      <span dir="ltr" className="shrink-0 text-caption font-semibold tabular-nums text-text-muted">
         {pct}%
       </span>
     </div>

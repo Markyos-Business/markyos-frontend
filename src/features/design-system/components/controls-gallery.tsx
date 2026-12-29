@@ -38,7 +38,7 @@ const noop = () => {};
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-space-5">
-      <h3 className="text-caption font-medium uppercase text-text-muted">{title}</h3>
+      <h3 className="text-caption font-semibold uppercase text-text-muted">{title}</h3>
       {children}
     </section>
   );
@@ -61,7 +61,7 @@ function Panel({ lang, theme }: { lang: Lang; theme: "light" | "dark" }) {
   const roles = [{ value: "editor", label: t.editor }, { value: "client", label: t.client }];
   return (
     <div dir={lang === "ar" ? "rtl" : "ltr"} lang={lang} className={`mk-theme-${theme} flex flex-col gap-space-10 rounded-card bg-canvas p-space-8 text-text shadow-edge`}>
-      <h2 className="text-h4 font-medium">
+      <h2 className="text-h4 font-semibold">
         {lang === "ar" ? "العربية" : "English"} · {theme === "dark" ? (lang === "ar" ? "داكن" : "Dark") : lang === "ar" ? "فاتح" : "Light"}
       </h2>
 
@@ -130,11 +130,11 @@ function Panel({ lang, theme }: { lang: Lang; theme: "light" | "dark" }) {
           <div className="w-56"><SearchField fullWidth label={t.search} placeholder={t.search} value={text} onChange={(e) => setText(e.target.value)} /></div>
           <SortControl label={t.sort} value={sort} defaultLabel={t.last} options={[{ value: "name", label: t.name }]} onChange={setSort} />
           <FilterSelectField label={t.status} hideLabel active value="draft" options={[{ value: "all", label: t.all }, { value: "draft", label: t.draft }]} onChange={noop} />
-          <Button variant="primary" icon={<Icon name="plus" size={18} />}>{t.newBrand}</Button>
+          <Button variant="primary" icon={<Icon name="plus" size={16} />}>{t.newBrand}</Button>
         </div>
         <div className="mk-field-row max-w-xl">
           <InputField label={t.password} value="nadeen2026" onChange={noop} hint={t.hint} />
-          <Button variant="secondary" icon={<Icon name="copy" size={18} />}>{t.copy}</Button>
+          <Button variant="secondary" icon={<Icon name="copy" size={16} />}>{t.copy}</Button>
           <Button variant="secondary">{t.generate}</Button>
         </div>
         <div className="flex flex-wrap items-center gap-ctl-row">
@@ -160,7 +160,7 @@ export function ControlsGallery() {
   return (
     <main className="flex flex-col gap-space-8 p-space-8">
       <header className="flex flex-col gap-space-2">
-        <h1 className="text-h2 font-medium">Form controls</h1>
+        <h1 className="text-h2 font-semibold">Form controls</h1>
         <p className="max-w-3xl text-body text-text-muted">
           Every control in every size, variant and state, in English and Arabic, light and dark (MARKYOS_UI §2.6). Controls of one size share a height,
           a corner and a focus treatment; hover and focus are drawn statically for comparison.

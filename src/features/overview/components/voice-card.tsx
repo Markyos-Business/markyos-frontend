@@ -18,17 +18,17 @@ export function VoiceCard({ voice, copy, isAr }: { voice: NonNullable<OverviewDa
       <dl className="grid grid-cols-1 gap-space-6 sm:grid-cols-3">
         <div className="flex flex-col gap-space-1">
           <dt className="text-caption text-text-muted">{c.checks}</dt>
-          <dd className="text-h3 font-medium tabular-nums text-text">{voice.checks}</dd>
+          <dd className="text-h3 font-semibold tabular-nums text-text">{voice.checks}</dd>
         </div>
         <div className="flex flex-col gap-space-1">
           <dt className="text-caption text-text-muted">{c.average}</dt>
-          <dd className="text-h3 font-medium tabular-nums text-text">
+          <dd className="text-h3 font-semibold tabular-nums text-text">
             <bdi dir="ltr">{c.score(voice.averageScore)}</bdi>
           </dd>
         </div>
         <div className="flex min-w-0 flex-col gap-space-1">
           <dt className="text-caption text-text-muted">{c.common}</dt>
-          <dd dir="auto" className="bidi-auto text-body font-medium text-text">{note}</dd>
+          <dd dir="auto" className="bidi-auto text-body font-semibold text-text">{note}</dd>
         </div>
       </dl>
     </DashboardCard>

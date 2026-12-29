@@ -38,7 +38,7 @@ export function VoiceDraftBody({ draft, voice, isAr }: { draft: Draft; voice: Vo
           <ul className="flex flex-col gap-space-4">
             {voice.traits.map((trait, i) => (
               <li key={i} className="flex flex-col gap-space-1">
-                <span dir="auto" className="font-medium">{pick(trait.trait, trait.traitAr)}</span>
+                <span dir="auto" className="font-semibold">{pick(trait.trait, trait.traitAr)}</span>
                 <span dir="auto" className="flex items-start gap-space-2 text-text-secondary">
                   <Icon name="check" size={16} className="mt-0.5 shrink-0 text-success" />
                   {pick(trait.doExample, trait.doExampleAr)}
@@ -58,7 +58,7 @@ export function VoiceDraftBody({ draft, voice, isAr }: { draft: Draft; voice: Vo
           <ul className="flex flex-col gap-space-2">
             {voice.channels.map((ch, i) => (
               <li key={i} dir="auto">
-                <span className="font-medium">{pick(ch.channel, ch.channelAr)}</span>
+                <span className="font-semibold">{pick(ch.channel, ch.channelAr)}</span>
                 {" · "}
                 {c.registers[ch.register] ?? ch.register}
                 {pick(ch.note, ch.noteAr) && <span className="text-text-muted"> — {pick(ch.note, ch.noteAr)}</span>}
@@ -76,7 +76,7 @@ export function VoiceDraftBody({ draft, voice, isAr }: { draft: Draft; voice: Vo
           <ul className="flex flex-col gap-space-2">
             {voice.terms.map((term, i) => (
               <li key={i}>
-                <bdi className="font-medium">{term.say}</bdi> · <bdi dir="rtl">{term.sayAr}</bdi>
+                <bdi className="font-semibold">{term.say}</bdi> · <bdi dir="rtl">{term.sayAr}</bdi>
                 {term.avoid && (
                   <span className="text-text-muted">
                     {" "}— {t("not", "لا")} <bdi>{term.avoid}</bdi>

@@ -11,9 +11,10 @@ import { getDashboardActivity } from "../../api/admin.api";
 import { NeedsAttention } from "./needs-attention";
 import { RecentActivity } from "./recent-activity";
 import { Breakdown } from "./breakdown";
+import { NabeehUse } from "./nabeeh-use";
+import { RevenueChart } from "./revenue-chart";
 import { SignupsChart } from "./signups-chart";
 import { DashboardHeader, DashboardProvider } from "@/components/ui";
-import { WelcomeMessage } from "@/features/account";
 import { DashboardSummary } from "./dashboard-summary";
 
 export function AdminDashboardView() {
@@ -32,19 +33,10 @@ export function AdminDashboardView() {
         subtitle={t("Account growth, brand activity and follow-up in one place.", "نمو الحسابات ونشاط العلامات والمتابعة في مكان واحد.")}
         primaryAction={<Button href="/admin/users" variant="primary">{t("Manage users", "إدارة المستخدمين")}</Button>}
         secondaryActions={
-          <Button variant="secondary" size="sm" icon={<Icon name="sync" size={18} />} onClick={refresh} disabled={(loading || activity.loading) && !refreshing} loading={refreshing} loadingText={t("Refreshing…", "جارٍ التحديث…")}>
+          <Button variant="secondary" size="sm" icon={<Icon name="sync" size={16} />} onClick={refresh} disabled={(loading || activity.loading) && !refreshing} loading={refreshing} loadingText={t("Refreshing…", "جارٍ التحديث…")}>
             {t("Refresh", "تحديث")}
           </Button>
         }
-      />
-
-      <WelcomeMessage
-        message={
-          data && data.users.pending > 0
-            ? t(`${data.users.pending} accounts are waiting for setup.`, `${data.users.pending} حسابات بانتظار الإعداد.`)
-            : t("Accounts, brands and website content, all in one place.", "الحسابات والعلامات ومحتوى الموقع في مكان واحد.")
-        }
-        actions={[{ label: t("Website content", "محتوى الموقع"), href: "/admin/cms" }]}
       />
 
       <AlertBanner message={failure ? errorText(failure, lang) : null} />
@@ -53,6 +45,8 @@ export function AdminDashboardView() {
 
       <div className="grid grid-cols-1 items-start gap-space-5 xl:grid-cols-3">
         <div className="contents xl:col-span-2 xl:flex xl:min-w-0 xl:flex-col xl:gap-space-5">
+          {/* Money and Nabeeh first, side by side (Stitch f1). */}
+          {data?.revenue && <div className="order-1 min-w-0"><RevenueChart months={data.revenue.months} lang={lang} /></div>}
           <div className="order-1 min-w-0">
             {data ? <SignupsChart signups={data.signups} lang={lang} /> : loading ? (
               <Skeleton className="h-64 w-full rounded-card" />
@@ -67,6 +61,7 @@ export function AdminDashboardView() {
           )}
         </div>
         <div className="contents xl:flex xl:min-w-0 xl:flex-col xl:gap-space-5">
+          {data?.ai && <div className="order-2 min-w-0"><NabeehUse ai={data.ai} isAr={isAr} /></div>}
           <div className="order-2 min-w-0"><NeedsAttention stats={data} loading={loading} /></div>
           <div className="order-3 min-w-0">
             <RecentActivity items={activity.data} error={activity.failure ? errorText(activity.failure, lang) : null} loading={activity.loading} onRetry={activity.reload} />

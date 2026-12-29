@@ -8,11 +8,12 @@ import { useInterfaceLang } from "@/contexts/useInterfaceLang";
 import { API_ENABLED } from "@/lib/api/client";
 import { notificationHref } from "../copy";
 import { useNotifications } from "../hooks/use-notifications";
-import { InboxContent } from "./inbox-content";
+import { InboxContent, MarkAllRead } from "./inbox-content";
 export function NotificationsView(){
   const session=useSession();const {hydrated}=useApp();const router=useRouter();const {isAr}=useInterfaceLang();
   useEffect(()=>{if(hydrated&&!session)router.replace("/login?next=%2Fnotifications");},[hydrated,session,router]);
   if(!hydrated||!session)return null;
-  return <div className="flex min-h-screen flex-col"><AccountHeader/><main className="mx-auto flex w-full max-w-[1240px] flex-1 flex-col gap-space-6 px-space-6 pt-space-8 pb-space-10 sm:px-space-10"><PageHeader title={isAr?"الإشعارات":"Notifications"} description={isAr?"تحديثات حسابك وعلاماتك، محفوظة لك.":"Account and brand updates, saved for you."}/>{API_ENABLED?<InboxPage key={session.accountId} isAr={isAr}/>:<EmptyState icon="bell" title={isAr?"الإشعارات غير متاحة في العرض التجريبي.":"Notifications aren't available in the demo."} description=""/>}<AppFooter lang={isAr?"ar":"en"} className="mt-auto"/></main></div>;
+  const title=isAr?"الإشعارات":"Notifications";const description=isAr?"تحديثات العملاء وإجابات الاستبيانات وحسابك وعلاماتك.":"Client updates, questionnaire answers, and news about your account and brands.";
+  return <div className="flex min-h-screen flex-col bg-surface-0"><AccountHeader/><main className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-space-8 px-space-6 py-space-10 sm:px-space-8">{API_ENABLED?<InboxPage key={session.accountId} isAr={isAr} title={title} description={description}/>:<><PageHeader title={title} description={description}/><EmptyState icon="bell" title={isAr?"الإشعارات غير متاحة في العرض التجريبي.":"Notifications aren't available in the demo."} description=""/></>}</main><AppFooter lang={isAr?"ar":"en"}/></div>;
 }
-function InboxPage({isAr}:{isAr:boolean}){const [unread,setUnread]=useState(false);const n=useNotifications(true,unread);const router=useRouter();return <InboxContent n={n} isAr={isAr} unread={unread} setUnread={setUnread} onOpenItem={async item=>{if(await n.markOpened(item))router.push(notificationHref(item.targetUrl));}}/>;}
+function InboxPage({isAr,title,description}:{isAr:boolean;title:string;description:string}){const [unread,setUnread]=useState(false);const n=useNotifications(true,unread);const router=useRouter();return <><PageHeader title={title} description={description} actions={<MarkAllRead n={n} isAr={isAr}/>}/><InboxContent n={n} isAr={isAr} unread={unread} setUnread={setUnread} markAllInHeader onOpenItem={async item=>{if(await n.markOpened(item))router.push(notificationHref(item.targetUrl));}}/></>;}

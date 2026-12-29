@@ -18,16 +18,19 @@ export function Select(props: SelectProps) {
     open={open} onOpenChange={next => { if (!(props.readOnly || props.locked)) { setDirection(getComputedStyle(trigger.current!).direction === "rtl" ? "rtl" : "ltr"); setOpen(next); } }}
     onValueChange={next => { if (!(props.readOnly || props.locked)) { setOwn(next); props.onValueChange?.(next); } }}>
     <Radix.Trigger {...field.accessible} ref={trigger} className={controlClasses} onBlur={props.onBlur}>
-      <Radix.Value placeholder={props.placeholder ?? field.labels.placeholder} /><Radix.Icon className="ms-auto"><Icon name="angle-down" size={18} /></Radix.Icon>
+      <Radix.Value placeholder={props.placeholder ?? field.labels.placeholder} /><Radix.Icon className="ms-auto"><Icon name="angle-down" size={16} /></Radix.Icon>
     </Radix.Trigger>
     <Radix.Portal><Radix.Content position="popper" sideOffset={6} className={panelClasses} dir={dir}>
+      {/* The viewport hides its scrollbar: an arrow says there is more, above or below. */}
+      <Radix.ScrollUpButton className="flex h-6 shrink-0 items-center justify-center text-text-muted"><Icon name="angle-up" size={16} /></Radix.ScrollUpButton>
       <Radix.Viewport>{props.options.length === 0 ? <p className="p-space-4 text-body text-text-muted">{field.labels.noOptions}</p> : optionGroups(props.options).map(({ group, options }) => <Radix.Group key={group}>
         {group && <Radix.Label className="px-space-4 py-space-2 text-caption text-text-muted">{group}</Radix.Label>}
         {options.map(option => <Radix.Item key={option.value} value={option.value} textValue={option.label} disabled={option.disabled}
           className={`flex min-h-10 cursor-pointer items-center gap-space-3 rounded-lg ${option.indent ? "pe-space-4 ps-space-8" : "px-space-4"} py-space-2 text-body outline-none transition-colors duration-[120ms] data-highlighted:bg-accent-soft data-highlighted:text-text data-disabled:cursor-not-allowed data-disabled:text-text-disabled motion-reduce:transition-none`}>
-          <OptionContent option={option} /><Radix.ItemText className="sr-only">{option.label}</Radix.ItemText><Radix.ItemIndicator><Icon name="check" size={16} /></Radix.ItemIndicator>
+          <OptionContent option={option} /><span className="sr-only"><Radix.ItemText>{option.label}</Radix.ItemText></span><Radix.ItemIndicator><Icon name="check" size={16} /></Radix.ItemIndicator>
         </Radix.Item>)}
       </Radix.Group>)}</Radix.Viewport>
+      <Radix.ScrollDownButton className="flex h-6 shrink-0 items-center justify-center text-text-muted"><Icon name="angle-down" size={16} /></Radix.ScrollDownButton>
     </Radix.Content></Radix.Portal>
   </Radix.Root></SelectFrame>;
 }

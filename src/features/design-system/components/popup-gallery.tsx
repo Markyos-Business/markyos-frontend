@@ -36,7 +36,7 @@ function Examples({ isAr }: { isAr: boolean }) {
 export function PopupGallery() {
   const [lang, setLang] = useState<"en"|"ar">("en"); const isAr=lang==="ar";
   return <UiStringsProvider lang={lang}><main data-popup-gallery lang={lang} dir={isAr?"rtl":"ltr"} className="min-h-screen bg-canvas px-space-6 py-space-8 text-text sm:px-space-10">
-    <header className="mb-space-8 flex flex-wrap items-center justify-between gap-space-4"><div><Link href="/design-system" className="text-caption text-accent-text underline">{isAr?"مكتبة الواجهة":"UI library"}</Link><h1 className="text-h3 font-medium">{isAr?"النوافذ القابلة لإعادة الاستخدام":"Reusable popups"}</h1></div><div className="flex gap-space-3"><Button variant="secondary" onClick={()=>setLang(isAr?"en":"ar")} data-popup-language>{isAr?"English":"العربية"}</Button><ThemeToggle isAr={isAr}/></div></header>
+    <header className="mb-space-8 flex flex-wrap items-center justify-between gap-space-4"><div><Link href="/design-system" className="text-caption text-accent-text underline">{isAr?"مكتبة الواجهة":"UI library"}</Link><h1 className="text-h3 font-semibold">{isAr?"النوافذ القابلة لإعادة الاستخدام":"Reusable popups"}</h1></div><div className="flex gap-space-3"><Button variant="secondary" onClick={()=>setLang(isAr?"en":"ar")} data-popup-language>{isAr?"English":"العربية"}</Button><ThemeToggle isAr={isAr}/></div></header>
     <Examples isAr={isAr}/>
   </main></UiStringsProvider>;
 }

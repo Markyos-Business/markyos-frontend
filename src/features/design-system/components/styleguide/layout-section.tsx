@@ -38,12 +38,12 @@ const LayoutSection = ({ c }: { c: StyleGuideCopy }) => (
         title={c.pageTitle}
         description={c.pageDescription}
         secondaryActions={
-          <Button variant="secondary" icon={<Icon name="file-export" size={18} />}>
+          <Button variant="secondary" icon={<Icon name="file-export" size={16} />}>
             {c.export}
           </Button>
         }
         actions={
-          <Button variant="primary" icon={<Icon name="user-plus" size={18} />}>
+          <Button variant="primary" icon={<Icon name="user-plus" size={16} />}>
             {c.invite}
           </Button>
         }

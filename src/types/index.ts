@@ -214,6 +214,14 @@ export interface VoiceChannel {
 }
 
 /** Whether the brand writes 0-9 or ٠-٩ in Arabic. */
+/** Where the voice sits between two poles, 0 to 100 each; a pole nobody has set is absent. */
+export interface ToneScale {
+  /** Warm and friendly (0) to formal and neutral (100). */
+  formal?: number;
+  /** Direct and short (0) to poetic and detailed (100). */
+  detailed?: number;
+}
+
 export type DigitStyle = "western" | "arabic_indic";
 
 export interface VoiceTrait {
@@ -306,6 +314,8 @@ export interface CustomSection {
   titleAr?: string;
   body: string;
   bodyAr?: string;
+  /** For the team only: never on the guideline site, a share link or the printed copy (the server leaves it out too). */
+  internal?: boolean;
 }
 
 export interface BrandStrategy {
@@ -332,6 +342,8 @@ export interface BrandStrategy {
   voiceChannels?: VoiceChannel[];
   /** Personality & tone: the digits the brand writes in Arabic. */
   digits?: DigitStyle;
+  /** Personality & tone: the two tone sliders. */
+  toneScale?: ToneScale;
   /**
    * Sections the brand added itself (ticket 24 Dec 2026), after the built-in
    * ones and in this order. Older brands have none.
@@ -920,7 +932,11 @@ export interface SocialLink {
 // on the whole identity at a glance (mark, palette, type, counts), with each
 // section below laid into the same grid at full or half width. The one template
 // here that is a page rather than a read-through.
-export type GuidelineTemplate = "vault" | "docs" | "studio" | "deck" | "manual" | "mosaic";
+// "editorial", "bento", "spec" and "slides": the designer's four Stitch
+// templates (Dec 2026) — an editorial guide with a contents column, a bold
+// bento portal, a minimal dark spec sheet, and a presentation of rounded
+// slides. Added beside the six above, which published sites keep.
+export type GuidelineTemplate = "vault" | "docs" | "studio" | "deck" | "manual" | "mosaic" | "editorial" | "bento" | "spec" | "slides";
 
 // The "studio" style offers three distinct, fully professional sub-styles
 // rather than one fixed look — each modeled closely on a different real
@@ -1248,6 +1264,11 @@ export interface Workspace {
    */
   live?: boolean;
   canGoLive?: boolean;
+  /**
+   * The onboarding demo brand (Sunbula), from the server: counts toward no
+   * limit, and can't be published, shared, handed over, billed or given a team.
+   */
+  isDemo?: boolean;
 }
 
 /**

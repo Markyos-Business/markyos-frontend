@@ -14,6 +14,8 @@ const en = {
     /** Under an empty tagline whose other language is written (language parity, 28 Nov 2026). */
     taglineMissingAr: "Not written in Arabic yet: the Arabic guideline shows the English tagline.",
     taglineMissingEn: "Not written in English yet: the English guideline shows the Arabic tagline.",
+    language: "Guideline language",
+    languages: { ar: "Opens in Arabic", en: "Opens in English" },
     founded: "Founded",
     foundedHint: "e.g. 2019",
     saved: "Saved.",
@@ -35,6 +37,8 @@ const ar: SettingsCopy = {
     taglineArHint: "سطر قصير يلخّص العلامة",
     taglineMissingAr: "لم يُكتب بالعربية بعد: يعرض الدليل العربي الشعار الإنجليزي.",
     taglineMissingEn: "لم يُكتب بالإنجليزية بعد: يعرض الدليل الإنجليزي الشعار العربي.",
+    language: "لغة الدليل",
+    languages: { ar: "يفتح بالعربية", en: "يفتح بالإنجليزية" },
     founded: "سنة التأسيس",
     foundedHint: "مثل: 2019",
     saved: "تم الحفظ.",

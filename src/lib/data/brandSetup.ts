@@ -19,6 +19,12 @@ export function brandInitials(name: string) {
   return initialsFor(name);
 }
 
+/** A larger tile's fallback: the brand's own short mark ("نجد"), up to four letters, else one letter. */
+export function brandTile(ws: Pick<Workspace, "name" | "initials">) {
+  const own = ws.initials?.trim();
+  return own && Array.from(own).length <= 4 ? own : brandInitials(ws.name);
+}
+
 type MarkOptions = {
   /** A small tile (avatar, switcher, rail): the symbol or nothing, never a squeezed wordmark. */
   symbolOnly?: boolean;

@@ -21,7 +21,7 @@
 
 import { GuidelineTemplate, StudioStyle, Workspace } from "@/types";
 
-export type DesignSystemId = "vault" | "docs" | "prism" | "atlas" | "signal" | "deck" | "manual" | "mosaic";
+export type DesignSystemId = "vault" | "docs" | "prism" | "atlas" | "signal" | "deck" | "manual" | "mosaic" | "editorial" | "bento" | "spec" | "slides";
 
 export interface DesignSystem {
   id: DesignSystemId;
@@ -209,6 +209,77 @@ export const DESIGN_SYSTEMS: Record<DesignSystemId, DesignSystem> = {
     display: { hero: 64, section: 40, tracking: "-0.04em", weight: 600 },
     body: { size: 16, lead: 1.5 },
     label: { size: 12, tracking: "0.14em", transform: "uppercase", weight: 700 },
+    accent: "loud",
+    rhythm: 0,
+  },
+  // The designer's four Stitch templates (Dec 2026). Their values come from the
+  // comps: white cards with real hairlines, IBM Plex Mono labels, 600–700
+  // headings, and corners that grow from the spec sheet to the bento.
+  editorial: {
+    id: "editorial",
+    name: "Editorial",
+    arName: "تحريري",
+    note: "A reference guide with a contents column, an opening spread with a photo, and quick cards into each section.",
+    arNote: "دليل مرجعي بعمود محتويات، وافتتاحية بصورة، وبطاقات سريعة إلى كل قسم.",
+    polarity: "light",
+    tint: 0.08,
+    step: 3,
+    radius: { sm: 6, md: 8, lg: 12, pill: 999 },
+    card: "outline",
+    display: { hero: 40, section: 26, tracking: "-0.02em", weight: 700 },
+    body: { size: 15, lead: 1.7 },
+    label: { size: 12, tracking: "0", transform: "none", weight: 600 },
+    accent: "structural",
+    rhythm: 0,
+  },
+  bento: {
+    id: "bento",
+    name: "Bold bento",
+    arName: "بلاطات جريئة",
+    note: "A brand portal: the brand in its own colour beside the asset kit, then every section as a large card.",
+    arNote: "بوابة هوية: العلامة بلونها بجانب حقيبة الأصول، ثم كل قسم في بطاقة كبيرة.",
+    polarity: "light",
+    tint: 0.18,
+    step: 3,
+    radius: { sm: 10, md: 14, lg: 22, pill: 999 },
+    card: "outline",
+    display: { hero: 48, section: 24, tracking: "-0.025em", weight: 700 },
+    body: { size: 15, lead: 1.65 },
+    label: { size: 12, tracking: "0.06em", transform: "uppercase", weight: 600 },
+    accent: "loud",
+    rhythm: 0,
+  },
+  spec: {
+    id: "spec",
+    name: "Minimal dark",
+    arName: "داكن بسيط",
+    note: "A dark brand spec: numbered sections split into a title column and a content column, hairline rules, mono labels.",
+    arNote: "مواصفات هوية داكنة: أقسام مرقّمة بعمود للعنوان وآخر للمحتوى، وخطوط شعرية، وتسميات أحادية المسافة.",
+    polarity: "dark",
+    tint: 0.04,
+    step: 4,
+    radius: { sm: 6, md: 8, lg: 14, pill: 999 },
+    card: "outline",
+    display: { hero: 40, section: 22, tracking: "-0.02em", weight: 600 },
+    body: { size: 15, lead: 1.7 },
+    label: { size: 12, tracking: "0.08em", transform: "uppercase", weight: 500 },
+    accent: "quiet",
+    rhythm: 0,
+  },
+  slides: {
+    id: "slides",
+    name: "Presentation",
+    arName: "عرض تقديمي",
+    note: "The guideline as a talk: a dark stage, large rounded slides that grow to fit, and a toolbar to step through them.",
+    arNote: "الدليل كعرض: مسرح داكن، وشرائح كبيرة بزوايا مستديرة تتسع لمحتواها، وشريط للتنقل بينها.",
+    polarity: "dark",
+    tint: 0.06,
+    step: 5,
+    radius: { sm: 8, md: 14, lg: 24, pill: 999 },
+    card: "fill",
+    display: { hero: 52, section: 30, tracking: "-0.03em", weight: 700 },
+    body: { size: 16, lead: 1.6 },
+    label: { size: 12, tracking: "0.08em", transform: "uppercase", weight: 600 },
     accent: "loud",
     rhythm: 0,
   },

@@ -2,13 +2,14 @@
 
 import { FormEvent, useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { useToast, Icon, Section, EmptyHint, Button, IconButton } from "@/components/ui";
+import { Badge, useToast, Icon, Section, EmptyHint, Button, IconButton } from "@/components/ui";
 import { ItemLangStatus, MachineDraftFlag, OtherCopyHint } from "../../shared/bilingual-ui";
 import { traitIn } from "@/features/guideline-site";
 import { Lang, Workspace } from "@/types";
 import { InlineText, MiniInput } from "../../shared/inputs";
 import { VoiceChannelsSection } from "./voice-channels";
 import { hasVoicePerChannel } from "@/lib/data/accountExperience";
+import { ToneScaleCard } from "./tone-scale";
 import { VoiceDraftPanel } from "./voice-draft-panel";
 
 export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
@@ -46,16 +47,17 @@ export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
   return (
     <>
     <Section
+      lead
       title={isAr ? "الشخصية والنبرة" : "Personality & tone"}
-      icon="quote-right"
+      hint={isAr ? "سمات الصوت مع أمثلة لما يُقال وما يُتجنب." : "Voice traits, each with an example of what to say and what to avoid."}
       right={
-        <Button variant="ghost" size="sm" onClick={() => setAdding((v) => !v)}>
-          {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}
+        <Button variant="secondary" icon={adding ? undefined : <Icon name="plus" size={16} />} onClick={() => setAdding((v) => !v)}>
+          {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "إضافة سمة" : "Add trait"}
         </Button>
       }
     >
       {adding && (
-        <form onSubmit={submitTrait} className="rounded-card p-4 flex flex-col gap-field-stack-compact" style={{ background: "var(--surface-2)" }}>
+        <form onSubmit={submitTrait} className="rounded-card p-4 flex flex-col gap-field-stack-compact border border-hairline bg-canvas">
           <MiniInput
             value={traitName}
             onChange={setTraitName}
@@ -72,10 +74,11 @@ export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
             placeholder={isAr ? "لا تفعل: ما يجب تجنبه" : "Don't: what to avoid"}
           />
           <Button type="submit" variant="primary" size="sm" className="self-start">
-            {isAr ? "إضافة سمة" : "Add trait"}
+            {isAr ? "حفظ السمة" : "Save trait"}
           </Button>
         </form>
       )}
+      <ToneScaleCard ws={ws} isAr={isAr} />
       {ws.strategy.voiceTraits.length === 0 ? (
         <EmptyHint>
           {isAr
@@ -83,62 +86,52 @@ export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
             : "No personality traits yet — a couple of do/don't examples do more than a paragraph of adjectives."}
         </EmptyHint>
       ) : (
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-space-6">
           {ws.strategy.voiceTraits.map((t) => {
             const shown = traitIn(t, lang, false);
             const flagged = ws.strategyTranslation.unreviewed.includes(`trait:${t.id}`);
             return (
-              <div key={t.id} className="rounded-card p-4 flex flex-col gap-2 mk-card" style={{ background: "var(--surface-2)" }}>
-                {/* Four fixed columns squeezed the Do and Don't examples to
-                    12px wide on a phone. They stack below the breakpoint and
-                    keep the side-by-side comparison — which is the whole point
-                    of the row — wherever there is width for it. */}
-                <div className="grid gap-2 items-start grid-cols-1 lg:grid-cols-[110px_1fr_1fr_auto]">
+              <article key={t.id} className="flex flex-col gap-space-6 rounded-card border border-hairline bg-canvas p-space-6 sm:p-space-8">
+                <div className="flex items-center justify-between gap-space-6">
                   <InlineText
                     value={shown.trait}
                     isAr={isAr}
                     placeholder={isAr ? "السمة" : "Trait"}
-                    className="font-semibold text-[13px]"
+                    className="min-w-0 flex-1 text-h5 font-semibold text-text"
                     onCommit={(next) => updateVoiceTrait(ws.id, t.id, isAr ? { traitAr: next } : { trait: next })}
                   />
-                  <div className="flex items-start gap-2 text-[12px] min-w-0">
-                    <Icon name="check" size={13} style={{ color: "var(--success)", marginTop: 4, flexShrink: 0 }} />
+                  <IconButton
+                    icon="trash"
+                    iconSize={16}
+                    size="sm"
+                    onClick={() => removeVoiceTrait(ws.id, t.id)}
+                    label={isAr ? `حذف ${shown.trait || "السمة"}` : `Remove ${shown.trait || "trait"}`}
+                  />
+                </div>
+                {/* What to say beside what to avoid (Stitch c7); one above the other on a phone. */}
+                <div className="grid grid-cols-1 gap-space-6 md:grid-cols-2">
+                  <div className="flex min-w-0 flex-col items-start gap-space-3 rounded-control border border-hairline bg-surface-0 p-space-6">
+                    <Badge tone="success">{isAr ? "افعل (مثال)" : "Do (example)"}</Badge>
                     <InlineText
                       value={shown.doExample}
                       isAr={isAr}
                       multiline
                       placeholder={isAr ? "افعل: جملة حقيقية" : "Do: a real sentence"}
-                      className="flex-1 min-w-0"
-                      style={{ color: "var(--text-secondary)" }}
-                      onCommit={(next) =>
-                        updateVoiceTrait(ws.id, t.id, isAr ? { doExampleAr: next } : { doExample: next })
-                      }
+                      className="w-full min-w-0 text-body text-text"
+                      onCommit={(next) => updateVoiceTrait(ws.id, t.id, isAr ? { doExampleAr: next } : { doExample: next })}
                     />
                   </div>
-                  <div className="flex items-start gap-2 text-[12px] min-w-0">
-                    <Icon name="times" size={13} style={{ color: "var(--danger)", marginTop: 4, flexShrink: 0 }} />
+                  <div className="flex min-w-0 flex-col items-start gap-space-3 rounded-control border border-hairline bg-surface-0 p-space-6">
+                    <Badge tone="danger">{isAr ? "تجنّب (مثال)" : "Avoid (example)"}</Badge>
                     <InlineText
                       value={shown.dontExample}
                       isAr={isAr}
                       multiline
                       placeholder={isAr ? "لا تفعل: ما يجب تجنبه" : "Don't: what to avoid"}
-                      className="flex-1 min-w-0"
-                      style={{ color: "var(--text-muted)" }}
-                      onCommit={(next) =>
-                        updateVoiceTrait(ws.id, t.id, isAr ? { dontExampleAr: next } : { dontExample: next })
-                      }
+                      className="w-full min-w-0 text-body text-text"
+                      onCommit={(next) => updateVoiceTrait(ws.id, t.id, isAr ? { dontExampleAr: next } : { dontExample: next })}
                     />
                   </div>
-                  <IconButton
-                    icon="times"
-                    iconSize={16}
-                    size="xs"
-                    onClick={() => removeVoiceTrait(ws.id, t.id)}
-                    label={
-                      isAr ? `حذف ${shown.trait || "السمة"}` : `Remove ${shown.trait || "trait"}`
-                    }
-                    className="self-start mt-1"
-                  />
                 </div>
                 <ItemLangStatus
                   pairs={[
@@ -155,7 +148,7 @@ export function ToneTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
                     text={[t.trait, t.doExample, t.dontExample].filter(Boolean).join(" · ")}
                   />
                 )}
-              </div>
+              </article>
             );
           })}
         </div>

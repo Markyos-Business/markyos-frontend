@@ -28,7 +28,7 @@ export function PeopleListItem({ name, avatarSrc, work, status, statusLabel, act
     <li className={clsx("flex items-center gap-3 py-3 first:pt-0 last:pb-0", className)}>
       <Avatar initials={initialsFor(name)} src={avatarSrc} size={40} />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-body font-medium text-text">{name}</p>
+        <p className="truncate text-body font-semibold text-text">{name}</p>
         {work && <p className="truncate text-caption text-text-muted">{work}</p>}
       </div>
       {status && <StatusTag status={status} label={statusLabel} />}

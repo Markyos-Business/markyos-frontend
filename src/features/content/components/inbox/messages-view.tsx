@@ -33,7 +33,7 @@ export function MessagesView() {
       header: t.columns.name,
       cell: (m) => (
         <div className="min-w-0">
-          <div dir="auto" className="truncate font-medium text-text">{m.name || "—"}</div>
+          <div dir="auto" className="truncate font-semibold text-text">{m.name || "—"}</div>
           {m.company && <div dir="auto" className="truncate text-caption text-text-muted">{m.company}</div>}
         </div>
       ),
@@ -69,7 +69,7 @@ export function MessagesView() {
         title={t.title}
         description={t.description}
         actions={
-          <Button icon={<Icon name="download" size={18} />} onClick={() => void inbox.download()} loading={inbox.exporting} loadingText={c.inbox.exporting}>
+          <Button icon={<Icon name="download" size={16} />} onClick={() => void inbox.download()} loading={inbox.exporting} loadingText={c.inbox.exporting}>
             {c.inbox.export}
           </Button>
         }

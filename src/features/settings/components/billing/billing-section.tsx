@@ -22,7 +22,7 @@ export function BillingSection({ ws, isAr, isOwner }: { ws: Workspace; isAr: boo
         : free?.kind === "taken"
           ? f.tabTaken(ws.name, free.brand?.name ?? null)
           : undefined;
-  return <Section title={isAr ? "خطة العلامة" : "Brand plan"} icon="credit-card">
+  return <Section title={isAr ? "خطة العلامة" : "Brand plan"}>
     <Row
       label={isAr ? "الخطة الحالية" : "Current plan"}
       hint={hint}

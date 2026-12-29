@@ -22,7 +22,7 @@ export default function CardFooterStats({ items, className }: CardFooterStatsPro
       {items.map((item, i) => (
         <div key={item.label} className={clsx("min-w-0 px-3 first:ps-0 last:pe-0", i > 0 && "border-s border-hairline")}>
           <dt className="truncate text-caption text-text-muted">{item.label}</dt>
-          <dd className="tabular-nums mt-0.5 truncate text-body font-medium text-text">{item.value}</dd>
+          <dd className="tabular-nums mt-0.5 truncate text-body font-semibold text-text">{item.value}</dd>
         </div>
       ))}
     </dl>

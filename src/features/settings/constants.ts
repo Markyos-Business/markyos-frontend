@@ -1,4 +1,4 @@
-export const PAGE_SECTION = { en: "Settings", ar: "الإعدادات" } as const;
+export const PAGE_SECTION = { en: "Project settings", ar: "إعدادات المشروع" } as const;
 
 /**
  * Settings whose controls exist but whose service doesn't yet: the

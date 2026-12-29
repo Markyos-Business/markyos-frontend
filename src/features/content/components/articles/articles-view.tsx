@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Button, DataTable, EmptyState, FormDialog, Icon, InputField, PageHeader, SelectField, StatusDot } from "@/components/ui";
+import { Badge, Button, DataTable, EmptyState, FormDialog, Icon, InputField, PageHeader, SelectField } from "@/components/ui";
 import type { DataColumn } from "@/components/ui";
 import { createArticle } from "../../api/content.api";
 import { KINDS, kindLabel } from "../../copy";
@@ -37,7 +37,7 @@ export function ArticlesView() {
         const primary = lang === "ar" ? a.titleAr || a.titleEn : a.titleEn || a.titleAr;
         return (
           <div className="min-w-0">
-            <div dir="auto" className="truncate font-medium text-text">{primary || t.untitled}</div>
+            <div dir="auto" className="truncate font-semibold text-text">{primary || t.untitled}</div>
             <div dir="ltr" className="truncate text-caption text-text-muted">/{a.slug}</div>
           </div>
         );
@@ -47,7 +47,7 @@ export function ArticlesView() {
     {
       key: "status",
       header: t.columns.status,
-      cell: (a) => <StatusDot tone={a.isPublished ? "success" : "neutral"} label={a.isPublished ? t.published : t.draft} />,
+      cell: (a) => <Badge tone={a.isPublished ? "success" : "neutral"}>{a.isPublished ? t.published : t.draft}</Badge>,
     },
     { key: "date", header: t.columns.date, cell: (a) => a.publishedOn ?? "—", className: "hidden md:table-cell" },
   ];
@@ -59,7 +59,7 @@ export function ArticlesView() {
         description={t.description}
         actions={
           writable.length > 0 ? (
-            <Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={() => setCreating(true)}>
+            <Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={() => setCreating(true)}>
               {t.newArticle}
             </Button>
           ) : undefined

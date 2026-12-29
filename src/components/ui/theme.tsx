@@ -18,8 +18,8 @@ export type { ThemeChoice } from "@/lib/interfaceTheme";
 
 function resolve(choice: ThemeChoice): "light" | "dark" {
   if (choice !== "system") return choice;
-  if (typeof window === "undefined") return "dark";
-  return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+  if (typeof window === "undefined") return "light";
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 }
 
 function applyTheme(choice: ThemeChoice) {
@@ -45,25 +45,25 @@ interface ThemeValue {
   setChoice: (c: ThemeChoice) => void;
 }
 
-const ThemeContext = createContext<ThemeValue>({ choice: "system", resolved: "dark", setChoice: () => {} });
+const ThemeContext = createContext<ThemeValue>({ choice: "light", resolved: "light", setChoice: () => {} });
 
 export function useTheme(): ThemeValue {
   return useContext(ThemeContext);
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [choice, setChoiceState] = useState<ThemeChoice>("system");
-  const [resolved, setResolved] = useState<"light" | "dark">("dark");
+  const [choice, setChoiceState] = useState<ThemeChoice>("light");
+  const [resolved, setResolved] = useState<"light" | "dark">("light");
 
   useEffect(() => {
     // localStorage is external state with no render-time equivalent, so this
     // one-time read is the case the rule exists to allow.
-    let stored: ThemeChoice = "system";
+    let stored: ThemeChoice = "light";
     try {
       const raw = window.localStorage.getItem(THEME_STORAGE_KEY);
       if (raw === "light" || raw === "dark" || raw === "system") stored = raw;
     } catch {
-      // storage unavailable — fall through to "system"
+      // storage unavailable — stay on light, the default
     }
     // A one-time read out of localStorage, which has no render-time
     // equivalent: the pre-paint script already stamped the document, and this

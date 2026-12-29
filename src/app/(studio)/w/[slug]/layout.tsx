@@ -9,6 +9,7 @@ import { UiStringsProvider } from "@/components/ui";
 import { canOpenBrandPage } from "@/lib/data/brandNavigation";
 import { BrandAccessNotice, BrandLoading, ClientBrandHome } from "@/features/shell";
 import { PaymentFailedBanner } from "@/features/billing";
+import { DemoBanner, TASK_PAGE } from "@/features/onboarding";
 import { NabeehPanelProvider } from "@/features/nabeeh";
 
 export default function WorkspaceLayout({
@@ -30,9 +31,10 @@ export default function WorkspaceLayout({
    * around it — studio nav, tools, top bar, inspector — leaving the page being
    * designed about half the window on a 1600px screen. A design tool earns its
    * keep by how much of the screen is the thing you are designing, so this one
-   * takes the whole window and carries its own way back out.
+   * takes the whole window and carries its own way back out. Onboarding's
+   * first tasks do the same, for one thing at a time (Stitch a5b–a5f).
    */
-  const focused = !!pathname && /\/builder(\/|$)/.test(pathname);
+  const focused = !!pathname && (/\/builder(\/|$)/.test(pathname) || TASK_PAGE.test(pathname));
   /*
    * The one place brand access is enforced in the app.
    *
@@ -84,9 +86,10 @@ export default function WorkspaceLayout({
     }
     if (ws) return;
     // The server moved this brand to a free address after it was created
-    // here; follow it, keeping whichever page of the brand was open.
+    // here; follow it, keeping whichever page of the brand was open and what
+    // it was opened with (`?source=interview` on a first task).
     const moved = slugMoves[params.slug];
-    if (moved) router.replace(pathname.replace(`/w/${params.slug}`, `/w/${moved}`));
+    if (moved) router.replace(pathname.replace(`/w/${params.slug}`, `/w/${moved}`) + window.location.search);
     else router.replace("/brands");
   }, [hydrated, state.session, ws, router, params.slug, slugMoves, pathname]);
 
@@ -142,7 +145,10 @@ export default function WorkspaceLayout({
       style={{ fontFamily: isAr ? "var(--font-arabic)" : "var(--font-sans)" }}
       sidebar={!focused && <Sidebar workspace={ws} />}
       paneRef={pane}
+      notices={!ws.isDemo && (!pathname || !TASK_PAGE.test(pathname))}
     >
+      {/* The demo brand says so on top of every page, in place of the other bars. */}
+      {ws.isDemo && <DemoBanner ws={ws} />}
       {/* Typing does nothing for viewers and clients (above), and this is
           what tells them why. */}
       {readOnly && (

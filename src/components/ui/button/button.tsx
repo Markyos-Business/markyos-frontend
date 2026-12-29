@@ -11,7 +11,7 @@ import { useUiStrings } from "../ui-strings";
 /**
  * Four variants, one job each (review, 22 Nov 2026; docs/MARKYOS_COMPONENTS.md):
  * - primary: the one main action of an area, in the accent.
- * - secondary: every other action, a filled control with a hairline edge.
+ * - secondary: every other action, a white control with a hairline edge.
  * - ghost: quiet actions (toolbars, icon buttons, "Add…" inside a list),
  *   transparent until hovered.
  * - danger: destructive, after confirmation.
@@ -23,8 +23,10 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
  * sm / md / lg share their heights with fields of the same size (32 / 40 /
  * 46px; sm and md are 44px on touch). xs (28px, 44px touch target) is for
  * dense in-row icon buttons only (IconButton); a labelled button is sm or up.
+ * inline is a ghost link that ends a sentence or sits beside a label: no
+ * height or side padding, and the text size around it.
  */
-export type ButtonSize = "xs" | "sm" | "md" | "lg";
+export type ButtonSize = "xs" | "sm" | "md" | "lg" | "inline";
 export type ButtonStatus = "idle" | "loading" | "success" | "error";
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
@@ -33,6 +35,8 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   iconEnd?: ReactNode;
   active?: boolean;
   block?: boolean;
+  /** Roomier sides (24px), for a studio page's main action (Stitch b1–b12). */
+  wide?: boolean;
   href?: string;
   asChild?: boolean;
   loading?: boolean;
@@ -57,10 +61,12 @@ const sizes: Record<ButtonSize, string> = {
   sm: "h-ctl-sm px-ctl-px-sm gap-ctl-icon text-caption",
   md: "h-ctl-md px-ctl-px-md gap-ctl-icon text-body",
   lg: "h-ctl-lg px-ctl-px-lg gap-ctl-icon text-body",
+  inline: "mk-tap h-auto p-0 gap-ctl-icon",
 };
 const variants: Record<ButtonVariant, string> = {
   primary: "bg-accent text-accent-ink",
-  secondary: "bg-ink-soft text-text shadow-edge",
+  // White with a hairline (Stitch, 25 Dec 2026), like the Google button on sign-in.
+  secondary: "bg-surface-0 text-text shadow-edge",
   ghost: "bg-transparent text-text",
   danger: "bg-danger-fill text-danger-ink",
 };
@@ -72,11 +78,11 @@ const variants: Record<ButtonVariant, string> = {
  * variant and size exactly.
  */
 export function buttonLook(variant: ButtonVariant = "secondary", size: ButtonSize = "sm"): string {
-  return `mk-btn mk-family-button relative inline-flex shrink-0 items-center justify-center rounded-control font-medium leading-none whitespace-nowrap cursor-pointer ${sizes[size]} ${variants[variant]}`;
+  return `mk-btn mk-family-button relative inline-flex shrink-0 items-center justify-center rounded-control font-semibold leading-none whitespace-nowrap cursor-pointer ${sizes[size]} ${variants[variant]}`;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button({
-  variant = "secondary", size = "md", icon, iconEnd, active, block, href, asChild,
+  variant = "secondary", size = "md", icon, iconEnd, active, block, wide, href, asChild,
   loading, loadingText: loadingTextProp, successText: successTextProp, errorText: errorTextProp,
   status: statusProp, disabledReason, locked, lockedReason: lockedReasonProp, skeleton,
   disabled, children, className = "", type = "button", onClick, onClickCapture,
@@ -105,12 +111,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const content = <>
     <span className="inline-grid items-center gap-[inherit]">
     <span className={`col-start-1 row-start-1 inline-flex items-center justify-center gap-[inherit] ${stateText ? "invisible" : ""}`} aria-hidden={!!stateText || undefined}>
-      {locked ? <Icon name="lock" size={18} /> : icon}{original}{iconEnd}
+      {locked ? <Icon name="lock" size={16} /> : icon}{original}{iconEnd}
     </span>
     {original && showsStates && [loadingText, successText, errorText].map((text, index) => <span key={index} aria-hidden="true" className="invisible col-start-1 row-start-1 inline-flex items-center justify-center gap-ctl-icon"><span className="w-[18px] shrink-0" />{text}</span>)}
     </span>
     {stateText && <span className="absolute inset-0 inline-flex items-center justify-center gap-ctl-icon">
-      <Icon name={busy ? "clock" : status === "success" ? "check" : "exclamation-circle"} size={18} />{original && stateText}
+      <Icon name={busy ? "clock" : status === "success" ? "check" : "exclamation-circle"} size={16} />{original && stateText}
     </span>}
     <span className="sr-only" role="status" aria-live="polite">{stateText}</span>
   </>;
@@ -125,7 +131,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     data-active={active || undefined}
     data-size={size}
     data-variant={variant}
-    className={`mk-btn mk-family-button relative inline-flex shrink-0 items-center justify-center rounded-control font-medium leading-none whitespace-nowrap ${sizes[size]} ${variants[variant]} ${active ? "is-active" : ""} ${block ? "w-full" : ""} ${blocked ? "cursor-not-allowed" : "cursor-pointer"} ${className}`}
+    className={`mk-btn mk-family-button relative inline-flex shrink-0 items-center justify-center rounded-control font-semibold leading-none whitespace-nowrap ${wide ? "h-ctl-md px-space-8 gap-ctl-icon text-body" : sizes[size]} ${variants[variant]} ${active ? "is-active" : ""} ${block ? "w-full" : ""} ${blocked ? "cursor-not-allowed" : "cursor-pointer"} ${className}`}
     onClickCapture={(event) => {
       if (blocked) { event.preventDefault(); event.stopPropagation(); return; }
       onClickCapture?.(event as React.MouseEvent<HTMLButtonElement>);

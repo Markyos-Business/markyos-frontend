@@ -79,7 +79,7 @@ export default function PipelineFlow({ stages: inputStages, onSelect, selectedId
                   <span className="relative h-3 w-3 rounded-full border-2 border-surface-1" style={{ background: color }} />
                 </span>
               )}
-              <span className={clsx("tabular-nums text-body font-medium font-semibold", empty ? "text-text-muted" : "text-text")}>{s.count}</span>
+              <span className={clsx("tabular-nums text-body font-semibold font-semibold", empty ? "text-text-muted" : "text-text")}>{s.count}</span>
             </>
           );
           const nodeClass = clsx(
@@ -126,7 +126,7 @@ export default function PipelineFlow({ stages: inputStages, onSelect, selectedId
                 )}
               </span>
 
-              <span className={clsx("mt-2 line-clamp-2 px-1 text-caption font-medium", selected ? "text-text" : "text-text-muted")}>{s.label}</span>
+              <span className={clsx("mt-2 line-clamp-2 px-1 text-caption font-semibold", selected ? "text-text" : "text-text-muted")}>{s.label}</span>
               <span className="tabular-nums mt-0.5 text-caption text-text-muted">{share}%</span>
             </li>
           );

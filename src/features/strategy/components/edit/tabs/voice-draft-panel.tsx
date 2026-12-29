@@ -1,5 +1,6 @@
 "use client";
 
+import { demoTriesLeft } from "@/lib/data/demo";
 import { hasVoicePerChannel } from "@/lib/data/accountExperience";
 import { useEffect, useState } from "react";
 import { Button, Icon, Section, useToast } from "@/components/ui";
@@ -18,6 +19,8 @@ function voiceTool(tools: Record<string, Allowance>) {
 
 function leftLine(a: Allowance | null, isAr: boolean) {
   if (!a || a.limit === null) return null;
+  const demo = demoTriesLeft(a, isAr);
+  if (demo) return demo;
   const left = a.left ?? 0;
   return isAr
     ? `يتبقى ${plural("ar", left, { zero: "لا شيء", one: "استخدام واحد", two: "استخدامان", few: "{n} استخدامات", many: "{n} استخدامًا", other: "{n} استخدام" })} من ${a.limit} هذا الشهر`
@@ -61,7 +64,7 @@ export function VoiceDraftPanel({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
 
   const left = leftLine(allowance, isAr);
   return (
-    <Section title={c.draftTitle} icon="robot">
+    <Section title={c.draftTitle}>
       <p className="text-body text-text-muted">{hasVoicePerChannel(ws) ? c.draftHint : c.draftHintNoChannels}</p>
       <div className="flex flex-wrap items-center gap-ctl-row">
         <Button variant="secondary" size="sm" onClick={() => void run()} loading={busy} loadingText={c.drafting} icon={<Icon name="robot" size={16} />}>

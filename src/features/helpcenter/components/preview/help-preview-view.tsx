@@ -28,7 +28,7 @@ export function HelpPreviewView({ token }: { token: string }) {
     <article lang={a.locale} dir={dir} className="mx-auto flex w-full max-w-3xl flex-col gap-space-6 px-space-6 py-space-10">
       <AlertBanner tone="info" message={`${words.preview.banner} ${words.preview.status(words.articles.status[a.status])}`} />
       <header className="flex flex-col gap-space-3">
-        <h1 className="text-h2 font-medium text-text">{a.title}</h1>
+        <h1 className="text-h2 font-semibold text-text">{a.title}</h1>
         {a.summary && <p className="text-body text-text-muted">{a.summary}</p>}
       </header>
       {/* Sanitised again here, with the same allowlist the server applied on save. */}

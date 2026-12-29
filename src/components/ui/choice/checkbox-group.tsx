@@ -90,7 +90,7 @@ const CheckboxGroup = ({
         )}
       </legend>
       {offerAll && (
-        <label className="mt-space-3 inline-flex min-h-6.5 cursor-pointer select-none items-center gap-space-4 text-body font-medium text-text">
+        <label className="mt-space-3 inline-flex min-h-6.5 cursor-pointer select-none items-center gap-space-4 text-body font-semibold text-text">
           <CheckboxInput
             checked={allChosen}
             indeterminate={!allChosen && chosen.size > 0}

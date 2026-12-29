@@ -10,7 +10,7 @@ export function ShareHeader({ share }: { share: ReadyShare }) {
   const { ws, isAr, lang, setLang, canSwitch } = share;
   const mark = brandMarkUrl(ws, { lang: isAr ? "ar" : "en" });
   return (
-    <header className="flex h-16 shrink-0 items-center gap-4 px-6 shadow-[inset_0_-1px_0_var(--hairline)] md:px-10">
+    <header className="flex h-16 shrink-0 items-center gap-4 bg-surface-0 px-6 shadow-[inset_0_-1px_0_var(--hairline)] md:px-10">
       <div className="flex min-w-0 items-center gap-2.5">
         <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-2 text-[12px] font-semibold text-text-muted">{mark ? <AssetThumb src={mark} alt="" ground="--surface-2" style={{ height: 20, width: "auto" }} /> : initialsFor(ws.name)}</span>
         <div className="min-w-0">

@@ -6,10 +6,12 @@ import { useRadioNavigation } from "./use-radio-navigation";
 type RadioCardOption<T extends string> = {
   value: T;
   label: string;
-  /** A line under the label saying what choosing it means. */
-  hint: string;
-  /** An icon name from the icon set. */
-  icon: string;
+  /** A line under the label saying what choosing it means. Every look but `bare` shows it. */
+  hint?: string;
+  /** A short fact under the hint, e.g. "33 questions · 25 min" (`plain` and side-by-side cards). */
+  meta?: string;
+  /** An icon name from the icon set. Every look but `plain` and `bare` shows it. */
+  icon?: string;
 };
 
 type RadioCardGroupProps<T extends string> = {
@@ -27,13 +29,25 @@ type RadioCardGroupProps<T extends string> = {
    * names already say most of it.
    */
   compact?: boolean;
+  /**
+   * The icon beside the name and its line, small enough for four choices in
+   * two columns on one card. The chosen one fills and its icon turns ink.
+   */
+  inline?: boolean;
+  /**
+   * Words only: name, line and `meta`, no icon and no radio mark. The chosen
+   * one takes the accent edge and the canvas fill (Stitch b7).
+   */
+  plain?: boolean;
+  /** The name alone, centred, all choices in one row on every width: a short list of channels (Stitch v04). */
+  bare?: boolean;
   error?: string;
 };
 
-const COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "sm:grid-cols-3" } as const;
+const COLUMNS = { 1: "", 2: "sm:grid-cols-2", 3: "md:grid-cols-3" } as const;
 
 /** Two or more cards acting as one single-choice group, each with a line of explanation. */
-const RadioCardGroup = <T extends string>({ label, options, value, onChange, columns = 2, compact = false, error }: RadioCardGroupProps<T>) => {
+const RadioCardGroup = <T extends string>({ label, options, value, onChange, columns = 2, compact = false, inline = false, plain = false, bare = false, error }: RadioCardGroupProps<T>) => {
   const chosen = options.find((o) => o.value === value);
   // One Tab stop, arrow keys between cards (mirrored in Arabic), like native radios.
   const { group, radioProps } = useRadioNavigation({ items: options, value, onChange });
@@ -44,35 +58,82 @@ const RadioCardGroup = <T extends string>({ label, options, value, onChange, col
         role="radiogroup"
         aria-label={label}
         aria-invalid={error ? true : undefined}
-        className={compact ? "grid grid-cols-3 gap-space-3" : `grid grid-cols-1 gap-space-4 ${COLUMNS[columns]}`}
+        className={bare ? "grid auto-cols-fr grid-flow-col gap-space-4" : compact ? "grid grid-cols-3 gap-space-3" : `grid grid-cols-1 gap-space-6 ${COLUMNS[columns]}`}
       >
-        {options.map(({ value: optionValue, label: name, hint, icon }) => {
+        {options.map(({ value: optionValue, label: name, hint, icon = "circle", meta }) => {
           const active = value === optionValue;
-          const fill = active ? "bg-accent-soft shadow-edge-accent" : `bg-surface-2 ${error ? "shadow-edge-danger" : "shadow-edge"}`;
+          // White cards with a hairline; the chosen one takes the accent edge and ring (Stitch a2, 25 Dec 2026).
+          const edge = active ? "border-accent shadow-[0_0_0_1px_var(--accent)]" : error ? "border-danger" : "border-hairline";
+          const tile = <span className="grid size-11 shrink-0 place-items-center rounded-control bg-canvas text-text"><Icon name={icon} size={22} /></span>;
+          const dot = (
+            <span aria-hidden className={`grid size-5 shrink-0 place-items-center rounded-full border-2 ${active ? "border-accent" : "border-hairline"}`}>
+              {active && <span className="size-2.5 rounded-full bg-accent" />}
+            </span>
+          );
+          const stacked = !bare && !compact && !inline && columns > 1;
           return (
             <button
               key={optionValue}
               type="button"
               {...radioProps({ value: optionValue })}
               onClick={() => onChange(optionValue)}
-              className={`rounded-lg transition-[background-color,box-shadow] ${fill} ${
-                compact
+              className={`rounded-card border transition-[border-color,box-shadow,background-color] ${(plain || bare) && active ? "bg-canvas" : inline && active ? "bg-surface-1" : "bg-card"} ${edge} ${
+                bare
+                  ? `grid min-h-ctl-lg place-items-center px-space-3 py-space-4 text-center text-body text-text ${active ? "font-semibold" : ""}`
+                  : inline
+                  ? "flex items-start gap-space-4 p-space-6 text-start"
+                  : compact
                   ? "flex flex-col items-center gap-space-2 px-space-3 py-space-5 text-center"
-                  : "flex items-start gap-space-4 px-space-6 py-space-5 text-start"
+                  : stacked
+                    ? `flex flex-col p-space-8 text-start gap-space-6`
+                    : "flex items-center gap-space-5 px-space-6 py-space-5 text-start"
               }`}
             >
-              <Icon name={icon} size={compact ? 22 : 18} className={`shrink-0 ${active ? "text-accent-on-soft" : "text-text-muted"}`} />
-              {compact ? (
-                <span className={`text-body font-medium ${active ? "text-accent-on-soft" : "text-text"}`}>
-                  {name}
-                  {/* The tile shows no hint, so screen readers still hear what it means. */}
-                  <span className="sr-only">. {hint}</span>
-                </span>
+              {bare ? (
+                name
+              ) : inline ? (
+                <>
+                  <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${active ? "bg-accent text-accent-ink" : "bg-surface-2 text-text"}`}><Icon name={icon} size={16} /></span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-semibold text-text">{name}</span>
+                    <span className="block text-caption text-text-muted">{hint}</span>
+                  </span>
+                </>
+              ) : compact ? (
+                <>
+                  <Icon name={icon} size={24} className={`shrink-0 ${active ? "text-text" : "text-text-muted"}`} />
+                  <span className="text-body font-semibold text-text">
+                    {name}
+                    {/* The tile shows no hint, so screen readers still hear what it means. */}
+                    <span className="sr-only">. {hint}</span>
+                  </span>
+                </>
+              ) : plain ? (
+                <>
+                  <span className="flex flex-1 flex-col gap-space-1">
+                    <span className="block text-h4 font-semibold text-text">{name}</span>
+                    <span className="block text-pretty text-body text-text-muted">{hint}</span>
+                  </span>
+                  {meta && <span className={`text-caption font-semibold tabular-nums ${active ? "text-text" : "text-text-muted"}`}>{meta}</span>}
+                </>
+              ) : stacked ? (
+                <>
+                  <span className="flex items-center justify-between gap-space-5">{tile}{dot}</span>
+                  <span className="flex flex-1 flex-col gap-space-2">
+                    <span className="block text-h4 font-semibold text-text">{name}</span>
+                    <span className="block text-pretty text-body text-text-muted">{hint}</span>
+                  </span>
+                  {meta && <span className="text-caption font-semibold text-text-faint">{meta}</span>}
+                </>
               ) : (
-                <span>
-                  <span className={`block text-body font-medium ${active ? "text-accent-on-soft" : "text-text"}`}>{name}</span>
-                  <span className="block text-caption text-text-muted">{hint}</span>
-                </span>
+                <>
+                  {tile}
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-body font-semibold text-text">{name}</span>
+                    <span className="block text-caption text-text-muted">{hint}</span>
+                  </span>
+                  {dot}
+                </>
               )}
             </button>
           );

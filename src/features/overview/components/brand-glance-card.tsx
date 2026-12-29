@@ -4,7 +4,7 @@ import { colorRoleName, colorUsage } from "@/lib/data/colorRoles";
 import type { ColorRole } from "@/types";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BrandMark, CopyButton, DashboardCard, Tag, cellClasses, rowClasses, useTheme } from "@/components/ui";
+import { BrandMark, CopyButton, DashboardCard, cellClasses, rowClasses, useTheme } from "@/components/ui";
 import type { OverviewCopy } from "../copy";
 import { glanceSlots, pick } from "../logic";
 import type { Glance } from "../types";
@@ -38,66 +38,67 @@ export function BrandGlanceCard({
 }) {
   const { resolved } = useTheme();
   const has = glanceSlots(glance);
-  const shown = (s: Slot) => mode === "project" || has[s];
+  // The project's four (Stitch c1): logos and typefaces join once there is one.
+  const shown = (s: Slot) => has[s] || (mode === "project" && s !== "logos" && s !== "typefaces");
   if (!Object.values(has).some(Boolean) && !glance?.keyTerms?.length && mode === "home") return null;
   const c = copy.soFar;
   const strategy = `/w/${slug}/strategy/positioning`;
   const identity = `/w/${slug}/visual-identity`;
 
   const empty = (text: string, href: string, go: string) => (
-    <p className="text-body text-text-muted">
-      {text}{" "}
+    <>
+      <p className="text-pretty text-body text-text-muted">{text}</p>
       {links && (
-        <Link href={href} className="mk-linkbtn text-accent-text">
+        <Link href={href} className="mk-linkbtn self-start text-body font-semibold text-text">
           {go}
         </Link>
       )}
-    </p>
+    </>
   );
 
-  const block = (title: string, body: ReactNode) => (
-    <div className="flex min-w-0 flex-col gap-space-2">
-      <h3 className="text-caption text-text-muted">{title}</h3>
+  /** One cell of the hairline grid; a cell still waiting for its content is on the quiet fill. */
+  const cell = (slot: Slot, title: string, body: ReactNode) => (
+    <article className={`flex min-w-0 flex-col gap-space-2 p-space-8 sm:last:odd:col-span-2 ${has[slot] ? "bg-surface-0" : "bg-canvas"}`}>
+      <h3 className="text-caption font-semibold text-text-faint">{title}</h3>
       {body}
-    </div>
+    </article>
   );
+  const words = (value: { en: string; ar: string }) => <p dir="auto" className="bidi-auto text-pretty text-body text-text">{pick(value, isAr)}</p>;
 
   return (
-    <DashboardCard title={mode === "project" ? c.title : c.glanceTitle}>
-      <div className="grid grid-cols-1 gap-space-8 md:grid-cols-2">
+    <DashboardCard
+      title={mode === "project" ? c.title : c.glanceTitle}
+      variant="plain"
+      actions={mode === "project" ? <Link href={strategy} className="mk-linkbtn text-caption font-semibold text-text">{c.edit}</Link> : undefined}
+    >
+      <div className="grid grid-cols-1 gap-px overflow-hidden rounded-card border border-hairline bg-hairline sm:grid-cols-2">
         {shown("positioning") &&
-          block(
+          cell(
+            "positioning",
             c.positioning,
             has.positioning && glance ? (
-              <div className="flex flex-col gap-space-2">
-                {glance.positioning.en && <p dir="ltr" lang="en" className="text-body text-text">{glance.positioning.en}</p>}
-                {glance.positioning.ar && <p dir="rtl" lang="ar" className="text-body text-text">{glance.positioning.ar}</p>}
-              </div>
+              words(glance.positioning)
             ) : (
               empty(c.empty.positioning, strategy, c.goTo.strategy)
             ),
           )}
         {shown("voice") &&
-          block(
+          cell(
+            "voice",
             c.voice,
             has.voice && glance ? (
-              <ul className="flex flex-wrap gap-space-2">
-                {glance.voice.map((v, i) => (
-                  <li key={i}>
-                    <Tag tone="primary">{pick(v, isAr)}</Tag>
-                  </li>
-                ))}
-              </ul>
+              <p className="text-pretty text-body text-text">{glance.voice.map((v) => pick(v, isAr)).filter(Boolean).join(isAr ? "، " : ", ")}</p>
             ) : (
               empty(c.empty.voice, `/w/${slug}/strategy/tone`, c.goTo.strategy)
             ),
           )}
         {shown("audience") &&
-          block(
+          cell(
+            "audience",
             c.audience,
             has.audience && glance ? (
               <div className="flex flex-col gap-space-1">
-                {pick(glance.audience, isAr) && <p dir="auto" className="bidi-auto text-body text-text">{pick(glance.audience, isAr)}</p>}
+                {pick(glance.audience, isAr) && words(glance.audience)}
                 {glance.audience.personas > 0 && <p className="text-caption text-text-muted">{c.personas(glance.audience.personas)}</p>}
               </div>
             ) : (
@@ -105,7 +106,8 @@ export function BrandGlanceCard({
             ),
           )}
         {shown("colors") &&
-          block(
+          cell(
+            "colors",
             c.colors,
             has.colors && glance ? (
               <ul className="flex flex-wrap gap-space-4">
@@ -114,7 +116,7 @@ export function BrandGlanceCard({
                     <span
                       aria-hidden
                       // The brand's own colour is data, so it stays inline.
-                      className="size-8 shrink-0 rounded-lg shadow-[inset_0_0_0_1px_var(--chip-edge)]"
+                      className="size-8 shrink-0 rounded-control shadow-[inset_0_0_0_1px_var(--chip-edge)]"
                       style={{ background: color.hex }}
                     />
                     <span className="flex flex-col">
@@ -143,7 +145,8 @@ export function BrandGlanceCard({
             ),
           )}
         {shown("logos") &&
-          block(
+          cell(
+            "logos",
             c.logos,
             has.logos && glance ? (
               <ul className="flex flex-wrap gap-space-4">
@@ -158,7 +161,8 @@ export function BrandGlanceCard({
             ),
           )}
         {shown("typefaces") &&
-          block(
+          cell(
+            "typefaces",
             c.typefaces,
             has.typefaces && glance ? (
               <dl className="grid grid-cols-[auto_1fr] gap-x-space-5 gap-y-space-1 text-body">
@@ -196,7 +200,7 @@ export function BrandGlanceCard({
               <tbody>
                 {glance.keyTerms.map((t, i) => (
                   <tr key={i} className={rowClasses}>
-                    <td dir="ltr" lang="en" className={`${cellClasses} font-medium text-text`}>{t.say}</td>
+                    <td dir="ltr" lang="en" className={`${cellClasses} font-semibold text-text`}>{t.say}</td>
                     <td dir="rtl" lang="ar" className={`${cellClasses} text-text`}>{t.sayAr}</td>
                     <td dir="auto" className={`${cellClasses} text-text-muted line-through`}>{t.avoid}</td>
                   </tr>

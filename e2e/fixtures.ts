@@ -169,9 +169,9 @@ export async function signInWithCode(page: Page, studio: Studio, landing: RegExp
   const code = djangoShell(
     `from apps.authentication.models import OTPCode; print(OTPCode.objects.filter(user__email=${JSON.stringify(studio.email)}, purpose="login").latest("created_at").code)`
   );
-  await page.getByRole("group", { name: "Sign-in code" }).locator("input").first().click();
+  await page.getByLabel("Sign-in code (6 digits)").click();
   await page.keyboard.type(code);
-  const submit = page.getByRole("button", { name: "Sign in", exact: true });
+  const submit = page.getByRole("button", { name: /^(Sign in|Log in|Confirm)/ });
   if (await submit.isEnabled().catch(() => false)) await submit.click().catch(() => {});
   await page.waitForURL(landing);
 }
@@ -199,8 +199,12 @@ export const test = base.extend<{ consoleErrors: string[]; expectedErrors: RegEx
         if (!localStorage.getItem("markyos.lang")) localStorage.setItem("markyos.lang", "en");
       });
       const errors: string[] = [];
+      // Resizing the window in the middle of a page change skips the animation; the browser says so.
+      const RESIZED = /Transition was aborted.*Viewport size changed/;
       const allowed = [/status of (401|404|410)/, ...expectedErrors];
-      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("pageerror", (e) => {
+        if (!RESIZED.test(e.message)) errors.push(e.message);
+      });
       page.on("console", (m) => {
         if (m.type() === "error" && !allowed.some((r) => r.test(m.text()))) errors.push(m.text());
       });
@@ -212,3 +216,17 @@ export const test = base.extend<{ consoleErrors: string[]; expectedErrors: RegEx
 });
 
 export { expect };
+
+/**
+ * Draws the pages opened after this in one theme. The app is light until
+ * someone picks dark, whatever the device says, so `emulateMedia` alone leaves
+ * it light. Call it once signed in, then `expectTheme` after the page opens.
+ */
+export async function setTheme(page: Page, theme: "light" | "dark") {
+  await page.emulateMedia({ colorScheme: theme });
+  await page.evaluate((t) => localStorage.setItem("markyos:theme", t), theme);
+}
+
+export async function expectTheme(page: Page, theme: "light" | "dark") {
+  await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+}

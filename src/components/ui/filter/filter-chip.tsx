@@ -11,7 +11,7 @@ type FilterChipProps = {
 
 /** An active filter: the spec's removable Tag (§6.7), on the accent tint. */
 const FilterChip = ({ label, onRemove, removeLabel }: FilterChipProps) => (
-  <span className="inline-flex h-tag shrink-0 items-center gap-space-1 whitespace-nowrap rounded-lg bg-accent-soft ps-space-5 pe-space-2 text-body font-medium text-accent-on-soft">
+  <span className="inline-flex h-tag shrink-0 items-center gap-space-1 whitespace-nowrap rounded-lg bg-accent-soft ps-space-5 pe-space-2 text-body font-semibold text-accent-on-soft">
     {label}
     <button /* ctl-audit-ignore: the remove mark inside a filter chip */
       type="button"

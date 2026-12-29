@@ -11,16 +11,16 @@ import type { Workspace } from "@/types";
  * kit's `BrandMark` with `plate`, so a dark logo on the dark sidebar gets its
  * light version or a plate instead of vanishing into the tile.
  */
-export function BrandAvatarArt({ sources }: { sources: { src: string; lightSrc?: string } }) {
+export function BrandAvatarArt({ sources, fill = false }: { sources: { src: string; lightSrc?: string }; /** Edge to edge, for the sidebar's 24px tile. */ fill?: boolean }) {
   const { resolved } = useTheme();
-  return <BrandMark src={sources.src} lightSrc={sources.lightSrc} alt="" onDark={resolved === "dark"} plate className="size-full object-contain p-1" fallbackSize={16} />;
+  return <BrandMark src={sources.src} lightSrc={sources.lightSrc} alt="" onDark={resolved === "dark"} plate className={`size-full object-contain ${fill ? "" : "p-1"}`} fallbackSize={16} />;
 }
 
 /** A brand's mark at avatar size: its logo, else one letter. */
 function BrandAvatar({ ws, size }: { ws: Workspace; size: "sm" | "md" }) {
   const logo = brandMarkSources(ws, { symbolOnly: true });
   return (
-    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-2 text-body font-medium text-text ${size === "md" ? "size-9" : "size-8"}`}>
+    <span className={`grid shrink-0 place-items-center overflow-hidden rounded-lg bg-surface-2 text-body font-semibold text-text ${size === "md" ? "size-9" : "size-8"}`}>
       {logo ? <BrandAvatarArt sources={logo} /> : brandInitials(ws.name)}
     </span>
   );
@@ -33,7 +33,7 @@ function BrandAvatar({ ws, size }: { ws: Workspace; size: "sm" | "md" }) {
  */
 export function BrandSwitcher({ currentId, isAr }: { currentId: string; isAr: boolean }) {
   const { myWorkspaces } = useApp();
-  const plan = (ws: Workspace) => (ws.billing.plan === "trial" ? (isAr ? "تجربة" : "Trial") : ws.billing.plan === "free" ? (isAr ? "خطة مجانية" : "Free plan") : isAr ? "خطة مدفوعة" : "Paid plan");
+  const plan = (ws: Workspace) => (ws.isDemo ? (isAr ? "تجريبية" : "Demo") : ws.billing.plan === "trial" ? (isAr ? "تجربة" : "Trial") : ws.billing.plan === "free" ? (isAr ? "خطة مجانية" : "Free plan") : isAr ? "خطة مدفوعة" : "Paid plan");
   const label = isAr ? "التبديل بين العلامات" : "Switch brand";
   return (
     <Popover label={label} width={280} align="start" look={{ variant: "ghost", size: "xs", iconOnly: true }} button={<Icon name="sort" size={16} />}>
@@ -52,7 +52,7 @@ export function BrandSwitcher({ currentId, isAr }: { currentId: string; isAr: bo
                 >
                   <BrandAvatar ws={ws} size="md" />
                   <span className="flex min-w-0 flex-1 flex-col">
-                    <span dir="auto" className="truncate text-body font-medium text-text [text-align:match-parent]">{ws.name}</span>
+                    <span dir="auto" className="truncate text-body font-semibold text-text">{ws.name}</span>
                     <span className="truncate text-caption text-text-muted">{plan(ws)}</span>
                   </span>
                   {current && <Icon name="check" size={16} className="shrink-0 text-accent" />}

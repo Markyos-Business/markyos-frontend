@@ -27,9 +27,11 @@ test("an editor added for the blog can draft there and nowhere else", async ({ p
   await editor.getByRole("link", { name: "Website content" }).click();
   await editor.waitForURL(/\/admin\/cms$/);
   const nav = editor.getByRole("navigation", { name: "Admin" });
-  await expect(nav.getByRole("link", { name: "Blog" })).toBeVisible();
-  await expect(nav.getByRole("link", { name: "Guides" })).toHaveCount(0);
-  await expect(nav.getByRole("link", { name: "CMS people" })).toHaveCount(0);
+  // The sections are tabs across the CMS page (Stitch f4).
+  const tabs = editor.getByRole("navigation", { name: "Section screens" });
+  await expect(tabs.getByRole("link", { name: "Blog" })).toBeVisible();
+  await expect(tabs.getByRole("link", { name: "Guides" })).toHaveCount(0);
+  await expect(nav.getByRole("link", { name: "Help Center" })).toHaveCount(0);
   // The platform part of the admin area isn't theirs.
   await expect(nav.getByRole("link", { name: "Users" })).toHaveCount(0);
 
@@ -71,9 +73,18 @@ test("a content manager runs the CMS and nothing else of the admin area", async 
   // Admins and content managers always get the emailed code (audit SEC-2).
   await signInWithCode(cms, manager, /\/admin\/cms$/);
   const nav = cms.getByRole("navigation", { name: "Admin" });
-  for (const name of ["Blog", "Guides", "Help centre", "Help categories", "Media", "Redirects", "Website traffic", "CMS people"]) {
-    await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+  const tabs = cms.getByRole("navigation", { name: "Section screens" });
+  for (const [row, names] of [
+    ["Website content", ["Blog", "Guides"]],
+    ["Help Center", ["Help articles", "Help categories"]],
+    ["CMS settings", ["Sign-ups", "Messages", "Redirects", "CMS people"]],
+  ] as const) {
+    await nav.getByRole("link", { name: row }).click();
+    for (const name of names) await expect(tabs.getByRole("link", { name, exact: true })).toBeVisible();
   }
+  await expect(nav.getByRole("link", { name: "Media library" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Analytics and visits" })).toBeVisible();
+  await cms.goto("/admin/cms");
   await expect(nav.getByRole("link", { name: "Users" })).toHaveCount(0);
   await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveCount(0);
   await expect(cms.getByRole("button", { name: "New article" })).toBeVisible();

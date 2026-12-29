@@ -64,8 +64,8 @@ const RepeaterField = ({
   return (
     <fieldset className="flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-8 shadow-edge">
       <div className="flex items-center justify-between gap-space-5">
-        <legend className="text-body font-medium text-text">{label}</legend>
-        <Button variant="secondary" size="sm" icon={<Icon name="plus" size={18} />} onClick={add}>
+        <legend className="text-body font-semibold text-text">{label}</legend>
+        <Button variant="secondary" size="sm" icon={<Icon name="plus" size={16} />} onClick={add}>
           {addLabel}
         </Button>
       </div>
@@ -78,10 +78,10 @@ const RepeaterField = ({
         <div key={i} className="flex flex-col gap-space-5 rounded-widget bg-surface-sunken p-space-6 shadow-edge-soft">
           <div className="flex items-center justify-between pb-space-3 shadow-rule-b">
             <span className="flex items-center gap-space-4">
-              <span className="flex h-badge min-w-7.5 shrink-0 items-center justify-center rounded-badge bg-accent-soft text-caption font-medium text-accent-on-soft">
+              <span className="flex h-badge min-w-7.5 shrink-0 items-center justify-center rounded-badge bg-accent-soft text-caption font-semibold text-accent-on-soft">
                 {i + 1}
               </span>
-              <span className="text-body font-medium text-text-secondary">{rowLabel}</span>
+              <span className="text-body font-semibold text-text-secondary">{rowLabel}</span>
             </span>
             <IconButton
               icon="trash"

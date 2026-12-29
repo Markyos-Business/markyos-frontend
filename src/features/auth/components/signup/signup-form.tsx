@@ -9,6 +9,7 @@ import { API_ENABLED } from "@/lib/api/client";
 import { SignupDetailsStep } from "./signup-details-step";
 import { SignupEmailSentStep } from "./signup-email-sent-step";
 import { SignupTypeStep } from "./signup-type-step";
+import { SignupTypeStrip } from "./signup-type-strip";
 import { useAuthLang } from "../../hooks/shared/use-auth-lang";
 
 /** Signing up: who the account is for, then the details, then the emailed "set your password" link. */
@@ -23,6 +24,10 @@ export function SignupForm({ form }: { form: SignupFormState }) {
   const details = form.step === "details";
   return (
     <AuthShell
+      // Step one lays the account types side by side with no card (Stitch a2); step two is the card (a3).
+      wide={!details}
+      above={details ? <SignupTypeStrip form={form} /> : undefined}
+      step={c.signup.step(details ? 2 : 1)}
       title={details ? c.signup.detailsTitle : c.signup.createTitle}
       subtitle={
         details
@@ -34,14 +39,14 @@ export function SignupForm({ form }: { form: SignupFormState }) {
       footer={
         <>
           {c.signup.haveAccount}
-          {/* No button height or padding: it reads as the end of the sentence. */}
-          <Button variant="ghost" href="/login" className="h-auto px-0">
+          <Button variant="ghost" size="inline" href="/login">
             {c.signup.login}
           </Button>
         </>
       }
     >
-      {details ? <SignupDetailsStep form={form} /> : <SignupTypeStep form={form} google={google} />}
+      {/* Google sits on the details step, above the form (Stitch a3): the type is chosen by then. */}
+      {details ? <SignupDetailsStep form={form} google={google} /> : <SignupTypeStep form={form} />}
     </AuthShell>
   );
 }

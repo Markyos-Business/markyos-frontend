@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { Icon, PageHeader, Button, ToggleButton } from "@/components/ui";
+import { Icon, ToggleButton } from "@/components/ui";
 import { BrandMark } from "@/components/ui";
 import { LogoSlotCard } from "./logo-slot-card";
 import { ClearspacePanel } from "./clearspace-panel";
 import { PreviewModal, PendingUpload } from "./preview-modal";
-import { DownloadPanel } from "@/features/guideline-site";
 import { loadImageDimensions } from "../../utils/logo-upload";
 import { SlotKind, Workspace } from "@/types";
 import { fileToDataUrl } from "@/lib/utils";
@@ -22,7 +21,6 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
   const { updateLogoSlot, setLogoUsageNotes, setLogoColorIds, uiLang } = useAppActions();
   const [selectedKind, setSelectedKind] = useState<SlotKind>(ws.primaryLocale === "ar" ? "arabic" : "latin");
   const [pending, setPending] = useState<(PendingUpload & { kind: SlotKind }) | null>(null);
-  const [showDownload, setShowDownload] = useState(false);
   const [notesDraft, setNotesDraft] = useState<string | null>(null);
 
   const isAr = uiLang(ws) === "ar";
@@ -68,25 +66,9 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
       : null;
 
   return (
-    <div className="flex-1 min-h-0 px-7 py-6.5 flex flex-col gap-5 overflow-auto">
-      <PageHeader
-        title={isAr ? "الشعار" : "Logo system"}
-        description={isAr
-              ? "ثلاث خانات. الشعار العربي واللاتيني قفلان منفصلان، والرمز مشترك بينهما. ولكل خانة نسخة فاتحة خاصة بها للخلفيات الداكنة."
-              : "Three slots. Arabic and Latin are separate lockups — the mark is shared. Each one can carry its own light version for dark backgrounds."}
-        actions={<>
-        <Button
-          variant="primary"
-          size="md"
-          onClick={() => setShowDownload(true)}
-          disabledReason={Object.values(ws.logo).some(slot => slot.phase === "attached") ? undefined : (isAr ? "أضف شعارًا قبل تنزيل الملفات" : "Add a logo before downloading files")}
-        >
-          {isAr ? "تنزيل الملفات" : "Download assets"}
-        </Button>
-        </>}
-      />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 shrink-0">
+    <div className="flex-1 min-h-0 mk-column-wide pb-24 pt-space-8 flex flex-col gap-space-8 overflow-auto">
+      <h2 className="sr-only">{isAr ? "الشعار" : "Logo system"}</h2>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-6 shrink-0">
         {SLOT_ORDER.map((meta) => (
           <LogoSlotCard
             key={meta.kind}
@@ -104,27 +86,16 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
         ))}
       </div>
 
-      {/*
-        Sized by its content, not by the space left over.
+      <ClearspacePanel workspace={ws} selected={selectedKind} />
 
-        This row was `flex-1 min-h-[280px]`, which in a scrolling flex column
-        means flex-basis 0 with a 280px floor — so the row was free to shrink
-        below the height of the clearspace column inside it, and that column's
-        lower cards spilled out and painted over the Usage guidelines card
-        beneath. The page already scrolls, so filling the leftover height was
-        never the right goal; `shrink-0` lets the row be as tall as it needs
-        while the 280px floor keeps the empty state from collapsing.
-      */}
-      <div className="shrink-0 min-h-[280px] flex gap-4">
+      <div className="grid shrink-0 grid-cols-1 items-start gap-space-6 lg:grid-cols-3">
         <div
-          className="mk-surface flex-1 rounded-card p-5 flex flex-col gap-3.5"
-          style={{ background: "var(--surface-1)" }}
+          className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8 lg:col-span-2"
         >
           <div className="flex items-center justify-between">
-            <span className="font-semibold text-[13px]">{isAr ? "الشعاران جنبًا إلى جنب" : "Both lockups, side by side"}</span>
+            <span className="text-h5 font-semibold">{isAr ? "الشعاران جنبًا إلى جنب" : "Both lockups, side by side"}</span>
             <span
-              className="text-caption"
-              style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-muted)" }}
+              className="text-caption text-text-muted"
             >
               {isAr ? "الحجم الأصلي · 1:1" : "true size · 1:1"}
             </span>
@@ -146,7 +117,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
                   lightSrc={showcaseSlot.lightUrl}
                   alt=""
                   onDark
-                  style={{ width: 170 }}
+                  style={{ maxWidth: "70%", maxHeight: 72 }}
                 />
                 {/*
                   Fixed colours, for the same reason as the tile beside it: this
@@ -169,7 +140,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
               </div>
               <div className="rounded-card grid place-items-center relative" style={{ background: "#f5f5f5", boxShadow: "inset 0 0 0 1px var(--hairline-strong)" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={showcaseSlot.url} alt="" style={{ width: 170 }} />
+                <img src={showcaseSlot.url} alt="" style={{ maxWidth: "70%", maxHeight: 72 }} />
                 {/*
                   Not a theme token, and not `rgba(0,0,0,.4)` either.
                   These two tiles are fixed grounds on purpose — a dark one and
@@ -193,7 +164,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
               {isAr ? "أرفق شعارًا لمعاينته هنا." : "Attach a lockup to preview it here."}
             </div>
           )}
-          <span dir="auto" className="bidi-auto text-[12px]" style={{ color: "var(--text-muted)" }}>
+          <span dir="auto" className="bidi-auto text-caption text-text-muted">
             {showcaseSlot?.lightUrl
               ? isAr
                 ? "الداكن أولًا: هو الأرضية التي يفتح عليها العميل الدليل افتراضيًا."
@@ -204,13 +175,13 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
           </span>
         </div>
 
-        <div className="mk-surface w-[280px] shrink-0 rounded-card p-5 flex flex-col gap-3" style={{ background: "var(--surface-1)" }}>
-          <span className="font-semibold text-[13px]">{isAr ? "قائمة الخانات" : "Slot checklist"}</span>
+        <div className="flex flex-col gap-space-5 rounded-card border border-hairline bg-card p-space-8">
+          <span className="text-h5 font-semibold">{isAr ? "قائمة الخانات" : "Slot checklist"}</span>
           {SLOT_ORDER.map(({ kind, label, arLabel }) => {
             const filled = ws.logo[kind].phase === "attached";
             const name = isAr ? arLabel : label;
             return (
-              <div key={kind} className="flex items-center gap-2.5 text-[13px]">
+              <div key={kind} className="flex items-center gap-space-3 text-body">
                 <Icon
                   name={filled ? "check-circle" : "info-circle"}
                   size={17}
@@ -222,7 +193,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
               </div>
             );
           })}
-          <span dir="auto" className="bidi-auto mt-auto text-[12px]" style={{ color: "var(--text-muted)" }}>
+          <span dir="auto" className="bidi-auto mt-auto text-caption text-text-muted">
             {ws.logo.symbol.phase === "attached"
               ? isAr
                 ? "يُنشر القسم بمجرد امتلاء كل خانة تحتاجها."
@@ -232,18 +203,12 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
                 : "The section publishes without the symbol, but the client viewer falls back to the Latin lockup in the header."}
           </span>
         </div>
-
-        <ClearspacePanel
-          workspace={ws}
-          selected={selectedKind}
-          onDownload={() => setShowDownload(true)}
-        />
       </div>
 
-      <div className="mk-surface rounded-card p-5 flex flex-col gap-field-stack" style={{ background: "var(--surface-1)" }}>
+      <div className="flex flex-col gap-space-6 rounded-card border border-hairline bg-card p-space-8">
         <div className="flex flex-col gap-field-stack-compact">
-          <span className="font-semibold text-[13px]">{isAr ? "إرشادات الاستخدام" : "Usage guidelines"}</span>
-          <span dir="auto" className="bidi-auto text-[12px]" style={{ color: "var(--text-faint)" }}>
+          <span className="text-h5 font-semibold">{isAr ? "إرشادات الاستخدام" : "Usage guidelines"}</span>
+          <span dir="auto" className="bidi-auto text-body text-text-muted">
             {isAr
               ? "كيف ومتى يُستخدم هذا الشعار — يظهر للعميل على موقع الدليل بجانب الشعار نفسه."
               : "How and when to use this logo — surfaced on the client-facing guideline site next to the mark."}
@@ -275,7 +240,7 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
         )}
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-caption font-medium uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+          <span className="text-caption font-semibold text-text-faint">
             {isAr ? "ألوان الشعار الأساسية" : "Main logo colours"}
           </span>
           {ws.colors.length === 0 ? (
@@ -312,7 +277,6 @@ export function LogoSystemContent({ ws }: { ws: Workspace }) {
           onAttach={handleAttach}
         />
       )}
-      {showDownload && <DownloadPanel workspace={ws} isAr={isAr} onClose={() => setShowDownload(false)} />}
     </div>
   );
 }

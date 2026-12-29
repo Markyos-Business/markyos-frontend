@@ -58,7 +58,7 @@ export function HelpAnalyticsView() {
   };
 
   const articleColumns: DataColumn<HelpAnalyticsArticle>[] = [
-    { key: "article", header: t.allColumns.article, sortValue: title, cell: (r) => <span dir="auto" className="truncate font-medium text-text">{title(r)}</span> },
+    { key: "article", header: t.allColumns.article, sortValue: title, cell: (r) => <span dir="auto" className="truncate font-semibold text-text">{title(r)}</span> },
     { key: "views", header: t.allColumns.views, sortValue: (r) => r.views, cell: (r) => r.views.toLocaleString(locale) },
     { key: "helpful", header: t.allColumns.helpful, sortValue: (r) => r.helpful, className: "hidden md:table-cell", cell: (r) => r.helpful },
     { key: "notHelpful", header: t.allColumns.notHelpful, sortValue: (r) => r.notHelpful, className: "hidden md:table-cell", cell: (r) => r.notHelpful },
@@ -155,7 +155,7 @@ export function HelpAnalyticsView() {
           </Panel>
 
           <section className="flex flex-col gap-space-5">
-            <h2 className="text-h5 font-medium">{t.all}</h2>
+            <h2 className="text-h5 font-bold">{t.all}</h2>
             <DataTable
               label={t.all}
               itemLabel={t.all}
@@ -179,7 +179,7 @@ const articleHref = (id: string) => `/admin/cms/help/articles/${id}`;
 function Panel({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <section className="mk-surface rounded-card bg-surface-1 p-space-8">
-      <h2 className="text-h5 font-medium">{title}</h2>
+      <h2 className="text-h5 font-bold">{title}</h2>
       {hint && <p className="mt-space-2 text-caption text-text-muted">{hint}</p>}
       <div className="mt-space-6">{children}</div>
     </section>
@@ -212,7 +212,7 @@ function Ranked({
                 <span dir="auto" className="truncate text-text">{r.name}</span>
               )}
             </span>
-            <span className="shrink-0 font-medium tabular-nums">{r.value}</span>
+            <span className="shrink-0 font-semibold tabular-nums">{r.value}</span>
           </li>
         ))}
       </ol>

@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { useApp } from "@/contexts/AppContext";
 import type { AccountType, TeamRole, Workspace } from "@/types";
 import { AppSidebar, type SidebarItem } from "@/components/ui";
-import { AccountMenu } from "@/features/account";
 import { brandInitials, brandMarkSources } from "@/lib/data/brandSetup";
 import { isLive } from "@/lib/data/publication";
+import { usePendingAiDrafts } from "../hooks/use-pending-ai-drafts";
+import { AiCredit } from "./ai-credit";
 import { BrandAvatarArt, BrandSwitcher } from "./brand-switcher";
 import { SIDEBAR_RAILS } from "@/lib/sidebarRails";
 import { roleOn } from "@/lib/data/access";
@@ -26,29 +27,29 @@ type Item = { key: string; label: string; arLabel: string; icon: string; path: s
  */
 const groups = [
   { key: "top", label: "Brand", arLabel: "العلامة", heading: false, items: [
-    { key: "overview", label: "Overview", arLabel: "نظرة عامة", icon: "th-large", path: "overview" },
+    { key: "overview", label: "Overview", arLabel: "نظرة عامة", icon: "home", path: "overview" },
     // One review queue for suggestions from every stage (brief, AI, imports, palettes), with its count.
-    { key: "drafts", label: "Drafts", arLabel: "المسودات", icon: "inbox", path: "drafts" },
+    { key: "drafts", label: "Drafts", arLabel: "المسودات", icon: "drafts", path: "drafts" },
   ] },
   { key: "discover", label: "Discover and think", arLabel: "اكتشف وفكّر", heading: true, items: [
     // Holds Analysis as a tab (Questionnaire, Call notes, Analysis).
-    { key: "discovery", label: "Discovery", arLabel: "الاكتشاف", icon: "clipboard-list", path: "discovery", api: true },
-    { key: "strategy", label: "Strategy", arLabel: "الاستراتيجية", icon: "bullseye", path: "strategy" },
+    { key: "discovery", label: "Discovery", arLabel: "الاكتشاف", icon: "quiz", path: "discovery", api: true },
+    { key: "strategy", label: "Strategy", arLabel: "الاستراتيجية", icon: "strategy", path: "strategy" },
     // Hidden until the moodboard is part of the launch (SHOW_MOODBOARD).
     ...(SHOW_MOODBOARD ? [{ key: "moodboard", label: "Moodboard", arLabel: "لوحة الإلهام", icon: "image", path: "moodboard" }] : []),
   ] },
   { key: "build", label: "Build and deliver", arLabel: "ابنِ وسلّم", heading: true, items: [
-    { key: "assets", label: "Assets", arLabel: "الأصول", icon: "file-alt", path: "assets" },
+    { key: "assets", label: "Assets", arLabel: "الأصول", icon: "folder", path: "assets" },
     // Holds the type sandbox as a tab beside Typography.
-    { key: "visual-identity", label: "Visual identity", arLabel: "الهوية البصرية", icon: "shapes", path: "visual-identity" },
+    { key: "visual-identity", label: "Visual identity", arLabel: "الهوية البصرية", icon: "palette", path: "visual-identity" },
     // Opens the editor; the dot and the arrow are the public site.
-    { key: "builder", label: "Guideline site", arLabel: "موقع الدليل", icon: "globe", path: "builder" },
+    { key: "builder", label: "Guideline site", arLabel: "موقع الدليل", icon: "web", path: "builder" },
     // Templates drawn from the approved logo, colours and fonts (phase 1).
-    { key: "mockups", label: "Mockups", arLabel: "صانع النماذج", icon: "id-badge", path: "mockups" },
+    { key: "mockups", label: "Mockups", arLabel: "النماذج", icon: "devices", path: "mockups" },
   ] },
-  { key: "run", label: "Run", arLabel: "أدِر", heading: true, items: [
-    { key: "departments", label: "Departments", arLabel: "الأقسام", icon: "sitemap", path: "departments" },
-    { key: "compliance", label: "Check", arLabel: "التدقيق", icon: "shield-alt", path: "compliance" },
+  { key: "run", label: "Run", arLabel: "شغّل", heading: true, items: [
+    { key: "departments", label: "Departments", arLabel: "الأقسام", icon: "groups", path: "departments" },
+    { key: "compliance", label: "Check and quality", arLabel: "الفحص والجودة", icon: "verified", path: "compliance" },
   ] },
 ] satisfies { key: string; label: string; arLabel: string; heading: boolean; items: Item[] }[];
 
@@ -63,6 +64,7 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
   const pathname = usePathname();
   const { uiLang, state } = useApp();
   const role = roleOn(workspace, state.session);
+  const aiDrafts = usePendingAiDrafts(workspace.id, role !== null && role !== "client");
   return (
     <BrandSidebar
       pathname={pathname}
@@ -73,11 +75,11 @@ export function Sidebar({ workspace }: { workspace: Workspace }) {
       name={workspace.name}
       reviewHref={role === "client" ? publishedGuidelineHref(workspace) : null}
       logo={brandMarkSources(workspace, { symbolOnly: true })}
-      plan={workspace.billing.plan === "trial" ? "trial" : workspace.billing.plan === "free" ? "free" : "paid"}
+      plan={workspace.isDemo ? "demo" : workspace.billing.plan === "trial" ? "trial" : workspace.billing.plan === "free" ? "free" : "paid"}
       live={isLive(workspace)}
       // The same set the library lists: uploaded files plus the attached logo files.
       assetCount={workspace.assets.length + Object.values(workspace.logo).filter((slot) => slot?.phase === "attached").length}
-      pendingDrafts={workspace.drafts.filter((draft) => draft.status === "pending").length}
+      pendingDrafts={workspace.drafts.filter((draft) => draft.status === "pending").length + aiDrafts}
       ownerType={workspace.ownerAccountType}
       companyFree={workspace.companyFree}
     />
@@ -94,7 +96,7 @@ type BrandSidebarProps = {
   reviewHref: string | null;
   logo: { src: string; lightSrc?: string } | null;
   /** What the subtitle says: a trial reads as one, as in the brand switcher. */
-  plan: "paid" | "trial" | "free";
+  plan: "paid" | "trial" | "free" | "demo";
   live: boolean;
   assetCount: number;
   pendingDrafts: number;
@@ -129,18 +131,18 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
   // A reviewer's way to the published guideline sits with the work, not in the bottom bar.
   if (reviewHref) sections[0]?.items.push({ key: "review-guideline", label: isAr ? "مراجعة الدليل" : "Review guideline", icon: "eye", href: reviewHref });
   return <AppSidebar label={isClient ? (isAr ? "مراجعة العلامة" : "Brand review") : (isAr ? "تنقل العلامة" : "Brand")}
-    title={name} titleHref="/brands" storageKey={SIDEBAR_RAILS.studio} isAr={isAr}
+    title={name} titleHref={`${base}/overview`} storageKey={SIDEBAR_RAILS.studio} isAr={isAr}
     collapseLabels={isAr ? {collapse:"طيّ القائمة",expand:"توسيع القائمة"} : {collapse:"Collapse sidebar",expand:"Expand sidebar"}}
     rootProps={{"data-studio-nav":""}} sections={sections} headings
-    avatar={logo ? <BrandAvatarArt sources={logo} /> : brandInitials(name)}
-    subtitle={isClient ? (isAr ? "مراجعة" : "Review") : plan === "paid" ? (isAr ? "خطة مدفوعة" : "Paid plan") : plan === "trial" ? (isAr ? "تجربة" : "Trial") : (isAr ? "خطة مجانية" : "Free plan")}
+    avatar={logo ? <BrandAvatarArt sources={logo} fill /> : brandInitials(name)}
+    subtitle={isClient ? (isAr ? "مراجعة" : "Review") : plan === "demo" ? (isAr ? "تجريبية" : "Demo") : plan === "paid" ? (isAr ? "خطة مدفوعة" : "Paid plan") : plan === "trial" ? (isAr ? "تجربة" : "Trial") : (isAr ? "خطة مجانية" : "Free plan")}
     switcher={<BrandSwitcher currentId={id} isAr={isAr} />}
-    account={(collapsed) => <AccountMenu variant="row" compact={collapsed} isAr={isAr} />}
     footerSlot={isClient && !reviewHref ? <p className="px-space-2 text-caption text-text-muted">{isAr ? "اطلب من مالك العلامة رابط الدليل للمراجعة." : "Ask the brand owner for a guideline review link."}</p> : undefined}
-    // Visited now and then, so icons beside the person rather than rows beside the work.
-    // Help and notifications live in the top bar, the one place on every page.
-    footerIcons={[
+    // Pinned to the bottom (Stitch shell). The account, help and notifications
+    // live in the top bar, the one place on every page.
+    footer={[
       toItem({key:"team",label:"Team",arLabel:"الفريق",icon:"users",path:"team"}),
       toItem({key:"settings",label:"Settings",arLabel:"الإعدادات",icon:"cog",path:"settings"}),
-    ]} />;
+    ]}
+    footerCard={API_ENABLED && !isClient && canOpenBrandPage(role, `${base}/settings`, slug, ownerType, companyFree) ? <AiCredit brandId={id} slug={slug} isAr={isAr} canManage={role === "owner" && plan !== "demo"} /> : undefined} />;
 });

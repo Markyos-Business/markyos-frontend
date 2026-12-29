@@ -50,8 +50,20 @@ export function KeyTermsSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
   }
 
   return (
-    <Section title={c.title} icon="language">
-      <p className="text-body text-text-muted">{c.hint}</p>
+    <Section
+      lead
+      title={c.title}
+      hint={c.hint}
+      right={
+        <Button
+          variant="primary"
+          icon={<Icon name="plus" size={16} />}
+          onClick={() => setFresh((rows) => [...rows, { id: uid(), kind: "term", say: "", sayAr: "", avoid: "", note: "" }])}
+        >
+          {c.add}
+        </Button>
+      }
+    >
       {terms.length === 0 ? (
         <p className="text-body text-text-faint">{c.empty}</p>
       ) : (
@@ -93,16 +105,6 @@ export function KeyTermsSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) 
           ))}
         </div>
       )}
-      <div>
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={<Icon name="plus" size={16} />}
-          onClick={() => setFresh((rows) => [...rows, { id: uid(), kind: "term", say: "", sayAr: "", avoid: "", note: "" }])}
-        >
-          {c.add}
-        </Button>
-      </div>
     </Section>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { AppFooter, Button, EmptyState, TabPanel, Tabs, useTabIds, PageHeader } from "@/components/ui";
+import { Button, EmptyState, Icon, TabPanel, Tabs, useTabIds, PageHeader } from "@/components/ui";
 import { ImportStrategyModal, type StrategyProposal } from "@/features/strategy";
 import type { Draft, Workspace } from "@/types";
 import type { DraftsTab } from "../hooks/use-drafts-page";
@@ -30,20 +30,21 @@ export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept
   const tabIds = useTabIds();
   const t = (en: string, ar: string) => (isAr ? ar : en);
   return (
-    <div className="flex min-h-0 max-w-[860px] flex-1 flex-col gap-6 overflow-auto px-7 py-6.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column pb-24 pt-space-10">
       <PageHeader title={isAr ? "المسودات" : "Drafts"} description={t(
-            "Everything a discovery questionnaire, an import, a palette read or AI has proposed. Nothing here has changed the brand — it changes when you accept it.",
-            "كل ما اقترحه استبيان استكشاف أو استيراد أو قراءة ألوان أو الذكاء الاصطناعي. لا شيء هنا غيّر العلامة بعد، فالتغيير يحدث عند قبولك."
-          )} />
+            "What AI and imports propose, waiting for your review. Nothing is added to the brand until you approve it.",
+            "مخرجات الذكاء الاصطناعي والاستيراد بانتظار مراجعتك. لا يُضاف أي مقترح للعلامة إلا بعد اعتماده."
+          )} actions={discoveryHref && <Button variant="secondary" href={discoveryHref} icon={<Icon name="quiz" size={16} />}>{t("Open Discovery", "فتح الاكتشاف")}</Button>} />
 
       <Tabs {...tabIds}
-        variant="pill"
+        variant="underline"
+        className="shadow-rule-b"
         label={isAr ? "المسودات" : "Drafts"}
         active={tab}
         onChange={onTab}
         tabs={[
-          { key: "pending", label: `${t("Waiting", "بانتظار القرار")} (${pending.length})` },
-          { key: "decided", label: `${t("Decided", "محسومة")} (${decided.length})` },
+          { key: "pending", label: `${t("Waiting for review", "بانتظار المراجعة")} (${pending.length})` },
+          { key: "decided", label: `${t("Decided", "تم البت فيها")} (${decided.length})` },
         ]}
       />
 
@@ -58,8 +59,7 @@ export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept
                 ? t("Send a discovery questionnaire, or import a document, and what it proposes lands here.", "أرسل استبيان استكشاف أو استورد مستندًا، وسيصل ما يقترحه إلى هنا.")
                 : t("Import a document, or use the AI tools, and what they propose lands here.", "استورد مستندًا أو استخدم أدوات الذكاء الاصطناعي، وسيصل ما تقترحه إلى هنا.")
             }
-            action={discoveryHref ? <Button variant="secondary" href={discoveryHref}>{t("Open Discovery", "فتح الاكتشاف")}</Button> : undefined}
-          />
+                      />
         ) : (
           <EmptyState
             icon="check-circle"
@@ -68,19 +68,19 @@ export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept
           />
         )
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="flex flex-col gap-space-6">
           {shown.map((d) => (
-            <DraftCard key={d.id} draft={d} isAr={isAr} onAccept={onAccept} onReject={onReject} />
+            <DraftCard key={d.id} draft={d} isAr={isAr} onAccept={onAccept} onReject={onReject} strategyHref={`/w/${workspace.slug}/strategy`} />
           ))}
         </div>
       )}
       </TabPanel>
-      <AppFooter lang={isAr ? "ar" : "en"} className="mt-auto" />
       {reviewing && (
         <ImportStrategyModal
           ws={workspace}
           onClose={onReviewClose}
-          source={{ kind: "proposal", proposal: reviewing.proposal, fileName: reviewing.proposal.fileName || (isAr ? "المستند" : "the document"), onApplied: onReviewed }}
+          source={{ kind: "proposal", proposal: reviewing.proposal, fileName: reviewing.proposal.fileName || (isAr ? "المستند" : "the document") }}
+          onApplied={onReviewed}
         />
       )}
     </div>

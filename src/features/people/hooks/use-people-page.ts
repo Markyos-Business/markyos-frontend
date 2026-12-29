@@ -2,7 +2,10 @@
 
 import { useMemo, useState } from "react";
 import { useApp, useCurrentAccount } from "@/contexts/AppContext";
+import { useRequest } from "@/hooks/useRequest";
+import { API_ENABLED } from "@/lib/api/client";
 import { useStudioPage } from "@/contexts/pageGuards";
+import { waitingMembers } from "../api/people.api";
 import type { MemberRole, Person } from "../types";
 import { aggregatePeople, filterPeople } from "../utils/aggregate-people";
 
@@ -21,13 +24,15 @@ export function usePeoplePage() {
   const [openEmail, setOpenEmail] = useState<string | null>(null);
 
   const owned = useMemo(
-    () => (account ? myWorkspaces.filter((w) => w.ownerAccountId === account.id) : []),
+    () => (account ? myWorkspaces.filter((w) => !w.isDemo && w.ownerAccountId === account.id) : []),
     [myWorkspaces, account]
   );
   const people = useMemo(
     () => (account ? aggregatePeople(owned, account.id, account.email) : []),
     [owned, account]
   );
+  // Asked again when the list of people changes: someone invited just now is waiting.
+  const waiting = useRequest(() => (API_ENABLED && people.length > 0 ? waitingMembers() : Promise.resolve(null)), people.map((p) => p.email).join());
   const shown = useMemo(() => filterPeople(people, query, role), [people, query, role]);
   const filtered = query.trim() !== "" || role !== "";
 
@@ -44,6 +49,10 @@ export function usePeoplePage() {
     setQuery,
     role,
     setRole,
+    /** How many people hold `r` on some brand. */
+    countOf: (r: MemberRole) => filterPeople(people, "", r).length,
+    /** Who hasn't taken up their invitation; null while it isn't known. */
+    waiting: waiting.data,
     filtered,
     searchKey,
     clearFilters: () => {

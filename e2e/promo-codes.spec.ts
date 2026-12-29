@@ -229,6 +229,6 @@ test("the billing tab shows a running discount", async ({ page }) => {
   });
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
-  const plan = page.locator("section", { has: page.getByRole("heading", { name: "Plan", exact: true }) });
+  const plan = page.locator("[data-billing-plan]");
   await expect(plan.getByText(money(`Discount EARLY50: USD 14.50 until ${day(until)}, then USD 29 a month`))).toBeVisible();
 });

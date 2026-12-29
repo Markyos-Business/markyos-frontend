@@ -2,8 +2,9 @@
 
 import { useAccountCopy } from "@/contexts/useAccountCopy";
 import { useAppActions } from "@/contexts/AppContext";
-import { Button, CopyButton, Icon, Row, Section, Switch } from "@/components/ui";
+import { Badge, Button, CopyButton, Row, Section, Switch } from "@/components/ui";
 import { InputField } from "@/components/ui";
+import { isLive } from "@/lib/data/publication";
 import type { Workspace } from "@/types";
 import { randomPassword } from "../../utils/random";
 
@@ -18,8 +19,22 @@ export function ClientAccessSection({ ws, clientLink, isAr }: { ws: Workspace; c
   // Company Free: no new password. One set while it was paid keeps working,
   // and the owner can still switch it off.
   const locked = !!ws.companyFree;
+  const live = isLive(ws);
   return (
-    <Section title={copy.accessTitle} icon="lock">
+    <Section title={copy.accessTitle} right={<Badge tone={live ? "success" : "neutral"}>{live ? t("Published", "منشور") : t("Not published", "غير منشور")}</Badge>}>
+      <div className="mk-field-row">
+        <InputField readOnly dir="ltr" label={t("Shared guideline link", "رابط مشاركة الدليل")} value={clientLink} title={clientLink} className="min-w-0 flex-1" inputClassName="font-mono" />
+        <CopyButton
+          variant="secondary"
+          size="md"
+          text={clientLink}
+          label={t("Copy", "نسخ")}
+          copiedLabel={t("Copied", "تم النسخ")}
+          copiedMessage={t("Client link copied.", "تم نسخ رابط العميل.")}
+          failedMessage={t("Couldn't copy. Select it and copy it by hand.", "تعذّر النسخ. حدّده وانسخه يدويًا.")}
+          className="shrink-0"
+        />
+      </div>
       {(!locked || passwordEnabled) && <Row
         label={t("Password-protect this guideline", "حماية الدليل بكلمة مرور")}
         hint={t("People enter this password before opening the shared guideline.", "يُدخل من يفتح الدليل المشترك كلمة المرور هذه.")}
@@ -53,32 +68,11 @@ export function ClientAccessSection({ ws, clientLink, isAr }: { ws: Workspace; c
             failedMessage={t("Couldn't copy. Select it and copy it by hand.", "تعذّر النسخ. حدّده وانسخه يدويًا.")}
             className="shrink-0"
           />
-          <Button variant="secondary" onClick={() => setClientPassword(ws.id, randomPassword())} title={t("Replace it with a new random one", "استبدلها بأخرى عشوائية")} className="shrink-0 shadow-edge">
+          <Button variant="secondary" onClick={() => setClientPassword(ws.id, randomPassword())} title={t("Replace it with a new random one", "استبدلها بأخرى عشوائية")} className="shrink-0">
             {t("Generate", "توليد")}
           </Button>
         </div>
       )}
-      <div className="mk-surface flex items-center gap-ctl-row rounded-lg bg-surface-2 px-3.5 py-3">
-        <Icon name="link" size={17} className="text-accent-text" />
-        <span
-          // The full link in a title: this truncates on a narrow window, and a
-          // URL you can only read most of is a URL you cannot check.
-          title={clientLink}
-          dir="ltr"
-          className="min-w-0 flex-1 truncate font-mono text-[12px] text-text-secondary"
-        >
-          {clientLink}
-        </span>
-        <CopyButton
-          variant="ghost"
-          text={clientLink}
-          label={t("Copy", "نسخ")}
-          copiedLabel={t("Copied", "تم النسخ")}
-          copiedMessage={t("Client link copied.", "تم نسخ رابط العميل.")}
-          failedMessage={t("Couldn't copy. Select it and copy it by hand.", "تعذّر النسخ. حدّده وانسخه يدويًا.")}
-          className="shrink-0"
-        />
-      </div>
     </Section>
   );
 }

@@ -4,6 +4,7 @@ import { TrialBar } from "./trial-bar";
 import type { CSSProperties, ReactNode, Ref } from "react";
 import { MobileSidebar, SidebarDrawerProvider } from "@/components/ui";
 import { HelpPanelProvider } from "@/features/helpcenter";
+import { OnboardingLayer } from "@/features/onboarding";
 
 /**
  * The signed-in app's frame: a sidebar beside one column that holds an
@@ -29,6 +30,7 @@ export function AppLayout({
   dir,
   style,
   paneRef,
+  notices = true,
 }: {
   /** Usually an `AppSidebar`; omit or pass `false` for a full-width page. */
   sidebar?: ReactNode;
@@ -38,6 +40,8 @@ export function AppLayout({
   style?: CSSProperties;
   /** The column beside the sidebar, for a shell that listens to it. */
   paneRef?: Ref<HTMLDivElement>;
+  /** The beta and trial bars on top; off on a page that is one short task. */
+  notices?: boolean;
 }) {
   const hasSidebar = Boolean(sidebar);
   return (
@@ -49,13 +53,18 @@ export function AppLayout({
             opens as a drawer from the top bar's menu button instead, so the
             page gets the whole screen. */}
         {hasSidebar && <div className="hidden md:flex">{sidebar}</div>}
-        <div ref={paneRef} className="flex min-h-0 min-w-0 flex-1 flex-col">
-          <BetaNotice />
-          <TrialBar />
+        {/* Beside a sidebar the page is a framed card on the canvas (Stitch
+            shell c0): 8px in from the edges, a hairline and the frame corner.
+            On a phone it fills the screen. */}
+        <div ref={paneRef} className={`flex min-h-0 min-w-0 flex-1 flex-col ${hasSidebar ? "md:my-space-3 md:me-space-3 md:overflow-hidden md:rounded-frame md:border md:border-hairline md:bg-surface-0" : ""}`}>
+          {notices && <BetaNotice />}
+          {notices && <TrialBar />}
           {topbar}
           {children}
         </div>
         {hasSidebar && <MobileSidebar>{sidebar}</MobileSidebar>}
+        {/* Onboarding: an unfinished wizard step, or the first-steps card. */}
+        {API_ENABLED && <OnboardingLayer />}
       </div>
     </SidebarDrawerProvider>
     </HelpPanelProvider>

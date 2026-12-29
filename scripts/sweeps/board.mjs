@@ -60,9 +60,6 @@ await page.waitForTimeout(700);
 
 let body = await page.evaluate(() => document.body.innerText);
 check("the board renders", /Brand board/.test(body));
-// The intro became one line in 262081e ("Every brand you own, by stage…"), and
-// the "not a CRM" sentence went with it; the board still only tracks stages.
-check("it says what the board is for", /by stage/i.test(body));
 
 const cols = await page.$$eval('section[aria-label]', (els) => els.map((e) => e.getAttribute("aria-label")));
 const boardCols = cols.filter((c) => /brand/.test(c));
@@ -71,44 +68,33 @@ check("all six stages are columns", boardCols.length === 6, JSON.stringify(board
 check("columns name how many brands they hold", boardCols.every((c) => /\d+ brand/.test(c)));
 
 // ----------------------------------------------------- 3. moving a brand ----
-const target = before.find((w) => w.stage !== "discovery");
-const backBtn = await page.$(`button[aria-label="Move ${target.name} back a stage"]`);
-check("a card offers keyboard-reachable movement", !!backBtn, `for ${target.name}`);
+// Each card's one menu moves it a stage either way, so a drag is never needed.
+const order = ["discovery", "strategy", "design", "review", "delivered", "live"];
+const openMenu = async (name) => {
+  await page.locator(`button[aria-label="Move ${name}"]`).click();
+  await page.getByRole("menuitem").first().waitFor();
+};
+const target = before.find((w) => w.stage !== "discovery" && w.stage !== "live");
+check("a card offers keyboard-reachable movement", (await page.locator(`button[aria-label="Move ${target.name}"]`).count()) === 1, `for ${target.name}`);
+const stageOf = async (slug) => (await stages()).find((w) => w.slug === slug).stage;
 
-if (backBtn) {
-  await backBtn.click();
-  await page.waitForTimeout(700);
-  const after = await stages();
-  const moved = after.find((w) => w.slug === target.slug);
-  const order = ["discovery", "strategy", "design", "review", "delivered", "live"];
-  check(
-    "the brand moved back exactly one stage",
-    order.indexOf(moved.stage) === order.indexOf(target.stage) - 1,
-    `${target.stage} -> ${moved.stage}`,
-  );
-}
+await openMenu(target.name);
+await page.getByRole("menuitem", { name: /^Move back to/ }).click();
+await page.waitForTimeout(700);
+const back = await stageOf(target.slug);
+check("the brand moved back exactly one stage", order.indexOf(back) === order.indexOf(target.stage) - 1, `${target.stage} -> ${back}`);
 
-// Moving forward again returns it, which also proves the arrows are symmetric.
-const fwd = await page.$(`button[aria-label="Move ${target.name} on a stage"]`);
-if (fwd) {
-  await fwd.click();
-  await page.waitForTimeout(700);
-  const after = await stages();
-  check("moving on restores it", after.find((w) => w.slug === target.slug).stage === target.stage);
-}
+// Moving forward again returns it, which also proves the two are symmetric.
+await openMenu(target.name);
+await page.getByRole("menuitem", { name: /^Move on to/ }).click();
+await page.waitForTimeout(700);
+check("moving on restores it", (await stageOf(target.slug)) === target.stage);
 
 // ------------------------------------- 4. the ends of the board are ends ----
-const bounds = await page.evaluate(() => {
-  const back = [...document.querySelectorAll('button[aria-label^="Move "][aria-label$="back a stage"]')];
-  const on = [...document.querySelectorAll('button[aria-label^="Move "][aria-label$="on a stage"]')];
-  return {
-    disabledBack: back.filter((b) => b.disabled).length,
-    disabledOn: on.filter((b) => b.disabled).length,
-    total: back.length,
-  };
-});
-// A brand in Live cannot move on, and one in Discovery cannot move back.
-check("the last column cannot move further on", bounds.disabledOn > 0, JSON.stringify(bounds));
+const last = before.find((w) => w.stage === "live");
+await openMenu(last.name);
+check("the last column cannot move further on", (await page.getByRole("menuitem", { name: /^Move on to/ }).count()) === 0);
+await page.keyboard.press("Escape");
 
 // ------------------------------------------------- 5. it survives a reload ----
 const beforeReload = await stages();

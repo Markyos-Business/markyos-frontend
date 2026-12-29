@@ -85,7 +85,7 @@ export function HelpArticleEditor({ id }: { id: string }) {
       <PageHeader
         title={name}
         breadcrumb={<Link href={LIST}>{t.back}</Link>}
-        description={
+        status={
           <span className="inline-flex flex-wrap items-center gap-ctl-row">
             <StatusDots status={{ en: statusOf("en"), ar: statusOf("ar") }} />
             {saveLabel && <span role="status" className="text-caption text-text-muted">{saveLabel}</span>}
@@ -101,19 +101,19 @@ export function HelpArticleEditor({ id }: { id: string }) {
           <>
             <HelpVersionHistory id={id} version={doc.version} canWrite={canWrite} onRestore={editor.restore} />
             {canWrite && (
-              <Button variant="secondary" icon={<Icon name="copy" size={18} />} onClick={() => void run(async () => router.push(`${LIST}/articles/${(await duplicateHelpArticle(id)).id}`), h.articles.toast.duplicated)}>
+              <Button variant="secondary" icon={<Icon name="copy" size={16} />} onClick={() => void run(async () => router.push(`${LIST}/articles/${(await duplicateHelpArticle(id)).id}`), h.articles.toast.duplicated)}>
                 {h.articles.actions.duplicate}
               </Button>
             )}
             {canManage && (
               archived ? (
-                <Button variant="secondary" icon={<Icon name="undo" size={18} />} onClick={() => void run(async () => editor.adopt(await unarchiveHelpArticle(id)), h.articles.toast.unarchived)}>
+                <Button variant="secondary" icon={<Icon name="undo" size={16} />} onClick={() => void run(async () => editor.adopt(await unarchiveHelpArticle(id)), h.articles.toast.unarchived)}>
                   {h.articles.actions.unarchive}
                 </Button>
               ) : (
                 <Button
                   variant="secondary"
-                  icon={<Icon name="inbox" size={18} />}
+                  icon={<Icon name="inbox" size={16} />}
                   onClick={async () => {
                     if (await confirm({ title: h.articles.confirmArchive.title(name), body: h.articles.confirmArchive.body, confirmLabel: h.articles.confirmArchive.confirm }))
                       void run(async () => editor.adopt(await archiveHelpArticle(id)), h.articles.toast.archived);
@@ -126,7 +126,7 @@ export function HelpArticleEditor({ id }: { id: string }) {
             {canManage && (
               <Button
                 variant="danger"
-                icon={<Icon name="trash" size={18} />}
+                icon={<Icon name="trash" size={16} />}
                 onClick={async () => {
                   if (await confirm({ title: h.articles.confirmRemove.title(name), body: h.articles.confirmRemove.body, confirmLabel: h.articles.confirmRemove.confirm, tone: "danger" }))
                     void run(() => deleteHelpArticle(id), h.articles.toast.removed, () => router.replace(LIST));
@@ -145,7 +145,7 @@ export function HelpArticleEditor({ id }: { id: string }) {
         </section>
 
         <aside className="mk-surface flex flex-col gap-field-stack self-start rounded-card bg-surface-1 p-space-8">
-          <h2 className="text-h5 font-medium">{t.details}</h2>
+          <h2 className="text-h5 font-bold">{t.details}</h2>
           <SelectField label={f.category} value={draft.categoryId ? String(draft.categoryId) : ""} disabled={readOnly} options={[{ value: "", label: f.none }, ...categoryOptions]} onChange={(v) => editor.patch({ categoryId: v ? Number(v) : null })} />
           <SelectField label={f.type} value={draft.type} disabled={readOnly} options={TYPES.map((x) => ({ value: x, label: h.articles.types[x] }))} onChange={(v) => editor.patch({ type: v as HelpArticleType })} />
           <SelectField label={f.audience} value={draft.audience} disabled={readOnly} options={AUDIENCES.map((x) => ({ value: x, label: h.articles.audiences[x] }))} onChange={(v) => editor.patch({ audience: v as HelpAudience })} />
@@ -238,7 +238,7 @@ function TranslationFields({
         readOnly={readOnly}
         minHeight={360}
       />
-      <h3 className="pt-space-4 text-h5 font-medium">{t.seo}</h3>
+      <h3 className="pt-space-4 text-h5 font-bold">{t.seo}</h3>
       <InputField label={f.seoTitle} value={draft.seoTitle} dir={dir} readOnly={readOnly} maxLength={200} onChange={(e) => onChange({ seoTitle: e.target.value })} />
       <TextareaField label={f.seoDescription} value={draft.seoDescription} dir={dir} readOnly={readOnly} maxLength={320} rows={2} onChange={(e) => onChange({ seoDescription: e.target.value })} />
       <div className="flex flex-col gap-space-3">

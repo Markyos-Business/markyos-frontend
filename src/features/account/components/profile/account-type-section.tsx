@@ -15,21 +15,11 @@ export function AccountTypeSection({ account }: { account: Account }) {
   const [choice, setChoice] = useState<AccountType | "">("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (account.isAdmin) return null;
+  // Once chosen it is a fact about the organisation, on that tab.
+  if (account.isAdmin || account.accountType) return null;
 
   return (
-    <Section title={t("Account type", "نوع الحساب")} icon="user">
-      {account.accountType ? (
-        <>
-          <p className="text-body font-medium">
-            {isAr ? ACCOUNT_TYPES[account.accountType].arLabel : ACCOUNT_TYPES[account.accountType].label}
-          </p>
-          <p className="text-caption text-text-muted">{t(
-            "Contact your Markyos administrator to request a different account type. Changes require admin approval and do not reprice existing subscriptions.",
-            "تواصل مع مسؤول ماركيوس لطلب نوع حساب مختلف. تتطلب التغييرات موافقة المسؤول ولا تعيد تسعير الاشتراكات الحالية.",
-          )}</p>
-        </>
-      ) : (
+    <Section title={t("Account type", "نوع الحساب")}>
         <form className="flex flex-col gap-space-5" onSubmit={async (event) => {
           event.preventDefault();
           if (!choice || busy) return;
@@ -63,7 +53,6 @@ export function AccountTypeSection({ account }: { account: Account }) {
             {busy ? t("Saving…", "جارٍ الحفظ…") : t("Confirm account type", "تأكيد نوع الحساب")}
           </Button>
         </form>
-      )}
     </Section>
   );
 }

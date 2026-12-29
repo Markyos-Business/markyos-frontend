@@ -14,6 +14,8 @@ type SegmentedControlProps<V extends string> = {
   onChange: (value: V) => void;
   /** Stretch to the row and share it evenly. */
   fullWidth?: boolean;
+  /** Icons alone, each named by its label (a grid/list switch). */
+  iconOnly?: boolean;
   /** With fullWidth: on a phone, lay four segments out two by two so no label is cut. */
   gridOnPhone?: boolean;
 };
@@ -23,7 +25,7 @@ type SegmentedControlProps<V extends string> = {
  * like every "choose one" control (pill-segments). It's a radio group: one Tab stop, the arrow keys move the choice
  * and mirror in Arabic, Home and End jump to the ends. For on/off, use Switch.
  */
-const SegmentedControl = <V extends string>({ label, options, value, onChange, fullWidth = false, gridOnPhone = false }: SegmentedControlProps<V>) => {
+const SegmentedControl = <V extends string>({ label, options, value, onChange, fullWidth = false, iconOnly = false, gridOnPhone = false }: SegmentedControlProps<V>) => {
   const { group, radioProps } = useRadioNavigation({ items: options, value, onChange });
   return (
     <div
@@ -45,11 +47,12 @@ const SegmentedControl = <V extends string>({ label, options, value, onChange, f
             type="button"
             {...radioProps(o)}
             disabled={o.disabled}
+            title={iconOnly ? o.label : undefined}
             onClick={() => onChange(o.value)}
             // Full width shares the row: segments may shrink below their label's
             // natural width (a 220px panel of four tools) and narrow their padding.
             // On a phone the grid gives each label half the row, so it is never cut.
-            className={`${pillSegment(!o.label)} flex-1 ${
+            className={`${pillSegment(iconOnly || !o.label)} flex-1 ${
               gridOnPhone
                 ? "min-w-0 !px-space-2 sm:overflow-hidden sm:text-ellipsis"
                 : fullWidth
@@ -59,7 +62,7 @@ const SegmentedControl = <V extends string>({ label, options, value, onChange, f
             style={pillSegmentStyle(active)}
           >
             {o.icon && <Icon name={o.icon} size={16} />}
-            {o.label}
+            {iconOnly ? <span className="sr-only">{o.label}</span> : o.label}
           </button>
         );
       })}

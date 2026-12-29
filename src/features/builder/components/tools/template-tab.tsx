@@ -16,7 +16,7 @@ type TemplateTabProps = {
 export function TemplateTab({ ws, isAr, onSelectStyle, onSelectStudioStyle, onApplyTemplate }: TemplateTabProps) {
   return (
     <div className="flex flex-col gap-2.5">
-      <p className="px-1 text-[11.5px] text-text-faint">
+      <p className="px-1 text-caption text-text-faint">
         {accountExperience(ws.ownerAccountType ?? "studio", isAr ? "ar" : "en").templateHint}
       </p>
 
@@ -53,7 +53,7 @@ export function TemplateTab({ ws, isAr, onSelectStyle, onSelectStudioStyle, onAp
           whichever template is selected, and choosing one is the moment you
           want them. */}
       <div className="mx-1 mt-2 h-px bg-hairline" />
-      <span className="px-1 pt-1 text-[10.5px] font-semibold tracking-[0.08em] text-text-faint uppercase">{isAr ? "أقسام جاهزة" : "Starter sections"}</span>
+      <span className="px-1 pt-1 text-caption font-semibold text-text-faint">{isAr ? "أقسام جاهزة" : "Starter sections"}</span>
       <p className="-mt-1.5 px-1 text-caption text-text-faint">
         {isAr
           ? `مكتوبة لأسلوب ${STYLE_META[ws.guidelineTemplate].arName} — وكل عنصر يُضاف يبقى قابلًا للتعديل أو الحذف.`
@@ -64,14 +64,14 @@ export function TemplateTab({ ws, isAr, onSelectStyle, onSelectStudioStyle, onAp
           key={t.key}
           type="button"
           onClick={() => onApplyTemplate(t)}
-          className={`mk-card flex cursor-pointer items-start gap-2.5 rounded-card p-2.5 text-start ${
-            t.featured ? "bg-accent-soft shadow-edge-primary" : "bg-surface-1 shadow-none"
+          className={`mk-card flex cursor-pointer items-start gap-space-3 rounded-control border p-space-5 text-start ${
+            t.featured ? "border-accent bg-surface-0" : "border-hairline bg-surface-0"
           }`}
         >
-          <Icon name={t.icon} size={16} className="mt-0.5 shrink-0 text-accent-text" />
+          <Icon name={t.icon} size={16} className="mt-0.5 shrink-0 text-text-faint" />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <span className="text-[12.5px] font-medium">{isAr ? t.arLabel : t.label}</span>
+              <span className="text-body font-semibold text-text">{isAr ? t.arLabel : t.label}</span>
               {t.featured && (
                 // Solid rather than accent: at 9px, accent-ink on accent (6.6:1)
                 // is under the bar; `--solid` is the opposite of the ground.

@@ -76,7 +76,7 @@ const ConfirmByTyping = ({
   const same = (a: string, b: string) => (ignoreCase ? a.toLocaleLowerCase() === b.toLocaleLowerCase() : a === b);
   const matches = same(typed.trim(), name.trim());
   const prompt = (labels?.typeToConfirm ?? t.typeToConfirm)(
-    <bdi dir="auto" className="font-medium text-text">
+    <bdi dir="auto" className="font-semibold text-text">
       {name}
     </bdi>,
   );
@@ -102,7 +102,7 @@ const ConfirmByTyping = ({
     <div role="group" aria-busy={working || undefined} className="flex flex-col gap-space-5">
       {description && (
         <p className="flex items-start gap-space-3 text-body text-text">
-          <Icon name="exclamation-circle" size={18} className="mt-0.5 shrink-0 text-danger" />
+          <Icon name="exclamation-circle" size={16} className="mt-0.5 shrink-0 text-danger" />
           {description}
         </p>
       )}
@@ -148,7 +148,7 @@ const ConfirmByTyping = ({
         </p>
       )}
       <div className="flex flex-wrap items-center gap-space-3">
-        <Button type="button" variant="danger" onClick={() => void confirm()} disabled={!matches || working} icon={<Icon name={working ? "circle-notch" : "trash"} size={18} className={working ? "animate-spin" : ""} />}>
+        <Button type="button" variant="danger" onClick={() => void confirm()} disabled={!matches || working} icon={<Icon name={working ? "circle-notch" : "trash"} size={16} className={working ? "animate-spin" : ""} />}>
           {actionLabel}
         </Button>
         {onCancel && (

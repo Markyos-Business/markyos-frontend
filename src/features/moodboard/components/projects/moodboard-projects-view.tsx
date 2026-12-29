@@ -24,15 +24,15 @@ export function MoodboardProjectsView({ ws, isAr, boards, picking, onPicking, on
   const empty = boards.length === 0;
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto px-7 py-6.5">
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column-wide pb-24 pt-space-10">
       <div className="flex flex-wrap items-start justify-between gap-ctl-row">
         <MoodboardIntro isAr={isAr} compact={false} hidden={false} />
         {!empty && (
           <div className="flex shrink-0 items-center gap-ctl-row">
-            <Button variant="secondary" icon={<Icon name="upload" size={18} />} onClick={() => fileRef.current?.click()}>
+            <Button variant="secondary" icon={<Icon name="upload" size={16} />} onClick={() => fileRef.current?.click()}>
               {isAr ? "ارفع مراجع" : "Upload references"}
             </Button>
-            <Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={() => onPicking(!picking)} aria-expanded={picking}>
+            <Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={() => onPicking(!picking)} aria-expanded={picking}>
               {isAr ? "لوح جديد" : "New board"}
             </Button>
           </div>
@@ -55,7 +55,7 @@ export function MoodboardProjectsView({ ws, isAr, boards, picking, onPicking, on
         <section className="flex flex-col gap-space-4" aria-label={isAr ? "ابدأ لوحًا جديدًا" : "Start a new board"}>
           {!empty && (
             <div className="flex items-center justify-between gap-ctl-row">
-              <h2 className="text-h5 font-medium text-text">{isAr ? "ابدأ لوحًا جديدًا" : "Start a new board"}</h2>
+              <h2 className="text-h5 font-bold text-text">{isAr ? "ابدأ لوحًا جديدًا" : "Start a new board"}</h2>
               <IconButton icon="times" label={isAr ? "إغلاق" : "Close"} onClick={() => onPicking(false)} />
             </div>
           )}

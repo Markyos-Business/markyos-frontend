@@ -9,7 +9,7 @@ export default function FormSendPage() {
   const page = useFormSendPage(slug, formId);
   if (!page) return null;
   return (
-    <PageShell {...page.shell} offline={<NeedsServer isAr={page.isAr} />}>
+    <PageShell {...page.shell} help="brand.questionnaires" offline={<NeedsServer isAr={page.isAr} />}>
       <ThemeSendView {...page.view} />
     </PageShell>
   );

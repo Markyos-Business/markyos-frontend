@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertBanner, AppDate, Button, CheckboxField, EmptyState, Icon, SearchField, Skeleton, TextareaField } from "@/components/ui";
+import { AlertBanner, AppDate, Button, CheckboxField, Icon, SearchField, Skeleton, TextareaField } from "@/components/ui";
 import { useRequest } from "@/hooks/useRequest";
 import { marketingHref } from "@/lib/marketing";
 import { sanitizeRichHtml } from "@/lib/safeHtml";
@@ -80,19 +80,19 @@ function Front({ onOpen }: { onOpen: (slug: string) => void }) {
           {front.loading && !front.data && <Skeleton className="h-40 rounded-card" />}
           {front.data && front.data.gettingStarted.length > 0 && (
             <section className="flex flex-col gap-space-4">
-              <h3 className="text-h5 font-medium">{p.gettingStarted}</h3>
+              <h3 className="text-h5 font-bold">{p.gettingStarted}</h3>
               <CardList cards={front.data.gettingStarted} onOpen={open} />
             </section>
           )}
           {front.data && front.data.popular.length > 0 && (
             <section className="flex flex-col gap-space-4">
-              <h3 className="text-h5 font-medium">{p.popular}</h3>
+              <h3 className="text-h5 font-bold">{p.popular}</h3>
               <CardList cards={front.data.popular} onOpen={open} />
             </section>
           )}
         </>
       )}
-      <a href={marketingHref("/help", lang)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-space-3 text-body font-medium text-accent">
+      <a href={marketingHref("/help", lang)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-space-3 text-body font-semibold text-accent">
         {p.helpCenter}
         <Icon name="external-link-alt" size={16} />
       </a>
@@ -106,7 +106,7 @@ function CardList({ cards, onOpen }: { cards: HelpCardItem[]; onOpen: (card: Hel
       {cards.map((card) => (
         <li key={card.id}>
           <button /* button-audit-ignore: an article card that opens the article */ type="button" onClick={() => onOpen(card)} className="mk-btn flex w-full flex-col items-start gap-space-1 rounded-card bg-surface-2 p-space-6 text-start shadow-edge">
-            <span dir="auto" className="text-body font-medium text-text">{card.title}</span>
+            <span dir="auto" className="text-body font-semibold text-text">{card.title}</span>
             {card.categoryTitle && <span dir="auto" className="text-caption text-text-muted">{card.categoryTitle}</span>}
           </button>
         </li>
@@ -121,18 +121,27 @@ function ArticleView({ slug, onBack, onOpen }: { slug: string; onBack: () => voi
   const article = useRequest(() => getAppHelpArticle(slug, lang), `help-panel:${slug}:${lang}`);
   const a = article.data;
 
+  // No such article (or not yet): say so, over the search and the rest of the help.
+  if (!article.loading && !a) {
+    return (
+      <div className="flex flex-col gap-space-6">
+        <AlertBanner tone="info" message={`${p.missing.title} ${p.missing.body}`} />
+        <Front onOpen={onOpen} />
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-space-6">
       <Button variant="ghost" size="sm" icon={<Icon name="arrow-left" size={16} />} onClick={onBack} className="self-start">
         {p.back}
       </Button>
       {article.loading && !a && <Skeleton className="h-64 rounded-card" />}
-      {!article.loading && !a && <EmptyState icon="search" title={p.missing.title} description={p.missing.body} />}
       {a && (
         <article lang={a.locale} dir={a.locale === "ar" ? "rtl" : "ltr"} className="flex flex-col gap-space-5">
           {!a.inLocale && <AlertBanner tone="info" message={p.notInLocale} />}
           <header className="flex flex-col gap-space-3">
-            <h3 className="text-h3 font-medium text-text">{a.title}</h3>
+            <h3 className="text-h3 font-bold text-text">{a.title}</h3>
             {a.summary && <p className="text-body text-text-muted">{a.summary}</p>}
             {a.publishedAt && (
               <p className="text-caption text-text-muted">
@@ -145,7 +154,7 @@ function ArticleView({ slug, onBack, onOpen }: { slug: string; onBack: () => voi
           <PanelFeedback articleId={a.id} locale={a.locale} />
           {a.related.length > 0 && (
             <section className="flex flex-col gap-space-4">
-              <h4 className="text-h5 font-medium">{p.related}</h4>
+              <h4 className="text-h5 font-semibold">{p.related}</h4>
               <CardList cards={a.related} onOpen={(card) => onOpen(card.slug)} />
             </section>
           )}
@@ -154,7 +163,7 @@ function ArticleView({ slug, onBack, onOpen }: { slug: string; onBack: () => voi
               href={marketingHref(`/help/${encodeURIComponent(a.categorySlug)}/${encodeURIComponent(a.slug)}`, a.locale)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-space-3 text-body font-medium text-accent"
+              className="inline-flex items-center gap-space-3 text-body font-semibold text-accent"
             >
               {p.onWebsite}
               <Icon name="external-link-alt" size={16} />
@@ -193,7 +202,7 @@ function PanelFeedback({ articleId, locale }: { articleId: string; locale: "en" 
 
   return (
     <section className="mk-surface flex flex-col gap-space-5 rounded-card bg-surface-1 p-space-6">
-      <h4 className="text-h5 font-medium" aria-live="polite">
+      <h4 className="text-h5 font-semibold" aria-live="polite">
         {step === "done" ? (answer ? f.thanksYes : f.thanksNo) : f.question}
       </h4>
       {step === "ask" && (
@@ -211,7 +220,7 @@ function PanelFeedback({ articleId, locale }: { articleId: string; locale: "en" 
           }}
         >
           <fieldset className="flex flex-col gap-space-3">
-            <legend className="mb-space-3 text-body font-medium text-text">{f.reasons}</legend>
+            <legend className="mb-space-3 text-body font-semibold text-text">{f.reasons}</legend>
             {REASONS.map((r) => (
               <CheckboxField
                 key={r}

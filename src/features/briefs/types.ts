@@ -147,6 +147,8 @@ export type Allowance = {
   trial?: boolean;
   /** Uses left in packs, for after the month's limit (pricing v5.2). */
   packLeft?: number;
+  /** The demo brand: its own few tries, shared by every tool, not a month's. */
+  demo?: boolean;
 };
 
 /** What a run would use. Pricing v5.1 has no credits: `credits` is 0 and `balance` null. */

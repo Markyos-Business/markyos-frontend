@@ -6,6 +6,8 @@ const pages: Record<string, Name> = {
   "/signup": ["Create account", "إنشاء حساب"], "/connect/ai": ["Connect an AI tool", "ربط أداة ذكاء اصطناعي"], "/reset": ["Reset password", "إعادة تعيين كلمة المرور"],
   "/confirm-email": ["Confirm email", "تأكيد البريد الإلكتروني"],
   "/brands": ["Brands", "العلامات"], "/brands/new": ["New brand", "علامة جديدة"],
+  "/start": ["Get started", "لنبدأ"], "/start/about": ["About you", "عنك وعن عملك"], "/start/first": ["Your first step", "الخطوة الأولى"],
+  "/welcome": ["Welcome", "أهلاً بك"],
   "/studio/board": ["Brand board", "لوحة العلامات"], "/account": ["Account", "الحساب"],
   "/notifications": ["Notifications", "الإشعارات"],
   "/people": ["People", "الأشخاص"], "/forms": ["Questionnaires", "الاستبيانات"], "/forms/new": ["New questionnaire", "استبيان جديد"],
@@ -16,6 +18,7 @@ const pages: Record<string, Name> = {
   "/design-system/tabs": ["Tabs gallery", "معرض التبويبات"],
   "/design-system/forms": ["Forms gallery", "معرض النماذج"], "/design-system/form-structure": ["Form structure gallery", "معرض بنية النماذج"], "/design-system/badge": ["Badge gallery", "معرض الشارة"], "/assets": ["Assets", "الأصول"], "/design-system/table-select": ["Table and select gallery", "معرض الجداول والقوائم"],
   "/dev/components": ["Component library", "مكتبة المكونات"], "/dev/motion": ["Motion library", "مكتبة الحركة"], "/dev/controls": ["Form controls", "عناصر النماذج"],
+  "/brands/demo": ["Demo brand", "العلامة التجريبية"],
   "/admin": ["Administration", "الإدارة"], "/admin/users": ["Users", "المستخدمون"], "/admin/billing": ["Billing", "الفوترة"],
   "/admin/cms": ["Website content", "محتوى الموقع"],
   "/admin/cms/media": ["Media", "الوسائط"], "/admin/cms/taxonomy": ["Authors and labels", "الكُتّاب والتصنيفات"],
@@ -27,7 +30,8 @@ const brandPages: Record<string, Name> = {
   moodboard: ["Moodboards", "الألواح الإلهامية"], brief: ["Brand brief", "ملخص العلامة"], team: ["Team", "الفريق"],
   compliance: ["Check", "التدقيق"], mockups: ["Mockups", "صانع النماذج"], departments: ["Departments", "الأقسام"], discovery: ["Discovery", "الاكتشاف"],
   forms: ["Questionnaires", "الاستبيانات"], drafts: ["Drafts", "المسودات"], nabeeh: ["Nabeeh", "نبيه"],
-  settings: ["Settings", "الإعدادات"],
+  settings: ["Settings", "الإعدادات"], "strategy-setup": ["Brand strategy", "استراتيجية العلامة"], "voice-setup": ["Brand voice", "نبرة العلامة"],
+  "first-identity": ["First identity", "الهوية الأولى"], "first-files": ["First files", "الملفات الأولى"], handover: ["Handover", "التسليم"],
 };
 
 /** No record IDs, tokens, question text or private public-share content in titles. */

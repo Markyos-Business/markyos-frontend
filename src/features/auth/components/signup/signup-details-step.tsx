@@ -2,26 +2,19 @@
 
 import { AlertBanner, Button } from "@/components/ui";
 import { InputField } from "@/components/ui";
-import { ACCOUNT_TYPES } from "@/constants/accountTypes";
 import { API_ENABLED } from "@/lib/api/client";
 import type { SignupFormState } from "../../hooks/signup/use-signup-form";
 import { PasswordField } from "../shared/password-field";
+import { SocialSignIn } from "../shared/social-sign-in";
+import type { GoogleSignInState } from "../../hooks/shared/use-google-sign-in";
 import { useAuthLang } from "../../hooks/shared/use-auth-lang";
 
 /** Step two: name and email; local-only signup also asks for a password. */
-export function SignupDetailsStep({ form }: { form: SignupFormState }) {
-  const { lang, c } = useAuthLang();
-  const type = form.accountType ? ACCOUNT_TYPES[form.accountType] : null;
+export function SignupDetailsStep({ form, google }: { form: SignupFormState; google: GoogleSignInState }) {
+  const { c } = useAuthLang();
   return (
     <form onSubmit={form.submit} className="flex flex-col gap-field-stack" noValidate>
-      {type && (
-        <p className="flex items-center justify-between gap-ctl-row px-space-4 text-caption text-text-muted">
-          <span className="font-medium text-text">{c.signup.typeLine(lang === "ar" ? type.arLabel : type.label)}</span>
-          <Button type="button" variant="ghost" onClick={form.toType} className="text-caption">
-            {c.signup.change}
-          </Button>
-        </p>
-      )}
+      <SocialSignIn google={google} label={c.google.signup} />
       <AlertBanner message={form.errors.form} />
 
       <InputField
@@ -46,7 +39,6 @@ export function SignupDetailsStep({ form }: { form: SignupFormState }) {
         onChange={(e) => form.changeEmail(e.target.value)}
         onBlur={form.checkEmailTaken}
         error={form.errors.email}
-        hint={c.fields.emailHint}
         autoComplete="email"
       />
 
@@ -68,7 +60,7 @@ export function SignupDetailsStep({ form }: { form: SignupFormState }) {
         </>
       )}
 
-      <Button type="submit" variant="primary" className="mt-1 w-full" disabled={form.busy}>
+      <Button type="submit" variant="primary" className="mt-space-2 w-full" disabled={form.busy}>
         {form.busy ? c.signup.creating : c.signup.submit}
       </Button>
 

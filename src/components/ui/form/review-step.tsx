@@ -40,7 +40,7 @@ const ReviewStep = ({ sections, description, editLabel }: ReviewStepProps) => {
         return (
           <section key={section.step} aria-labelledby={`${id}-${i}`} className="flex flex-col gap-space-4 rounded-card bg-surface-2 p-space-6 shadow-edge">
             <header className="flex items-center justify-between gap-space-4">
-              <h3 id={`${id}-${i}`} className="text-h5 font-medium text-text">
+              <h3 id={`${id}-${i}`} className="text-h5 font-bold text-text">
                 {title}
               </h3>
               <Button type="button" variant="ghost" size="sm" icon={<Icon name="pen" size={16} />} aria-label={(editLabel ?? meta.strings.editStep)(title)} onClick={() => void wizard.goTo(section.step)}>

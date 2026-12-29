@@ -82,6 +82,128 @@ describe("endSession", () => {
 });
 
 
+describe("a demo brand", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    vi.stubGlobal("window", { localStorage: memoryStorage(), sessionStorage: memoryStorage() });
+  });
+
+  const demoState = () => {
+    const state = signedInState();
+    return { ...state, workspaces: state.workspaces.map((w) => ({ ...w, id: "demo-1", isDemo: true })) };
+  };
+
+  it("is never created from this browser's copy, so a deleted one stays deleted", async () => {
+    const repo = adapter();
+    await repo.save(demoState());
+    await repo.endSession();
+    expect(calls).toEqual([]);
+  });
+
+  it("is deleted once, and nothing is saved after", async () => {
+    const repo = adapter();
+    const state = demoState();
+    const [ws] = state.workspaces;
+    vi.mocked(api).mockResolvedValueOnce({ id: ws.id, slug: ws.slug, version: 1, data: ws, fileBase: "" });
+    await repo.openDemo(state);
+    await repo.save(state);
+    calls.length = 0;
+    await repo.deleteBrand("demo-1");
+    await repo.endSession();
+    expect(calls).toEqual([{ path: "/brands/demo-1/", method: "DELETE" }]);
+  });
+
+  it("counts as deleted when the server no longer has it", async () => {
+    vi.mocked(api).mockRejectedValueOnce(new ApiError("Not found.", 404, {}, { detail: "Not found." }));
+    await expect(adapter().deleteBrand("demo-1")).resolves.toBeUndefined();
+    vi.mocked(api).mockRejectedValueOnce(new ApiError("down", 503));
+    await expect(adapter().deleteBrand("demo-1")).rejects.toThrow("down");
+  });
+});
+
+describe("a brand deleted for good", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    vi.stubGlobal("window", { localStorage: memoryStorage(), sessionStorage: memoryStorage() });
+  });
+
+  const watched = () => {
+    const onLost = vi.fn();
+    const onRefused = vi.fn();
+    return { onLost, onRefused, repo: createApiAdapter({ onServerCopy: noop, onRefused, onLost, onBilling: noop }) };
+  };
+
+  it("isn't created again by a browser that still holds it", async () => {
+    const { repo, onLost, onRefused } = watched();
+    const state = signedInState();
+    vi.mocked(api).mockRejectedValueOnce(new ApiError("This brand was deleted.", 410, {}, { code: "brand_deleted" }));
+    await repo.save(state);
+    await repo.endSession();
+    expect(onLost).toHaveBeenCalledWith(state.workspaces[0], true);
+    expect(onRefused).not.toHaveBeenCalled();
+  });
+
+  it("leaves its owner's screen when a save finds it gone", async () => {
+    vi.useFakeTimers();
+    try {
+      const { repo, onLost, onRefused } = watched();
+      const state = signedInState();
+      const [ws] = state.workspaces;
+      await repo.save(state);
+      await vi.advanceTimersByTimeAsync(1000);
+      const edited = { ...state, workspaces: [{ ...ws, name: "Edited" }] };
+      vi.mocked(api).mockRejectedValueOnce(new ApiError("Not found.", 404, {}, { detail: "Not found." }));
+      await repo.save(edited);
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(onLost).toHaveBeenCalledWith(edited.workspaces[0], true);
+      expect(onRefused).not.toHaveBeenCalled();
+      // And it isn't created again from what this browser held.
+      calls.length = 0;
+      await vi.advanceTimersByTimeAsync(5000);
+      await repo.endSession();
+      expect(calls).toEqual([]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  // The host's own 404s while the API is being deployed: a page, or Railway's JSON.
+  it.each([null, { status: "error", code: 404, message: "Application not found" }])("keeps the brand and its edits when a 404 isn't the API's (%j)", async (body) => {
+    vi.useFakeTimers();
+    try {
+      const { repo, onLost, onRefused } = watched();
+      const state = signedInState();
+      await repo.save(state);
+      await vi.advanceTimersByTimeAsync(1000);
+      calls.length = 0;
+      vi.mocked(api).mockRejectedValueOnce(new ApiError("Something went wrong.", 404, {}, body));
+      await repo.save({ ...state, workspaces: [{ ...state.workspaces[0], name: "Edited" }] });
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(calls).toEqual([]);
+      // Sent again on its own once the API is back.
+      await vi.advanceTimersByTimeAsync(60_000);
+      expect(calls).toEqual([{ path: `/brands/${state.workspaces[0].id}/`, method: "PUT" }]);
+      expect(onLost).not.toHaveBeenCalled();
+      expect(onRefused).not.toHaveBeenCalled();
+      await repo.endSession();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("isn't called deleted on a 404 that isn't the API's", async () => {
+    vi.mocked(api).mockRejectedValueOnce(new ApiError("Something went wrong.", 404));
+    await expect(watched().repo.deleteBrand("b1")).rejects.toThrow("Something went wrong.");
+  });
+
+  it("stays when the server refuses the delete", async () => {
+    const { repo } = watched();
+    const refusal = new ApiError("Cancel the subscription.", 400, {}, { code: "subscription_active" });
+    vi.mocked(api).mockRejectedValueOnce(refusal);
+    await expect(repo.deleteBrand("b1")).rejects.toBe(refusal);
+  });
+});
+
 describe("rejected creates", () => {
   it("retries a corrected brand as a create and reports the refusal", async () => {
     vi.useFakeTimers();

@@ -33,8 +33,8 @@ const FormSection = ({ title, description, icon, variant = "plain", headingLevel
     <>
       <header className="flex items-start justify-between gap-space-5">
         <div className="flex min-w-0 flex-col gap-space-1">
-          <H id={`${id}-title`} className="flex items-center gap-space-3 text-h5 font-medium text-text">
-            {icon && <Icon name={icon} size={18} className="text-text-muted" />}
+          <H id={`${id}-title`} className="flex items-center gap-space-3 text-h5 font-semibold text-text">
+            {icon && <Icon name={icon} size={16} className="text-text-muted" />}
             {title}
           </H>
           {description && <p className="text-caption text-text-muted">{description}</p>}

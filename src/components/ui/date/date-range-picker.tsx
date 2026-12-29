@@ -139,7 +139,7 @@ const DateRangePicker = ({
           className="mk-field flex h-control-sm items-center gap-space-3 text-text-disabled"
           aria-disabled="true"
         >
-          <Icon name="calendar" size={18} />
+          <Icon name="calendar" size={16} />
           {text}
         </span>
       ) : (
@@ -186,7 +186,7 @@ const DateRangePicker = ({
                       // A preset entirely outside the allowed days can't be chosen.
                       disabled={range === null}
                       onClick={() => range && setDraft(range)}
-                      className={`rounded-lg px-space-4 py-space-2 text-start text-caption font-medium transition-colors disabled:cursor-not-allowed disabled:text-text-disabled ${active === p ? "bg-accent-soft text-accent-on-soft" : "text-text-muted enabled:hover:bg-ink-soft enabled:hover:text-text"}`}
+                      className={`rounded-lg px-space-4 py-space-2 text-start text-caption font-semibold transition-colors disabled:cursor-not-allowed disabled:text-text-disabled ${active === p ? "bg-accent-soft text-accent-on-soft" : "text-text-muted enabled:hover:bg-ink-soft enabled:hover:text-text"}`}
                     >
                       {names[p]}
                     </button>

@@ -1,24 +1,27 @@
 import type { ReactNode } from "react";
-import { DOT_VARIANT_CLASSES, SOFT_VARIANT_CLASSES, type BadgeTone } from "./variants";
+import { SOFT_VARIANT_CLASSES, type BadgeTone } from "./variants";
 
 type BadgeSize = "sm" | "md";
 
 const sizes: Record<BadgeSize, string> = {
-  // The spec's Badge (§6.9): 24px, an oval 12px radius, beside a title or in
-  // a table cell.
-  sm: "h-badge min-w-7.5 gap-space-1 rounded-badge px-2 text-caption",
+  // Beside a title or in a table cell: a 24px capsule.
+  sm: "h-6 min-w-6 gap-space-1 rounded-full px-2.5 text-caption",
   // The spec's Tag (§6.7): 36px with an 8px radius.
   md: "h-tag gap-space-3 rounded-lg px-space-5 text-body",
 };
 
 type BadgeProps = {
+  /** `tag`: a 22px label with the control corner, for a grade or a kind inside a card (Stitch c12, c13). */
+  shape?: "pill" | "tag";
+  title?: string;
   tone?: BadgeTone;
   size?: BadgeSize;
   /** An `<Icon>` before the label. */
   icon?: ReactNode;
   /**
-   * Draw it as the spec's StatusTag (§6.8) instead: a 28px neutral pill with
-   * muted text, where only the dot carries the tone.
+   * A status (Stitch, Dec 2026): a tinted pill in its tone, as the designer
+   * drew it, without a dot or an edge. The word says the status, so nothing
+   * relies on hue alone.
    */
   dot?: boolean;
   className?: string;
@@ -26,18 +29,22 @@ type BadgeProps = {
 };
 
 /** A short status or count. */
-const Badge = ({ tone = "neutral", size = "sm", icon, dot = false, className = "", children }: BadgeProps) =>
-  dot ? (
+const Badge = ({ tone = "neutral", size = "sm", icon, dot = false, shape = "pill", title, className = "", children }: BadgeProps) =>
+  shape === "tag" ? (
+    <span title={title} className={`inline-flex h-5.5 shrink-0 items-center whitespace-nowrap rounded-control px-space-3 text-caption font-semibold ${SOFT_VARIANT_CLASSES[tone]} ${className}`}>
+      {icon}
+      {children}
+    </span>
+  ) : dot ? (
     <span
-      className={`inline-flex h-status-tag shrink-0 items-center gap-space-3 whitespace-nowrap rounded-md bg-surface-2 px-space-4 text-caption font-medium text-text-muted ${className}`}
+      className={`inline-flex h-6.5 shrink-0 items-center gap-space-2 whitespace-nowrap rounded-full px-2.5 text-caption font-semibold ${SOFT_VARIANT_CLASSES[tone]} ${className}`}
     >
-      <span aria-hidden className={`size-2 shrink-0 rounded-full ${DOT_VARIANT_CLASSES[tone]}`} />
       {icon}
       {children}
     </span>
   ) : (
     <span
-      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium ${sizes[size]} ${SOFT_VARIANT_CLASSES[tone]} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center whitespace-nowrap font-semibold ${sizes[size]} ${SOFT_VARIANT_CLASSES[tone]} ${className}`}
     >
       {icon}
       {children}

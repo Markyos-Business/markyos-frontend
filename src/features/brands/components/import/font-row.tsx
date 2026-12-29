@@ -7,7 +7,7 @@ type FontRowProps = { script: "latin" | "arabic"; label: string; fonts: Detected
 export function FontRow({ script, label, fonts, value, onChange }: FontRowProps) {
   return (
     <div className="flex items-start gap-ctl-row">
-      <span className="w-[54px] shrink-0 pt-1.5 text-caption font-medium text-text-muted">{label}</span>
+      <span className="w-[54px] shrink-0 pt-1.5 text-caption font-semibold text-text-muted">{label}</span>
       <div className="flex flex-wrap gap-ctl-row">
         {fonts.map((f) => {
           const on = value === f.name;

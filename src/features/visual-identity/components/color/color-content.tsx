@@ -3,17 +3,52 @@
 import { colorRoleName, colorUsage } from "@/lib/data/colorRoles";
 import { useState } from "react";
 import { useAppActions } from "@/contexts/AppContext";
-import { useToast, Icon, PageHeader, Button, IconButton } from "@/components/ui";
+import { useToast, Badge, Icon, Button, IconButton } from "@/components/ui";
 import { ColorEditorModal } from "./color-editor-modal";
 import { ExtractFromLogoModal } from "./extract-from-logo-modal";
 import { ContrastReport } from "@/features/guideline-site";
 import { ColorSwatch, SlotKind, Workspace } from "@/types";
+import { textLevel } from "../../utils/text-level";
 import { contrastRatio, hexToRgb, rgbToCmyk } from "@/lib/utils";
 import { useColorNameTranslations } from "../../hooks/use-color-name-translations";
 import { nameLang, needsNameTranslation } from "@/lib/data/colorNames";
-import { plural } from "@/lib/i18n/plural";
 
 type EditorState = { mode: "add" } | { mode: "edit"; color: ColorSwatch };
+
+/** How a colour reads as text on white and on black, each on its own: one of the two always passes. */
+function TextLevels({ hex, isAr }: { hex: string; isAr: boolean }) {
+  return (
+    <div className="flex flex-wrap gap-space-2 pt-space-2">
+      {([["#FFFFFF", isAr ? "على الأبيض" : "On white"], ["#000000", isAr ? "على الأسود" : "On black"]] as const).map(([ground, label]) => {
+        const level = textLevel(hex, ground);
+        if (!level) return null;
+        return (
+          <Badge key={ground} shape="tag" tone={level === "AAA" || level === "AA" ? "success" : "warning"}
+            title={isAr ? "تباين هذا اللون حين يُكتب به نص على هذه الخلفية" : "This colour's contrast when text is written in it on that ground"}>
+            {label} {level === "fail" ? (isAr ? "ضعيف" : "Low") : level === "AA18" ? "AA 18+" : level}
+          </Badge>
+        );
+      })}
+    </div>
+  );
+}
+
+type ColourValueProps = { label: string; value: string; shown: string; name: string; isAr: boolean; onCopy: (label: string, value: string) => void };
+
+/** One of a colour's codes; a click copies it. */
+function ColourValue({ label, value, shown, name, isAr, onCopy }: ColourValueProps) {
+  return (
+    <button /* button-audit-ignore: the colour value itself, clicked to copy */
+      type="button"
+      dir="ltr"
+      onClick={() => onCopy(label, value)}
+      title={isAr ? `نسخ قيمة ${label} للون \u2068${name}\u2069` : `Copy the ${label} value for ${name}`}
+      className={`mk-tap cursor-pointer self-start font-mono text-caption tabular-nums ${label === "HEX" ? "text-text-faint" : "text-text-muted"}`}
+    >
+      {shown}
+    </button>
+  );
+}
 
 export function ColorContent({ ws }: { ws: Workspace }) {
   const { addColor, updateColor, removeColor, setPrimaryColor, uiLang } = useAppActions();
@@ -45,148 +80,85 @@ export function ColorContent({ ws }: { ws: Workspace }) {
   }
 
   return (
-    <div className="flex-1 min-h-0 px-7 py-6.5 flex flex-col gap-5 overflow-auto">
-      <PageHeader
-        title={isAr ? "الألوان" : "Colour"}
-        description={isAr
-              ? `${plural("ar", ws.colors.length, { zero: "لا ألوان", one: "لون واحد", two: "لونان", few: "{n} ألوان", many: "{n} لونًا", other: "{n} لون" })} · اضغط على أي رمز لنسخه، أو على القلم لتعديله.`
-              : `${plural("en", ws.colors.length, { one: "{n} colour", other: "{n} colours" })} · click a code to copy it, or the pencil to edit.`}
-        actions={<>
-        <div className="flex gap-ctl-row">
+    <div className="flex-1 min-h-0 mk-column-wide pb-24 pt-space-8 flex flex-col gap-space-8 overflow-auto">
+      <h2 className="sr-only">{isAr ? "الألوان" : "Colour"}</h2>
+      {/* What a click does, and the two ways a colour gets here (Stitch c12). */}
+      <div className="flex flex-wrap items-center justify-between gap-space-6">
+        <p className="text-body text-text-muted">
+          {isAr ? "انقر على أي رمز لوني لنسخه، أو التقط الألوان مباشرة من الشعار." : "Click any colour code to copy it, or pick colours straight from the logo."}
+        </p>
+        <div className="flex items-center gap-space-3">
           <Button
             variant="secondary"
-            size="md"
             onClick={() => setExtracting(true)}
             title={hasArtwork ? (isAr ? "اقرأ الألوان الموجودة فعليًا في الشعار" : "Read the colours actually present in your logo") : undefined}
             // Says why on hover and focus, not only in a title nobody sees on a disabled button.
             disabledReason={hasArtwork ? undefined : isAr ? "ارفع شعارًا أولًا" : "Upload a logo first"}
-            icon={<Icon name="palette" size={18} className="text-accent-text" />}
           >
-            {isAr ? "من الشعار" : "Pick from logo"}
+            {isAr ? "التقاط من الشعار" : "Pick from logo"}
           </Button>
-          <Button variant="primary" size="md" icon={<Icon name="plus" size={18} />} onClick={() => setEditor({ mode: "add" })}>
-            {isAr ? "أضف لونًا" : "Add colour"}
+          <Button variant="primary" onClick={() => setEditor({ mode: "add" })}>
+            {isAr ? "إضافة لون" : "Add colour"}
           </Button>
         </div>
-        </>}
-      />
+      </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+      <div className="grid shrink-0 grid-cols-1 gap-space-6 sm:grid-cols-2 lg:grid-cols-4">
         {ws.colors.map((c) => {
           const rgb = hexToRgb(c.hex);
           const cmyk = rgb ? rgbToCmyk(rgb) : null;
+          const other = nameLang(c.name) === "ar" ? "en" : "ar";
+          const missing = !!c.name.trim() && needsNameTranslation(c);
+          const usage = [colorRoleName(c.role, isAr), colorUsage(c, isAr)].filter(Boolean).join(" · ");
           return (
-            <div key={c.id} className="rounded-card overflow-hidden bg-surface-1" >
-              <div
-                className="h-[104px]"
-                style={{
-                  background: c.hex,
-                  boxShadow: c.isPrimary
-                    ? "inset 0 0 0 1px var(--accent-edge)"
-                    : "inset 0 0 0 1px var(--hairline-strong)",
-                }}
-              />
-              <div className="px-4 py-3.5 flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-ctl-row">
+            <article key={c.id} className="flex flex-col overflow-hidden rounded-card border border-hairline bg-card">
+              <div className="h-24 shrink-0 border-b border-hairline" style={{ background: c.hex }} />
+              <div className="flex flex-1 flex-col gap-space-1 p-space-6">
+                <div className="flex items-start justify-between gap-space-3">
+                  <span dir="auto" className="bidi-auto min-w-0 text-h5 font-semibold text-text">
+                    {c.name}
+                    {c.isPrimary && <span>{isAr ? " (الأساسي)" : " (Primary)"}</span>}
+                  </span>
+                </div>
+                <ColourValue label="HEX" value={c.hex.toUpperCase()} shown={c.hex.toUpperCase()} name={c.name} isAr={isAr} onCopy={copyValue} />
+                {rgb && <ColourValue label="RGB" value={`rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`} shown={`${rgb.r} · ${rgb.g} · ${rgb.b}`} name={c.name} isAr={isAr} onCopy={copyValue} />}
+                {cmyk && <ColourValue label="CMYK" value={`cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`} shown={`${cmyk.c} ${cmyk.m} ${cmyk.y} ${cmyk.k}`} name={c.name} isAr={isAr} onCopy={copyValue} />}
+                <TextLevels hex={c.hex} isAr={isAr} />
+                <div className="mt-auto flex items-end justify-between gap-space-3 pt-space-2">
                   <div className="flex min-w-0 flex-col">
-                    <span className="font-semibold text-[14px] truncate">{c.name}</span>
                     {/* The name in the other language, or that there isn't one yet: the
                         guide in that language otherwise shows this name unannounced. */}
-                    {c.name.trim() && (() => {
-                      const other = nameLang(c.name) === "ar" ? "en" : "ar";
-                      const missing = needsNameTranslation(c);
-                      const text = missing
-                        ? other === "ar"
-                          ? isAr ? "لا اسم عربي بعد" : "No Arabic name yet"
-                          : isAr ? "لا اسم إنجليزي بعد" : "No English name yet"
-                        : c.nameTranslation!.text;
-                      return (
-                        <span dir={missing ? undefined : other === "ar" ? "rtl" : "ltr"} className={`truncate text-caption ${missing ? "text-warning" : "text-text-muted"}`}>
-                          {text}
-                        </span>
-                      );
-                    })()}
-                    {/* What it's for: its role and usage note, in the reader's language. */}
-                    {(c.role || colorUsage(c, isAr)) && (
-                      <span dir="auto" className="text-caption text-text-muted" data-color-usage>
-                        {[colorRoleName(c.role, isAr), colorUsage(c, isAr)].filter(Boolean).join(" · ")}
+                    {c.name.trim() && (
+                      <span dir={missing ? undefined : other === "ar" ? "rtl" : "ltr"} className={`truncate text-caption ${missing ? "text-warning" : "text-text-muted"}`}>
+                        {missing
+                          ? other === "ar"
+                            ? isAr ? "لا اسم عربي بعد" : "No Arabic name yet"
+                            : isAr ? "لا اسم إنجليزي بعد" : "No English name yet"
+                          : c.nameTranslation!.text}
                       </span>
                     )}
+                    {usage && <span dir="auto" className="text-caption text-text-muted" data-color-usage>{usage}</span>}
                   </div>
-                  <div className="flex items-center gap-ctl-row shrink-0">
-                    {c.isPrimary && (
-                      <span
-                        // 12px minimum; tracked only in Latin (letter-spacing breaks Arabic joins).
-                        className="text-caption font-medium px-2 py-[5px] rounded-md"
-                        style={{ letterSpacing: isAr ? undefined : ".08em", background: "var(--accent-soft)", color: "var(--accent-on-soft)" }}
-                      >
-                        {isAr ? "أساسي" : "PRIMARY"}
-                      </span>
-                    )}
-                    <IconButton
-                      icon="pen"
-                      iconSize={16}
-                      size="xs"
-                      onClick={() => setEditor({ mode: "edit", color: c })}
-                      label={isAr ? `تعديل \u2068${c.name}\u2069` : `Edit ${c.name}`}
-                      title={isAr ? `تعديل \u2068${c.name}\u2069، أو جعله أساسيًا، أو حذفه` : `Edit, set primary, or delete ${c.name}`}
-                    />
-                  </div>
-                </div>
-                <div
-                  dir="ltr"
-                  className="flex flex-col items-start text-caption tabular-nums"
-                  style={{ fontFamily: "ui-monospace, Menlo, monospace", color: "var(--text-muted)" }}
-                >
-                  <button /* button-audit-ignore: the colour value itself, clicked to copy */
-                    type="button"
-                    onClick={() => copyValue("HEX", c.hex.toUpperCase())}
-                    title={isAr ? `نسخ قيمة HEX للون \u2068${c.name}\u2069` : `Copy the HEX value for ${c.name}`}
-                    className="mk-tap text-start cursor-pointer hover:text-text"
-                  >
-                    {c.hex.toUpperCase()}
-                  </button>
-                  <button /* button-audit-ignore: the colour value itself, clicked to copy */
-                    type="button"
-                    disabled={!rgb}
-                    onClick={() => rgb && copyValue("RGB", `rgb(${rgb.r}, ${rgb.g}, ${rgb.b})`)}
-                    title={rgb ? (isAr ? `نسخ قيمة RGB للون \u2068${c.name}\u2069` : `Copy the RGB value for ${c.name}`) : undefined}
-                    className="mk-tap text-start cursor-pointer hover:text-text disabled:cursor-default"
-                  >
-                    {rgb ? `${rgb.r} · ${rgb.g} · ${rgb.b}` : "—"}
-                  </button>
-                  <button /* button-audit-ignore: the colour value itself, clicked to copy */
-                    type="button"
-                    disabled={!cmyk}
-                    onClick={() =>
-                      cmyk && copyValue("CMYK", `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)`)
-                    }
-                    title={cmyk ? (isAr ? `نسخ قيمة CMYK للون \u2068${c.name}\u2069` : `Copy the CMYK value for ${c.name}`) : undefined}
-                    className="mk-tap text-start cursor-pointer hover:text-text disabled:cursor-default"
-                  >
-                    {cmyk ? `${cmyk.c} ${cmyk.m} ${cmyk.y} ${cmyk.k}` : "—"}
-                  </button>
+                  <IconButton
+                    icon="pen"
+                    iconSize={16}
+                    size="xs"
+                    onClick={() => setEditor({ mode: "edit", color: c })}
+                    label={isAr ? `تعديل \u2068${c.name}\u2069` : `Edit ${c.name}`}
+                    title={isAr ? `تعديل \u2068${c.name}\u2069، أو جعله أساسيًا، أو حذفه` : `Edit, set primary, or delete ${c.name}`}
+                  />
                 </div>
               </div>
-            </div>
+            </article>
           );
         })}
-        <button /* button-audit-ignore: the add tile at the end of the swatch grid, a card not a button */
-          type="button"
-          onClick={() => setEditor({ mode: "add" })}
-          className="rounded-card flex flex-col items-center justify-center gap-2.5 cursor-pointer shadow-edge text-text-muted min-h-55"
-          
-        >
-          <Icon name="plus" size={22} />
-          <span className="text-[13px] font-medium">{isAr ? "أضف لونًا" : "Add colour"}</span>
-        </button>
       </div>
 
       {/* Contrast sits right under the palette because that is where the fix
           is: a failing ratio is a swatch to change. Under it, not above it, so
           the colours themselves are the first thing on the page. */}
       {ws.colors.length > 0 && (
-        <div className="mk-surface rounded-card bg-surface-1 p-5">
+        <div className="shrink-0 rounded-card border border-hairline bg-card p-space-8">
           <ContrastReport ws={ws} isAr={isAr} />
         </div>
       )}
@@ -199,7 +171,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
             className="flex items-center gap-3 px-4 py-3.5 rounded-card cursor-pointer text-start bg-surface-1"
             
           >
-            <Icon name="adjust" size={18} style={{ color: "var(--accent-text)" }} />
+            <Icon name="adjust" size={16} style={{ color: "var(--accent-text)" }} />
             <span className="text-[13px]" style={{ color: "var(--text-secondary)" }}>
               {accentSwatch?.name} on Canvas — contrast ratio {ratio.toFixed(2)}:1,{" "}
               {passesSmall
@@ -208,7 +180,7 @@ export function ColorContent({ ws }: { ws: Workspace }) {
                 ? "passes WCAG AA for large text (≥18px) only."
                 : "fails WCAG AA."}
             </span>
-            <span className="ms-auto text-[13px] font-medium" style={{ color: "var(--accent-text)" }}>
+            <span className="ms-auto text-[13px] font-semibold" style={{ color: "var(--accent-text)" }}>
               {showReport ? "Hide" : "Full"} WCAG 2.2 matrix
             </span>
           </button>

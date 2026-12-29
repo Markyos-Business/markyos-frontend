@@ -26,15 +26,14 @@ export function ResetConfirmStep({ reset }: { reset: ResetState }) {
             ? c.reset.issuedSubtitle
             : c.reset.enterSubtitle
       }
+      footerInside
       footer={
-        <>
-          <Button type="button" variant="ghost" onClick={reset.startOver}>
-            {c.reset.differentEmail}
-          </Button>
-        </>
+        <Button type="button" variant="ghost" size="inline" onClick={reset.startOver}>
+          {c.reset.differentEmail}
+        </Button>
       }
     >
-      <form onSubmit={reset.confirmReset} className="flex flex-col gap-4" noValidate>
+      <form onSubmit={reset.confirmReset} className="flex flex-col gap-field-stack" noValidate>
         <AlertBanner message={reset.errors.form ?? (API_ENABLED ? reset.errors.token : undefined)} />
 
         {API_ENABLED ? null : reset.issued ? (
@@ -88,10 +87,10 @@ export function ResetConfirmStep({ reset }: { reset: ResetState }) {
           autoComplete="new-password"
         />
 
-        <Button type="submit" variant="primary" className="mt-1 w-full" disabled={reset.busy}>
+        <Button type="submit" variant="primary" className="w-full" disabled={reset.busy}>
           {reset.busy ? c.reset.saving : reset.invited ? c.reset.openBrand : reset.setup ? c.reset.continue : c.reset.setNew}
         </Button>
-        <p className="text-[11.5px] leading-[1.5] text-text-faint">
+        <p className="text-center text-caption text-text-muted">
           {c.reset.afterNote}
         </p>
       </form>

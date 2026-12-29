@@ -22,7 +22,7 @@ export function useFreeBrandGate() {
 
   return useCallback(
     (action: () => void) => {
-      const unpaid = myWorkspaces.filter((w) => w.ownerAccountId === accountId && !hasPlan(w.billing));
+      const unpaid = myWorkspaces.filter((w) => !w.isDemo && w.ownerAccountId === accountId && !hasPlan(w.billing));
       if (limits.freeBrands === null || unpaid.length < limits.freeBrands) return action();
       // With several unpaid brands (older accounts), each needs a plan
       // before another fits: the modal says how many and starts with one.

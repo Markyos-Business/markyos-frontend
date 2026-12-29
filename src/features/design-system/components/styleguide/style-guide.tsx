@@ -37,7 +37,7 @@ const StyleGuide = () => {
     <UiStringsProvider lang={lang}>
       <div dir={isAr ? "rtl" : "ltr"} lang={lang} className="min-h-screen bg-canvas text-text">
         <header className="sticky top-0 z-sticky flex flex-wrap items-center justify-between gap-space-5 bg-canvas px-space-6 py-space-4 shadow-rule-b sm:px-space-10">
-          <h1 className="text-h4 font-medium">{c.title}</h1>
+          <h1 className="text-h4 font-semibold">{c.title}</h1>
           <div className="flex flex-wrap items-center gap-space-5">
             <SegmentedToggle
               label={c.theme}
@@ -61,7 +61,7 @@ const StyleGuide = () => {
             <p className="max-w-2xl text-text-muted">{c.intro}</p>
             <nav aria-label={c.title} className="flex flex-wrap gap-space-5">
               {SECTIONS.map((id) => (
-                <a key={id} href={`#${id}`} className="text-ui font-medium">
+                <a key={id} href={`#${id}`} className="text-ui font-semibold">
                   {c.sections[id]}
                 </a>
               ))}

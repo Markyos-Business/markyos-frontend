@@ -28,7 +28,7 @@ export function PreviewPanel({ preview, error, kind, language, participants, onK
   return (
     <aside aria-label={t("How it will be read", "كيف ستُقرأ")} className="mk-surface flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-8 lg:sticky lg:top-0">
       <div className="flex items-center justify-between gap-space-3">
-        <h2 className="text-h5 font-medium">{t("Preview", "المعاينة")}</h2>
+        <h2 className="text-h5 font-bold">{t("Preview", "المعاينة")}</h2>
         {preview && (
           <span className="text-caption text-text-muted tabular-nums">
             {preview.wordCount.toLocaleString("en")} {t("words", "كلمة")}
@@ -75,7 +75,7 @@ export function PreviewPanel({ preview, error, kind, language, participants, onK
                     return (
                       <li key={s.label} className="flex flex-col gap-field-stack-compact">
                         <span className="flex items-center gap-ctl-row text-caption text-text-muted">
-                          <span className="bidi-plain font-medium text-text-secondary">
+                          <span className="bidi-plain font-semibold text-text-secondary">
                             {s.label}
                           </span>
                           <span>

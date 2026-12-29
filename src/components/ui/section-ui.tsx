@@ -1,43 +1,51 @@
 "use client";
 
+import { createContext, useContext } from "react";
 import type { ReactNode } from "react";
 import { AutoTextarea } from "./auto-textarea";
 import { Icon } from "./icon";
 import { SwitchMark } from "./switch-mark";
 import { RichText, RichTextEditor, richIsEmpty } from "./rich-text/rich-text";
 
+/** The section's place in a numbered document ("01"), for the Section marked `lead` (Stitch c7). */
+const SectionNumberContext = createContext<number | null>(null);
+
 type SectionProps = {
   title: string;
-  icon: string;
+  /** One line under a lead section's title: what belongs here. */
+  hint?: ReactNode;
   /** Beside the title, e.g. a count or a toggle. */
   right?: ReactNode;
+  /** The page's main section: a larger title, with its number before it when it has one. */
+  lead?: boolean;
   children: ReactNode;
 };
 
-const Section = ({ title, icon, right, children }: SectionProps) => (
-  // `mk-surface` is the edge. A fill alone puts `--surface-1` on `--canvas`,
-  // which is 1.06:1 on the dark theme — a panel nobody can find the boundary
-  // of. See the note in tailwind/base.js.
-  <section className="mk-surface flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-8">
-    <div className="flex items-center gap-space-4">
-      <Icon name={icon} size={18} className="text-accent-text" />
+const Section = ({ title, hint, right, lead = false, children }: SectionProps) => {
+  const number = useContext(SectionNumberContext);
+  // Inside a numbered sheet (the strategy editor) the sheet is the card: the
+  // lead section sits straight on it and the others are quiet cards within it.
+  const sheet = number !== null;
+  return (
+  // A white card with a real hairline (Stitch, Dec 2026): the border is the
+  // edge in both themes, so the panel never relies on its fill to be found.
+  <section className={`flex flex-col gap-space-6 ${sheet && lead ? "" : `rounded-card border border-hairline p-space-8 ${sheet ? "bg-canvas" : "bg-surface-0"}`}`}>
+    <div className="flex flex-wrap items-center gap-space-4">
       {/*
-       * An `h2`, not a `span`.
-       *
-       * These are the panels every settings, strategy and governance page is
-       * built from, and they were styled as headings without being headings —
-       * so a screen reader got one landmark per page and no way to move
-       * between the sections of it. This is the structure sighted readers are
-       * already being shown; the markup just did not say so.
+       * An `h2`, not a `span`: a screen reader moves between a page's
+       * sections by these headings.
        */}
-      <h2 dir="auto" className="bidi-auto flex-1 text-h5 font-medium">
+      <h2 dir="auto" className={`bidi-auto min-w-40 flex-1 ${sheet && lead ? "text-h2 font-bold" : `font-semibold ${lead ? "text-h3" : "text-h4"}`}`}>
+        {sheet && lead && <span aria-hidden>{number}. </span>}
         {title}
       </h2>
       {right}
     </div>
+    {hint && <p dir="auto" className="bidi-auto -mt-space-5 text-pretty text-body text-text-muted">{hint}</p>}
     {children}
   </section>
-);
+  );
+};
 
 type RowProps = { label: string; hint?: string; right: ReactNode };
 
@@ -51,7 +59,7 @@ const Row = ({ label, hint, right }: RowProps) => (
         its own base direction so a Latin hint keeps Latin layout — and its
         trailing full stop — inside the Arabic UI. */}
     <div className="min-w-0 flex-1 basis-48">
-      <div dir="auto" className="bidi-auto text-body font-medium [overflow-wrap:anywhere]">
+      <div dir="auto" className="bidi-auto text-body font-semibold [overflow-wrap:anywhere]">
         {label}
       </div>
       {hint && (
@@ -184,5 +192,5 @@ const EditableField = ({
   </div>
 );
 
-export { EditableField, EmptyHint, Row, Section, Switch };
+export { EditableField, EmptyHint, Row, Section, SectionNumberContext, Switch };
 export type { EditableFieldProps, EmptyHintProps, RowProps, SectionProps, SwitchProps };

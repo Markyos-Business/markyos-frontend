@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ActionsDropdown, Icon } from "@/components/ui";
+import type { ReactNode } from "react";
+import { Icon } from "@/components/ui";
 import type { PathStepKey } from "@/types";
 import type { OverviewCopy } from "../copy";
 import { STEP_ICON, stepHref } from "../logic";
@@ -16,76 +17,78 @@ const STEP_INK: Record<StepState, string> = {
 };
 
 /**
- * The project path: Discover → Handoff (Overview, 22 Nov 2026). An ordered
- * list of links, one per step, each to the step's own page; the current
- * step carries aria-current="step" and every state is said in words for a
- * screen reader. One row from 1280px (mirrored in Arabic by the flex
- * direction), four columns on a tablet, one column on a phone. Owners and editors skip or un-skip a
- * step from its ⋯ menu.
+ * The project path, Discover → Handoff (Stitch c1): the stage the brand is
+ * at, what to do next and why, the page's main action, then the eight steps
+ * in two rows of four. An ordered list of links, one per step, each to the
+ * step's own page; the current step carries aria-current="step" and every
+ * state is said in words for a screen reader. Skipping a step is in the
+ * header's ⋯ menu.
  */
 export function PathRail({
   steps,
   stage,
+  note,
+  title,
+  body,
   slug,
   copy,
-  canEdit,
-  onSkip,
+  action,
 }: {
   steps: OverviewStep[];
   stage: PathStepKey | null | undefined;
+  /** Beside the stage's number, e.g. "3 drafts waiting for review". */
+  note?: string;
+  title: string;
+  body?: string;
   slug: string;
   copy: OverviewCopy;
-  canEdit: boolean;
-  onSkip: (step: PathStepKey, skipped: boolean) => void;
+  /** The page's main action, and at most one quieter one before it. */
+  action?: ReactNode;
 }) {
+  const at = stage ? steps.findIndex((step) => step.key === stage) : -1;
   return (
-    <nav aria-label={copy.path.label} className="mk-surface rounded-card bg-surface-1 p-space-5">
-      <ol className="flex flex-col gap-space-2 md:grid md:grid-cols-4 xl:flex xl:flex-row xl:gap-space-1">
-        {steps.map((step, i) => {
-          const current = step.key === stage;
-          const label = copy.steps[step.key];
-          const state = copy.stepState[step.state];
-          return (
-            <li key={step.key} className="relative flex min-w-0 flex-1 items-center gap-space-1">
-              <Link
-                href={stepHref(slug, step.key)}
-                aria-current={current ? "step" : undefined}
-                // button-audit-ignore: a step of the project path, drawn as a path stop
-                className={`mk-shaped flex min-h-ctl-md min-w-0 flex-1 items-center overflow-hidden gap-space-3 rounded-lg px-space-3 py-space-2 xl:flex-col xl:items-start xl:gap-space-1 ${
-                  current ? "bg-accent-soft shadow-edge" : ""
-                }`}
-              >
-                <span className="flex items-center gap-space-2">
-                  <Icon name={STEP_ICON[step.state]} size={18} className={`shrink-0 ${STEP_INK[step.state]}`} />
-                  <span aria-hidden className="text-caption tabular-nums text-text-faint">{i + 1}</span>
-                </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className={`truncate text-body ${current ? "font-medium text-text" : step.state === "skipped" ? "text-text-faint line-through" : "text-text"}`}>
-                    {label}
+    <section className="flex flex-col gap-space-8 rounded-card border border-hairline bg-card p-space-8">
+      <div className="flex flex-col gap-space-6 lg:flex-row lg:items-center">
+        <div className="flex min-w-0 flex-1 flex-col gap-space-1">
+          {at >= 0 && (
+            <p className="flex flex-wrap items-center gap-space-2 text-caption font-semibold text-text-faint">
+              <span className="font-mono text-text">{copy.path.stageOf(at + 1, steps.length)}</span>
+              {note && <span className="tabular-nums">· {note}</span>}
+            </p>
+          )}
+          <h2 className="text-h3 font-semibold text-text">{title}</h2>
+          {body && <p className="text-pretty text-body text-text-muted">{body}</p>}
+        </div>
+        {action && <div className="flex shrink-0 flex-wrap items-center gap-space-3">{action}</div>}
+      </div>
+      <nav aria-label={copy.path.label} className="border-t border-hairline pt-space-6">
+        <ol className="grid grid-cols-2 gap-space-3 sm:grid-cols-4">
+          {steps.map((step, i) => {
+            const current = step.key === stage;
+            return (
+              <li key={step.key} className="min-w-0">
+                <Link
+                  href={stepHref(slug, step.key)}
+                  aria-current={current ? "step" : undefined}
+                  // button-audit-ignore: a step of the project path, drawn as a path stop
+                  className={`mk-shaped flex min-h-9.5 items-center gap-space-3 rounded-sm border px-space-3 text-body font-semibold ${
+                    current ? "border-accent bg-canvas text-text" : step.state === "done" ? "border-transparent bg-canvas text-text" : "border-transparent text-text-faint"
+                  }`}
+                >
+                  <Icon name={current ? "pending" : STEP_ICON[step.state]} size={16} className={`shrink-0 ${current ? "text-text" : STEP_INK[step.state]}`} />
+                  <span className={`truncate ${step.state === "skipped" ? "line-through" : ""}`}>
+                    {i + 1}. {copy.steps[step.key]}
                   </span>
-                  <span className="truncate text-caption text-text-muted">
-                    {/* The highlight and aria-current mark the current step; a screen reader hears it too. */}
-                    {current && <span className="sr-only">{`${copy.path.current}: `}</span>}
-                    {state}
+                  <span className="sr-only">
+                    {current ? `${copy.path.current}, ` : ""}
+                    {copy.stepState[step.state]}
                   </span>
-                </span>
-              </Link>
-              {canEdit && step.state !== "done" && (
-                <ActionsDropdown
-                  iconOnly
-                  size="sm"
-                  label={copy.path.stepActions(label)}
-                  items={[
-                    step.state === "skipped"
-                      ? { label: copy.path.unskip, icon: "undo", onSelect: () => onSkip(step.key, false) }
-                      : { label: copy.path.skip, icon: "minus-circle", onSelect: () => onSkip(step.key, true) },
-                  ]}
-                />
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+    </section>
   );
 }

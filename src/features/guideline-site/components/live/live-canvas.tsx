@@ -10,6 +10,10 @@ import { StudioTemplate } from "../templates/studio-template";
 import { DeckTemplate } from "../templates/deck-template";
 import { ManualTemplate } from "../templates/manual-template";
 import { MosaicTemplate } from "../templates/mosaic-template";
+import { EditorialTemplate } from "../templates/stitch/editorial-template";
+import { BentoTemplate } from "../templates/stitch/bento-template";
+import { SpecTemplate } from "../templates/stitch/spec-template";
+import { SlidesTemplate } from "../templates/stitch/slides-template";
 import { LiveEditProvider } from "./live-edit";
 import { BrandFonts } from "../shared/brand-fonts";
 import { BlockKind, Lang } from "@/types";
@@ -369,6 +373,14 @@ export function LiveCanvas({
           <ManualTemplate {...templateProps} />
         ) : v.ws.guidelineTemplate === "mosaic" ? (
           <MosaicTemplate {...templateProps} />
+        ) : v.ws.guidelineTemplate === "editorial" ? (
+          <EditorialTemplate {...templateProps} />
+        ) : v.ws.guidelineTemplate === "bento" ? (
+          <BentoTemplate {...templateProps} />
+        ) : v.ws.guidelineTemplate === "spec" ? (
+          <SpecTemplate {...templateProps} />
+        ) : v.ws.guidelineTemplate === "slides" ? (
+          <SlidesTemplate {...templateProps} />
         ) : v.ws.guidelineTemplate === "studio" ? (
           <StudioTemplate {...templateProps} />
         ) : (

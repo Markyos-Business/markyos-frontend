@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Badge, Icon } from "@/components/ui";
 import { formatAgo } from "../../utils/format";
 
 type SaveStatusProps = { saving: boolean; savedAt: number | null; error: string | null; isAr: boolean };
@@ -24,11 +25,13 @@ export function SaveStatus({ saving, savedAt, error, isAr }: SaveStatusProps) {
       : savedAt
         ? `${isAr ? "حُفظ" : "Saved"} ${formatAgo(new Date(savedAt).toISOString(), isAr)}`
         : isAr
-          ? "كل شيء محفوظ"
-          : "All saved";
+          ? "محفوظ تلقائيًا"
+          : "Saved automatically";
   return (
-    <span role="status" aria-live="polite" className={`text-caption font-medium ${error ? "text-danger" : "text-text-muted"}`}>
-      {text}
+    <span role="status" aria-live="polite">
+      <Badge dot tone={error ? "danger" : saving ? "neutral" : "success"} icon={<Icon name={error ? "exclamation-circle" : saving ? "sync" : "cloud-check"} size={14} />}>
+        {text}
+      </Badge>
     </span>
   );
 }

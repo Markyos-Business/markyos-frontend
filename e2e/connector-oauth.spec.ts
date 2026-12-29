@@ -86,7 +86,7 @@ test("an AI app signs in, the owner allows it, it reads the brand, and disconnec
   // The owner sees the app and disconnects it.
   await page.goto(`/w/${brand.slug}/settings`);
   const apps = page.locator("[data-connected-apps]");
-  await expect(apps.locator("[data-connector-address]")).toContainText("/api/v1/mcp/");
+  await expect(page.locator("[data-connector-address]")).toHaveValue(/\/api\/v1\/mcp\/$/);
   await expect(apps.locator("[data-connected-app]")).toContainText("localhost");
   await apps.getByRole("button", { name: "localhost actions" }).click();
   await page.getByRole("menuitem", { name: "Disconnect" }).click();

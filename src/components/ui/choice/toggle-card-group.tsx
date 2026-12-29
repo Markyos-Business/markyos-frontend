@@ -41,7 +41,7 @@ const ToggleCardGroup = ({
               }`}
             >
               <span className="flex min-w-0 flex-col">
-                <span className="truncate text-body font-medium text-text">{option.name}</span>
+                <span className="truncate text-body font-semibold text-text">{option.name}</span>
                 <span className="text-caption text-text-muted">{on ? onLabel : offLabel}</span>
               </span>
               <input type="checkbox" role="switch" checked={on} onChange={() => toggle(option.id)} className="sr-only" />

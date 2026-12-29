@@ -98,7 +98,7 @@ const TimePicker = ({ label, info, value, onChange, hour12 = false, minuteStep =
               aria-label={`${strings?.am ?? t.am} / ${strings?.pm ?? t.pm}`}
               disabled={blocked}
               onClick={() => emit(shownHour ?? 12, m ?? 0, !pm)}
-              className="ms-space-3 h-6 rounded-md bg-surface-2 px-space-3 text-caption font-medium text-text shadow-edge disabled:cursor-not-allowed disabled:text-text-disabled"
+              className="ms-space-3 h-6 rounded-md bg-surface-2 px-space-3 text-caption font-semibold text-text shadow-edge disabled:cursor-not-allowed disabled:text-text-disabled"
             >
               {pm ? (strings?.pm ?? t.pm) : (strings?.am ?? t.am)}
             </button>

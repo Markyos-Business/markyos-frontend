@@ -43,8 +43,7 @@ test("the billing tab shows the plan and its payments", async ({ page }) => {
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
 
-  await expect(page.getByRole("heading", { name: "Billing", exact: true })).toBeVisible();
-  const plan = page.locator("section", { has: page.getByRole("heading", { name: "Plan", exact: true }) });
+  const plan = page.locator("[data-billing-plan]");
   await expect(plan.getByText("Studio plan")).toBeVisible();
   await expect(plan.getByText("Active", { exact: true })).toBeVisible();
   await expect(plan.getByText(/USD\s*29 a month/)).toBeVisible();
@@ -66,7 +65,7 @@ test("a brand without a plan says so and subscribes in one click", async ({ page
   await mockBrandBilling(page, () => freeAnswer);
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
-  await expect(page.getByText("No plan", { exact: true })).toBeVisible();
+  await expect(page.locator("[data-billing-plan]").getByRole("heading", { name: /No plan/ })).toBeVisible();
   await expect(page.getByText("No payments yet.")).toBeVisible();
   await page.getByRole("button", { name: "Subscribe", exact: true }).click();
   await expect(page.getByRole("dialog", { name: "Choose a plan" })).toBeVisible();
@@ -313,7 +312,7 @@ test("a retired Stripe plan shows what the server says and the contact note, no 
   await mockBrandBilling(page, stripeAnswer);
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
-  const plan = page.locator("section", { has: page.getByRole("heading", { name: "Plan", exact: true }) });
+  const plan = page.locator("[data-billing-plan]");
   await expect(plan.getByText(/bought before payments moved to PayPal/)).toBeVisible();
   await expect(plan.getByRole("button")).toHaveCount(0);
   await expect(plan.getByRole("link")).toHaveCount(0);
@@ -325,9 +324,9 @@ test("a comped brand says until when and offers nothing to manage", async ({ pag
   await mockBrandBilling(page, compAnswer);
   await signIn(page, studio);
   await page.goto(`/w/${brand.slug}/settings?tab=billing`);
-  const plan = page.locator("section", { has: page.getByRole("heading", { name: "Plan", exact: true }) });
+  const plan = page.locator("[data-billing-plan]");
   await expect(plan.getByText(`Complimentary plan until ${day(NOW + 90 * DAY)}`)).toBeVisible();
-  await expect(plan.getByText("Complimentary plan", { exact: true })).toBeVisible();
+  await expect(plan.getByRole("heading", { name: /^Complimentary plan/ })).toBeVisible();
   await expect(plan.getByRole("button")).toHaveCount(0);
   await expect(plan.getByRole("link")).toHaveCount(0);
   await expect(plan.getByText("Monthly amount")).toHaveCount(0);

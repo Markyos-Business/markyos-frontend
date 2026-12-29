@@ -65,7 +65,7 @@ const ActionSheet = ({ open, title, items, onClose }: ActionSheetProps) => {
       >
         {/* The grab handle: says "this came up from below and goes back down". */}
         <span aria-hidden className="mx-auto mt-space-3 h-1 w-10 shrink-0 rounded-sm bg-hairline-strong" />
-        <h2 id={titleId} className="px-space-8 pb-space-6 pt-space-6 text-h5 font-medium text-text shadow-rule-b">
+        <h2 id={titleId} className="px-space-8 pb-space-6 pt-space-6 text-h5 font-bold text-text shadow-rule-b">
           {title}
         </h2>
         <div role="menu" aria-labelledby={titleId} className="flex flex-col">
@@ -82,7 +82,7 @@ const ActionSheet = ({ open, title, items, onClose }: ActionSheetProps) => {
                   onClose();
                   item.onSelect();
                 }}
-                className={`flex min-h-14 w-full items-center gap-space-6 px-space-8 py-space-5 text-start text-body font-medium shadow-rule-b disabled:cursor-not-allowed disabled:opacity-50 ${danger ? "text-danger" : "text-text"}`}
+                className={`flex min-h-14 w-full items-center gap-space-6 px-space-8 py-space-5 text-start text-body font-semibold shadow-rule-b disabled:cursor-not-allowed disabled:opacity-50 ${danger ? "text-danger" : "text-text"}`}
               >
                 <Icon name={item.icon} size={22} className={`shrink-0 ${danger ? "text-danger" : "text-text-muted"}`} />
                 <span className="flex min-w-0 flex-col">

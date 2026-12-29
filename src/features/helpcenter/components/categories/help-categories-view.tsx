@@ -65,7 +65,7 @@ export function HelpCategoriesView() {
             <Icon name={c.icon || (c.parent ? "angle-right" : "layer-group")} size={16} />
           </span>
           <div className="min-w-0">
-            <div dir="auto" className="truncate font-medium text-text">{name(c)}</div>
+            <div dir="auto" className="truncate font-semibold text-text">{name(c)}</div>
             {other(c) && <div dir="auto" className="truncate text-caption text-text-muted">{other(c)}</div>}
             {/* The indent says it on a wide screen; phone cards lose the indent, so the words show there. */}
             {c.parent && <div className="truncate text-caption text-text-muted md:sr-only">{t.sub.replace("{parent}", name(rows.find((r) => r.id === c.parent) ?? c))}</div>}
@@ -106,7 +106,7 @@ export function HelpCategoriesView() {
       <PageHeader
         title={t.title}
         description={t.description}
-        actions={canManage && <Button variant="primary" icon={<Icon name="plus" size={18} />} onClick={() => setEditing({})}>{t.add}</Button>}
+        actions={canManage && <Button variant="primary" icon={<Icon name="plus" size={16} />} onClick={() => setEditing({})}>{t.add}</Button>}
       />
       <DataTable
         label={t.table.label}

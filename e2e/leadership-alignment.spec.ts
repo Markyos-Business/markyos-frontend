@@ -65,14 +65,14 @@ test("the studio writes the alignment report and opens each leader's answers fro
   await expect(panel.getByText("Nour Haddad").first()).toBeVisible();
   await expect(panel.getByText("Omar Aziz").first()).toBeVisible();
 
-  // The leader picker shows whose answers are open, and switches.
-  const picker = page.getByLabel("Answers from");
-  await expect(picker).toBeVisible();
+  // The leaders' list shows whose answers are open, and switches.
+  const leaders = page.locator("[data-leaders]");
+  await expect(leaders.getByRole("button", { name: /Nour Haddad/ })).toBeVisible();
   // A quote opens that leader's answer on this page.
   // A quote opens that leader's answers, at the quoted one.
   const first = panel.getByRole("link").first();
   const leader = (await first.getAttribute("aria-label"))!.split(":")[0];
   await first.click();
   await expect(page).toHaveURL(/[?&]response=[^&]+&q=/);
-  await expect(page.getByLabel("Answers from")).toContainText(leader);
+  await expect(leaders.locator('[aria-pressed="true"]')).toContainText(leader);
 });

@@ -42,6 +42,7 @@ export function SceneCard({
   lang,
   labels,
   onAllowance,
+  bare = false,
 }: {
   ws: { id: string };
   scene: SceneKey;
@@ -53,7 +54,10 @@ export function SceneCard({
   lang: "en" | "ar";
   labels: { make: string; again: string; making: string; download: string; made: string; downloaded: (name: string) => string; cost: string; preview: string };
   onAllowance: (a: Allowance) => void;
+  /** Inside another panel: no card of its own, the title as a small heading. */
+  bare?: boolean;
 }) {
+  const Frame = bare ? "section" : SurfaceCard;
   const { showToast } = useToast();
   const [busy, setBusy] = useState(false);
   const [image, setImage] = useState<string | null>(null);
@@ -84,8 +88,8 @@ export function SceneCard({
   }
 
   return (
-    <SurfaceCard className="flex flex-col gap-space-5" data-scene={scene}>
-      <h3 className="text-h5 font-medium text-text">{title}</h3>
+    <Frame className="flex flex-col gap-space-5" data-scene={scene}>
+      <h3 className={bare ? "text-body font-semibold text-text" : "text-h5 font-bold text-text"}>{title}</h3>
       {image ? (
         <div className="overflow-hidden rounded-card bg-surface-sunken">
           {/* A data URL made on this page: next/image has nothing to optimise. */}
@@ -115,6 +119,6 @@ export function SceneCard({
         )}
         <span className="text-caption text-text-muted" data-scene-cost>{labels.cost}</span>
       </div>
-    </SurfaceCard>
+    </Frame>
   );
 }

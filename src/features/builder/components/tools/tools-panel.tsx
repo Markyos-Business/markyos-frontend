@@ -18,37 +18,40 @@ export function ToolsPanel(b: BuilderPageState) {
       // On a wide screen the panel sits beside the canvas at the width it was
       // dragged to; under 1024px it floats over the canvas's start edge, so
       // opening it doesn't squeeze the page being edited.
-      className={`motion-safe:animate-fade-in flex shrink-0 flex-col gap-3 overflow-x-hidden overflow-y-auto bg-surface-1 p-4 ${
+      className={`motion-safe:animate-fade-in flex shrink-0 flex-col overflow-x-hidden overflow-y-auto bg-surface-0 ${
         b.compact ? "absolute inset-y-0 start-0 z-20 shadow-edge-pop" : "shadow-[inset_-1px_0_0_var(--hairline)] rtl:shadow-[inset_1px_0_0_var(--hairline)]"
       }`}
       style={{ width: b.compact ? TOOLS_DEFAULT_W : b.leftWidth }} /* ctl-audit-ignore: a dragged panel width, not a control */
     >
-      {/* The way out lives in the editor's top bar; this row only hides the panel. */}
-      <div className="-mt-1 flex shrink-0 items-center justify-end">
-        <IconButton icon="angle-double-left" iconSize={16} size="xs" label={hide} title={hide} onClick={() => b.setLeftOpen(false)} className="text-text-faint" />
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <span lang={isAr ? "ar" : "en"} className={`px-1 text-[10.5px] font-semibold ${isAr ? "tracking-normal" : "tracking-[0.08em]"} text-text-faint uppercase`}>{isAr ? "الصفحات" : "Pages"}</span>
-        <div className="flex flex-wrap items-center gap-ctl-row">
+      <div className="flex flex-col gap-space-3 border-b border-hairline p-space-6">
+        <div className="flex items-center justify-between gap-ctl-row">
+        <span className="text-caption font-semibold text-text-faint">{isAr ? "الصفحات" : "Pages"}</span>
+          {/* The way out lives in the editor's top bar; the arrows only hide the panel. */}
+          <span className="flex items-center gap-space-1">
+            <IconButton icon="angle-double-left" iconSize={16} size="xs" label={hide} title={hide} onClick={() => b.setLeftOpen(false)} className="text-text-faint" />
+            <IconButton icon="plus" iconSize={16} variant="secondary" size="xs" label={isAr ? "إضافة صفحة" : "Add page"} onClick={b.onAddPage} />
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-space-2">
           {/* Which page the canvas edits: the chosen one reads as pressed. */}
-          <ToggleButton variant="secondary" size="sm" pressed={!activePage} onClick={() => b.onPage(null)}>
+          <ToggleButton variant={activePage ? "secondary" : "primary"} size="xs" pressed={!activePage} onClick={() => b.onPage(null)}>
             {isAr ? "الرئيسية" : "Home"}
           </ToggleButton>
           {sortedPages.map((p) => (
-            <ToggleButton key={p.id} variant="secondary" size="sm" pressed={activePage?.id === p.id} onClick={() => b.onPage(p.id)}>
+            <ToggleButton key={p.id} variant={activePage?.id === p.id ? "primary" : "secondary"} size="xs" pressed={activePage?.id === p.id} onClick={() => b.onPage(p.id)}>
               {isAr ? p.arName : p.name}
             </ToggleButton>
           ))}
-          <IconButton icon="plus" iconSize={16} variant="secondary" size="sm" label={isAr ? "إضافة صفحة" : "Add page"} onClick={b.onAddPage} />
         </div>
       </div>
 
       {/* At its narrowest (288px) the kit's full-width pill still fits all four tool names. */}
+      <div className="border-b border-hairline p-space-3">
       <SegmentedControl fullWidth label={isAr ? "أدوات الدليل" : "Guideline tools"} options={TOOL_TABS.map((t) => ({ value: t.key, label: isAr ? t.ar : t.en }))} value={tab} onChange={b.onTab} />
+      </div>
 
       {/* Keyed on the tab so the swap animates: the content moves, the chrome above it doesn't. */}
-      <div key={tab} className="flex flex-col gap-3">
+      <div key={tab} className="flex flex-col gap-space-6 p-space-6">
         {!activePage && tab !== "layers" && <SectionVisibility ws={ws} isAr={isAr} />}
         {tab === "layers" ? (
           <LayersTab

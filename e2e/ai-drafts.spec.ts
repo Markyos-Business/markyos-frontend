@@ -30,18 +30,19 @@ test("an AI draft is accepted from the Drafts page into the brand", async ({ pag
 
   const card = page.locator("article").filter({ hasText: line });
   await expect(card).toBeVisible();
-  await expect(card.getByText("AI", { exact: true })).toBeVisible();
+  await expect(card.getByText("Source: AI")).toBeVisible();
   // Accepting writes the brand, which is saved to the server (a PUT).
   const saved = page.waitForResponse(
     (r) => r.request().method() === "PUT" && r.url().includes(`/brands/${brand.id}/`) && r.ok()
   );
-  await card.getByRole("button", { name: /draft actions/ }).click();
-  await page.getByRole("menuitem", { name: "Accept" }).click();
+  await card.getByRole("button", { name: /^Approve and add/ }).click();
 
   await expect(page.getByText(/Accepted into Purpose/)).toBeVisible();
   await saved;
   await expect.poll(() => statusOf(id)).toBe("accepted");
   await page.getByRole("tab", { name: /Decided/ }).click();
+  // One line once decided; its text opens under it.
+  await page.getByRole("button", { name: "Details", exact: true }).click();
   await expect(page.locator("article").filter({ hasText: line })).toBeVisible();
 
   await page.goto(`/w/${brand.slug}/strategy/purpose`);
@@ -57,8 +58,7 @@ test("rejecting an AI draft asks first and records it on the server", async ({ p
   await page.goto(`/w/${brand.slug}/drafts`);
 
   const card = page.locator("article").filter({ hasText: line });
-  await card.getByRole("button", { name: /draft actions/ }).click();
-  await page.getByRole("menuitem", { name: "Reject" }).click();
+  await card.getByRole("button", { name: /^Reject/ }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Reject" }).click();
   await expect.poll(() => statusOf(id)).toBe("rejected");
   await expect(page.locator("article").filter({ hasText: line })).toHaveCount(0);

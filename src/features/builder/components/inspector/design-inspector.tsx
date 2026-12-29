@@ -2,7 +2,7 @@
 
 import { accountExperience } from "@/lib/data/accountExperience";
 import { useState } from "react";
-import { Button, Icon, SegmentedControl, ToggleButton } from "@/components/ui";
+import { Button, Icon, SegmentedControl, ToggleButton, Switch } from "@/components/ui";
 import { ColorPopover } from "@/components/ui";
 import {
   backgroundInkWarning,
@@ -96,6 +96,9 @@ export function DesignInspector({
    * already been bitten by once.
    */
   const hasContentTab = !!sectionId && (variantsFor(sectionId).length > 1 || hasOptions(sectionId));
+  const showLabel = view.scope ? (isAr ? `إظهار في عرض ${SCOPE_LABEL[view.scope].ar}` : `Show on ${SCOPE_LABEL[view.scope].en}`) : isAr ? "إظهار في الدليل" : "Show in the guideline";
+  // Hidden in the guideline is hidden on every view: one view can't bring it back alone.
+  const hiddenEverywhere = Boolean(view.scope) && style?.hidden === true;
   const active: Tab = tab === "content" && !hasContentTab ? "layout" : tab;
   const resolved = resolveStyle(style, { breakpoint: view.breakpoint, dir: view.dir }) ?? {};
 
@@ -268,7 +271,7 @@ export function DesignInspector({
       <Group label={isAr ? "الحجم" : "Size"}>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between">
-            <span className="flex items-center gap-ctl-row text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+            <span className="flex items-center gap-ctl-row text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
               {isAr ? "المقياس" : "Scale"}
               <OverrideDot isAr={isAr} {...overrideProps("scale")} />
             </span>
@@ -346,27 +349,20 @@ export function DesignInspector({
 
       {active === "layout" && (
       <Group label={isAr ? "الظهور" : "Visibility"}>
-        <label className="flex items-center gap-ctl-icon cursor-pointer">
-          <input
-            type="checkbox"
-            checked={resolved.hidden === true}
-            onChange={(e) => set({ hidden: e.target.checked ? true : undefined })}
-            className="cursor-pointer"
-            style={{ accentColor: "var(--accent)" }}
-          />
-          <span className="flex items-center gap-1.5 text-[12px]">
-            {view.scope
-              ? isAr
-                ? `إخفاء في عرض ${SCOPE_LABEL[view.scope].ar}`
-                : `Hide on ${SCOPE_LABEL[view.scope].en}`
-              : isAr
-                ? "إخفاء من الموقع المنشور"
-                : "Hide from the published site"}
+        {/* Stitch c19: the switch says what is on, "shown", so off is hidden. */}
+        <span className="flex items-center justify-between gap-space-3 text-body font-semibold">
+          <span className="flex items-center gap-ctl-row">
+            {showLabel}
             <OverrideDot isAr={isAr} {...overrideProps("hidden")} />
           </span>
-        </label>
+          <Switch label={showLabel} disabled={hiddenEverywhere} checked={resolved.hidden !== true} onToggle={() => set({ hidden: resolved.hidden === true ? undefined : true })} />
+        </span>
         <span className="text-caption -mt-1" style={{ color: "var(--text-faint)" }}>
-          {view.scope
+          {hiddenEverywhere
+            ? isAr
+              ? "القسم مخفي في كل العروض. أظهره من عرض سطح المكتب أولًا."
+              : "The section is hidden on every view. Show it from Desktop first."
+            : view.scope
             ? isAr
               ? "يبقى القسم على العروض الأخرى."
               : "The section stays on the other views."
@@ -474,7 +470,7 @@ function LayoutPicker({
               }}
             >
               <span className="flex items-center gap-1.5">
-                <span className="text-[12px] font-semibold">{isAr ? v.arLabel : v.label}</span>
+                <span className="text-caption font-semibold">{isAr ? v.arLabel : v.label}</span>
                 {i === 0 && (
                   <span className="text-caption font-semibold" style={{ opacity: 0.7 }}>
                     {isAr ? "(الافتراضي)" : "(DEFAULT)"}
@@ -482,7 +478,7 @@ function LayoutPicker({
                 )}
               </span>
               <span
-                className="text-[10.5px] leading-[1.45]"
+                className="text-caption leading-[1.45]"
                 style={{ color: on ? "var(--accent-on-soft)" : "var(--text-faint)", opacity: on ? 0.85 : 1 }}
               >
                 {isAr ? v.arHint : v.hint}
@@ -544,7 +540,7 @@ function OptionsPanel({
             const on = options.formats ?? COLOR_FORMATS;
             return (
               <div key={key} className="flex flex-col gap-1.5">
-                <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+                <span className="text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
                   {isAr ? "صيغ القيم" : "Value formats"}
                 </span>
                 <div className="flex flex-wrap gap-ctl-row">
@@ -637,7 +633,7 @@ function OptionsPanel({
             const ar = key === "sampleTextAr";
             return (
               <label key={key} className="flex flex-col gap-field-stack-compact">
-                <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+                <span className="text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
                   {ar ? (isAr ? "نص العيّنة (عربي)" : "Sample sentence (Arabic)") : isAr ? "نص العيّنة" : "Sample sentence"}
                 </span>
                 <input
@@ -679,7 +675,7 @@ function OptionsPanel({
                   className="cursor-pointer"
                   style={{ accentColor: "var(--accent)" }}
                 />
-                <span className="text-[12px]">{isAr ? label.ar : label.en}</span>
+                <span className="text-caption">{isAr ? label.ar : label.en}</span>
               </label>
             );
           }
@@ -691,8 +687,8 @@ function OptionsPanel({
 
 function Group({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex flex-col gap-3 pt-3.5" style={{ boxShadow: "inset 0 1px 0 var(--hairline)" }}>
-      <span className="text-caption font-semibold uppercase" style={{ letterSpacing: ".08em", color: "var(--text-faint)" }}>
+    <div className="flex flex-col gap-space-3 border-t border-hairline pt-space-6">
+      <span className="text-caption font-semibold text-text-faint">
         {label}
       </span>
       {children}
@@ -778,7 +774,7 @@ function Choice<T extends string | number>({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="flex items-center gap-ctl-row text-caption font-medium" style={{ color: "var(--text-faint)" }}>
+      <span className="flex items-center gap-ctl-row text-caption font-semibold" style={{ color: "var(--text-faint)" }}>
         {label}
         <OverrideDot scopes={scopes} activeScope={activeScope} onReset={onReset} isAr={isAr} />
       </span>
@@ -818,7 +814,7 @@ function PaletteColor({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-caption font-medium" style={{ color: "var(--text-faint)" }}>{label}</span>
+      <span className="text-caption font-semibold" style={{ color: "var(--text-faint)" }}>{label}</span>
       <div className="flex items-center gap-ctl-row flex-wrap">
         <ToggleButton
           variant="secondary"

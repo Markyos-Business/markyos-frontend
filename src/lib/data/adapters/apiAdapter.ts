@@ -3,7 +3,7 @@ import type { BrandRepository, SaveResult } from "../repository";
 import type { AppState, TeamRole, Workspace } from "../../../types";
 import { canEdit, roleOn } from "../access";
 import { createLocalAdapter } from "./localAdapter";
-import { withFileUrls } from "./serverFiles";
+import { forgetFiles, withFileUrls } from "./serverFiles";
 import { syncStatus } from "../syncStatus";
 import { mergeDocuments } from "../merge";
 
@@ -78,6 +78,13 @@ export interface ApiAdapter extends BrandRepository {
    * not report as done before the server agrees, such as handing a brand over.
    */
   whenSaved(workspaceId: string, sent: (ws: Workspace) => boolean): Promise<boolean>;
+  /**
+   * The signed-in person's onboarding demo brand, which the server writes
+   * itself (or returns the one they have). Null when it refused.
+   */
+  openDemo(state: AppState): Promise<Workspace | null>;
+  /** Deletes a brand the person owns, or their demo. Throws the request's error when it didn't. */
+  deleteBrand(workspaceId: string): Promise<void>;
 }
 
 export type VoteOutcome =
@@ -144,6 +151,14 @@ export function isApiAdapter(repo: BrandRepository): repo is ApiAdapter {
 const SYNC_DELAY_MS = 1000;
 const RETRY_DELAY_MS = 5000;
 
+/**
+ * The API itself saying this brand isn't on the account: its 404 carries a
+ * `detail`. The host's 404 while the API is being deployed is an HTML page or
+ * a body of its own, and must never read as "your brand is gone".
+ */
+const saysNotFound = (err: ApiError) =>
+  err.status === 404 && typeof (err.data as { detail?: unknown } | null)?.detail === "string";
+
 export function createApiAdapter(options: {
   /**
    * A brand the server holds a newer or corrected copy of. `previousSlug` is
@@ -156,8 +171,8 @@ export function createApiAdapter(options: {
    */
   /** The error, not its text: the store words the notice in the reader's language. */
   onRefused: (workspace: Workspace, err: ApiError) => void;
-  /** A brand this account can no longer open: taken off its team. */
-  onLost: (workspace: Workspace) => void;
+  /** A brand this account can no longer open: taken off its team, or deleted or handed over elsewhere. */
+  onLost: (workspace: Workspace, owned: boolean) => void;
   /**
    * Another tab or device saved the same brand first and both changed some of
    * the same things; for those, the other save was kept. `fields` names them.
@@ -311,6 +326,8 @@ export function createApiAdapter(options: {
       if (!canEdit(role)) continue;
       const json = portableJson(ws);
       const known = synced.get(ws.id);
+      // Only the server makes a demo: one it doesn't have was deleted.
+      if (!known && ws.isDemo) continue;
       if (known?.json === json || (!known && refusedCreates.get(ws.id) === json)) continue;
 
       try {
@@ -348,8 +365,10 @@ export function createApiAdapter(options: {
         } else if (err.status === 409 && body?.data) {
           // A create that had already gone through (a retry).
           await adopt(body as ServerBrand, ws.slug);
-        } else if (err.status === 0 || err.status >= 500 || err.status === 429) {
-          retry = true; // offline or server trouble — try again shortly
+        } else if (err.status === 0 || err.status >= 500 || err.status === 429 || (known && err.status === 404 && !saysNotFound(err))) {
+          // Offline or server trouble (a proxy's own 404 during a deploy
+          // included): keep the edits and try again shortly.
+          retry = true;
         } else if (known && (err.status === 400 || err.status === 403)) {
           // Refused: handed to someone without an account, an address that
           // is taken, a role that no longer saves. Going back to the stored
@@ -360,9 +379,14 @@ export function createApiAdapter(options: {
           refusedThisRun = true;
           options.onRefused(ws, err);
           answer(ws, false);
-        } else if (known && err.status === 404 && role !== "owner") {
+        } else if ((known && saysNotFound(err)) || (!known && err.status === 410)) {
+          // Gone: off this account, or deleted (a create of a deleted brand
+          // answers 410, so an old copy here never brings it back).
           synced.delete(ws.id);
-          options.onLost(ws);
+          if (latest) latest = { ...latest, workspaces: latest.workspaces.filter((w) => w.id !== ws.id) };
+          forgetFiles();
+          options.onLost(ws, role === "owner");
+          answer(ws, false);
         } else {
           // Refused outright (bad slug, id taken, signed out). Remember the
           // attempt so the same document is not resent on every keystroke;
@@ -394,6 +418,39 @@ export function createApiAdapter(options: {
       latest = state;
       if (state.session) schedule();
       return result;
+    },
+
+    async openDemo(state: AppState): Promise<Workspace | null> {
+      let brand: ServerBrand;
+      try {
+        brand = await api<ServerBrand>("/brands/demo/", { method: "POST" });
+      } catch {
+        return null;
+      }
+      const [restored] = await fromServer([brand], state);
+      synced.set(brand.id, { json: portableJson(restored), version: brand.version });
+      return restored;
+    },
+
+    async deleteBrand(workspaceId: string): Promise<void> {
+      // No save may be on its way meanwhile: it would land on a brand that is gone.
+      while (running) await new Promise((resolve) => setTimeout(resolve, 50));
+      running = true;
+      try {
+        await api(`/brands/${encodeURIComponent(workspaceId)}/`, { method: "DELETE" }).catch((err) => {
+          // Already deleted, from another tab or device.
+          if (!(err instanceof ApiError) || !saysNotFound(err)) throw err;
+        });
+        synced.delete(workspaceId);
+        forgetFiles();
+        if (latest) latest = { ...latest, workspaces: latest.workspaces.filter((w) => w.id !== workspaceId) };
+      } finally {
+        running = false;
+        if (again) {
+          again = false;
+          schedule(0);
+        }
+      }
     },
 
     async pullWorkspaces(state: AppState): Promise<Workspace[] | null> {

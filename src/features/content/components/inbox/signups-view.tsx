@@ -34,7 +34,7 @@ export function SignupsView() {
   };
 
   const columns: DataColumn<WebsiteSignup>[] = [
-    { key: "email", header: t.columns.email, cell: (s) => <bdi dir="ltr" className="block truncate font-medium text-text">{s.email}</bdi> },
+    { key: "email", header: t.columns.email, cell: (s) => <bdi dir="ltr" className="block truncate font-semibold text-text">{s.email}</bdi> },
     { key: "topic", header: t.columns.topic, cell: (s) => t.topics[s.topic] ?? s.topic },
     { key: "locale", header: t.columns.locale, cell: (s) => c.inbox.languages[s.locale] ?? s.locale, className: "hidden md:table-cell" },
     { key: "country", header: t.columns.country, cell: (s) => (s.country ? <bdi>{s.country}</bdi> : "—"), className: "hidden md:table-cell" },
@@ -65,7 +65,7 @@ export function SignupsView() {
         title={t.title}
         description={t.description}
         actions={
-          <Button icon={<Icon name="download" size={18} />} onClick={() => void inbox.download()} loading={inbox.exporting} loadingText={c.inbox.exporting}>
+          <Button icon={<Icon name="download" size={16} />} onClick={() => void inbox.download()} loading={inbox.exporting} loadingText={c.inbox.exporting}>
             {c.inbox.export}
           </Button>
         }

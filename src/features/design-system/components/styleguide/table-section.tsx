@@ -26,7 +26,7 @@ const TableSection = ({ c }: { c: StyleGuideCopy }) => {
         <div className="flex min-w-0 items-center gap-space-4">
           <Avatar initials={initialsFor(u.name)} size={32} tone={u.role === "admin" ? "accent" : "muted"} />
           <div className="min-w-0">
-            <div className="truncate font-medium text-text">{u.name}</div>
+            <div className="truncate font-semibold text-text">{u.name}</div>
             <div dir="ltr" className="truncate text-caption text-text-muted">
               {u.email}
             </div>

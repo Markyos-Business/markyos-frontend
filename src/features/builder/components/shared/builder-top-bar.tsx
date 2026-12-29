@@ -1,5 +1,6 @@
 "use client";
 
+import { demoOff } from "@/lib/data/demo";
 import { ActionsDropdown, Badge, Button, ButtonGroup, IconButton, LinkButton, useToast } from "@/components/ui";
 import type { BuilderPageState } from "../../hooks/use-builder-page";
 import { ViewSwitcher } from "../canvas/view-switcher";
@@ -60,7 +61,7 @@ export function BuilderTopBar(b: BuilderPageState) {
         <IconButton href={`/w/${ws.slug}/overview`} icon="arrow-left" size="sm" label={back} />
         <h1 className="min-w-0">
           <span className="sr-only">{isAr ? "محرر الدليل: " : "Guideline editor: "}</span>
-          <span dir="auto" className="block truncate text-body font-medium text-text [text-align:match-parent]">{ws.name}</span>
+          <span dir="auto" className="block truncate text-body font-semibold text-text">{ws.name}</span>
         </h1>
         {narrow ? (
           <span title={status.text} className="shrink-0"><Badge tone={status.tone} dot><span className="sr-only">{status.text}</span></Badge></span>
@@ -105,9 +106,9 @@ export function BuilderTopBar(b: BuilderPageState) {
           size="sm"
           onClick={onPublish}
           // Going live on the free slot says so before the click (the confirm says it again).
-          title={!allowed ? (freeSite?.kind === "taken" ? free.taken(freeSite.brand?.name ?? null) : accountPlan ? words.upgradeHintAccount : words.upgradeHint) : freeSite?.kind === "available" && !live ? free.note : undefined}
+          title={ws.isDemo ? undefined : !allowed ? (freeSite?.kind === "taken" ? free.taken(freeSite.brand?.name ?? null) : accountPlan ? words.upgradeHintAccount : words.upgradeHint) : freeSite?.kind === "available" && !live ? free.note : undefined}
           // Says why it is disabled in the kit's tooltip: a `title` never shows on a disabled button, so it looked broken.
-          disabledReason={allowed && upToDate ? (isAr ? "لا توجد تغييرات منذ آخر نشر." : "Nothing has changed since the last publish.") : undefined}
+          disabledReason={demoOff(ws, isAr) ?? (allowed && upToDate ? (isAr ? "لا توجد تغييرات منذ آخر نشر." : "Nothing has changed since the last publish.") : undefined)}
         >
           {live ? (isAr ? "تحديث" : "Update") : isAr ? "نشر" : "Publish"}
         </Button>

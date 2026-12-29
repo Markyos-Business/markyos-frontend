@@ -80,38 +80,44 @@ function AccountPlanPanel({ workspaces }: { workspaces: Workspace[] }) {
   return (
     <>
       {trial && !hasAccountPlan && <AlertBanner tone="info" title={v.trialTitle} message={v.trialBody(date(trial))} />}
-      <Section title={v.accountPlan} icon="credit-card">
-        <Row
-          label={hasAccountPlan ? name : own.length ? v.ownPlans : trial ? v.trial : copy.tab.noPlan}
-          hint={hasAccountPlan ? v.accountCovers(onPlan.length, owned.length) : own.length ? v.ownPlansHint(own.length) : v.accountNone}
-          right={<Badge tone={STATUS_TONE[status]}>{copy.tab.statuses[status]}</Badge>}
-        />
+      <section data-account-plan className="flex flex-wrap items-center justify-between gap-space-6 rounded-card border border-hairline bg-card p-space-8">
+        <div className="flex min-w-0 flex-1 basis-64 flex-col gap-space-1">
+          <div className="flex flex-wrap items-center gap-space-3">
+            <h2 className="text-h4 font-semibold text-text">{hasAccountPlan ? name : own.length ? v.ownPlans : trial ? v.trial : copy.tab.noPlan}</h2>
+            {/* On a trial the title already says so; "No plan" beside it would argue. */}
+            {!(trial && status === "none") && <Badge tone={STATUS_TONE[status]}>{copy.tab.statuses[status]}</Badge>}
+          </div>
+          <p className="text-body tabular-nums text-text-muted">{hasAccountPlan ? v.accountCovers(onPlan.length, owned.length) : own.length ? v.ownPlansHint(own.length) : v.accountNone}</p>
+        </div>
         <div className="flex flex-wrap gap-ctl-row">
-          {!hasAccountPlan && !own.length && !billingStill && first && (
-            <Button variant="primary" onClick={() => upgrade.open({ ws: first, reason: "billing" })}>
-              {v.subscribeTitle}
-            </Button>
-          )}
           {home && (
-            <Button variant="secondary" href={`/w/${home.slug}/settings?tab=billing`}>
+            <Button variant={hasAccountPlan ? "primary" : "secondary"} wide href={`/w/${home.slug}/settings?tab=billing`}>
               {v.manage}
             </Button>
           )}
+          {!hasAccountPlan && !own.length && !billingStill && first && (
+            <Button variant="primary" wide onClick={() => upgrade.open({ ws: first, reason: "billing" })}>
+              {v.subscribeTitle}
+            </Button>
+          )}
         </div>
-      </Section>
-      <Section title={isAr ? "العلامات" : "Brands"} icon="layer-group">
+      </section>
+      <Section title={isAr ? `حالة الخطط حسب العلامة التجارية (${owned.length})` : `Plans by brand (${owned.length})`}>
         {owned.length === 0 ? (
           <EmptyHint>{isAr ? "لا توجد علامات بعد." : "No brands yet."}</EmptyHint>
         ) : (
-          owned.map((w) => (
-            <Row
-              key={w.id}
-              label={w.name}
-              right={
-                <Badge tone={hasPlan(w.billing) ? "accent" : "neutral"}>{labelOf(w)}</Badge>
-              }
-            />
-          ))
+          <ul className="divide-y divide-hairline">
+            {owned.map((w) => (
+              <li key={w.id} className="flex items-center justify-between gap-space-6 py-2.5">
+                <div className="min-w-0">
+                  <Link /* button-audit-ignore: the brand's name, a text link to its billing */ href={`/w/${w.slug}/settings?tab=billing`} dir="auto" className="mk-tap bidi-auto block truncate text-body font-semibold text-text">{w.name}</Link>
+                  <span className="block text-caption text-text-faint">{labelOf(w)}</span>
+                </div>
+                {/* The line under the name already says trial, or no plan. */}
+                {statusOf(w.billing, null, now) !== "none" && <Badge tone={STATUS_TONE[statusOf(w.billing, null, now)]}>{copy.tab.statuses[statusOf(w.billing, null, now)]}</Badge>}
+              </li>
+            ))}
+          </ul>
         )}
       </Section>
     </>
@@ -137,7 +143,7 @@ function BrandPlansPanel({ workspaces }: { workspaces: Workspace[] }) {
     <>
       <p className="text-body text-text-muted">{isAr ? `حد الحساب: ${limits.brands ?? "غير محدود"} علامة. الخطط المدفوعة تخص كل علامة، ولا تغيّر هذا الحد.` : `Account brand limit: ${limits.brands ?? "unlimited"}. Paid plans apply per brand and do not change this limit.`}</p>
       <div className="flex flex-col gap-space-5">{workspaces.map(ws => <BrandPlanOptions key={ws.id} ws={ws} typeLabel={isAr ? type.arLabel : type.label} isAr={isAr} />)}</div>
-      <Section title={t("Subscription", "الاشتراك")} icon="credit-card">
+      <Section title={t("Subscription", "الاشتراك")}>
         {subscriptions.length ? (
           <Row
             label={isAr ? `${subscriptions.length} خطة مفعّلة` : `${subscriptions.length} active brand plan${subscriptions.length === 1 ? "" : "s"}`}
@@ -159,7 +165,7 @@ function BrandPlansPanel({ workspaces }: { workspaces: Workspace[] }) {
         </Stagger>
       </Section>
 
-      <Section title={t("Payments by brand", "المدفوعات حسب العلامة")} icon="receipt">
+      <Section title={t("Payments by brand", "المدفوعات حسب العلامة")}>
         {workspaces.length === 0 ? (
           <EmptyHint>{t("No brands yet.", "لا توجد علامات بعد.")}</EmptyHint>
         ) : (
@@ -174,14 +180,14 @@ function BrandPlansPanel({ workspaces }: { workspaces: Workspace[] }) {
                   <Link /* button-audit-ignore: the brand's name, a text link in its billing row */
                     href={`/w/${w.slug}/overview`}
                     dir="auto"
-                    className="mk-tap bidi-auto w-full sm:w-auto sm:flex-1 min-w-0 truncate text-body font-medium"
+                    className="mk-tap bidi-auto w-full sm:w-auto sm:flex-1 min-w-0 truncate text-body font-semibold"
                   >
                     {w.name}
                   </Link>
                   <span className="text-caption w-30 shrink-0 text-text-muted">
                     {w.billing.purchasedAt ? formatRelative(w.billing.purchasedAt) : "—"}
                   </span>
-                  <span className={`text-caption font-medium w-17.5 shrink-0 text-end ${interval ? "text-text" : "text-text-faint"}`}>
+                  <span className={`text-caption font-semibold w-17.5 shrink-0 text-end ${interval ? "text-text" : "text-text-faint"}`}>
                     {interval ?? "—"}
                   </span>
                   <span className="w-27.5 shrink-0 flex justify-end">

@@ -3,20 +3,20 @@
 import { accountExperience } from "@/lib/data/accountExperience";
 import { useEffect, useState } from "react";
 import { AlertBanner, Badge, Button, CopyButton, EmptyState, Icon, Row, Section, Skeleton, Switch, useDialog, useToast, PageHeader } from "@/components/ui";
-import { InputField, SegmentedToggle, SelectInput } from "@/components/ui";
+import { InputField, SegmentedToggle, SelectInput, TextareaField } from "@/components/ui";
 import type { AccountType, Lang } from "@/types";
 import { STATUS_META } from "../../constants";
 import { useFormEditor } from "../../hooks/builder/use-form-editor";
 import { formPalette } from "../../utils/theme";
 import { changeLink, sendForm, updateForm } from "../../api/discovery.api";
-import type { AnswerValue, DiscoveryForm, FormPatch, PublicForm } from "../../types";
+import type { AnswerValue, FormPatch, LogoChoice } from "../../types";
 import { ClientForm } from "../client/client-form";
+import { asPublic } from "../../utils/as-public";
+import { publicUrl } from "../../utils/public-url";
 import { SaveStatus } from "../shared/save-status";
 import { LocalizedInput } from "../builder/localized-input";
 import { formatDay } from "../../utils/format";
-
-/** A logo the form can carry: one of the brand's logo files. */
-export type LogoChoice = { id: string; label: string; url: string };
+import { trackProductEvent } from "@/lib/api/product-events";
 
 type ThemeSendViewProps = {
   formId: string;
@@ -31,26 +31,27 @@ type ThemeSendViewProps = {
   accountType?: AccountType;
   /** Whether this brand's forms show no "Made with Markyos" badge (a plan or a trial). */
   badgeHidden?: boolean;
+  /** Why it can't be sent, on the demo brand. */
+  sendOff?: string;
 };
 
 /** Where the client's link lives. */
-export const publicUrl = (token: string) => `${typeof window === "undefined" ? "" : window.location.origin}/f/${token}`;
 
-const asPublic = (form: DiscoveryForm, logos: LogoChoice[], studioName: string): PublicForm => ({
-  name: form.name,
-  studioName,
-  languages: form.languages,
-  primaryLanguage: form.primaryLanguage,
-  theme: form.theme,
-  logoUrl: logos.find((l) => l.id === form.theme.logoAssetId)?.url ?? null,
-  status: form.status,
-  closesAt: form.settings.closesAt,
-  allowSaveAndResume: form.settings.allowSaveAndResume,
-  sections: form.sections.map((s) => ({ id: s.id, title: s.title, questions: s.questions })),
-});
+/** The message that goes with the link until someone writes their own, in the form's own language. */
+const readyMessage = (lang: Lang, accountType: AccountType) =>
+  accountType === "company"
+    ? lang === "ar"
+      ? "مرحباً، هذا استبيان قصير عن علامتنا، رأيك يهمنا:"
+      : "Hi, here's a short questionnaire about our brand. Your view matters:"
+    : lang === "ar"
+      ? "مرحباً، هذا استبيان قصير يساعدنا على فهم علامتكم قبل أن نبدأ:"
+      : "Hi, here's a short form that helps us understand your brand before we start:";
+
+/** A WhatsApp share link with the message and the form's link. */
+export const whatsappUrl = (link: string, message: string) => `https://wa.me/?text=${encodeURIComponent(`${message.trim()} ${link}`.trim())}`;
 
 /** Theme the client form with the studio's brand, then send the link. */
-export function ThemeSendView({ formId, logos, swatches, studioName, answersHref, builderHref, isAr, accountType = "studio", badgeHidden = false }: ThemeSendViewProps) {
+export function ThemeSendView({ formId, logos, swatches, studioName, answersHref, builderHref, isAr, accountType = "studio", badgeHidden = false, sendOff }: ThemeSendViewProps) {
   const words = accountExperience(accountType, isAr ? "ar" : "en");
   const editor = useFormEditor(formId, isAr);
   const { form, run } = editor;
@@ -59,6 +60,8 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
   const [previewLang, setPreviewLang] = useState<Lang | null>(null);
   const [previewAnswers, setPreviewAnswers] = useState<Record<string, AnswerValue>>({});
   const [hex, setHex] = useState("");
+  // Null until they change it: it follows the form's language.
+  const [message, setMessage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const t = (en: string, ar: string) => (isAr ? ar : en);
 
@@ -73,6 +76,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
   const save = (patch: FormPatch) => run(() => updateForm(form.id, patch));
   const { warnings } = formPalette(form.theme);
   const lang = previewLang ?? form.primaryLanguage;
+  const note = message ?? readyMessage(form.primaryLanguage, accountType);
   const link = form.publicToken ? publicUrl(form.publicToken) : null;
   const status = STATUS_META[form.status];
   const closes = form.settings.closesAt ? form.settings.closesAt.slice(0, 10) : "";
@@ -90,7 +94,13 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
     setSending(true);
     const ok = await run(() => sendForm(form.id, {}));
     setSending(false);
-    if (ok) showToast(form.recipientEmail ? t("Sent to your client", "أُرسل إلى عميلك") : t("Marked as sent", "عُلِّم كمُرسل"), "success");
+    if (ok)
+      showToast(
+        form.recipientEmail
+          ? t("Sent. We'll tell you when your client answers.", "أُرسل. سنخبرك حين يجيب عميلك.")
+          : t("Marked as sent. Copy the link or share it on WhatsApp.", "عُلِّم كمُرسل. انسخ الرابط أو شاركه عبر واتساب."),
+        "success",
+      );
   };
 
   return (
@@ -106,7 +116,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
           </div>
         </>}
         actions={<>
-        <Button variant="secondary" href={builderHref} icon={<Icon name="arrow-left" size={18} />}>
+        <Button variant="secondary" href={builderHref} icon={<Icon name="arrow-left" size={16} />}>
           {t("Questions", "الأسئلة")}
         </Button>
         {form.status !== "draft" && (
@@ -121,7 +131,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
 
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <div className="flex flex-col gap-field-stack">
-          <Section title={t("Theme", "التصميم")} icon="palette">
+          <Section title={t("Theme", "التصميم")}>
             <div className="flex flex-col gap-field-stack-compact">
               <span className="text-caption text-text-muted">{t("Logo", "الشعار")}</span>
               <SelectInput
@@ -150,7 +160,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
                   aria-label={t("Accent hex", "رمز اللون")}
                   dir="ltr"
                   value={hex}
-                  placeholder="#0062b8"
+                  placeholder="#111318"
                   onChange={(e) => setHex(e.target.value)}
                   onBlur={() => {
                     const clean = hex.trim().toLowerCase();
@@ -206,7 +216,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
             />
           </Section>
 
-          <Section title={t("Send", "الإرسال")} icon="envelope">
+          <Section title={t("Send", "الإرسال")}>
             <div className="grid grid-cols-1 gap-space-6 sm:grid-cols-2">
               <InputField
                 label={t("Client name", "اسم العميل")}
@@ -238,8 +248,28 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
                     copiedLabel={t("Copied", "تم النسخ")}
                     copiedMessage={t("Link copied", "نُسخ الرابط")}
                     failedMessage={t("Couldn't copy. Select the link and copy it.", "تعذّر النسخ. حدّد الرابط وانسخه.")}
+                    onCopied={() => trackProductEvent("brief_shared", { method: "copy" }, form.workspaceId)}
                   />
+                  <Button asChild variant="secondary" icon={<Icon name="share-alt" />}>
+                    <a
+                      href={whatsappUrl(link, note)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => trackProductEvent("brief_shared", { method: "whatsapp" }, form.workspaceId)}
+                    >
+                      {t("Share on WhatsApp", "شارك عبر واتساب")}
+                    </a>
+                  </Button>
                 </div>
+                <TextareaField
+                  label={t("Message to send with it", "نص جاهز للإرسال")}
+                  hint={t("Goes with the link on WhatsApp. Change it as you like.", "يُرسل مع الرابط عبر واتساب. عدّله كما تشاء.")}
+                  dir="auto"
+                  rows={3}
+                  maxLength={600}
+                  value={note}
+                  onChange={(e) => setMessage(e.target.value)}
+                />
                 <div className="flex flex-wrap gap-ctl-row">
                   <Button variant="ghost" onClick={() => run(() => changeLink(form.id, "regenerate"))}>
                     {t("New link", "رابط جديد")}
@@ -307,7 +337,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
             />
 
             <div className="flex justify-end">
-              <Button variant="primary" onClick={() => void send()} disabled={sending || form.status === "submitted"} icon={<Icon name="envelope" size={18} />}>
+              <Button variant="primary" onClick={() => void send()} disabled={sending || form.status === "submitted"} disabledReason={sendOff} icon={<Icon name="envelope" size={16} />}>
                 {form.status === "draft" ? t("Send to client", "أرسل إلى العميل") : t("Send again", "أرسل مجددًا")}
               </Button>
             </div>
@@ -316,7 +346,7 @@ export function ThemeSendView({ formId, logos, swatches, studioName, answersHref
 
         <div className="flex flex-col gap-space-4 lg:sticky lg:top-0">
           <div className="flex items-center justify-between">
-            <h2 className="text-h5 font-medium">{t("Live preview", "معاينة مباشرة")}</h2>
+            <h2 className="text-h5 font-bold">{t("Live preview", "معاينة مباشرة")}</h2>
             <span className="text-caption text-text-muted">{words.respondentSees}</span>
           </div>
           <div className="mk-surface h-[640px] overflow-y-auto rounded-card">

@@ -19,14 +19,14 @@ export function WorkingMaterial({ ws, lang }: { ws: Workspace; lang: Lang }) {
       <span className="text-overline uppercase text-text-faint">{isAr ? "مواد العمل" : "Working material"}</span>
 
       {objectives.length > 0 && (
-        <div className="flex flex-col gap-space-5">
-          <h2 className="text-h3 font-medium">{isAr ? "الأهداف" : "Objectives"}</h2>
+        <div id="strategy-objectives" className="flex flex-col gap-space-5">
+          <h2 className="text-h3 font-bold">{isAr ? "الأهداف" : "Objectives"}</h2>
           {OBJECTIVE_KINDS.map((group) => {
             const items = objectives.filter((o) => o.kind === group.value);
             if (!items.length) return null;
             return (
               <div key={group.value} className="flex flex-col gap-space-3">
-                <h3 className="text-caption font-medium text-text-muted">{isAr ? group.arLabel : group.label}</h3>
+                <h3 className="text-caption font-semibold text-text-muted">{isAr ? group.arLabel : group.label}</h3>
                 <ul className="flex flex-col gap-space-3">
                   {items.map((o) => {
                     const p = PRIORITIES.find((x) => x.value === o.priority);
@@ -47,13 +47,13 @@ export function WorkingMaterial({ ws, lang }: { ws: Workspace; lang: Lang }) {
       )}
 
       {positioningOptions.length > 0 && (
-        <div className="flex flex-col gap-space-5">
-          <h2 className="text-h3 font-medium">{isAr ? "خيارات التموضع" : "Positioning options"}</h2>
+        <div id="strategy-positioning-options" className="flex flex-col gap-space-5">
+          <h2 className="text-h3 font-bold">{isAr ? "خيارات التموضع" : "Positioning options"}</h2>
           {positioningOptions.map((o) => {
             const notes = (isAr ? o.notesAr : o.notes) ?? [];
             return (
               <article key={o.id} className="flex flex-col gap-space-2">
-                <h3 dir="auto" className="text-h5 font-medium">
+                <h3 dir="auto" className="text-h5 font-bold">
                   {pick(o.name, o.nameAr)}
                 </h3>
                 {pick(o.idea, o.ideaAr) && (

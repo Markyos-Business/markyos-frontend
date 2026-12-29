@@ -37,16 +37,16 @@ export function ObjectivesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
 
   return (
     <Section
+      lead
       title={isAr ? "الأهداف" : "Objectives"}
-      icon="bullseye"
       right={
-        <Button variant="ghost" onClick={() => setAdding((v) => !v)}>
+        <Button variant={adding ? "secondary" : "primary"} size="sm" onClick={() => setAdding((v) => !v)}>
           {adding ? (isAr ? "إلغاء" : "Cancel") : isAr ? "+ إضافة" : "+ Add"}
         </Button>
       }
     >
       {adding && (
-        <form onSubmit={submit} className="flex flex-col gap-field-stack-compact rounded-widget bg-surface-2 p-space-6">
+        <form onSubmit={submit} className="flex flex-col gap-field-stack-compact rounded-card border border-hairline bg-canvas p-space-6">
           <MiniInput
             value={text}
             onChange={setText}
@@ -79,20 +79,20 @@ export function ObjectivesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
           if (items.length === 0) return null;
           return (
             <div key={group.value} className="flex flex-col gap-space-3">
-              <h3 className="text-caption font-medium text-text-muted">{isAr ? group.arLabel : group.label}</h3>
+              <h3 className="text-caption font-semibold text-text-muted">{isAr ? group.arLabel : group.label}</h3>
               <ul className="flex flex-col gap-space-3">
                 {items.map((o) => {
                   const shown = (isAr ? o.textAr : o.text) ?? "";
                   const tone = PRIORITIES.find((p) => p.value === o.priority)?.tone ?? "neutral";
                   return (
-                    <li key={o.id} className="flex flex-wrap items-start gap-space-4 rounded-widget bg-surface-2 p-space-5">
+                    <li key={o.id} className="flex flex-wrap items-start gap-space-4 rounded-card border border-hairline bg-canvas p-space-5">
                       <div className="min-w-0 flex-1">
                         <InlineText
                           value={shown}
                           isAr={isAr}
                           multiline
                           placeholder={isAr ? "اكتب الهدف" : "Write the objective"}
-                          className="text-body font-medium"
+                          className="text-body font-semibold"
                           onCommit={(next) => updateObjective(ws.id, o.id, isAr ? { textAr: next } : { text: next })}
                         />
                         {isAr && o.text && (

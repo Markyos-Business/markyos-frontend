@@ -28,9 +28,9 @@ export const AR_FIELD_LABEL: Record<string, string> = {
 /** A draft's decision, as read. */
 export const STATUS_LABEL: Record<DraftStatus, { en: string; ar: string }> = {
   pending: { en: "Waiting", ar: "بانتظار القرار" },
-  accepted: { en: "Accepted", ar: "مقبولة" },
-  rejected: { en: "Rejected", ar: "مرفوضة" },
-  superseded: { en: "Superseded", ar: "مستبدلة" },
+  accepted: { en: "Approved", ar: "اعتُمدت" },
+  rejected: { en: "Rejected", ar: "رُفضت" },
+  superseded: { en: "Superseded", ar: "استُبدلت" },
 };
 
 /** Human names for the strategy fields a draft can target. */

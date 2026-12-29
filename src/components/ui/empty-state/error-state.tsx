@@ -21,12 +21,12 @@ const ErrorState = ({ title, message, onRetry, className = "" }: ErrorStateProps
   return (
     <div role="alert" className={`flex flex-col items-center gap-space-3 px-space-6 py-space-11 text-center ${className}`}>
       <IconBadge icon="exclamation-circle" tone="danger" />
-      <p className="text-body font-medium text-text">{title ?? t.errorTitle}</p>
+      <p className="text-body font-semibold text-text">{title ?? t.errorTitle}</p>
       <p dir="auto" className="bidi-auto text-caption text-text-muted">
         {message ?? t.errorBody}
       </p>
       {onRetry && (
-        <Button variant="secondary" size="sm" className="mt-space-3" icon={<Icon name="sync" size={18} />} onClick={onRetry}>
+        <Button variant="secondary" size="sm" className="mt-space-3" icon={<Icon name="sync" size={16} />} onClick={onRetry}>
           {t.retry}
         </Button>
       )}

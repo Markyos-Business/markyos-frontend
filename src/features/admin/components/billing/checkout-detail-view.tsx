@@ -80,13 +80,13 @@ export function CheckoutDetailView({ id }: { id: string }) {
 
 function DetailHeader({ checkout: c, actions }: { checkout: AdminCheckoutDetail; actions: ReturnType<typeof useBillingActions> }) {
   const { b } = useAdminBillingLang();
-  const name = c.brand?.name ?? b.table.deletedBrand;
+  const name = c.brand?.name ?? c.deletedBrand ?? b.table.deletedBrand;
   const brand = c.brand;
   return (
     <ContentCard>
       <div className="flex flex-col gap-space-6 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex min-w-0 flex-col gap-space-2">
-          <h1 dir="auto" className="truncate text-h3 font-medium text-text">
+          <h1 dir="auto" className="truncate text-h3 font-semibold text-text">
             {name}
           </h1>
           {c.owner && (
@@ -242,7 +242,7 @@ function Payments({ payments }: { payments: AdminPayment[] }) {
   const columns: DataColumn<AdminPayment>[] = [
     { key: "date", header: d.paymentDate, cell: (p) => <span className="tabular-nums">{day(p.occurredAt, lang)}</span> },
     { key: "type", header: d.paymentType, cell: (p) => kinds[p.kind] ?? p.kind },
-    { key: "amount", header: d.paymentAmount, cell: (p) => <span className="tabular-nums font-medium text-text">{money(p.amount, p.currency, lang)}</span> },
+    { key: "amount", header: d.paymentAmount, cell: (p) => <span className="tabular-nums font-semibold text-text">{money(p.amount, p.currency, lang)}</span> },
     {
       key: "status",
       header: d.paymentStatus,

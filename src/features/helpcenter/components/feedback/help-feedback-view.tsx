@@ -50,7 +50,7 @@ export function HelpFeedbackView() {
       sortValue: titleOf,
       cell: (r) => (
         <div className="min-w-0">
-          <div dir="auto" className="truncate font-medium text-text">{titleOf(r)}</div>
+          <div dir="auto" className="truncate font-semibold text-text">{titleOf(r)}</div>
           <div className="truncate text-caption text-text-muted">{f.languages[r.locale]}</div>
         </div>
       ),
@@ -119,7 +119,7 @@ export function HelpFeedbackView() {
 
   return (
     <div className="flex flex-col gap-space-8">
-      <PageHeader title={f.title} description={tally ? `${f.description} ${f.tally(tally.yes, tally.no)}` : f.description} />
+      <PageHeader title={f.title} description={f.description} status={tally && f.tally(tally.yes, tally.no)} />
       <div className="mk-field-row flex flex-wrap items-end gap-ctl-row">
         <FilterSelectField label={f.filters.article} value={filters.article} onChange={set("article")} options={[all, ...articles.map((x) => ({ value: x.id, label: titleOf(x) }))]} />
         <FilterSelectField label={f.filters.answer} value={filters.helpful} onChange={set("helpful")} options={[all, { value: "yes", label: f.helpful }, { value: "no", label: f.notHelpful }]} />

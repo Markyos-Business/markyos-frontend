@@ -89,7 +89,7 @@ const Drive = ({ state, formId }: { state: DemoState; formId: string }) => {
 
 const Section = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
   <section id={id} aria-labelledby={`${id}-title`} className="flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-6 shadow-edge sm:p-space-8">
-    <h2 id={`${id}-title`} className="text-h4 font-medium">
+    <h2 id={`${id}-title`} className="text-h4 font-semibold">
       {title}
     </h2>
     {children}
@@ -269,7 +269,7 @@ const FormStructureGallery = () => {
     <UiStringsProvider lang={lang}>
       <main lang={lang} dir={isAr ? "rtl" : "ltr"} className="min-h-screen min-w-0 bg-canvas pb-space-11 text-text">
         <header className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-space-5 bg-canvas px-space-6 py-space-5 shadow-rule-b sm:px-space-10">
-          <h1 className="text-h4 font-medium">{t("Form structure", "بنية النماذج")}</h1>
+          <h1 className="text-h4 font-semibold">{t("Form structure", "بنية النماذج")}</h1>
           <div className="flex flex-wrap items-center gap-space-5">
             <SegmentedToggle label={t("Language", "اللغة")} off={{ label: "English" }} on={{ label: "العربية" }} value={isAr} onChange={(ar) => setLang(ar ? "ar" : "en")} />
             <ThemeToggle isAr={isAr} />

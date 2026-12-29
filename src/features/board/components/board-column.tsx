@@ -34,23 +34,18 @@ export function BoardColumn({ stage, items, isOver, onDragStart, onDragEnd, onDr
         e.preventDefault();
         onDrop(stage.key);
       }}
-      // `--hairline-strong` for the edge, not `--hairline`: the interior
-      // divider used as a card edge put a 1.35:1 line around a column
-      // sitting 1.12:1 from the page.
-      className={`flex w-[268px] shrink-0 flex-col gap-2.5 rounded-card p-3 xl:w-auto xl:min-w-0 xl:flex-1 xl:shrink ${
-        isOver ? "bg-accent-soft shadow-[inset_0_0_0_1px_var(--accent-ring)]" : "bg-surface-1 shadow-[inset_0_0_0_1px_var(--hairline-strong)]"
-      }`}
+      className={`flex min-w-0 flex-col gap-space-3 rounded-card border p-space-3 ${isOver ? "border-accent bg-accent-soft" : "border-hairline bg-canvas"}`}
     >
-      <header className="px-1">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-[12.5px] font-semibold">{label}</span>
-          <span className="rounded-sm bg-surface-3 px-1.5 py-[2px] text-caption font-semibold text-text-muted">{items.length}</span>
+      <header className="flex items-center justify-between gap-space-2 px-space-1">
+        <div className="min-w-0">
+          <h2 className="text-body font-semibold text-text">{label}</h2>
+          <p className="text-caption font-semibold text-text-faint">{isAr ? stage.arHint : stage.hint}</p>
         </div>
-        <div className="mt-0.5 text-caption text-text-faint">{isAr ? stage.arHint : stage.hint}</div>
+        <span className={`shrink-0 rounded-full px-space-3 py-0.5 font-mono text-caption tabular-nums ${items.length > 0 && stage.key === "live" ? "bg-success-soft text-success" : `bg-surface-2 ${items.length === 0 ? "text-text-faint" : "text-text"}`}`}>{items.length}</span>
       </header>
 
       {items.length === 0 ? (
-        <p className="px-1 py-3 text-[11.5px] text-text-faint">{t("Nothing here.", "لا شيء هنا.")}</p>
+        <p className="rounded-control border border-dashed border-hairline p-space-6 text-center text-caption font-semibold text-text-faint">{t("No brands here", "لا توجد علامات هنا")}</p>
       ) : (
         items.map((ws) => (
           <BoardCard

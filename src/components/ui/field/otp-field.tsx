@@ -145,7 +145,7 @@ const OtpField = ({ label, value, defaultValue = "", onChange, onBlur, name, len
             onPaste={handlePaste}
             onFocus={(e) => e.target.select()}
             // One underline per digit, the field's only shape (spec §6.5).
-            className="mk-field w-full px-0 text-center font-mono text-h3 font-medium"
+            className="mk-field w-full px-0 text-center font-mono text-h3 font-semibold"
           />
         ))}
       </div>

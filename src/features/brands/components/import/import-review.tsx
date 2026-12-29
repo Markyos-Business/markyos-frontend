@@ -69,7 +69,7 @@ export function ImportReview({
                   {/* The measured colour is data, so it stays inline. */}
                   <div className="h-10" style={{ background: c.hex }} />
                   <div className="px-2 py-1.5">
-                    <div className="truncate text-caption font-medium">{c.name}</div>
+                    <div className="truncate text-caption font-semibold">{c.name}</div>
                     <div dir="ltr" className="font-mono text-caption text-text-faint">
                       {c.hex.toUpperCase()} · {(c.share * 100).toFixed(0)}%
                     </div>

@@ -133,7 +133,7 @@ export function ImportInstructionsModal({
             
           >
             <Icon name="file-alt" size={22} style={{ color: "var(--text-faint)" }} />
-            <span className="text-[13px] font-medium">
+            <span className="text-[13px] font-semibold">
               {isAr ? "اختر ملفًا" : "Choose a .docx, .pdf, .md or .txt file"}
             </span>
           </button>

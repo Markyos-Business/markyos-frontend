@@ -11,6 +11,8 @@ type ConnectorCopy = {
   name: string;
   namePlaceholder: string;
   create: string;
+  newLink: string;
+  cancel: string;
   created: string;
   copyNow: string;
   copy: string;
@@ -38,7 +40,7 @@ type ConnectorCopy = {
   linksTitle: string;
   linksHint: string;
   /** (?) help beside each heading, and the link to the steps (ticket 15 Dec 2026). */
-  help: { connector: string; signIn: string; links: string; label: (what: string) => string; steps: string; showSteps: string };
+  help: { connector: string; signIn: string; links: string; label: (what: string) => string; steps: string };
   linksWarning: string;
 };
 
@@ -50,6 +52,8 @@ const en: ConnectorCopy = {
   name: "Link name",
   namePlaceholder: "Marketing team's ChatGPT",
   create: "Create link",
+  newLink: "New link",
+  cancel: "Cancel",
   created: "Link created.",
   copyNow: "Copy this link now: it won't be shown again. Anyone who has it can read this brand, so share it only with your team.",
   copy: "Copy link",
@@ -83,7 +87,6 @@ const en: ConnectorCopy = {
     links: "For a tool that can't sign in, or one shared tool for the team. Only the owner makes links. A link reads the brand and can propose changes without anyone signing in, so treat it like a password and revoke it if it leaks.",
     label: (what) => `What is ${what}?`,
     steps: "See the setup steps",
-    showSteps: "Setup steps for ChatGPT and Claude",
   },
 };
 
@@ -95,6 +98,8 @@ const ar: ConnectorCopy = {
   name: "اسم الرابط",
   namePlaceholder: "ChatGPT فريق التسويق",
   create: "أنشئ رابطاً",
+  newLink: "رابط جديد",
+  cancel: "إلغاء",
   created: "أُنشئ الرابط.",
   copyNow: "انسخ هذا الرابط الآن، فلن يظهر مرة أخرى. من يملكه يستطيع قراءة العلامة، فشاركه مع فريقك فقط.",
   copy: "انسخ الرابط",
@@ -128,7 +133,6 @@ const ar: ConnectorCopy = {
     links: "لأداة لا تدعم تسجيل الدخول، أو أداة واحدة يتشاركها الفريق. المالك وحده يصنع الروابط. الرابط يقرأ العلامة ويقترح تغييرات دون تسجيل دخول، فعامله ككلمة مرور وألغِه إن تسرّب.",
     label: (what) => `ما هو ${what}؟`,
     steps: "اطّلع على خطوات الربط",
-    showSteps: "خطوات الربط في ChatGPT وClaude",
   },
 };
 

@@ -34,7 +34,7 @@ export function ReportDocument({ brandName, language, finishedAt, sections, sour
       <header className="flex flex-col gap-space-2">
         <span className="text-overline uppercase text-text-faint">{t("Brief analysis", "تحليل الموجز")}</span>
         {/* The name keeps its own direction; the heading keeps the page's alignment. */}
-        <h1 className="text-h1 font-medium">
+        <h1 className="text-h1 font-semibold">
           <span dir="auto">{brandName}</span>
         </h1>
         {finishedAt && <p className="text-caption text-text-muted">{formatDay(finishedAt, isAr)}</p>}
@@ -46,7 +46,7 @@ export function ReportDocument({ brandName, language, finishedAt, sections, sour
             id={`section-${section.key}`}
             className="mk-surface flex flex-col gap-space-6 rounded-card bg-surface-1 p-space-8 print:break-inside-avoid-page print:shadow-none"
           >
-            <h2 className="text-h3 font-medium">{SECTION_META[section.key][language]}</h2>
+            <h2 className="text-h3 font-bold">{SECTION_META[section.key][language]}</h2>
             <SectionBody sectionKey={section.key} content={section.current} isAr={isAr} />
           </section>
         ))}

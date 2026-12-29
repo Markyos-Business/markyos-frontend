@@ -8,7 +8,7 @@ describe("mockupsCopy", () => {
   it("has the same words in English and Arabic", () => {
     expect(keys(mockupsCopy(true))).toEqual(keys(mockupsCopy(false)));
   });
-  it("names the feature «صانع النماذج» in Arabic", () => {
-    expect(mockupsCopy(true).title).toBe("صانع النماذج");
+  it("names the gallery «معرض النماذج التطبيقية» in Arabic", () => {
+    expect(mockupsCopy(true).title).toBe("معرض النماذج التطبيقية");
   });
 });

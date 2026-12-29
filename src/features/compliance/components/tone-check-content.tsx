@@ -1,5 +1,6 @@
 "use client";
 
+import { demoTriesLeft } from "@/lib/data/demo";
 import { useState, type ComponentProps } from "react";
 import { AlertBanner, Avatar, Badge, Button, CopyButton, EmptyHint, PageHeader, SegmentedControl, SelectField, SurfaceCard, TextareaField } from "@/components/ui";
 import { useAppActions } from "@/contexts/AppContext";
@@ -10,10 +11,11 @@ import { strategyCopy } from "@/features/strategy";
 import { toneCopy, type ToneLabel, type WritingMode } from "../tone-copy";
 import { applyFix, byImportance, insteadOf, rewrittenSentence, sentenceGroups, sentenceOf, severityOf, type ToneFlag } from "../utils/tone-result";
 import { TonedText } from "./toned-text";
+import { trackProductEvent } from "@/lib/api/product-events";
 
 const MAX_CHARS = 4000;
 
-type Allowance = { tool: string; limit: number | null; left: number | null; enforced: boolean };
+type Allowance = { tool: string; limit: number | null; left: number | null; enforced: boolean; demo?: boolean };
 type ToneAnswer = {
   score: number;
   label: ToneLabel;
@@ -77,6 +79,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
   const into = target || (hasArabic(text) ? "en" : "ar");
 
   function showTone(m: WritingMode, tone: ToneAnswer) {
+    trackProductEvent("tone_check_completed", { mode: m, label: tone.label }, ws.id);
     setAnswer({ mode: m, tone });
     setChecked({ text: tone.text ?? text.trim(), flags: tone.flags, replaced: 0, channel });
     setSelected(null);
@@ -108,7 +111,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
   const allowance = answer?.tone?.allowance ?? answer?.text?.allowance;
   const left =
     allowance?.enforced && allowance.limit !== null && allowance.left !== null
-      ? (allowance.tool === "writing" ? c.writingLeft : c.left)(allowance.left, allowance.limit)
+      ? demoTriesLeft(allowance, isAr) ?? (allowance.tool === "writing" ? c.writingLeft : c.left)(allowance.left, allowance.limit)
       : null;
   // The model names traits as the brand wrote them; show the reader's language when the brand has it.
   const traitOf = (name: string) => traits.find((t) => t.trait === name || t.traitAr === name);
@@ -145,7 +148,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
     ? byImportance(selected === null ? checked.flags : checked.flags.filter((f) => sentenceOf(f)[0] >= selected && sentenceOf(f)[0] < (groups.find((g) => g.start === selected)?.end ?? selected + 1)))
     : [];
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto px-space-10 py-space-9" data-tone-check>
+    <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column-wide pb-24 pt-space-8" data-tone-check>
       <PageHeader title={c.title} description={c.description} />
       {traits.length === 0 ? (
         <AlertBanner tone="info" message={c.noVoice} />
@@ -214,7 +217,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
       {answer?.text && (
         <SurfaceCard className="flex flex-col gap-space-8" data-writing-result={answer.mode}>
           <div className="flex flex-wrap items-center justify-between gap-ctl-row">
-            <h3 className="flex items-center gap-space-3 text-h5 font-medium text-text">
+            <h3 className="flex items-center gap-space-3 text-h5 font-bold text-text">
               <Avatar variant="nabeeh" size={24} />
               {answer.mode === "translate" ? c.translation : c.rewrite}
             </h3>
@@ -231,11 +234,11 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
           <p dir="auto" className="whitespace-pre-wrap text-body text-text">{answer.text.text}</p>
           {answer.text.changes.length > 0 && (
             <div className="flex flex-col gap-space-4">
-              <h4 className="text-body font-medium text-text">{c.changes}</h4>
+              <h4 className="text-body font-semibold text-text">{c.changes}</h4>
               <ul className="flex flex-col gap-space-3">
                 {answer.text.changes.map((change, i) => (
                   <li key={i} className="flex flex-col gap-space-1 rounded-card bg-surface-sunken p-space-6">
-                    <bdi dir="auto" className="text-body font-medium text-text">{change.what}</bdi>
+                    <bdi dir="auto" className="text-body font-semibold text-text">{change.what}</bdi>
                     <span className="text-body text-text-muted">{change.why}</span>
                   </li>
                 ))}
@@ -258,14 +261,14 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
 
           {answer.tone.summary && (
             <div className="flex flex-col gap-space-2" data-tone-summary>
-              <h3 className="text-h5 font-medium text-text">{c.summary}</h3>
+              <h3 className="text-h5 font-bold text-text">{c.summary}</h3>
               <p className="text-body text-text">{answer.tone.summary}</p>
             </div>
           )}
 
           {groups.length > 0 && (
             <div className="flex flex-col gap-space-3">
-              <h3 className="text-h5 font-medium text-text">{c.yourText}</h3>
+              <h3 className="text-h5 font-bold text-text">{c.yourText}</h3>
               <p className="text-caption text-text-muted">{c.yourTextHint}</p>
               <div className="rounded-card bg-surface-sunken p-space-6">
                 <TonedText text={checked.text} groups={groups} selected={selected} onSelect={(start) => setSelected(selected === start ? null : start)} label={c.sentenceNotes} />
@@ -276,7 +279,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
 
           <div className="flex flex-col gap-space-5">
             <div className="flex flex-wrap items-center justify-between gap-ctl-row">
-              <h3 className="text-h5 font-medium text-text">{c.flags}</h3>
+              <h3 className="text-h5 font-bold text-text">{c.flags}</h3>
               {selected !== null && (
                 <Button variant="ghost" size="sm" onClick={() => setSelected(null)}>
                   {c.showAll}
@@ -297,7 +300,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
                         <Badge tone={SEVERITY_TONE[severity]}>{c.severity[severity]}</Badge>
                         <Badge tone="neutral">{c.kinds[f.kind]}</Badge>
                       </div>
-                      <bdi dir="auto" className="text-body font-medium text-text">{c.quote(f.excerpt)}</bdi>
+                      <bdi dir="auto" className="text-body font-semibold text-text">{c.quote(f.excerpt)}</bdi>
                       {/* A Glossary word's rule below says it all; other notes say what's wrong first. */}
                       {!(f.kind === "term" && f.word) && f.issue && <p dir="auto" className="text-body text-text-muted">{f.issue}</p>}
                       <p className="text-body text-text" data-tone-rule>
@@ -330,7 +333,7 @@ export function ToneCheckContent({ ws }: { ws: Workspace }) {
 
           {answer.tone.traits.length > 0 && (
             <div className="flex flex-col gap-space-5">
-              <h3 className="text-h5 font-medium text-text">{c.traits}</h3>
+              <h3 className="text-h5 font-bold text-text">{c.traits}</h3>
               {answer.tone.traits.map((t) => (
                 <div key={t.trait} className="flex flex-wrap items-center justify-between gap-space-3" data-tone-trait>
                   <span className="text-body text-text">{traitName(t.trait)}</span>

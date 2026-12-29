@@ -18,9 +18,15 @@ export function notificationText(item:NotificationItem,isAr:boolean){
     help_published:t("Your Help article is live","مقالتك في مركز المساعدة منشورة الآن"),
     help_sent_back:t("Changes requested on your Help article","طُلبت تعديلات على مقالتك في مركز المساعدة"),
   };
-  if(item.kind==="brand.added")return addedToBrand(item,isAr);
-  return {title:titles[item.kind]??t("Account update","تحديث الحساب"),
-    body:item.kind==="welcome"?t("Your account and questionnaire updates appear here.","تظهر تحديثات حسابك واستبياناتك هنا."):item.kind.startsWith("discovery.")?[item.data.form,clientName(item.data.client,isAr)].filter(Boolean).join(" · "):item.kind.startsWith("help_")?[item.data.title,item.data.comment].filter(Boolean).join(" · "):item.data.actor?t(`Updated by ${item.data.actor}`,`تم التحديث بواسطة ${item.data.actor}`):""};
+  if(item.kind==="brand.added")return {...addedToBrand(item,isAr),open:t("Open brand","فتح العلامة"),about:"",tone:"neutral" as const};
+  const discovery=item.kind.startsWith("discovery.");
+  return {
+    /** The row's pill: the questionnaire it's about. */
+    about:discovery&&typeof item.data.form==="string"?item.data.form:"",tone:item.kind==="discovery.submitted"?"success" as const:"neutral" as const,
+    /** The row's button; nothing for news with nowhere to go. */
+    open:item.kind==="discovery.submitted"?t("Review answers","مراجعة الإجابات"):discovery?t("Open questionnaire","فتح الاستبيان"):item.kind.startsWith("help_")?t("Open article","فتح المقالة"):"",
+    title:titles[item.kind]??t("Account update","تحديث الحساب"),
+    body:item.kind==="welcome"?t("Your account and questionnaire updates appear here.","تظهر تحديثات حسابك واستبياناتك هنا."):item.kind.startsWith("discovery.")?clientName(item.data.client,isAr):item.kind.startsWith("help_")?[item.data.title,item.data.comment].filter(Boolean).join(" · "):item.data.actor?t(`Updated by ${item.data.actor}`,`تم التحديث بواسطة ${item.data.actor}`):""};
 }
 /** Treat API destinations as internal paths, including when older data exists. */
 export function notificationHref(value:string){return /^\/(?![\\/])/.test(value)&&!/[\\\u0000-\u001f\u007f]/.test(value)?value:"/brands";}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { inter, plexArabic, bricolage } from "./fonts";
+import { inter, plexArabic, plexMono, bricolage } from "./fonts";
 import { AppProvider } from "@/contexts/AppContext";
 import { UpgradeProvider } from "@/features/billing";
 import { ToastProvider, DialogProvider, SkipLink } from "@/components/ui";
@@ -32,7 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       // Next to switch it off while it navigates, so a route change still
       // lands at the top at once.
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${plexArabic.variable} ${bricolage.variable} h-full`}
+      className={`${inter.variable} ${plexArabic.variable} ${plexMono.variable} ${bricolage.variable} h-full`}
     >
       <head>
         {/* Stamps the theme before first paint. Without it the page renders

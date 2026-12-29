@@ -79,9 +79,9 @@ const CollapsibleSection = ({ title, defaultOpen = false, storageKey, fields, sh
         aria-expanded={open}
         aria-controls={`${id}-panel`}
         onClick={toggle}
-        className="flex w-fit items-center gap-space-2 rounded-md text-body font-medium text-accent hover:underline"
+        className="flex w-fit items-center gap-space-2 rounded-md text-body font-semibold text-accent hover:underline"
       >
-        <Icon name="angle-down" size={18} className={`transition-transform duration-fast motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
+        <Icon name="angle-down" size={16} className={`transition-transform duration-fast motion-reduce:transition-none ${open ? "rotate-180" : ""}`} />
         {open ? (hideLabel ?? meta.strings.hide(title)) : (showLabel ?? meta.strings.show(title))}
       </button>
       <div id={`${id}-panel`} className="mk-collapse" data-open={open} inert={!open || undefined}>

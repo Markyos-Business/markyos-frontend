@@ -30,6 +30,10 @@ type ActionsDropdownProps = {
   align?: "start" | "end";
   /** Just the ⋯ glyph, square, with `label` as its accessible name: a table row's menu. Default false. */
   iconOnly?: boolean;
+  /** The ⋯ square as a bordered button, beside a page's other buttons (Stitch c1). */
+  outlined?: boolean;
+  /** A labelled trigger's glyph, before its label: `plus` for an "Add …" menu. Default: ⋯ after it. */
+  icon?: string;
   /** The trigger's control size, to match the buttons beside it. Default md. */
   size?: "sm" | "md";
   /** The phone action sheet's heading, e.g. "Nour Haddad actions". Defaults to `label`. */
@@ -42,11 +46,11 @@ type ActionsDropdownProps = {
  * never on a box inside it, so hover, focus and the open menu each show one
  * shape (review, 22 Nov 2026).
  */
-const triggerLook = (iconOnly: boolean, size: "sm" | "md") =>
-  ({ variant: iconOnly ? "ghost" : "secondary", size, iconOnly }) as const;
+const triggerLook = (iconOnly: boolean, size: "sm" | "md", outlined: boolean) =>
+  ({ variant: iconOnly && !outlined ? "ghost" : "secondary", size, iconOnly }) as const;
 
-const TriggerContent = ({ label, iconOnly }: { label: string; iconOnly: boolean }) =>
-  iconOnly ? <Icon name="ellipsis-h" size={18} /> : <>{label}<Icon name="ellipsis-h" size={18} /></>;
+const TriggerContent = ({ label, iconOnly, icon }: { label: string; iconOnly: boolean; icon?: string }) =>
+  iconOnly ? <Icon name="ellipsis-h" size={16} /> : icon ? <><Icon name={icon} size={16} />{label}</> : <>{label}<Icon name="ellipsis-h" size={16} /></>;
 
 /**
  * A row's or a page's secondary actions behind one button.
@@ -69,12 +73,12 @@ function moveInMenu(e: KeyboardEvent<HTMLDivElement>) {
   items[next].focus();
 }
 
-const ActionsDropdown = ({ items, label: labelProp, align = "end", iconOnly = false, size = "md", title }: ActionsDropdownProps) => {
+const ActionsDropdown = ({ items, label: labelProp, align = "end", iconOnly = false, outlined = false, icon, size = "md", title }: ActionsDropdownProps) => {
   const { t } = useUiStrings();
   const label = labelProp ?? t.actions;
   const phone = usePhoneViewport();
   const [sheetOpen, setSheetOpen] = useState(false);
-  const look = triggerLook(iconOnly, size);
+  const look = triggerLook(iconOnly, size, outlined);
 
   if (phone) {
     return (
@@ -90,7 +94,7 @@ const ActionsDropdown = ({ items, label: labelProp, align = "end", iconOnly = fa
           data-size={size}
           className={`${buttonLook(look.variant, size)} ${iconOnly ? `${size === "sm" ? "w-ctl-sm" : "w-ctl-md"} !px-0 text-text-muted` : ""}`}
         >
-          <TriggerContent label={label} iconOnly={iconOnly} />
+          <TriggerContent label={label} iconOnly={iconOnly} icon={icon} />
         </button>
         <ActionSheet open={sheetOpen} title={title ?? label} items={items} onClose={() => setSheetOpen(false)} />
       </>
@@ -98,7 +102,7 @@ const ActionsDropdown = ({ items, label: labelProp, align = "end", iconOnly = fa
   }
 
   return (
-    <Popover label={label} align={align} width={208} look={look} button={<TriggerContent label={label} iconOnly={iconOnly} />}>
+    <Popover label={label} align={align} width={208} look={look} button={<TriggerContent label={label} iconOnly={iconOnly} icon={icon} />}>
       {(close) => (
         <div role="menu" aria-label={label} onKeyDown={moveInMenu} className="flex flex-col p-space-2">
           {items.map((item) => (
@@ -116,9 +120,9 @@ const ActionsDropdown = ({ items, label: labelProp, align = "end", iconOnly = fa
               className="flex w-full items-center gap-space-4 rounded-lg px-space-3 py-space-2 text-start text-body disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className={`flex size-9.5 shrink-0 items-center justify-center rounded-lg ${SOFT_VARIANT_CLASSES[item.tone ?? "accent"]}`}>
-                <Icon name={item.icon} size={18} />
+                <Icon name={item.icon} size={16} />
               </span>
-              <span className={`font-medium ${item.tone === "danger" ? "text-danger" : "text-text"}`}>{item.label}</span>
+              <span className={`font-semibold ${item.tone === "danger" ? "text-danger" : "text-text"}`}>{item.label}</span>
             </button>
           ))}
         </div>

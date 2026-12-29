@@ -129,7 +129,7 @@ const Calendar = ({ selected, range, onPick, weekStart = 0, min, max, isDisabled
           <Icon name="angle-left" size={16} />
         </button>
         <div className="flex flex-col items-center">
-          <span aria-live="polite" className="text-body font-medium text-text">
+          <span aria-live="polite" className="text-body font-semibold text-text">
             {title}
           </span>
           {hijriTitle && <span className="text-caption text-text-muted">{hijriTitle}</span>}
@@ -173,10 +173,10 @@ const Calendar = ({ selected, range, onPick, weekStart = 0, min, max, isDisabled
                       onKeyDown={(e) => onKeyDown(e, day)}
                       className={`flex w-full flex-col items-center justify-center rounded-md text-caption transition-colors ${h ? "h-11" : "h-ctl-sm"} disabled:cursor-not-allowed disabled:text-text-disabled disabled:line-through ${
                         isSelected
-                          ? "bg-accent font-medium text-accent-ink"
+                          ? "bg-accent font-semibold text-accent-ink"
                           : between
                             ? "bg-accent-soft text-accent-on-soft"
-                            : `${inMonth(day) ? "text-text" : "text-text-faint"} hover:bg-ink-soft ${day === today ? "font-medium shadow-edge-accent" : ""}`
+                            : `${inMonth(day) ? "text-text" : "text-text-faint"} hover:bg-ink-soft ${day === today ? "font-semibold shadow-edge-accent" : ""}`
                       }`}
                     >
                       {number.format(Number(day.slice(8)))}

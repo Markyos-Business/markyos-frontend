@@ -25,7 +25,7 @@ export function RunningView({ analysis, isAr }: { analysis: BriefAnalysis; isAr:
   return (
     <section aria-live="polite" className="mk-surface mx-auto flex w-full max-w-160 flex-col gap-space-6 rounded-card bg-surface-1 p-space-10">
       <div className="flex items-center justify-between gap-space-4">
-        <h2 className="text-h4 font-medium">{t("Analysing the brief", "تحليل الموجز")}</h2>
+        <h2 className="text-h4 font-bold">{t("Analysing the brief", "تحليل الموجز")}</h2>
         <span className="tabular-nums text-caption text-text-muted">{elapsed(analysis.startedAt ?? analysis.createdAt, now)}</span>
       </div>
       <div className="h-1.5 overflow-hidden rounded-full bg-ink-soft">

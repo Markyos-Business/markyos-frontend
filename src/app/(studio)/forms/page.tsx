@@ -10,7 +10,7 @@ export default function StudioFormsPage() {
   const page = useStudioFormsPage();
   if (!page) return null;
   return (
-    <div dir={page.isAr ? "rtl" : "ltr"} className="flex h-screen flex-col">
+    <div dir={page.isAr ? "rtl" : "ltr"} className="flex h-screen flex-col bg-surface-0">
       <StudioHeader isAr={page.isAr} end={<AccountMenu isAr={page.isAr} />} />
       <PageContainer spaced offline={<NeedsServer isAr={page.isAr} />}>
         <FormsListView {...page.view} />

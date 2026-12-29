@@ -25,13 +25,22 @@ const t = (lang: "en" | "ar", en: string, ar: string) => (lang === "ar" ? ar : e
  * the studio's colours, not Markyos's. Every target is at least 44px.
  */
 export const field =
-  "w-full min-h-11 rounded-lg bg-[var(--f-raised)] px-space-5 py-space-3 text-body text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)] outline-none transition-shadow focus:shadow-[inset_0_0_0_2px_var(--f-accent)] placeholder:text-[var(--f-muted)]";
+  "w-full min-h-11 rounded-lg bg-[var(--f-surface)] px-space-6 py-space-4 text-body text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)] outline-none transition-shadow focus:shadow-[inset_0_0_0_2px_var(--f-accent)] placeholder:text-[var(--f-muted)]";
 
 const tile = (on: boolean) =>
   `flex min-h-11 w-full items-center gap-space-4 rounded-lg px-space-5 py-space-3 text-start text-body transition-[background-color,box-shadow,color] ${
     on
       ? "bg-[var(--f-accent)] text-[var(--f-accent-ink)]"
-      : "bg-[var(--f-raised)] text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)] hover:shadow-[inset_0_0_0_1px_var(--f-accent)]"
+      : "bg-[var(--f-surface)] text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)] hover:shadow-[inset_0_0_0_1px_var(--f-accent)]"
+  }`;
+
+/** Short options read as a row of pills (Stitch d1); longer ones stay full-width rows. */
+const PILL_CHARS = 28;
+const pill = (on: boolean) =>
+  `inline-flex min-h-11 items-center gap-space-2 rounded-full px-space-6 text-body font-semibold transition-[background-color,box-shadow,color] sm:min-h-9 ${
+    on
+      ? "bg-[var(--f-raised)] text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-text)]"
+      : "bg-[var(--f-surface)] text-[var(--f-muted)] shadow-[inset_0_0_0_1px_var(--f-line)] hover:text-[var(--f-text)]"
   }`;
 
 const Mark = ({ on, round }: { on: boolean; round: boolean }) => (
@@ -50,6 +59,10 @@ const list = (value: AnswerValue): string[] => (Array.isArray(value) ? value : [
 function ChoiceInput({ question, value, onChange, lang, describedBy }: ClientInputProps) {
   const answer: ChoiceAnswer = value && typeof value === "object" && !Array.isArray(value) ? value : { selected: [], other: null };
   const multiple = !!question.config.multiple;
+  const options = question.config.options ?? [];
+  const pills = options.length > 0 && options.every((o) => textIn(o.label, lang).length <= PILL_CHARS);
+  const look = pills ? pill : tile;
+  const mark = (on: boolean) => (pills ? on && <Icon name="check" size={16} /> : <Mark on={on} round={!multiple} />);
   const [otherOn, setOtherOn] = useState(!!answer.other);
   const toggle = (option: string) => {
     if (!multiple) return onChange({ selected: [option], other: null });
@@ -57,12 +70,12 @@ function ChoiceInput({ question, value, onChange, lang, describedBy }: ClientInp
     onChange({ ...answer, selected });
   };
   return (
-    <div role={multiple ? "group" : "radiogroup"} aria-describedby={describedBy} className="flex flex-col gap-space-3">
-      {(question.config.options ?? []).map((option) => {
+    <div role={multiple ? "group" : "radiogroup"} aria-describedby={describedBy} className={pills ? "flex flex-wrap gap-space-3" : "flex flex-col gap-space-3"}>
+      {options.map((option) => {
         const on = answer.selected.includes(option.value);
         return (
-          <button key={option.value} type="button" role={multiple ? "checkbox" : "radio"} aria-checked={on} onClick={() => toggle(option.value)} className={tile(on)}>
-            <Mark on={on} round={!multiple} />
+          <button key={option.value} type="button" role={multiple ? "checkbox" : "radio"} aria-checked={on} onClick={() => toggle(option.value)} className={look(on)}>
+            {mark(on)}
             <span dir="auto">{textIn(option.label, lang)}</span>
           </button>
         );
@@ -79,9 +92,9 @@ function ChoiceInput({ question, value, onChange, lang, describedBy }: ClientInp
               if (!next) onChange({ ...answer, other: null });
               else if (!multiple) onChange({ selected: [], other: answer.other });
             }}
-            className={tile(otherOn)}
+            className={look(otherOn)}
           >
-            <Mark on={otherOn} round={!multiple} />
+            {mark(otherOn)}
             <span>{t(lang, "Something else", "شيء آخر")}</span>
           </button>
           {otherOn && (
@@ -104,7 +117,13 @@ function ScaleInput({ question, value, onChange, lang, describedBy }: ClientInpu
   const low = question.config.min ?? 1;
   const high = question.config.max ?? 5;
   return (
-    <div className="flex flex-col gap-space-3">
+    // Stitch d1: the two ends over one track, in a quiet box. Steps, not a
+    // slider, so a question nobody touched stays unanswered.
+    <div className="flex flex-col gap-space-4 rounded-card bg-[var(--f-raised)] p-space-6 shadow-[inset_0_0_0_1px_var(--f-line)]">
+      <div className="flex justify-between gap-space-5 text-body font-semibold text-[var(--f-text)]">
+        <span>{textIn(question.config.minLabel, lang)}</span>
+        <span className="text-end">{textIn(question.config.maxLabel, lang)}</span>
+      </div>
       <div role="radiogroup" aria-describedby={describedBy} className="flex flex-wrap gap-space-3">
         {Array.from({ length: high - low + 1 }, (_, i) => low + i).map((n) => {
           const on = value === n;
@@ -115,18 +134,14 @@ function ScaleInput({ question, value, onChange, lang, describedBy }: ClientInpu
               role="radio"
               aria-checked={on}
               onClick={() => onChange(n)}
-              className={`grid size-11 place-items-center rounded-lg text-body font-medium tabular-nums transition-[background-color,box-shadow,color] ${
-                on ? "bg-[var(--f-accent)] text-[var(--f-accent-ink)]" : "bg-[var(--f-raised)] text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)]"
+              className={`grid h-11 min-w-11 flex-1 place-items-center rounded-lg text-body font-semibold tabular-nums transition-[background-color,box-shadow,color] ${
+                on ? "bg-[var(--f-accent)] text-[var(--f-accent-ink)]" : "bg-[var(--f-surface)] text-[var(--f-text)] shadow-[inset_0_0_0_1px_var(--f-line)]"
               }`}
             >
               {n}
             </button>
           );
         })}
-      </div>
-      <div className="flex justify-between gap-space-5 text-caption text-[var(--f-muted)]">
-        <span>{textIn(question.config.minLabel, lang)}</span>
-        <span className="text-end">{textIn(question.config.maxLabel, lang)}</span>
       </div>
     </div>
   );
@@ -158,17 +173,17 @@ function RankingInput({ question, value, onChange, lang, describedBy }: ClientIn
             onDrop={() => dragging && move(order.indexOf(dragging), i)}
             className="flex min-h-11 items-center gap-space-3 rounded-lg bg-[var(--f-raised)] ps-space-4 pe-space-2 shadow-[inset_0_0_0_1px_var(--f-line)]"
           >
-            <span className="w-5 text-caption font-medium tabular-nums text-[var(--f-muted)]">{i + 1}</span>
+            <span className="w-5 text-caption font-semibold tabular-nums text-[var(--f-muted)]">{i + 1}</span>
             <Icon name="grip-vertical" size={16} className="cursor-grab text-[var(--f-muted)]" />
             <span dir="auto" className="min-w-0 flex-1 text-body text-[var(--f-text)]">
               {item ? textIn(item.label, lang) : v}
             </span>
             {/* The keyboard (and thumb) twin of dragging. */}
             <button type="button" aria-label={t(lang, "Move up", "تحريك للأعلى")} disabled={i === 0} onClick={() => move(i, i - 1)} className="grid size-11 place-items-center rounded-lg text-[var(--f-text)] disabled:opacity-40">
-              <Icon name="angle-up" size={18} />
+              <Icon name="angle-up" size={16} />
             </button>
             <button type="button" aria-label={t(lang, "Move down", "تحريك للأسفل")} disabled={i === order.length - 1} onClick={() => move(i, i + 1)} className="grid size-11 place-items-center rounded-lg text-[var(--f-text)] disabled:opacity-40">
-              <Icon name="angle-down" size={18} />
+              <Icon name="angle-down" size={16} />
             </button>
           </li>
         );
@@ -244,12 +259,12 @@ function UploadInput({ question, value, onChange, lang, onUpload, files, describ
     <div className="flex flex-col gap-space-3" aria-describedby={describedBy}>
       {ids.map((id) => (
         <div key={id} className="flex min-h-11 items-center gap-space-3 rounded-lg bg-[var(--f-raised)] ps-space-5 pe-space-2 shadow-[inset_0_0_0_1px_var(--f-line)]">
-          <Icon name="file-alt" size={18} className="text-[var(--f-muted)]" />
+          <Icon name="file-alt" size={16} className="text-[var(--f-muted)]" />
           <span dir="auto" className="min-w-0 flex-1 truncate text-body text-[var(--f-text)]">
             {files[id]?.name ?? t(lang, "Uploaded file", "ملف مرفوع")}
           </span>
           <button type="button" aria-label={t(lang, "Remove file", "إزالة الملف")} onClick={() => onChange(ids.filter((x) => x !== id))} className="grid size-11 place-items-center rounded-lg text-[var(--f-text)]">
-            <Icon name="times" size={18} />
+            <Icon name="times" size={16} />
           </button>
         </div>
       ))}
@@ -258,9 +273,9 @@ function UploadInput({ question, value, onChange, lang, onUpload, files, describ
           type="button"
           disabled={!onUpload || busy}
           onClick={() => input.current?.click()}
-          className="flex min-h-11 items-center justify-center gap-space-3 rounded-lg border border-dashed border-[var(--f-line)] px-space-5 py-space-5 text-body font-medium text-[var(--f-accent-text)] disabled:opacity-60"
+          className="flex min-h-11 items-center justify-center gap-space-3 rounded-lg border border-dashed border-[var(--f-muted)] px-space-5 py-space-5 text-body font-semibold text-[var(--f-accent-text)] disabled:opacity-60"
         >
-          <Icon name="upload" size={18} />
+          <Icon name="upload" size={16} />
           {busy ? t(lang, "Uploading…", "جارٍ الرفع…") : onUpload ? t(lang, "Choose files", "اختر ملفات") : t(lang, "Uploads work on the live questionnaire", "الرفع متاح في الاستبيان الفعلي")}
         </button>
       )}
@@ -293,8 +308,8 @@ function LinkInput({ question, value, onChange, lang, describedBy }: ClientInput
         />
       ))}
       {rows.length < max && (
-        <button type="button" onClick={() => onChange([...rows, ""])} className="flex min-h-11 items-center gap-space-3 self-start text-body font-medium text-[var(--f-accent-text)]">
-          <Icon name="plus" size={18} />
+        <button type="button" onClick={() => onChange([...rows, ""])} className="flex min-h-11 items-center gap-space-3 self-start text-body font-semibold text-[var(--f-accent-text)]">
+          <Icon name="plus" size={16} />
           {t(lang, "Add another link", "إضافة رابط آخر")}
         </button>
       )}
