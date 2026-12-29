@@ -25,7 +25,7 @@ export const STRATEGY_TABS: { key: StrategyTab; label: string; arLabel: string }
   { key: "audience", label: "Target audience & personas", arLabel: "الجمهور المستهدف" },
   { key: "competitive", label: "Competitive analysis", arLabel: "تحليل المنافسين" },
   { key: "positioning-options", label: "Positioning options", arLabel: "خيارات التموضع" },
-  { key: "positioning", label: "Brand positioning", arLabel: "تموضع العلامة" },
+  { key: "positioning", label: "Brand positioning", arLabel: "تموضع البراند" },
   { key: "uvp", label: "Unique value proposition", arLabel: "عرض القيمة الفريد" },
   { key: "tone", label: "Personality & tone", arLabel: "الشخصية والنبرة" },
   { key: "terms", label: "Term base", arLabel: "قاموس المصطلحات" },
@@ -39,18 +39,18 @@ export const SINGLE_TEXT_TABS = {
     title: "Purpose",
     arTitle: "الغاية",
     hint: "Why this brand exists — the layer above the logo files.",
-    arHint: "لماذا توجد هذه العلامة — الطبقة التي تعلو ملفات الشعار.",
+    arHint: "لماذا يوجد هذا البراند — الطبقة التي تعلو ملفات الشعار.",
     placeholder: "Why does this brand exist? One sentence.",
-    arPlaceholder: "لماذا توجد هذه العلامة؟ جملة واحدة.",
+    arPlaceholder: "لماذا يوجد هذا البراند؟ جملة واحدة.",
     multiline: false,
   },
   positioning: {
     field: "positioningStatement",
     icon: "bullseye",
     title: "Brand positioning",
-    arTitle: "تموضع العلامة",
+    arTitle: "تموضع البراند",
     hint: "For [audience], [brand] is the [category] that [benefit] because [reason to believe].",
-    arHint: "لـ[الجمهور]، [العلامة] هي [الفئة] التي [الفائدة] لأن [سبب التصديق].",
+    arHint: "لـ[الجمهور]، [البراند] هو [الفئة] التي [الفائدة] لأن [سبب التصديق].",
     placeholder: "Write the positioning statement.",
     arPlaceholder: "اكتب جملة التموضع.",
   },
@@ -60,9 +60,9 @@ export const SINGLE_TEXT_TABS = {
     title: "Unique value proposition",
     arTitle: "عرض القيمة الفريد",
     hint: "The one thing this brand delivers that a competitor genuinely can't.",
-    arHint: "الشيء الوحيد الذي تقدمه هذه العلامة ولا يستطيع أي منافس تقديمه فعلًا.",
+    arHint: "الشيء الوحيد الذي يقدمه هذا البراند ولا يستطيع أي منافس تقديمه فعلًا.",
     placeholder: "What makes this brand the only real option?",
-    arPlaceholder: "ما الذي يجعل هذه العلامة الخيار الحقيقي الوحيد؟",
+    arPlaceholder: "ما الذي يجعل هذا البراند الخيار الحقيقي الوحيد؟",
   },
 } as const;
 
@@ -75,7 +75,7 @@ export const PRIORITIES = [
 
 export const OBJECTIVE_KINDS = [
   { value: "business", label: "Business goals", arLabel: "أهداف العمل" },
-  { value: "brand", label: "Brand goals", arLabel: "أهداف العلامة" },
+  { value: "brand", label: "Brand goals", arLabel: "أهداف البراند" },
 ] as const;
 
 

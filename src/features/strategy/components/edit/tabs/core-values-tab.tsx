@@ -64,7 +64,7 @@ export function CoreValuesTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
       {ws.strategy.coreValues.length === 0 ? (
         <EmptyHint>
           {isAr
-            ? "لا توجد قيم بعد — القواعد القليلة التي لا تتنازل عنها هذه العلامة."
+            ? "لا توجد قيم بعد — القواعد القليلة التي لا يتنازل عنها هذا البراند."
             : "No core values yet — the few rules this brand won't bend on."}
         </EmptyHint>
       ) : (

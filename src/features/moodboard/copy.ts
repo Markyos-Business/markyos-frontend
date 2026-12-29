@@ -14,7 +14,7 @@ type MoodboardCopy = typeof en;
 
 const ar: MoodboardCopy = {
   direction: {
-    choose: "اختيار كاتجاه للعلامة",
+    choose: "اختيار كاتجاه للبراند",
     unchoose: "إلغاء اختياره كاتجاه",
     chosen: "الاتجاه المختار",
   },

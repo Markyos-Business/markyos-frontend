@@ -57,9 +57,9 @@ export function useBrandsPage() {
   return {
     header: { query, onQuery: setQuery, c },
     view: {
-      title: reviewer ? (lang === "ar" ? "العلامات المشاركة معك" : "Brands shared with you") : c.title,
+      title: reviewer ? (lang === "ar" ? "البراندات المشاركة معك" : "Brands shared with you") : c.title,
       description: reviewer
-        ? lang === "ar" ? "افتح علامة لمراجعة دليلها." : "Open a brand to review its guideline."
+        ? lang === "ar" ? "افتح براندًا لمراجعة دليله." : "Open a brand to review its guideline."
         : c.subtitle,
       reviewer,
       sort,

@@ -277,7 +277,7 @@ export function TypographyContent({ ws }: { ws: Workspace }) {
       </div>
       <p className="text-caption text-text-faint">
         {isAr
-          ? "تُقرأ أسماء العائلات من اسم الملف وهي إعداد خاص بهذه العلامة، اضغط على أحدها لتصحيحه. وإلى أن يُطبَّق ملف، فالاسم وحده يطلب من المتصفح أقرب خط مطابق فقط."
+          ? "تُقرأ أسماء العائلات من اسم الملف وهي إعداد خاص بهذا البراند، اضغط على أحدها لتصحيحه. وإلى أن يُطبَّق ملف، فالاسم وحده يطلب من المتصفح أقرب خط مطابق فقط."
           : "Family names are read from the file name and are this brand's own setting. Click one to correct it. Until a file is applied, a name alone only asks the browser for its closest match."}
       </p>
 
@@ -485,7 +485,7 @@ function FontSources({
       </div>
       <span dir="auto" className="bidi-auto text-[10.5px] leading-[1.5]" style={{ color: "var(--text-faint)" }}>
         {isAr
-          ? "‎.woff2 أو ‎.woff أو ‎.ttf أو ‎.otf — أفلِت عدة ملفات دفعة واحدة لجلب عائلة كاملة بأوزانها الحقيقية. تُحفظ الملفات مع هذه العلامة وتُطبَّق فور وصولها."
+          ? "‎.woff2 أو ‎.woff أو ‎.ttf أو ‎.otf — أفلِت عدة ملفات دفعة واحدة لجلب عائلة كاملة بأوزانها الحقيقية. تُحفظ الملفات مع هذا البراند وتُطبَّق فور وصولها."
           : ".woff2, .woff, .ttf or .otf — drop several at once to bring a whole family in with its real weights. Files are stored with this brand and applied the moment they land."}
       </span>
     </div>
@@ -566,7 +566,7 @@ function GoogleFontImport({
       </div>
       <span className="text-[10.5px] leading-[1.5]" style={{ color: "var(--text-faint)" }}>
         {isAr
-          ? "يصلح أي اسم عائلة من Google Fonts، وهذه مجرد اختصارات. تُنزَّل الملفات وتُحفظ مع هذه العلامة، فيعرضها الدليل حتى دون اتصال."
+          ? "يصلح أي اسم عائلة من Google Fonts، وهذه مجرد اختصارات. تُنزَّل الملفات وتُحفظ مع هذا البراند، فيعرضها الدليل حتى دون اتصال."
           : "Any Google Fonts family name works. These are just shortcuts. The files are downloaded and stored with this brand, so the guideline renders them even offline."}
       </span>
     </div>

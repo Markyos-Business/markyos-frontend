@@ -23,7 +23,7 @@ export function ScratchForm({ name, onName, onSubmit }: ScratchFormProps) {
         <InputField
           // A visible label, not only an aria-label: the heading asks for a
           // brand, but the field itself should say what goes in it.
-          label={t("Brand name", "اسم العلامة التجارية")}
+          label={t("Brand name", "اسم البراند")}
           // A client's brand, which is what a studio makes here, not the
           // studio's own name.
           placeholder={t("e.g. Wadi Rum Coffee", "مثال: قهوة وادي رم")}
@@ -34,13 +34,13 @@ export function ScratchForm({ name, onName, onSubmit }: ScratchFormProps) {
         <div className="mk-quiet-fields"><InputField label={t("Link preview", "معاينة الرابط المباشر")} value={`markyos.com/v/${slugify(name || "brand-name")}`} dir="ltr" readOnly tabIndex={-1} inputClassName="font-mono text-caption" /></div>
         <p className="flex items-center gap-space-3 border-y border-hairline py-space-6 text-body text-text-muted">
           <Icon name="language" size={16} />
-          {t("Arabic and English are both on for this brand. You can change that later in its settings.", "تُفعّل اللغتان العربية والإنجليزية تلقائيًا لهذه العلامة. يمكنك تعديل ذلك لاحقًا من الإعدادات.")}
+          {t("Arabic and English are both on for this brand. You can change that later in its settings.", "تُفعّل اللغتان العربية والإنجليزية تلقائيًا لهذا البراند. يمكنك تعديل ذلك لاحقًا من الإعدادات.")}
         </p>
       </div>
       <div className="flex flex-wrap justify-end gap-ctl-row">
         <Button wide href="/brands">{t("Cancel", "إلغاء")}</Button>
         <Button type="submit" variant="primary" wide iconEnd={<Icon name="arrow-right" size={16} />} disabled={!name.trim()}>
-          {t("Create brand", "إنشاء العلامة")}
+          {t("Create brand", "إنشاء البراند")}
         </Button>
       </div>
     </form>

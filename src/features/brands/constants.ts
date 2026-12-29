@@ -18,7 +18,7 @@ export const STRATEGY_LABELS: { key: keyof ParsedStrategy; label: string; arLabe
   { key: "coreValues", label: "Core values", arLabel: "القيم الجوهرية" },
   { key: "targetAudienceSummary", label: "Target audience", arLabel: "الجمهور المستهدف" },
   { key: "competitors", label: "Competitive analysis", arLabel: "تحليل المنافسين" },
-  { key: "positioningStatement", label: "Brand positioning", arLabel: "تموضع العلامة" },
+  { key: "positioningStatement", label: "Brand positioning", arLabel: "تموضع البراند" },
   { key: "uvp", label: "Unique value proposition", arLabel: "عرض القيمة الفريد" },
   { key: "personas", label: "Personas", arLabel: "الشخصيات" },
   { key: "voiceTraits", label: "Voice & tone", arLabel: "النبرة والأسلوب" },

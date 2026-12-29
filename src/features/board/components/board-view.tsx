@@ -15,14 +15,14 @@ export function BoardView({ board }: { board: BoardState }) {
   return (
     <PageContainer spaced>
       <PageHeader
-        title={t("Brand board", "لوحة متابعة العلامات")}
-        description={t("Follow each brand from discovery to publishing, across the six columns.", "تتبّع تقدّم كل علامة من الاكتشاف حتى النشر عبر الأعمدة الستة.")}
-        actions={<Button variant="primary" wide href="/brands/new" icon={<Icon name="plus" size={16} />}>{t("New brand", "علامة جديدة")}</Button>}
+        title={t("Brand board", "لوحة متابعة البراندات")}
+        description={t("Follow each brand from discovery to publishing, across the six columns.", "تتبّع تقدّم كل براند من الاكتشاف حتى النشر عبر الأعمدة الستة.")}
+        actions={<Button variant="primary" wide href="/brands/new" icon={<Icon name="plus" size={16} />}>{t("New brand", "براند جديد")}</Button>}
       />
 
       {empty ? (
         <p className="text-body text-text-muted">
-          {t("No brands yet.", "لا توجد علامات بعد.")}{" "}
+          {t("No brands yet.", "لا توجد براندات بعد.")}{" "}
           <Link href="/brands/new" className="text-accent-text">
             {t("Start one", "ابدأ واحدة")}
           </Link>

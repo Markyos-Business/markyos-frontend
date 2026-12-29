@@ -32,7 +32,7 @@ export default function AssetsPage({ searchParams }: { searchParams: Promise<{ s
             label: t("Library", "المكتبة"),
             items: [
               { key: "assets", label: t("Assets", "الأصول"), icon: "file-alt", href: "/assets", active: true },
-              { key: "brands", label: t("Brands", "العلامات"), icon: "layer-group", href: "/brands" },
+              { key: "brands", label: t("Brands", "البراندات"), icon: "layer-group", href: "/brands" },
             ],
           },
         ]}

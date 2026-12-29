@@ -86,7 +86,7 @@ function NameInput({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
 
   return (
     <InputField
-      label={t("Brand name", "اسم العلامة")}
+      label={t("Brand name", "اسم البراند")}
       info={t(
         `Shown across the app and on the published guideline. Its shared link stays \u2066/v/${ws.slug}\u2069, so renaming never breaks a link you've already shared.`,
         `يظهر في التطبيق وفي موقع الدليل المنشور. يبقى الرابط المشترك \u2066/v/${ws.slug}\u2069، فإعادة التسمية لا تكسر أي رابط شاركته من قبل.`,

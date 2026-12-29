@@ -21,9 +21,9 @@ export function NewBrandView({ mode, onMode, onLogout, scratch, importer }: NewB
         {/* A way back that isn't logging out. */}
         <div className="flex min-w-0 items-center gap-ctl-row">
           <MarkyosLogo variant="lockup" className="h-6" isAr={isAr} />
-          <Button href="/brands" variant="ghost" size="sm" icon={<Icon name="arrow-left" size={16} />} aria-label={t("All brands", "كل العلامات")}>
+          <Button href="/brands" variant="ghost" size="sm" icon={<Icon name="arrow-left" size={16} />} aria-label={t("All brands", "كل البراندات")}>
             {/* On a phone the arrow alone: the words ran into Log out. */}
-            <span className="hidden sm:inline">{t("All brands", "كل العلامات")}</span>
+            <span className="hidden sm:inline">{t("All brands", "كل البراندات")}</span>
           </Button>
         </div>
         <div className="flex items-center gap-ctl-row">
@@ -36,7 +36,7 @@ export function NewBrandView({ mode, onMode, onLogout, scratch, importer }: NewB
 
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center px-space-8 py-12">
         {/* The title first, then the two ways to start (Stitch b2). */}
-        <PageHeader eyebrow={<span className="font-mono font-medium text-text-faint"><span dir="ltr">01</span> / {t("New brand", "علامة جديدة")}</span>} title={scratch.title} description={scratch.description} className="mb-space-10" />
+        <PageHeader eyebrow={<span className="font-mono font-medium text-text-faint"><span dir="ltr">01</span> / {t("New brand", "براند جديد")}</span>} title={scratch.title} description={scratch.description} className="mb-space-10" />
         <Tabs {...tabIds}
           variant="underline"
           label={t("How to start", "طريقة البدء")}

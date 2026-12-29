@@ -98,16 +98,16 @@ const HEADING_ALIASES: { key: HeadingKey; patterns: string[] }[] = [
     key: "purpose",
     patterns: [
       "purpose", "brand purpose", "our purpose", "why we exist", "reason for being",
-      "الغاية", "غايتنا", "الغرض", "هدفنا", "غاية العلامة", "لماذا نوجد", "سبب وجودنا",
+      "الغاية", "غايتنا", "الغرض", "هدفنا", "غاية العلامة", "غاية البراند", "لماذا نوجد", "سبب وجودنا",
     ],
   },
   {
     key: "vision",
-    patterns: ["vision", "vision statement", "our vision", "brand vision", "الرؤية", "رؤيتنا", "رؤية العلامة"],
+    patterns: ["vision", "vision statement", "our vision", "brand vision", "الرؤية", "رؤيتنا", "رؤية العلامة", "رؤية البراند"],
   },
   {
     key: "mission",
-    patterns: ["mission", "mission statement", "our mission", "brand mission", "الرسالة", "رسالتنا", "مهمتنا", "رسالة العلامة"],
+    patterns: ["mission", "mission statement", "our mission", "brand mission", "الرسالة", "رسالتنا", "مهمتنا", "رسالة العلامة", "رسالة البراند"],
   },
   {
     key: "coreValues",
@@ -142,7 +142,7 @@ const HEADING_ALIASES: { key: HeadingKey; patterns: string[] }[] = [
     key: "positioningStatement",
     patterns: [
       "brand positioning", "positioning statement", "positioning", "market position",
-      "التموضع", "تموضع العلامة", "بيان التموضع", "الموقع التنافسي",
+      "التموضع", "تموضع العلامة", "تموضع البراند", "بيان التموضع", "الموقع التنافسي",
     ],
   },
   {
@@ -157,7 +157,7 @@ const HEADING_ALIASES: { key: HeadingKey; patterns: string[] }[] = [
     patterns: [
       "tone of voice", "voice and tone", "voice & tone", "brand voice", "personality and tone",
       "personality & tone", "brand personality", "tone",
-      "النبرة", "نبرة الصوت", "الصوت والنبرة", "الشخصية والنبرة", "شخصية العلامة", "أسلوب الخطاب",
+      "النبرة", "نبرة الصوت", "الصوت والنبرة", "الشخصية والنبرة", "شخصية العلامة", "شخصية البراند", "نبرة البراند", "أسلوب الخطاب",
     ],
   },
 ];

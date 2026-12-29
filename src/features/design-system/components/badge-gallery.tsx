@@ -24,7 +24,7 @@ const BadgeGallery = () => {
         <main lang={lang} dir={isAr ? "rtl" : "ltr"} className="min-h-screen bg-canvas text-text">
           <div className="mx-auto flex max-w-2xl flex-col gap-space-8 px-space-6 py-space-10">
             <div className="flex flex-wrap items-center justify-between gap-space-4">
-              <h1 className="text-h3 font-semibold">{t("A free brand's public page", "صفحة عامة لعلامة مجانية")}</h1>
+              <h1 className="text-h3 font-semibold">{t("A free brand's public page", "صفحة عامة لبراند مجاني")}</h1>
               <div className="flex items-center gap-space-4">
                 <SegmentedToggle label={t("Language", "اللغة")} off={{ label: "English" }} on={{ label: "العربية" }} value={isAr} onChange={(ar) => setLang(ar ? "ar" : "en")} />
                 <ThemeToggle isAr={isAr} />

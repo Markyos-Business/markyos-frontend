@@ -179,7 +179,7 @@ export function rowsOf(p: StrategyProposal, isAr: boolean, current?: BrandStrate
   p.coreValues.forEach((v, i) => rows.push({ id: `coreValues.${i}`, group: "coreValues", label: both(v.title, v.titleAr), preview: lines(v.description, v.descriptionAr) }));
   p.personas.forEach((x, i) => rows.push({ id: `personas.${i}`, group: "personas", label: both(x.name, x.nameAr), preview: lines(both(x.role, x.roleAr), x.description, x.descriptionAr) }));
   p.competitors.forEach((c, i) => rows.push({ id: `competitors.${i}`, group: "competitors", label: both(c.name, c.nameAr), preview: lines(c.notes, c.notesAr) }));
-  const KIND = { business: { en: "Business", ar: "عمل" }, brand: { en: "Brand", ar: "علامة" } };
+  const KIND = { business: { en: "Business", ar: "عمل" }, brand: { en: "Brand", ar: "براند" } };
   const PRIORITY = { high: { en: "High priority", ar: "أولوية عالية" }, medium: { en: "Medium priority", ar: "أولوية متوسطة" }, low: { en: "Low priority", ar: "أولوية منخفضة" } };
   p.objectives.forEach((o, i) =>
     rows.push({ id: `objectives.${i}`, group: "objectives", label: both(o.text, o.textAr), preview: `${t(KIND[o.kind] ?? KIND.business)} · ${t(PRIORITY[o.priority] ?? PRIORITY.medium)}` }),

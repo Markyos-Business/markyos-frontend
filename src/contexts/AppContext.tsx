@@ -866,7 +866,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             if (owned) {
               notify({
                 en: `"${ws.name}" is no longer in your account. It was deleted or handed over from another tab or device, and edits made since weren't saved.`,
-                ar: `لم تعد «${ws.name}» في حسابك. حُذفت أو نُقلت ملكيتها من تبويب أو جهاز آخر، ولم يُحفظ ما عدّلته بعدها.`,
+                ar: `لم يعد «${ws.name}» في حسابك. حُذف أو نُقلت ملكيته من تبويب أو جهاز آخر، ولم يُحفظ ما عدّلته بعد ذلك.`,
               });
               return;
             }
@@ -1001,7 +1001,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             id: (prev?.id ?? 0) + 1,
             message: {
               en: `You're a ${role} on this brand, so nothing here can be changed.`,
-              ar: `دورك في هذه العلامة ${role === "viewer" ? "مشاهد" : "عميل"}، لذا لا يمكن تغيير أي شيء هنا.`,
+              ar: `دورك في هذا البراند ${role === "viewer" ? "مشاهد" : "عميل"}، لذا لا يمكن تغيير أي شيء هنا.`,
             },
             tone: "default",
           }));

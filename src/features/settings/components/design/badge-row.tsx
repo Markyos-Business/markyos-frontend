@@ -48,11 +48,11 @@ export function BadgeRow({ ws, typeLabel, isAr }: { ws: Workspace; typeLabel: st
             : account
               ? t(
                   "Public pages from a brand without a plan show a small “Made with Markyos” badge. Choose a plan to remove it from every page at once.",
-                  "تظهر شارة «صُنع بماركيوس» الصغيرة على الصفحات العامة للعلامات بلا خطة. اختر خطة لإزالتها من كل الصفحات مرة واحدة."
+                  "تظهر شارة «صُنع بماركيوس» الصغيرة على الصفحات العامة للبراندات بلا خطة. اختر خطة لإزالتها من كل الصفحات مرة واحدة."
                 )
               : t(
                   "Public pages from a brand without a plan show a small “Made with Markyos” badge. Subscribe this brand to remove it from every page at once.",
-                  "تظهر شارة «صُنع بماركيوس» الصغيرة على الصفحات العامة للعلامات بلا خطة. اشترك لهذه العلامة لإزالتها من كل الصفحات مرة واحدة."
+                  "تظهر شارة «صُنع بماركيوس» الصغيرة على الصفحات العامة للبراندات بلا خطة. اشترك لهذا البراند لإزالتها من كل الصفحات مرة واحدة."
                 )
         }
         right={

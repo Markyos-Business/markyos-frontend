@@ -68,7 +68,7 @@ export function InviteMemberForm({ ws, isAr, canGovern, editorsFull, editorsFull
       />
       {inviteRole === "studio" && (
         <p className="text-caption text-text-muted">
-          {t("One studio per brand: it works on the brand like an editor and isn't counted as one.", "استوديو واحد لكل علامة: يعمل على العلامة كمحرّر ولا يُحتسب محرّرًا.")}
+          {t("One studio per brand: it works on the brand like an editor and isn't counted as one.", "استوديو واحد لكل براند: يعمل على البراند كمحرّر ولا يُحتسب محرّرًا.")}
         </p>
       )}
       {full && (

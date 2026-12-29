@@ -181,7 +181,7 @@ export function DepartmentDocument({
             className="text-[11px] font-semibold uppercase"
             style={{ letterSpacing: ".1em", color: t.faint }}
           >
-            {isAr ? "قواعد العلامة التي تنطبق هنا" : "Brand rules that apply here"}
+            {isAr ? "قواعد البراند التي تنطبق هنا" : "Brand rules that apply here"}
           </h3>
           <div className="flex flex-col gap-2">
             {resolved.map((r) => (

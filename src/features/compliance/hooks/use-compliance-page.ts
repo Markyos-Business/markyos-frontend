@@ -23,7 +23,7 @@ export function useCompliancePage(slug: string) {
       section: PAGE_SECTION.en,
       arSection: PAGE_SECTION.ar,
       title: { en: "Checks and quality", ar: "الفحص والجودة" },
-      intro: { en: "Check Arabic and English copy against the brand's voice, and compare finished designs with the approved palette.", ar: "افحص النصوص العربية والإنجليزية وفق نبرة العلامة، وقارن ألوان التصاميم الجاهزة باللوحة المعتمدة." },
+      intro: { en: "Check Arabic and English copy against the brand's voice, and compare finished designs with the approved palette.", ar: "افحص النصوص العربية والإنجليزية وفق نبرة البراند، وقارن ألوان التصاميم الجاهزة باللوحة المعتمدة." },
       width: "full" as const,
       tabs: tabs.map(({ key, label, arLabel }) => ({ key, label, arLabel, active: open === key, onSelect: () => setTab(key) })),
     },

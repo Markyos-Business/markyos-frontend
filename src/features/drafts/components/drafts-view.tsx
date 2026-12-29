@@ -33,7 +33,7 @@ export function DraftsView({ isAr, tab, onTab, pending, decided, shown, onAccept
     <div className="flex min-h-0 flex-1 flex-col gap-space-8 overflow-auto mk-column pb-24 pt-space-10">
       <PageHeader title={isAr ? "المسودات" : "Drafts"} description={t(
             "What AI and imports propose, waiting for your review. Nothing is added to the brand until you approve it.",
-            "مخرجات الذكاء الاصطناعي والاستيراد بانتظار مراجعتك. لا يُضاف أي مقترح للعلامة إلا بعد اعتماده."
+            "مخرجات الذكاء الاصطناعي والاستيراد بانتظار مراجعتك. لا يُضاف أي مقترح للبراند إلا بعد اعتماده."
           )} actions={discoveryHref && <Button variant="secondary" href={discoveryHref} icon={<Icon name="quiz" size={16} />}>{t("Open Discovery", "فتح الاكتشاف")}</Button>} />
 
       <Tabs {...tabIds}

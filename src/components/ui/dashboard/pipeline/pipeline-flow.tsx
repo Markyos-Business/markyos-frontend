@@ -49,7 +49,7 @@ const MAX = 64;
  */
 export default function PipelineFlow({ stages: inputStages, onSelect, selectedId = null, label, className }: PipelineFlowProps) {
   const { t } = useDashboardLocale();
-  label ??= t("Brands by stage", "العلامات حسب المرحلة");
+  label ??= t("Brands by stage", "البراندات حسب المرحلة");
   const stages = inputStages.map(s => ({ ...s, count: safeCount(s.count) }));
   const total = stages.reduce((sum, s) => sum + s.count, 0);
   const peak = Math.max(1, ...stages.map((s) => s.count));

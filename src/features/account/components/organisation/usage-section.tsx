@@ -8,7 +8,7 @@ import { useAccountLang } from "../../hooks/shared/use-account-lang";
 export function UsageSection({ stats, brands }: AccountPageState["usage"]) {
   const { t } = useAccountLang();
   const figures: [string, number][] = [
-    [t("Brands", "العلامات التجارية"), stats.workspaces],
+    [t("Brands", "البراندات"), stats.workspaces],
     [t("Shared with clients", "مشاركة مع العملاء"), stats.shared],
     [t("Saved colours", "الألوان المحفوظة"), stats.colors],
     [t("Logo files", "ملفات الشعار"), stats.logos],
@@ -26,7 +26,7 @@ export function UsageSection({ stats, brands }: AccountPageState["usage"]) {
         ))}
       </dl>
       {brands.length > 0 && (
-        <Section title={t("What each brand holds", "محتوى كل علامة تجارية")}>
+        <Section title={t("What each brand holds", "محتوى كل براند")}>
           <ul className="divide-y divide-hairline">
             {brands.map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-space-6 py-2.5">

@@ -16,19 +16,19 @@ function Examples({ isAr }: { isAr: boolean }) {
       <Button variant="secondary" onClick={() => setForm(true)}>{t("Open form", "فتح النموذج")}</Button>
     </div>
     <p role="status" className="text-body text-text-muted">{saved}</p>
-    <Popup open={basic} onOpenChange={setBasic} title={t("Brand details", "تفاصيل العلامة")} description={t("Review your brand before sharing it.", "راجع علامتك قبل مشاركتها.")} dir={dir} footer={<Button variant="secondary" onClick={() => setBasic(false)}>{t("Close popup", "إغلاق النافذة")}</Button>}>
-      <InputField label={t("Brand name", "اسم العلامة")} value={name} onChange={event => setName(event.target.value)} />
+    <Popup open={basic} onOpenChange={setBasic} title={t("Brand details", "تفاصيل البراند")} description={t("Review your brand before sharing it.", "راجع براندك قبل مشاركته.")} dir={dir} footer={<Button variant="secondary" onClick={() => setBasic(false)}>{t("Close popup", "إغلاق النافذة")}</Button>}>
+      <InputField label={t("Brand name", "اسم البراند")} value={name} onChange={event => setName(event.target.value)} />
       <Select label={t("City", "المدينة")} dir={dir} options={cities} value={city} onValueChange={setCity} />
       <SelectField label={t("Legacy city", "المدينة بالقائمة القديمة")} placeholder={t("Select a city", "اختر مدينة")} options={cities} value={city} onChange={setCity} />
       <Button variant="secondary" onClick={() => setNested(true)}>{t("Open nested popup", "فتح نافذة متداخلة")}</Button>
       <Button variant="secondary" onClick={() => void confirm({title:t("Discard changes?","تجاهل التغييرات؟"),body:t("Your unsaved edits will be removed.","ستُحذف تعديلاتك غير المحفوظة."),tone:"danger",isAr})}>{t("Open confirmation", "فتح التأكيد")}</Button>
       <Popup open={nested} onOpenChange={setNested} title={t("Nested details", "تفاصيل متداخلة")} dir={dir} size="sm"><p className="text-body">{t("Escape closes this layer first.", "يغلق مفتاح Escape هذه الطبقة أولًا.")}</p><Button onClick={() => setNested(false)}>{t("Return to details", "العودة إلى التفاصيل")}</Button></Popup>
     </Popup>
-    <Popup open={sheet} onOpenChange={setSheet} title={t("Brand activity", "نشاط العلامة")} description={t("Recent changes for your team.", "آخر تغييرات فريقك.")} dir={dir} variant="sheet" size="sm" footer={<Button onClick={() => setSheet(false)}>{t("Done", "تم")}</Button>}>
-      {Array.from({length:24},(_,index)=><p key={index} className="text-body">{t(`Review ${index+1}: Riyadh, Dubai and Cairo brand assets.`,`مراجعة ${index+1}: أصول العلامات في الرياض ودبي والقاهرة.`)}</p>)}
+    <Popup open={sheet} onOpenChange={setSheet} title={t("Brand activity", "نشاط البراند")} description={t("Recent changes for your team.", "آخر تغييرات فريقك.")} dir={dir} variant="sheet" size="sm" footer={<Button onClick={() => setSheet(false)}>{t("Done", "تم")}</Button>}>
+      {Array.from({length:24},(_,index)=><p key={index} className="text-body">{t(`Review ${index+1}: Riyadh, Dubai and Cairo brand assets.`,`مراجعة ${index+1}: أصول البراندات في الرياض ودبي والقاهرة.`)}</p>)}
     </Popup>
-    <FormDialog open={form} title={t("Save brand", "حفظ العلامة")} submitLabel={t("Save brand", "حفظ العلامة")} onClose={() => setForm(false)} onSubmit={async () => {await new Promise(resolve=>setTimeout(resolve,800));if(fail){setFail(false);throw new Error("Demo save failure");}setSaved(t("Brand saved.","تم حفظ العلامة."));}}>
-      <InputField label={t("Brand name", "اسم العلامة")} value={name} onChange={event=>setName(event.target.value)} />
+    <FormDialog open={form} title={t("Save brand", "حفظ البراند")} submitLabel={t("Save brand", "حفظ البراند")} onClose={() => setForm(false)} onSubmit={async () => {await new Promise(resolve=>setTimeout(resolve,800));if(fail){setFail(false);throw new Error("Demo save failure");}setSaved(t("Brand saved.","تم حفظ البراند."));}}>
+      <InputField label={t("Brand name", "اسم البراند")} value={name} onChange={event=>setName(event.target.value)} />
       <Button variant="secondary" onClick={() => setFail(true)}>{t("Fail next save", "إظهار خطأ الحفظ التالي")}</Button>
     </FormDialog>
   </>;

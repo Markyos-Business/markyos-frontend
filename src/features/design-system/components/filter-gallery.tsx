@@ -11,7 +11,7 @@ function Examples({ isAr }: { isAr:boolean }) {
     {key:"role" as const,label:t("Role","الدور"),icon:"user-shield",choices:[["",t("All roles","كل الأدوار")],["admin",t("Admin","مسؤول")],["member",t("Member","عضو")],["content",t("Content manager","مدير المحتوى")]]},
     {key:"status" as const,label:t("Status","الحالة"),icon:"filter",choices:[["",t("All statuses","كل الحالات")],["active",t("Active","نشط")],["waiting",t("Waiting to join","بانتظار الانضمام")],["deactivated",t("Deactivated","معطل")]]},
     {key:"type" as const,label:t("Account type","نوع الحساب"),icon:"users",choices:[["",t("All types","كل الأنواع")],["studio",t("Studio","استوديو")],["company",t("Company","شركة")],["freelancer",t("Freelancer","مستقل")]]},
-    {key:"lang" as const,label:t("Language","اللغة"),icon:"language",choices:[["",t("All languages","كل اللغات")],["en","English"],["ar","العربية"],["none",t("Follows the brand","حسب العلامة")]]},
+    {key:"lang" as const,label:t("Language","اللغة"),icon:"language",choices:[["",t("All languages","كل اللغات")],["en","English"],["ar","العربية"],["none",t("Follows the brand","حسب البراند")]]},
   ];
   return <><FilterBar search={<SearchField label={t("Search users","البحث عن المستخدمين")} placeholder={t("Search name or email","ابحث بالاسم أو البريد")} value={values.q} onChange={event=>set("q",event.target.value)} shortcut/>} active={Object.values(values).some(Boolean)} filterCount={count} onClear={()=>setValues(empty)}>
     {options.map(option=><FilterSelectField key={option.key} label={option.label} hideLabel icon={option.icon} active={!!values[option.key]} value={values[option.key]} onChange={value=>set(option.key,value)} options={option.choices.map(([value,label])=>({value,label}))}/>)}

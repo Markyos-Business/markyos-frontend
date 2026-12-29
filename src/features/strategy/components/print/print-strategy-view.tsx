@@ -18,8 +18,8 @@ export function PrintStrategyView({ slug, lang: requested }: { slug: string; lan
       <main className="mx-auto max-w-4xl p-space-10">
         <EmptyState
           icon="exclamation-circle"
-          title={t("This brand isn't available", "هذه العلامة غير متاحة")}
-          description={t("It may have moved, or you're not on its team.", "ربما نُقلت، أو لست ضمن فريقها.")}
+          title={t("This brand isn't available", "هذا البراند غير متاح")}
+          description={t("It may have moved, or you're not on its team.", "ربما نُقل، أو لست ضمن فريقه.")}
         />
       </main>
     );
@@ -44,7 +44,7 @@ export function PrintStrategyView({ slug, lang: requested }: { slug: string; lan
           {t("Print / save as PDF", "طباعة / حفظ PDF")}
         </Button>
       </div>
-      <PageHeader eyebrow={t("Brand strategy", "استراتيجية العلامة")} title={ws.name} description={ws.tagline ? <bdi>{ws.tagline}</bdi> : undefined} />
+      <PageHeader eyebrow={t("Brand strategy", "استراتيجية البراند")} title={ws.name} description={ws.tagline ? <bdi>{ws.tagline}</bdi> : undefined} />
       <StrategyDocument ws={ws} isAr={isAr} lang={lang} />
       <WorkingMaterial ws={ws} lang={lang} />
     </main>

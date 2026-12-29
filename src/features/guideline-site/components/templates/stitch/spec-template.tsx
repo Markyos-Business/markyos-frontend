@@ -78,7 +78,7 @@ export function SpecTemplate(props: TemplateProps) {
                     <div className="flex flex-wrap gap-2 pt-2">
                       {canDownload && (
                         <GButton tone="light" icon="download" onClick={() => setDownloadOpen(true)}>
-                          {isAr ? "تحميل أصول العلامة" : "Download brand assets"}
+                          {isAr ? "تحميل أصول البراند" : "Download brand assets"}
                         </GButton>
                       )}
                       <GButton tone="outline" icon={copied ? "check" : "link"} onClick={copyLink}>

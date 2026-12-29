@@ -38,7 +38,7 @@ export function useBrandImport() {
     try {
       const result = await analyzeBrandDocument(file, setProgress, isAr);
       setAnalysis(result);
-      setImportName(nameFromFileName(file.name) || t("Imported Brand", "علامة مستوردة"));
+      setImportName(nameFromFileName(file.name) || t("Imported Brand", "براند مستورد"));
       // Pre-select the colours that read as brand colours rather than page
       // furniture — anything the studio disagrees with is one click away.
       setPickedColors(new Set(suggestedColors(result.colors).map((c) => c.hex)));
@@ -53,7 +53,7 @@ export function useBrandImport() {
 
   function confirm() {
     if (!analysis) return;
-    const ws = createWorkspace(importName.trim() || t("Imported Brand", "علامة مستوردة"));
+    const ws = createWorkspace(importName.trim() || t("Imported Brand", "براند مستورد"));
 
     for (const c of analysis.colors) {
       if (pickedColors.has(c.hex)) addColor(ws.id, { name: c.name, hex: c.hex });

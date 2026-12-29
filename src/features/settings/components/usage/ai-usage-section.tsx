@@ -14,7 +14,7 @@ const TOOLS: { key: string; en: string; ar: string }[] = [
   { key: "analysis_rerun", en: "Analysis re-runs", ar: "إعادة التحليل" },
   { key: "quick_check", en: "Quick tone checks", ar: "مراجعات النبرة السريعة" },
   { key: "writing", en: "Deep checks, rewrites and translations", ar: "مراجعات معمّقة وإعادة صياغة وترجمة" },
-  { key: "ask", en: "Ask the Brand questions", ar: "أسئلة «اسأل علامتك»" },
+  { key: "ask", en: "Ask the Brand questions", ar: "أسئلة «اسأل براندك»" },
   { key: "expert", en: "Nabeeh messages", ar: "رسائل نبيه" },
 ];
 
@@ -61,11 +61,11 @@ export function AiUsageSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
           <span className="text-caption text-text-muted">
             {t(
               `Each viewer has ${data.viewerDaily.checks} tone checks and ${data.viewerDaily.questions} questions a day, within the brand's monthly limits.`,
-              `لكل مشاهد ${data.viewerDaily.checks} مراجعة نبرة و${data.viewerDaily.questions} سؤالًا في اليوم، ضمن الحدود الشهرية للعلامة.`,
+              `لكل مشاهد ${data.viewerDaily.checks} مراجعة نبرة و${data.viewerDaily.questions} سؤالًا في اليوم، ضمن الحدود الشهرية للبراند.`,
             )}
           </span>
           {data.viewerDaily.viewers.length === 0 ? (
-            <EmptyHint>{t("No viewers on this brand yet.", "لا مشاهدين على هذه العلامة بعد.")}</EmptyHint>
+            <EmptyHint>{t("No viewers on this brand yet.", "لا مشاهدين على هذا البراند بعد.")}</EmptyHint>
           ) : (
             data.viewerDaily.viewers.map((v) => (
               <Row

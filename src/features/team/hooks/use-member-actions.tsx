@@ -56,7 +56,7 @@ export function useMemberActions(ws: Workspace, isAr: boolean) {
       title: isAr ? `نقل ملكية ${ws.name}؟` : `Transfer ${ws.name}?`,
       body: isAr ? (
         <>
-          تنتقل الملكية إلى <strong className="text-text">{who}</strong>. تبقى في العلامة كمحرّر، ولا يمكنك التراجع عن ذلك.
+          تنتقل الملكية إلى <strong className="text-text">{who}</strong>. تبقى في البراند كمحرّر، ولا يمكنك التراجع عن ذلك.
         </>
       ) : (
         <>
@@ -76,14 +76,14 @@ export function useMemberActions(ws: Workspace, isAr: boolean) {
     if (!ok) return;
     // Said once the server has stored it; a refusal shows its own reason.
     if (!(await transferOwnership(ws.id, m.id))) return;
-    showToast(isAr ? `أصبح \u2068${who}\u2069 المالك، وأنت الآن محرّر في هذه العلامة.` : `${who} is now the owner. You're an editor on this brand.`, "success");
+    showToast(isAr ? `أصبح \u2068${who}\u2069 المالك، وأنت الآن محرّر في هذا البراند.` : `${who} is now the owner. You're an editor on this brand.`, "success");
   }
 
   async function remove(m: TeamMember) {
     const who = m.name || m.email;
     const ok = await confirm({
       title: isAr ? `إزالة \u2068${who}\u2069؟` : `Remove ${who}?`,
-      body: t("They lose access to this brand immediately. Anything they already edited stays.", "يفقد الوصول إلى هذه العلامة فورًا، ويبقى ما عدّله سابقًا."),
+      body: t("They lose access to this brand immediately. Anything they already edited stays.", "يفقد الوصول إلى هذا البراند فورًا، ويبقى ما عدّله سابقًا."),
       confirmLabel: t("Remove", "إزالة"),
       tone: "danger",
       isAr,

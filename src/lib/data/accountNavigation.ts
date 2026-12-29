@@ -10,11 +10,11 @@ import { accountCapabilities } from "./accountExperience";
 export function accountNavigation(type: AccountType, apiEnabled: boolean, reviewer = false) {
   if (reviewer) {
     return [
-      { href: "/brands", label: "Brands", arLabel: "العلامات التجارية", icon: "shapes" },
+      { href: "/brands", label: "Brands", arLabel: "البراندات", icon: "shapes" },
     ];
   }
   return [
-    { href: "/brands", label: "Brands", arLabel: "العلامات التجارية", icon: "shapes" },
+    { href: "/brands", label: "Brands", arLabel: "البراندات", icon: "shapes" },
     { href: "/people", label: "People", arLabel: "الأشخاص", icon: "users" },
     // A company's one questionnaire (Leadership alignment) is on its brand's sidebar.
     ...(apiEnabled && accountCapabilities(type).discovery ? [{ href: "/forms", label: "Questionnaires", arLabel: "الاستبيانات", icon: "clipboard-list" }] : []),

@@ -2,8 +2,8 @@ import type { AccountTab } from "./types";
 
 export const ACCOUNT_TABS: { key: AccountTab; label: string; arLabel: string; icon: string; intro: string; arIntro: string }[] = [
   { key: "profile", label: "Profile and security", arLabel: "الملف الشخصي والأمان", icon: "user", intro: "Your details, email, two-step sign-in and the browsers you're signed in on.", arIntro: "إدارة بياناتك الشخصية، البريد الإلكتروني، التحقق بخطوتين، والجلسات النشطة لحسابك." },
-  { key: "billing", label: "Subscription and billing", arLabel: "الاشتراك والفوترة", icon: "credit-card", intro: "Your account's plan and what each brand is on.", arIntro: "خطة حسابك وما تشترك فيه كل علامة تجارية." },
-  { key: "organisation", label: "Organisation and usage", arLabel: "المؤسسة والاستهلاك", icon: "apartment", intro: "Your account type and what your brands hold.", arIntro: "نوع حسابك ومؤشرات استخدام علاماتك." },
+  { key: "billing", label: "Subscription and billing", arLabel: "الاشتراك والفوترة", icon: "credit-card", intro: "Your account's plan and what each brand is on.", arIntro: "خطة حسابك وما يشترك فيه كل براند." },
+  { key: "organisation", label: "Organisation and usage", arLabel: "المؤسسة والاستهلاك", icon: "apartment", intro: "Your account type and what your brands hold.", arIntro: "نوع حسابك ومؤشرات استخدام برانداتك." },
 ];
 
 export const isAccountTab = (v: string | null): v is AccountTab => v === "profile" || v === "billing" || v === "organisation";
