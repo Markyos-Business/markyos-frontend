@@ -53,7 +53,7 @@ export function BrandsWelcome({ c, lang, reviewer = false, brands = [] }: Brands
     );
   }
   const message = reviewer
-    ? isAr ? "هنا العلامات التي شاركها معك فريقها." : "Here are the brands their teams have shared with you."
+    ? isAr ? "هنا البراندات التي شاركتها معك فرقها." : "Here are the brands their teams have shared with you."
     : brands.length ? c.welcomeAllSet : c.welcome;
   return (
     <DashboardProvider lang={lang}>

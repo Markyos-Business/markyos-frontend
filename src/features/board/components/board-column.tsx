@@ -24,7 +24,7 @@ export function BoardColumn({ stage, items, isOver, onDragStart, onDragEnd, onDr
   const label = isAr ? stage.arLabel : stage.label;
   return (
     <section
-      aria-label={isAr ? `\u2068${label}\u2069 — ${items.length} علامات` : `${label} — ${items.length} brand${items.length === 1 ? "" : "s"}`}
+      aria-label={isAr ? `\u2068${label}\u2069 — ${items.length} براندات` : `${label} — ${items.length} brand${items.length === 1 ? "" : "s"}`}
       onDragOver={(e) => {
         e.preventDefault();
         onDragOver(stage.key);
@@ -45,7 +45,7 @@ export function BoardColumn({ stage, items, isOver, onDragStart, onDragEnd, onDr
       </header>
 
       {items.length === 0 ? (
-        <p className="rounded-control border border-dashed border-hairline p-space-6 text-center text-caption font-semibold text-text-faint">{t("No brands here", "لا توجد علامات هنا")}</p>
+        <p className="rounded-control border border-dashed border-hairline p-space-6 text-center text-caption font-semibold text-text-faint">{t("No brands here", "لا توجد براندات هنا")}</p>
       ) : (
         items.map((ws) => (
           <BoardCard

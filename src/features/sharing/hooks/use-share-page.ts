@@ -53,7 +53,7 @@ export function useSharePage(token: string) {
     setLang,
     /** The other language is complete too, so the reader may switch. */
     canSwitch: reading.switchable,
-    title: department ? department.name : isAr ? "استراتيجية العلامة" : "Brand strategy",
+    title: department ? department.name : isAr ? "استراتيجية البراند" : "Brand strategy",
     eyebrow: link.scope === "department" ? (isAr ? "دليل قسم" : "Department guide") : isAr ? "الاستراتيجية" : "Strategy",
   };
 }

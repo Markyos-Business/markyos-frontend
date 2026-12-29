@@ -45,14 +45,14 @@ export function ImportReview({
         </div>
       )}
 
-      <InputField label={t("Brand name", "اسم العلامة")} dir="auto" value={importName} onChange={(e) => onName(e.target.value)} />
+      <InputField label={t("Brand name", "اسم البراند")} dir="auto" value={importName} onChange={(e) => onName(e.target.value)} />
 
       <ImportGroup
         title={isAr ? `ألوان مقيسة من الصفحات (${analysis.colors.length})` : `Colours measured from the pages (${analysis.colors.length})`}
         hint={t("Sampled from the rendered pixels, with the share of the page each covers. Tap to include or drop.", "مأخوذة من بكسلات الصفحات مع نسبة ما يغطيه كل لون. انقر للإضافة أو الاستبعاد.")}
       >
         {analysis.colors.length === 0 ? (
-          <ImportBlank>{t("No colour covered enough of a page to read as a brand colour.", "لم يغطِّ أي لون مساحة كافية ليُعدّ لونًا للعلامة.")}</ImportBlank>
+          <ImportBlank>{t("No colour covered enough of a page to read as a brand colour.", "لم يغطِّ أي لون مساحة كافية ليُعدّ لونًا للبراند.")}</ImportBlank>
         ) : (
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             {analysis.colors.map((c) => {
@@ -123,7 +123,7 @@ export function ImportReview({
           {t("Start over", "البدء من جديد")}
         </Button>
         <Button variant="primary" onClick={onConfirm}>
-          {t("Create brand from this", "إنشاء علامة من هذا")}
+          {t("Create brand from this", "إنشاء براند من هذا")}
         </Button>
       </div>
     </div>

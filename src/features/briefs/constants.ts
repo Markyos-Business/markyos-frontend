@@ -6,7 +6,7 @@ export const SECTION_ORDER: SectionKey[] = ["snapshot", "goals", "audience", "ma
 
 export const SECTION_META: Record<SectionKey, Bilingual & { icon: string; hint: Bilingual }> = {
   snapshot: { en: "Snapshot", ar: "لمحة", icon: "file-alt", hint: { en: "The client, offer, market and scope.", ar: "العميل والعرض والسوق والنطاق." } },
-  goals: { en: "Goals", ar: "الأهداف", icon: "bullseye", hint: { en: "Business and brand goals, by priority.", ar: "أهداف العمل والعلامة حسب الأولوية." } },
+  goals: { en: "Goals", ar: "الأهداف", icon: "bullseye", hint: { en: "Business and brand goals, by priority.", ar: "أهداف العمل والبراند حسب الأولوية." } },
   audience: { en: "Audience", ar: "الجمهور", icon: "users", hint: { en: "Segments and persona sketches.", ar: "الشرائح وملامح الشخصيات." } },
   market: { en: "Market", ar: "السوق", icon: "chart-line", hint: { en: "Competitors and the white space.", ar: "المنافسون والمساحة الفارغة." } },
   personality: { en: "Personality", ar: "الشخصية", icon: "sliders", hint: { en: "Traits, tone and words.", ar: "السمات والنبرة والكلمات." } },
@@ -74,7 +74,7 @@ export const FIELD_LABELS: Record<string, Bilingual> = {
   label: { en: "Label", ar: "العنوان" },
   value: { en: "Value", ar: "القيمة" },
   business: { en: "Business goals", ar: "أهداف العمل" },
-  brand: { en: "Brand goals", ar: "أهداف العلامة" },
+  brand: { en: "Brand goals", ar: "أهداف البراند" },
   text: { en: "Text", ar: "النص" },
   priority: { en: "Priority", ar: "الأولوية" },
   segments: { en: "Segments", ar: "الشرائح" },

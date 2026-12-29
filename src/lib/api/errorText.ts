@@ -66,7 +66,7 @@ const limitText = (err: unknown, lang: Lang): string | null => {
   const allowance = data.quote?.allowance;
   // A limit of 0 is the plan saying no, not a month used up.
   if (!allowance || !allowance.onPlan || allowance.limit === 0) {
-    return lang === "ar" ? "هذه الأداة ليست ضمن خطة هذه العلامة." : "This AI tool isn't on this brand's plan.";
+    return lang === "ar" ? "هذه الأداة ليست ضمن خطة هذا البراند." : "This AI tool isn't on this brand's plan.";
   }
   // "1 Dec 2026", as the kit's formatDayMonth writes it (lib can't import the kit).
   const parts = new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-US", {

@@ -26,7 +26,7 @@ type Item = { key: string; label: string; arLabel: string; icon: string; path: s
  * so help pages, onboarding and screenshots stay the same for both.
  */
 const groups = [
-  { key: "top", label: "Brand", arLabel: "العلامة", heading: false, items: [
+  { key: "top", label: "Brand", arLabel: "البراند", heading: false, items: [
     { key: "overview", label: "Overview", arLabel: "نظرة عامة", icon: "home", path: "overview" },
     // One review queue for suggestions from every stage (brief, AI, imports, palettes), with its count.
     { key: "drafts", label: "Drafts", arLabel: "المسودات", icon: "drafts", path: "drafts" },
@@ -130,14 +130,14 @@ const BrandSidebar = memo(function BrandSidebar({ pathname, isAr, role, slug, id
   })).filter(group => group.items.length > 0);
   // A reviewer's way to the published guideline sits with the work, not in the bottom bar.
   if (reviewHref) sections[0]?.items.push({ key: "review-guideline", label: isAr ? "مراجعة الدليل" : "Review guideline", icon: "eye", href: reviewHref });
-  return <AppSidebar label={isClient ? (isAr ? "مراجعة العلامة" : "Brand review") : (isAr ? "تنقل العلامة" : "Brand")}
+  return <AppSidebar label={isClient ? (isAr ? "مراجعة البراند" : "Brand review") : (isAr ? "تنقل البراند" : "Brand")}
     title={name} titleHref={`${base}/overview`} storageKey={SIDEBAR_RAILS.studio} isAr={isAr}
     collapseLabels={isAr ? {collapse:"طيّ القائمة",expand:"توسيع القائمة"} : {collapse:"Collapse sidebar",expand:"Expand sidebar"}}
     rootProps={{"data-studio-nav":""}} sections={sections} headings
     avatar={logo ? <BrandAvatarArt sources={logo} fill /> : brandInitials(name)}
     subtitle={isClient ? (isAr ? "مراجعة" : "Review") : plan === "demo" ? (isAr ? "تجريبية" : "Demo") : plan === "paid" ? (isAr ? "خطة مدفوعة" : "Paid plan") : plan === "trial" ? (isAr ? "تجربة" : "Trial") : (isAr ? "خطة مجانية" : "Free plan")}
     switcher={<BrandSwitcher currentId={id} isAr={isAr} />}
-    footerSlot={isClient && !reviewHref ? <p className="px-space-2 text-caption text-text-muted">{isAr ? "اطلب من مالك العلامة رابط الدليل للمراجعة." : "Ask the brand owner for a guideline review link."}</p> : undefined}
+    footerSlot={isClient && !reviewHref ? <p className="px-space-2 text-caption text-text-muted">{isAr ? "اطلب من مالك البراند رابط الدليل للمراجعة." : "Ask the brand owner for a guideline review link."}</p> : undefined}
     // Pinned to the bottom (Stitch shell). The account, help and notifications
     // live in the top bar, the one place on every page.
     footer={[

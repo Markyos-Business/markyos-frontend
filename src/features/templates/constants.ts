@@ -17,7 +17,7 @@ export const TEMPLATES: Template[] = [
     name: "Heritage F&B",
     arName: "مطاعم ومقاهٍ تراثية",
     tagline: "Warm, tactile, rooted in place — for restaurants, cafés and food brands.",
-    arTagline: "دافئة وملموسة ومتجذّرة في المكان، للمطاعم والمقاهي وعلامات الطعام.",
+    arTagline: "دافئة وملموسة ومتجذّرة في المكان، للمطاعم والمقاهي وبراندات الطعام.",
     colors: [
       { name: "Roast", hex: "#4A2E1F" },
       { name: "Cream", hex: "#F4E9D8" },

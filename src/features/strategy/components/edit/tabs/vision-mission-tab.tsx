@@ -26,7 +26,7 @@ export function VisionMissionTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
         label={isAr ? "الرؤية" : "Vision"}
         placeholder={
           isAr
-            ? "المستقبل الذي تعمل هذه العلامة من أجله — العالم الذي تريده أن يوجد."
+            ? "المستقبل الذي يعمل هذا البراند من أجله — العالم الذي يريده أن يوجد."
             : "The future this brand is working toward — the world it wants to exist in."
         }
         value={visionDraft ?? vision}
@@ -51,7 +51,7 @@ export function VisionMissionTab({ ws, lang }: { ws: Workspace; lang: Lang }) {
         label={isAr ? "الرسالة" : "Mission"}
         placeholder={
           isAr
-            ? "كيف تترجم العلامة تلك الرؤية إلى عمل يومي؟"
+            ? "كيف يترجم البراند تلك الرؤية إلى عمل يومي؟"
             : "How does the brand act on that vision, day to day?"
         }
         value={missionDraft ?? mission}

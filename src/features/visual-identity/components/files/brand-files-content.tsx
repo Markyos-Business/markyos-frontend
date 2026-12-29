@@ -250,7 +250,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
         ? `حذف ${targets.length} ملفًا؟`
         : `Delete ${targets.length} file${targets.length === 1 ? "" : "s"}?`,
       body: isAr
-        ? "تُحذف من هذه العلامة نهائيًا — لا تراجع ولا سلة محذوفات."
+        ? "تُحذف من هذا البراند نهائيًا — لا تراجع ولا سلة محذوفات."
         : "They're removed from this brand for good — there's no undo and no trash.",
       consequences: [
         ...targets.slice(0, 6).map((r) => r.asset!.fileName),
@@ -447,7 +447,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
       <PageHeader
         title={isAr ? title.ar : title.en}
         description={isAr
-              ? "رتّب ملفات الهوية حسب المجلد والاستخدام، وأعد استخدامها في أنحاء العلامة."
+              ? "رتّب ملفات الهوية حسب المجلد والاستخدام، وأعد استخدامها في أنحاء البراند."
               : "Keep the brand's files by folder and use, and reuse them across the brand."}
         actions={<>
         <input
@@ -564,7 +564,7 @@ export function BrandFilesContent({ ws, onManageLogo, title = { en: "Brand files
           icon="file-alt"
           title={isAr ? "لا ملفات بعد." : "No files yet."}
           description={isAr
-            ? "ارفع ملفات الشعار والخطوط والصور وملفات التصدير التي تملكها هذه العلامة؛ تقرأ منها كل تبويبات الهوية البصرية."
+            ? "ارفع ملفات الشعار والخطوط والصور وملفات التصدير التي يملكها هذا البراند؛ تقرأ منها كل تبويبات الهوية البصرية."
             : "Upload the logo files, fonts, photography and exports this brand owns; every Visual identity tab reads from them."}
         />
       ) : filtered.length === 0 ? (

@@ -22,7 +22,7 @@ export function VoiceDraftBody({ draft, voice, isAr }: { draft: Draft; voice: Vo
         <p role="note" className="flex items-start gap-space-3 rounded-lg bg-warning-soft px-space-5 py-space-3 text-warning">
           <Icon name="exclamation-circle" size={16} className="mt-0.5 shrink-0" />
           <span>
-            {t("Uses words the brand avoids:", "يستخدم كلمات تتجنبها العلامة:")}{" "}
+            {t("Uses words the brand avoids:", "يستخدم كلمات يتجنبها البراند:")}{" "}
             {words.map((w, i) => (
               <span key={w}>
                 {i > 0 && (isAr ? "، " : ", ")}

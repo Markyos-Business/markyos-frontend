@@ -97,8 +97,8 @@ for (const lang of ["en", "ar"] as const) {
 
     await expect(page.getByRole("navigation", { name: t("Quick actions", "إجراءات سريعة") })).toBeVisible();
     await expect(page.getByRole("link", { name: new RegExp(t("Check content", "فحص المحتوى")) })).toBeVisible();
-    await expect(page.getByRole("link", { name: new RegExp(t("Ask the brand", "اسأل العلامة")) })).toHaveCount(0);
-    await expect(page.getByRole("heading", { name: t("Brand at a glance", "العلامة بلمحة") })).toBeVisible();
+    await expect(page.getByRole("link", { name: new RegExp(t("Ask the brand", "اسأل براندك")) })).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: t("Brand at a glance", "البراند بلمحة") })).toBeVisible();
     await expect(page.locator("bdi", { hasText: "#C2A878" })).toBeVisible();
     await expect(page.getByText(t("Draft", "مسودة"), { exact: true }).first()).toBeVisible();
     await expect(primaries(page)).toHaveCount(1);

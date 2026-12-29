@@ -15,13 +15,13 @@ export const AR_FIELD_LABEL: Record<string, string> = {
   mission: "الرسالة",
   vision: "الرؤية",
   targetAudienceSummary: "الجمهور المستهدف",
-  positioningStatement: "تموضع العلامة",
+  positioningStatement: "تموضع البراند",
   uvp: "عرض القيمة الفريد",
   purposeAr: "الغاية (بالعربية)",
   missionAr: "الرسالة (بالعربية)",
   visionAr: "الرؤية (بالعربية)",
   targetAudienceSummaryAr: "الجمهور المستهدف (بالعربية)",
-  positioningStatementAr: "تموضع العلامة (بالعربية)",
+  positioningStatementAr: "تموضع البراند (بالعربية)",
   uvpAr: "عرض القيمة الفريد (بالعربية)",
 };
 

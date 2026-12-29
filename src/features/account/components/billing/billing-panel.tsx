@@ -102,9 +102,9 @@ function AccountPlanPanel({ workspaces }: { workspaces: Workspace[] }) {
           )}
         </div>
       </section>
-      <Section title={isAr ? `حالة الخطط حسب العلامة التجارية (${owned.length})` : `Plans by brand (${owned.length})`}>
+      <Section title={isAr ? `حالة الخطط حسب البراند (${owned.length})` : `Plans by brand (${owned.length})`}>
         {owned.length === 0 ? (
-          <EmptyHint>{isAr ? "لا توجد علامات بعد." : "No brands yet."}</EmptyHint>
+          <EmptyHint>{isAr ? "لا توجد براندات بعد." : "No brands yet."}</EmptyHint>
         ) : (
           <ul className="divide-y divide-hairline">
             {owned.map((w) => (
@@ -141,7 +141,7 @@ function BrandPlansPanel({ workspaces }: { workspaces: Workspace[] }) {
 
   return (
     <>
-      <p className="text-body text-text-muted">{isAr ? `حد الحساب: ${limits.brands ?? "غير محدود"} علامة. الخطط المدفوعة تخص كل علامة، ولا تغيّر هذا الحد.` : `Account brand limit: ${limits.brands ?? "unlimited"}. Paid plans apply per brand and do not change this limit.`}</p>
+      <p className="text-body text-text-muted">{isAr ? `حد الحساب: ${limits.brands ?? "غير محدود"} براند. الخطط المدفوعة تخص كل براند، ولا تغيّر هذا الحد.` : `Account brand limit: ${limits.brands ?? "unlimited"}. Paid plans apply per brand and do not change this limit.`}</p>
       <div className="flex flex-col gap-space-5">{workspaces.map(ws => <BrandPlanOptions key={ws.id} ws={ws} typeLabel={isAr ? type.arLabel : type.label} isAr={isAr} />)}</div>
       <Section title={t("Subscription", "الاشتراك")}>
         {subscriptions.length ? (
@@ -153,21 +153,21 @@ function BrandPlansPanel({ workspaces }: { workspaces: Workspace[] }) {
         ) : (
           <Row
             label={t("No subscription", "لا يوجد اشتراك")}
-            hint={t("Subscribe a brand to its monthly plan above, with PayPal.", "اشترك لعلامة في خطتها الشهرية أعلاه عبر PayPal.")}
+            hint={t("Subscribe a brand to its monthly plan above, with PayPal.", "اشترك لبراند في خطته الشهرية أعلاه عبر PayPal.")}
             right={<Badge tone="neutral">{t("None", "لا شيء")}</Badge>}
           />
         )}
 
         <Stagger className="grid grid-cols-1 gap-space-4">
           <StatTile value={String(paid.length)} label={isAr
-            ? plural("ar", workspaces.length, { one: "مدفوعة من علامة واحدة", two: "مدفوعة من علامتين", few: "مدفوعة من {n} علامات", other: "مدفوعة من {n} علامة" })
+            ? plural("ar", workspaces.length, { one: "مدفوعة من براند واحد", two: "مدفوعة من براندين", few: "مدفوعة من {n} براندات", other: "مدفوعة من {n} براند" })
             : plural("en", workspaces.length, { one: "Paid of {n} brand", other: "Paid of {n} brands" })} />
         </Stagger>
       </Section>
 
-      <Section title={t("Payments by brand", "المدفوعات حسب العلامة")}>
+      <Section title={t("Payments by brand", "المدفوعات حسب البراند")}>
         {workspaces.length === 0 ? (
-          <EmptyHint>{t("No brands yet.", "لا توجد علامات بعد.")}</EmptyHint>
+          <EmptyHint>{t("No brands yet.", "لا توجد براندات بعد.")}</EmptyHint>
         ) : (
           <div className="flex flex-col">
             {workspaces.map((w, i) => {
@@ -205,7 +205,7 @@ function BrandPlansPanel({ workspaces }: { workspaces: Workspace[] }) {
           <Icon name="info-circle" size={16} className="shrink-0" />
           {t(
             "PayPal sends a receipt to your email for every payment. This page shows what each brand is on, not a copy of those receipts.",
-            "يرسل PayPal إيصالًا إلى بريدك عن كل دفعة. تعرض هذه الصفحة خطة كل علامة، لا نسخة من تلك الإيصالات."
+            "يرسل PayPal إيصالًا إلى بريدك عن كل دفعة. تعرض هذه الصفحة خطة كل براند، لا نسخة من تلك الإيصالات."
           )}
         </p>
       </Section>

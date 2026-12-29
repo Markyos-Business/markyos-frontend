@@ -129,7 +129,7 @@ export function FormsListView({ brandId, newFormHref, isAr, leadership = false }
 
   const columns = [
     { key: "form", label: isAr ? "الاستبيان" : "Questionnaire" },
-    { key: "client", label: isAr ? "العميل والعلامة" : "Client and brand", className: "hidden md:table-cell" },
+    { key: "client", label: isAr ? "العميل والبراند" : "Client and brand", className: "hidden md:table-cell" },
     { key: "template", label: isAr ? "القالب" : "Template", className: "hidden lg:table-cell" },
     { key: "languages", label: isAr ? "اللغات" : "Languages", className: "hidden lg:table-cell" },
     { key: "status", label: isAr ? "الحالة" : "Status" },

@@ -38,7 +38,7 @@ export function VersionHistorySection({ ws, isAr, actorName, canEdit }: VersionH
     const ok = await confirm({
       title: isAr ? `استعادة "${v.label}"؟` : `Restore "${v.label}"?`,
       body: isAr
-        ? `يستبدل هذا ألوان العلامة وخطوطها الحالية بالمحفوظة ${formatRelative(v.createdAt)}. احفظ الحالة الحالية كإصدار أولًا إن أردت طريقًا للعودة.`
+        ? `يستبدل هذا ألوان البراند وخطوطه الحالية بالمحفوظة ${formatRelative(v.createdAt)}. احفظ الحالة الحالية كإصدار أولًا إن أردت طريقًا للعودة.`
         : `This replaces the brand's current colours and type with the ones saved ${formatRelative(v.createdAt)}. Save the current state as a version first if you want a way back.`,
       confirmLabel: t("Restore", "استعادة"),
       tone: "danger",
@@ -52,7 +52,7 @@ export function VersionHistorySection({ ws, isAr, actorName, canEdit }: VersionH
   return (
     <Section
       title={t("Version history", "سجل الإصدارات")}
-      hint={t("Save the brand's colours and type at any moment, and restore them when you need to.", "احفظ نسخة من ألوان العلامة وخطوطها في أي لحظة، واستعدها عند الحاجة.")}
+      hint={t("Save the brand's colours and type at any moment, and restore them when you need to.", "احفظ نسخة من ألوان البراند وخطوطه في أي لحظة، واستعدها عند الحاجة.")}
       right={canEdit && <Button variant={naming ? "secondary" : "primary"} aria-expanded={naming} onClick={() => setNaming((n) => !n)}>{naming ? t("Cancel", "إلغاء") : t("Save current as version", "حفظ الحالة الحالية كإصدار")}</Button>}
     >
       {canEdit && naming && <div className="flex items-end gap-ctl-row">

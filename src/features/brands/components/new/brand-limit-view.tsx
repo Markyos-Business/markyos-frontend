@@ -14,7 +14,7 @@ export function BrandLimitView({ title, description }: { title: string; descript
           action={
             <div className="flex flex-wrap justify-center gap-ctl-row">
               <Button href="/account?tab=billing">{isAr ? "قارن الخطط" : "Compare plans"}</Button>
-              <Button variant="secondary" href="/brands">{isAr ? "العودة إلى علاماتك" : "Back to your brands"}</Button>
+              <Button variant="secondary" href="/brands">{isAr ? "العودة إلى برانداتك" : "Back to your brands"}</Button>
             </div>
           }
         />

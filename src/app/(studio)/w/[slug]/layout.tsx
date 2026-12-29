@@ -158,7 +158,7 @@ export default function WorkspaceLayout({
           style={{ background: "var(--surface-1)", boxShadow: "inset 0 -1px 0 var(--hairline)", color: "var(--text-muted)" }}
         >
           {isAr
-            ? "يمكنك عرض هذه العلامة فقط، دون تعديلها."
+            ? "يمكنك عرض هذا البراند فقط، دون تعديله."
             : `You're a ${role} on this brand, so it's view only. Ask the owner if you need to make changes.`}
         </div>
       )}

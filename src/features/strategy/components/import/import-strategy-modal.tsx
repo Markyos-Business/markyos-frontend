@@ -207,7 +207,7 @@ export function ImportStrategyModal({ ws, onClose, onApplied, source = { kind: "
         setError(
           `${t("Saving", "الحفظ")}: ${t(
             `The fields were added here but aren't saved to ${ws.name} yet. Keep this page open while it reconnects, or check that you can still edit this brand.`,
-            `أُضيفت الحقول هنا لكنها لم تُحفظ في ${ws.name} بعد. أبقِ الصفحة مفتوحة حتى يعود الاتصال، أو تأكّد أنك ما زلت تستطيع تعديل هذه العلامة.`,
+            `أُضيفت الحقول هنا لكنها لم تُحفظ في ${ws.name} بعد. أبقِ الصفحة مفتوحة حتى يعود الاتصال، أو تأكّد أنك ما زلت تستطيع تعديل هذا البراند.`,
           )}`,
         );
         return;

@@ -96,7 +96,7 @@ export function UserBrands({ user, onChanged }: { user: AdminUser; onChanged: ()
         />
       )}
       <ContentCard
-        title={t("Plan and brands", "الخطة والعلامات")}
+        title={t("Plan and brands", "الخطة والبراندات")}
         flush
         controls={
           canGive && type ? (
@@ -109,13 +109,13 @@ export function UserBrands({ user, onChanged }: { user: AdminUser; onChanged: ()
           <p className="text-caption text-text-muted" data-plan-help>
             {t(
               "Comp a plan for a brand this account owns (a free paid plan, with an end date), or end it, from the brand's ⋯. Give free plan covers a Freelancer or Studio account's brands, as many as its plan allows. The account type (Freelancer, Studio, Company) is changed with Change account type above.",
-              "أهدِ خطة لعلامة يملكها هذا الحساب (خطة مدفوعة مجانًا حتى تاريخ تختاره)، أو أنهِها، من قائمة ⋯ الخاصة بالعلامة. ويشمل «إهداء الخطة مجانًا» علامات حساب المستقل أو الاستوديو بقدر ما تسمح خطته. ويُغيَّر نوع الحساب (مستقل، استوديو، شركة) من «تغيير نوع الحساب» في الأعلى.",
+              "أهدِ خطة لبراند يملكه هذا الحساب (خطة مدفوعة مجانًا حتى تاريخ تختاره)، أو أنهِها، من قائمة ⋯ الخاصة بالبراند. ويشمل «إهداء الخطة مجانًا» براندات حساب المستقل أو الاستوديو بقدر ما تسمح خطته. ويُغيَّر نوع الحساب (مستقل، استوديو، شركة) من «تغيير نوع الحساب» في الأعلى.",
             )}
           </p>
         }
       >
         <DataTable
-          label={t("Plan and brands", "الخطة والعلامات")}
+          label={t("Plan and brands", "الخطة والبراندات")}
           itemLabel={c.detail.brands}
           columns={columns}
           rows={brands.data ?? undefined}

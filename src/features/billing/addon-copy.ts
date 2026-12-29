@@ -99,18 +99,18 @@ const en: AddOnCopy = {
 const ar: AddOnCopy = {
   title: "الإضافات",
   description: "مساحة إضافية على خطتك، تُدفع شهريًا بالوحدة عبر PayPal.",
-  names: { brands: "علامات إضافية", seats: "مقاعد إضافية", editors: "محرّرون إضافيون" },
+  names: { brands: "براندات إضافية", seats: "مقاعد إضافية", editors: "محرّرون إضافيون" },
   each: {
-    brands: (n) => `+${n} علامات لكل وحدة، في حسابك كله`,
-    seats: (n) => `+${plural("ar", n, { one: "شخص واحد", two: "شخصان", few: "{n} أشخاص", other: "{n} شخص" })} لكل وحدة، في كل علاماتك`,
-    editors: (n) => `+${plural("ar", n, { one: "محرّر واحد", two: "محرّران", few: "{n} محرّرين", other: "{n} محرّر" })} لكل وحدة، في هذه العلامة`,
+    brands: (n) => `+${n} براندات لكل وحدة، في حسابك كله`,
+    seats: (n) => `+${plural("ar", n, { one: "شخص واحد", two: "شخصان", few: "{n} أشخاص", other: "{n} شخص" })} لكل وحدة، في كل برانداتك`,
+    editors: (n) => `+${plural("ar", n, { one: "محرّر واحد", two: "محرّران", few: "{n} محرّرين", other: "{n} محرّر" })} لكل وحدة، في هذا البراند`,
   },
   unitPrice: (a) => `${a} شهريًا للوحدة`,
   counting: (kind, u, adds) => {
     const room = u * adds;
     const what =
       kind === "brands"
-        ? plural("ar", room, { one: "علامة إضافية واحدة", two: "علامتان إضافيتان", few: "{n} علامات إضافية", other: "{n} علامة إضافية" })
+        ? plural("ar", room, { one: "براند إضافي واحد", two: "براندان إضافيان", few: "{n} براندات إضافية", other: "{n} براند إضافي" })
         : kind === "seats"
           ? plural("ar", room, { one: "مقعد إضافي واحد", two: "مقعدان إضافيان", few: "{n} مقاعد إضافية", other: "{n} مقعدًا إضافيًا" })
           : plural("ar", room, { one: "محرّر إضافي واحد", two: "محرّران إضافيان", few: "{n} محرّرين إضافيين", other: "{n} محرّرًا إضافيًا" });

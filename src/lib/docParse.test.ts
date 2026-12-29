@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cleanDocumentText, pdfLines, unreadableShare, type PdfPiece } from "./docParse";
+import { cleanDocumentText, parseStrategyDocument, pdfLines, unreadableShare, type PdfPiece } from "./docParse";
 
 describe("document text from a PDF (QA 16 Dec 2026)", () => {
   it("drops NUL and control characters, keeping lines", () => {
@@ -42,5 +42,20 @@ describe("PDF lines in reading order (16 Dec 2026)", () => {
 
   it("leaves an English line as it was", () => {
     expect(pdfLines([run("Our mission", 50, 60), run("(2027)", 115, 30), run("Riyadh", 50, 40, 680)])).toEqual(["Our mission (2027)", "Riyadh"]);
+  });
+});
+
+// The app says «براند»; people's own files say either word.
+describe("Arabic strategy headings", () => {
+  it.each(["العلامة", "البراند"])("reads the headings of a file that says %s", (word) => {
+    const parsed = parseStrategyDocument(
+      [`غاية ${word}`, "نجمع الناس حول القهوة.", `رؤية ${word}`, "مقهى في كل حي.", `رسالة ${word}`, "نحمّص كل يوم.", `تموضع ${word}`, "الأقرب إلى الحي."].join("\n")
+    );
+    expect(parsed).toMatchObject({
+      purpose: "نجمع الناس حول القهوة.",
+      vision: "مقهى في كل حي.",
+      mission: "نحمّص كل يوم.",
+      positioningStatement: "الأقرب إلى الحي.",
+    });
   });
 });

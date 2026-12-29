@@ -16,7 +16,7 @@ export function allowanceLine(quote: Quote, isAr: boolean): string | null {
   if (demo) return demo;
   if (!a || a.limit === null) return null;
   if (!a.onPlan || a.limit === 0) {
-    return isAr ? "إعادة التحليل ليست ضمن خطة هذه العلامة" : "Re-runs aren't on this brand's plan";
+    return isAr ? "إعادة التحليل ليست ضمن خطة هذا البراند" : "Re-runs aren't on this brand's plan";
   }
   const left = a.left ?? 0;
   const renews = formatDayMonth(new Date(`${a.renewsOn}T00:00:00Z`), isAr ? "ar" : "en");

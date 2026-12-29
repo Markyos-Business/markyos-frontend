@@ -47,7 +47,7 @@ export function AccountView() {
           avatar={<Avatar initials={initialsFor(account.name || account.email)} src={account.avatarUrl} size={28} tone="accent" />}
           subtitle={account.accountType ? (isAr ? `حساب ${type.arLabel}` : `${type.label} account`) : undefined}
           subtitleShown
-          back={{ href: "/brands", label: t("Back to your brands", "العودة إلى العلامات") }}
+          back={{ href: "/brands", label: t("Back to your brands", "العودة إلى البراندات") }}
           storageKey="markyos:ui:account-sidebar"
           isAr={isAr}
           headings
@@ -57,7 +57,7 @@ export function AccountView() {
               key: "projects",
               label: t("Projects", "المشاريع"),
               items: [
-                { key: "brands", label: t("All brands", "كل العلامات التجارية"), icon: "th-large", href: "/brands" },
+                { key: "brands", label: t("All brands", "كل البراندات"), icon: "th-large", href: "/brands" },
                 // The first brands' own settings, one step away.
                 ...page.workspaces.slice(0, 3).map((w) => ({ key: w.id, label: t(`${w.name} settings`, `إعدادات \u2068${w.name}\u2069`), icon: "sliders", href: `/w/${w.slug}/settings` })),
               ],
@@ -68,7 +68,7 @@ export function AccountView() {
       }
       topbar={
         <AppTopBar
-          title={<Breadcrumb items={[{ label: t("Brands", "العلامات"), href: "/brands" }, { label: area }, { label: pick(current) }]} />}
+          title={<Breadcrumb items={[{ label: t("Brands", "البراندات"), href: "/brands" }, { label: area }, { label: pick(current) }]} />}
           right={<AccountMenu variant="chip" isAr={isAr} />}
         />
       }

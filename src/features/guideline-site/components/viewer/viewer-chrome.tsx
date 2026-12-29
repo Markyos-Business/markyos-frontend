@@ -157,7 +157,7 @@ export function PasswordGate({
             {isAr ? <>دليل <bdi>{name}</bdi> محمي</> : <><bdi>{name}</bdi> guideline is protected</>}
           </h1>
           <p className="text-caption" style={{ color: "var(--g-text-muted)" }}>
-            {isAr ? "أدخل كلمة المرور التي شاركها معك فريق العلامة لفتح الدليل." : "Enter the password the brand team shared with you to open the guideline."}
+            {isAr ? "أدخل كلمة المرور التي شاركها معك فريق البراند لفتح الدليل." : "Enter the password the brand team shared with you to open the guideline."}
           </p>
         </div>
         <PasswordField

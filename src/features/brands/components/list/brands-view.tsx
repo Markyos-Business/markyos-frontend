@@ -77,7 +77,7 @@ export function BrandsView({ title, description, sort, onSort, onNew, brands, at
         </div>
         <div className="flex flex-wrap items-center gap-space-3 max-sm:w-full">
         {search}
-        <SortControl hideLabel label={isAr ? "ترتيب العلامات" : "Sort brands"} value={sort === "updated" ? "" : sort} defaultLabel={c.lastEdited}
+        <SortControl hideLabel label={isAr ? "ترتيب البراندات" : "Sort brands"} value={sort === "updated" ? "" : sort} defaultLabel={c.lastEdited}
           options={[{value:"name",label:c.nameAz}]} onChange={value => onSort(value === "name" ? "name" : "updated")} />
         </div>
       </div>}

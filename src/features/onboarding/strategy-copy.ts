@@ -18,7 +18,7 @@ export const TOPICS: Record<string, T> = {
   difference: t("What sets you apart", "ما يميّزكم"),
   values: t("Your values", "قيمكم"),
   direction: t("Where you're heading", "إلى أين تتجهون"),
-  voice: t("How the brand speaks", "كيف تتحدث العلامة"),
+  voice: t("How the brand speaks", "كيف يتحدث البراند"),
   competitors: t("Your competitors", "منافسوكم"),
 };
 
@@ -26,7 +26,7 @@ const questions = (n: number): T =>
   t(plural("en", n, { one: "{n} question", other: "{n} questions" }), plural("ar", n, { one: "سؤال واحد", two: "سؤالان", few: "{n} أسئلة", many: "{n} سؤالًا", other: "{n} سؤال" }));
 
 export const STRATEGY_COPY = {
-  page: t("Brand strategy", "استراتيجية العلامة"),
+  page: t("Brand strategy", "استراتيجية البراند"),
   // The two ways in
   chooseTitle: t("Do you have a strategy already?", "هل لديك استراتيجية جاهزة؟"),
   chooseSub: t("Nabeeh starts from what you have.", "يبدأ نبيه مما لديك."),

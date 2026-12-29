@@ -297,7 +297,7 @@ export function AppIconGrid({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
           </div>
         ))}
         <span className="text-[12px] self-center" style={{ color: "var(--g-text-muted)" }}>
-          {isAr ? "الرمز وحده عند الأحجام الصغيرة — بدون اسم العلامة." : "Symbol only at these sizes — never the full lockup."}
+          {isAr ? "الرمز وحده عند الأحجام الصغيرة — بدون اسم البراند." : "Symbol only at these sizes — never the full lockup."}
         </span>
       </div>
 
@@ -413,7 +413,7 @@ export function SocialProfiles({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
       })}
       <p className="text-[11.5px] @min-[640px]:col-span-2" style={{ color: "var(--g-text-faint)" }}>
         {isAr
-          ? "الصورة الرمزية هي الرمز فقط على اللون المميز، والغلاف باللون الداكن للعلامة."
+          ? "الصورة الرمزية هي الرمز فقط على اللون المميز، والغلاف باللون الداكن للبراند."
           : "The avatar is the symbol on the accent; the header is the brand's own dark."}
       </p>
     </div>

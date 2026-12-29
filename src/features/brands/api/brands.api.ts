@@ -222,7 +222,7 @@ async function analyzePdf(file: File, onProgress?: (label: string) => void, isAr
   }
 
   const colors = [...found.values()].sort((a, b) => b.share - a.share).slice(0, 10);
-  if (colors.length === 0 && rendered > 0) notes.push(t("No colour covered enough of a page to read as a brand colour.", "لم يغطِّ أي لون مساحة كافية ليُعدّ لونًا للعلامة."));
+  if (colors.length === 0 && rendered > 0) notes.push(t("No colour covered enough of a page to read as a brand colour.", "لم يغطِّ أي لون مساحة كافية ليُعدّ لونًا للبراند."));
 
   const text = lines.join("\n");
   onProgress?.(t("Matching strategy headings…", "جارٍ مطابقة عناوين الاستراتيجية…"));

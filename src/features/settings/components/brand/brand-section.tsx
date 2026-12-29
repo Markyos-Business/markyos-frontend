@@ -7,7 +7,7 @@ import { BrandDetails } from "./brand-details";
 /** The brand's name, details, taglines and opening text in one card (Stitch c26). */
 export function BrandSection({ ws, isAr }: { ws: Workspace; isAr: boolean }) {
   return (
-    <Section title={isAr ? "بيانات العلامة التجارية" : "Brand details"}>
+    <Section title={isAr ? "بيانات البراند" : "Brand details"}>
       <BrandDetails ws={ws} isAr={isAr} />
     </Section>
   );

@@ -344,7 +344,7 @@ export function FormsGallery() {
           <Section id="choice" title={t("Choice inputs", "مدخلات الاختيار")}>
             <FieldGroup>
               <div className="flex flex-col gap-space-5">
-                <CheckboxField label={t("I agree to the brand terms", "أوافق على شروط العلامة")} description={t("Required to publish.", "مطلوب للنشر.")} checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+                <CheckboxField label={t("I agree to the brand terms", "أوافق على شروط البراند")} description={t("Required to publish.", "مطلوب للنشر.")} checked={terms} onChange={(e) => setTerms(e.target.checked)} />
                 <CheckboxField label={t("Indeterminate", "غير محدد")} indeterminate onChange={() => undefined} />
               </div>
               <CheckboxGroup
@@ -376,7 +376,7 @@ export function FormsGallery() {
                 label={t("Billing", "الفوترة")}
                 orientation="vertical"
                 options={[
-                  { value: "pass", label: t("Brand pass", "اشتراك العلامة"), description: "SAR 1,900" },
+                  { value: "pass", label: t("Brand pass", "اشتراك البراند"), description: "SAR 1,900" },
                   { value: "monthly", label: t("Monthly", "شهري"), description: "SAR 2,900" },
                   { value: "enterprise", label: t("Enterprise", "مؤسسات"), disabled: true },
                 ]}
@@ -389,9 +389,9 @@ export function FormsGallery() {
               label={t("Account type", "نوع الحساب")}
               columns={3}
               options={[
-                { value: "studio", label: t("Studio", "استوديو"), hint: t("A team serving several brands.", "فريق يخدم عدة علامات."), icon: "users" },
+                { value: "studio", label: t("Studio", "استوديو"), hint: t("A team serving several brands.", "فريق يخدم عدة براندات."), icon: "users" },
                 { value: "freelancer", label: t("Freelancer", "مستقل"), hint: t("One person, a few clients.", "شخص واحد وبضعة عملاء."), icon: "user" },
-                { value: "company", label: t("Company", "شركة"), hint: t("Your own brand, in-house.", "علامتك أنت، داخليًا."), icon: "sitemap" },
+                { value: "company", label: t("Company", "شركة"), hint: t("Your own brand, in-house.", "براندك أنت، داخليًا."), icon: "sitemap" },
               ]}
               value={tier}
               onChange={setTier}

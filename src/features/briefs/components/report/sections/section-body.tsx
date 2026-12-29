@@ -113,7 +113,7 @@ function Goals({ content, isAr, itemAction }: BodyProps<"goals">) {
   return (
     <div className="grid grid-cols-1 gap-space-8 lg:grid-cols-2">
       {group(t(isAr, "Business goals", "أهداف العمل"), "business")}
-      {group(t(isAr, "Brand goals", "أهداف العلامة"), "brand")}
+      {group(t(isAr, "Brand goals", "أهداف البراند"), "brand")}
     </div>
   );
 }

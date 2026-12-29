@@ -20,7 +20,7 @@ export function ShareView({ share }: { share: SharePageState }) {
         title="This link doesn't work"
         arTitle="هذا الرابط لا يعمل"
         body="It may have been mistyped, or it belongs to a brand kept in a different browser. Ask whoever sent it for a fresh link."
-        arBody="قد يكون الرابط غير صحيح، أو يخص علامة محفوظة في متصفح آخر. اطلب رابطًا جديدًا ممن أرسله."
+        arBody="قد يكون الرابط غير صحيح، أو يخص براندًا محفوظًا في متصفح آخر. اطلب رابطًا جديدًا ممن أرسله."
         isAr={share.isAr}
       />
     );
@@ -44,7 +44,7 @@ export function ShareView({ share }: { share: SharePageState }) {
         title="That department no longer exists"
         arTitle="لم يعد هذا القسم موجودًا"
         body="It was removed from this brand after the link was shared."
-        arBody="تمت إزالته من هذه العلامة بعد مشاركة الرابط."
+        arBody="تمت إزالته من هذا البراند بعد مشاركة الرابط."
         isAr={share.isAr}
       />
     );

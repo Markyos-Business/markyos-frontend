@@ -23,7 +23,7 @@ export function AuditLogSection({ entries, hasEntries, onExport }: AccountPageSt
         <EmptyHint>
           {t(
             "Nothing recorded yet. This fills in as you purchase plans, verify domains, resolve approvals, restore versions, and change roles — a defensible record for regulated or public-sector brand work.",
-            "لا يوجد شيء مسجّل بعد. يمتلئ مع شراء الخطط والتحقق من النطاقات وحسم الموافقات واستعادة الإصدارات وتغيير الأدوار، ليكون سجلًا موثوقًا لأعمال العلامات في القطاعات المنظَّمة والحكومية."
+            "لا يوجد شيء مسجّل بعد. يمتلئ مع شراء الخطط والتحقق من النطاقات وحسم الموافقات واستعادة الإصدارات وتغيير الأدوار، ليكون سجلًا موثوقًا لأعمال البراندات في القطاعات المنظَّمة والحكومية."
           )}
         </EmptyHint>
       ) : (

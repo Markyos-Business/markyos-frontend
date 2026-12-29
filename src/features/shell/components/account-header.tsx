@@ -29,7 +29,7 @@ export function AccountHeader({ search }: { search?: ReactNode }) {
   // A white bar with a hairline (Stitch b1): the lockup, the account's pages
   // as tabs (the current one a grey fill), then the bell and the account chip.
   return <><header className="mk-no-hover shrink-0 bg-surface-0 shadow-rule-b"><div className="mx-auto flex min-h-16 w-full max-w-6xl flex-wrap items-center gap-space-6 px-space-6 py-space-3 sm:gap-space-10 sm:px-space-8">
-    <Link /* button-audit-ignore: the lockup linking home */ href="/brands" aria-label={isAr ? "العلامات" : "Brands"} className="mk-tap mk-shaped shrink-0 rounded-control"><MarkyosLogo variant="lockup" className="h-7" isAr={isAr} /></Link>
+    <Link /* button-audit-ignore: the lockup linking home */ href="/brands" aria-label={isAr ? "البراندات" : "Brands"} className="mk-tap mk-shaped shrink-0 rounded-control"><MarkyosLogo variant="lockup" className="h-7" isAr={isAr} /></Link>
     <nav aria-label={isAr ? "تنقل الحساب" : "Account navigation"} className="hidden min-w-0 flex-1 flex-wrap items-center gap-space-2 md:flex">
       {links.map(link => <Link /* button-audit-ignore: a link in the account navigation */ key={link.href} href={link.href} aria-current={pathname === link.href ? "page" : undefined}
         className={`mk-tap flex h-9 items-center rounded-control px-space-6 text-body font-semibold ${pathname === link.href || pathname?.startsWith(`${link.href}/`) ? "bg-canvas text-text" : "text-text-muted"}`}>{isAr ? link.arLabel : link.label}</Link>)}

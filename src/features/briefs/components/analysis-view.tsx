@@ -78,7 +78,7 @@ export function AnalysisView({ brandId, brandSlug, isAr, workspace }: AnalysisVi
         <Badge>{analysis.language === "ar" ? "العربية" : "English"}</Badge>
         {/* Said, not just shown: "Free run" alone didn't say what made it free. */}
         {analysis.isFreeRun && (
-          <Tooltip content={t("This was the brand's first analysis, which is free.", "كان هذا أول تحليل للعلامة، وهو مجاني.")}>
+          <Tooltip content={t("This was the brand's first analysis, which is free.", "كان هذا أول تحليل للبراند، وهو مجاني.")}>
             <span tabIndex={0} className="rounded-md"><Badge tone="success">{t("Free run", "تشغيل مجاني")}</Badge></span>
           </Tooltip>
         )}

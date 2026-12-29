@@ -308,7 +308,7 @@ export function DeckTemplate(props: TemplateProps) {
                 pal={pal}
                 number="1.1"
                 title={t("Purpose", "الغاية")}
-                note={t("Why this brand exists, in one sentence.", "لماذا توجد هذه العلامة، في جملة واحدة.")}
+                note={t("Why this brand exists, in one sentence.", "لماذا يوجد هذا البراند، في جملة واحدة.")}
                 statement={richToPlainText(ws.strategy.purpose)}
                 fill={pal.primary}
                 background={pal.panel}
@@ -323,7 +323,7 @@ export function DeckTemplate(props: TemplateProps) {
                 pal={pal}
                 number="1.2"
                 title={ws.strategy.vision ? t("Vision", "الرؤية") : t("Mission", "الرسالة")}
-                note={t("Where the brand is going, and what it does to get there.", "إلى أين تتجه العلامة، وما تفعله للوصول.")}
+                note={t("Where the brand is going, and what it does to get there.", "إلى أين يتجه البراند، وما يفعله للوصول.")}
                 statement={richToPlainText(ws.strategy.vision || ws.strategy.mission)}
                 fill={pal.secondary}
                 background={pal.panelWarm}
@@ -376,7 +376,7 @@ export function DeckTemplate(props: TemplateProps) {
                 number="1.4"
                 sectionId="personas"
                 title={sectionTitle("personas", t("Personas", "الشخصيات"))}
-                note={t("Who the brand is speaking to.", "من تخاطبه العلامة.")}
+                note={t("Who the brand is speaking to.", "من يخاطبه البراند.")}
                 padded
                 markUrl={markUrl}
               >
@@ -531,7 +531,7 @@ export function DeckTemplate(props: TemplateProps) {
                 number="5.2"
                 sectionId="photography"
                 title={sectionTitle("photography", t("Photography", "التصوير"))}
-                note={t("How the brand is pictured.", "كيف تُصوَّر العلامة.")}
+                note={t("How the brand is pictured.", "كيف يُصوَّر البراند.")}
                 padded
                 markUrl={markUrl}
               >

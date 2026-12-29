@@ -49,7 +49,7 @@ export function useDepartmentsPage(slug: string) {
   const onAdd = () => void add();
   return {
     shell: { workspace: ws, section: PAGE_SECTION.en, arSection: PAGE_SECTION.ar,
-      intro: { en: "The guidance each department needs from the brand, on a page of its own.", ar: "ما يحتاجه كل قسم من إرشادات العلامة، في صفحة خاصة به." }, tabs, width: "full" as const },
+      intro: { en: "The guidance each department needs from the brand, on a page of its own.", ar: "ما يحتاجه كل قسم من إرشادات البراند، في صفحة خاصة به." }, tabs, width: "full" as const },
     onAdd,
     actions: active ? { ws, isAr, departmentId: active.id, mode, onMode: setMode } : null,
     view: { ws, isAr, departments: sorted, active, mode, onAdd, onOpen: setActiveId },

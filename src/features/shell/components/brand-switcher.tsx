@@ -34,7 +34,7 @@ function BrandAvatar({ ws, size }: { ws: Workspace; size: "sm" | "md" }) {
 export function BrandSwitcher({ currentId, isAr }: { currentId: string; isAr: boolean }) {
   const { myWorkspaces } = useApp();
   const plan = (ws: Workspace) => (ws.isDemo ? (isAr ? "تجريبية" : "Demo") : ws.billing.plan === "trial" ? (isAr ? "تجربة" : "Trial") : ws.billing.plan === "free" ? (isAr ? "خطة مجانية" : "Free plan") : isAr ? "خطة مدفوعة" : "Paid plan");
-  const label = isAr ? "التبديل بين العلامات" : "Switch brand";
+  const label = isAr ? "التبديل بين البراندات" : "Switch brand";
   return (
     <Popover label={label} width={280} align="start" look={{ variant: "ghost", size: "xs", iconOnly: true }} button={<Icon name="sort" size={16} />}>
       {(close) => (
@@ -63,11 +63,11 @@ export function BrandSwitcher({ currentId, isAr }: { currentId: string; isAr: bo
           <div className="mt-space-2 flex flex-col pt-space-2 shadow-rule-t">
             <Link href="/brands" onClick={close} className="mk-nav-item flex items-center gap-space-4 px-space-5 py-space-3 text-body text-text-muted">
               <Icon name="th-large" size={16} />
-              {isAr ? "كل العلامات" : "All brands"}
+              {isAr ? "كل البراندات" : "All brands"}
             </Link>
             <Link href="/brands/new" onClick={close} className="mk-nav-item flex items-center gap-space-4 px-space-5 py-space-3 text-body text-text">
               <Icon name="plus" size={16} />
-              {isAr ? "علامة جديدة" : "New brand"}
+              {isAr ? "براند جديد" : "New brand"}
             </Link>
           </div>
         </div>

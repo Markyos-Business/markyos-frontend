@@ -30,7 +30,7 @@ export function SubdomainSection({ ws, isAr }: { ws: Workspace; isAr: boolean })
   // in it is the wrong complaint.
   const formatError = value ? validateSubdomain(value) : null;
   const taken = !formatError && !!value && state.workspaces.some((w) => w.id !== ws.id && w.clientAccess.subdomain.toLowerCase() === value);
-  const error = formatError ?? (taken ? t("Already used by another brand in your account.", "مستخدم لعلامة أخرى في حسابك.") : null);
+  const error = formatError ?? (taken ? t("Already used by another brand in your account.", "مستخدم لبراند آخر في حسابك.") : null);
   const available = !!value && !error && !unchanged;
   const invalid = !!error && !unchanged;
 
@@ -106,7 +106,7 @@ export function SubdomainSection({ ws, isAr }: { ws: Workspace; isAr: boolean })
         </div>
 
         <span className="text-[12px] text-text-faint">
-          {isAr ? `يُتحقق منه مقابل كل علامات حسابك. اتركه فارغًا ويبقى ${copy.guidelineLink}` : `Checked against every brand in your account. Leave it empty and the ${copy.guidelineLink} stays`}{" "}
+          {isAr ? `يُتحقق منه مقابل كل براندات حسابك. اتركه فارغًا ويبقى ${copy.guidelineLink}` : `Checked against every brand in your account. Leave it empty and the ${copy.guidelineLink} stays`}{" "}
           <span dir="ltr" className="font-mono">/v/{ws.slug}</span>.{" "}
           {t(
             "Your preferred address is saved here. Keep using the Markyos link until this address is activated.",

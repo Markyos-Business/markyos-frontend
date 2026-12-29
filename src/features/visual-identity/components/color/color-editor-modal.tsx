@@ -115,7 +115,7 @@ export function ColorEditorModal({
         value={usageAr}
         onChange={(e) => setUsageAr(e.target.value)}
         placeholder="مثل: خلفيات التواصل الاجتماعي، ولا يُستخدم على الخلفيات الفاتحة"
-        hint={isAr ? "اختياري. يظهر في النظرة العامة ويقرؤه «اسأل علامتك» ونبيه." : "Optional. Shown on the Overview and read by Ask your brand and Nabeeh."}
+        hint={isAr ? "اختياري. يظهر في النظرة العامة ويقرؤه «اسأل براندك» ونبيه." : "Optional. Shown on the Overview and read by Ask your brand and Nabeeh."}
         dir="rtl"
       />
 

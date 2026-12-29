@@ -83,8 +83,8 @@ export function accountExperience(type: AccountType, lang: Lang) {
     hiddenSectionHint: company ? "يبقى ظاهرًا لك هنا، ولا يراه من يفتح الدليل." : "يبقى ظاهرًا لك هنا، ولا يراه العميل.",
     linkOffNotice: company ? "سيرى من لديه الرابط أنه أوقف، وتبقى الإجابات المحفوظة." : "سيرى العميل أن الرابط أوقف، وتبقى الإجابات المحفوظة.",
     respondentSees: company ? "ما يراه المجيبون" : "ما يراه عميلك",
-    settingsIntro: company ? "وصول الفريق والتصميم والفوترة لعلامة {name}." : "الوصول للعميل والتصميم والفوترة لعلامة {name}.",
-    settingsIntroFull: company ? "وصول الفريق والنطاق الخاص والفوترة والتكاملات لعلامة {name}." : "الوصول للعميل والنطاق الخاص والفوترة والتكاملات لعلامة {name}.",
+    settingsIntro: company ? "وصول الفريق والتصميم والفوترة لبراند {name}." : "الوصول للعميل والتصميم والفوترة لبراند {name}.",
+    settingsIntroFull: company ? "وصول الفريق والنطاق الخاص والفوترة والتكاملات لبراند {name}." : "الوصول للعميل والنطاق الخاص والفوترة والتكاملات لبراند {name}.",
   };
   return {
     reviewerLabel: company ? "External reviewer" : "Client",
