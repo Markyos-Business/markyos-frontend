@@ -201,8 +201,11 @@ export function NewFormView({ brands, defaultBrandId, isAr, onCreated, onCancel 
         </section>
       )}
 
-      {/* Stays in view while the templates are compared, so Create is never a scroll away. */}
-      <div className="sticky bottom-0 z-10 flex flex-wrap justify-end gap-ctl-row border-t border-hairline bg-surface-0 pt-space-8">
+      {/* Stays in view while the templates are compared, so Create is never a scroll away.
+          Flush with the bottom (over the page's own padding), with a slot at its end for the
+          floating Nabeeh button when there is one: it used to cover Create. Once the window
+          is wide enough for the button to clear the column, the slot closes. */}
+      <div className="sticky bottom-0 z-10 -mb-space-10 flex flex-wrap justify-end gap-ctl-row border-t border-hairline bg-surface-0 pb-space-6 pt-space-6 [body:has([data-nabeeh-open])_&]:pe-12 sm:[body:has([data-nabeeh-open])_&]:pe-40 min-[1680px]:[body:has([data-nabeeh-open])_&]:pe-0">
         <Button variant="secondary" wide onClick={onCancel}>
           {isAr ? "إلغاء" : "Cancel"}
         </Button>
